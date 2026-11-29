@@ -30,6 +30,10 @@
 # Unassisted and Assisted, Courses: Tip, Route, …), and posts no boards (forum-tags.mjs). A dry run says what it would
 # change:
 #   gh workflow run leaderboard-bot.yml --ref develop -f forum_tags=true -f dry_run=false
+# With archive, it only copies the old text channels in archive-channels.json into forum posts named Archived, with
+# their tags (archive-channels.mjs), and posts no boards. A dry run counts their messages; a run that stops can be
+# started again, and carries on where it left off:
+#   gh workflow run leaderboard-bot.yml --ref develop -f archive=true -f dry_run=false
 name: Leaderboard bot
 
 on:
@@ -75,6 +79,10 @@ on:
         description: "Only give the forums their tags from courses.json (forumTags, by category); no boards"
         type: boolean
         default: false
+      archive:
+        description: "Only copy the old channels in archive-channels.json into Archived forum posts; no boards"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -102,8 +110,33 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: node forum-tags.mjs
 
+  archive:
+    if: ${{ inputs.archive }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350 # Discord lets a webhook post about 30 messages a minute; a run that stops carries on next time
+    concurrency:
+      group: archive-channels
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+          sparse-checkout: tools/leaderboard-bot
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Copy the old channels into the forums
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node archive-channels.mjs
+
   post:
-    if: ${{ !inputs.forum_tags }}
+    if: ${{ !inputs.forum_tags && !inputs.archive }}
     # Pinned: ubuntu-latest is moving to Ubuntu 26, which this Playwright version's browser setup doesn't know yet
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage
