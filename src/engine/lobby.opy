@@ -764,17 +764,13 @@ rule "Load Leaderboard":
     for index in range(1, 21):
         # The row's place on its own leaderboard
         lbRank = (index - 1) % 10 + 1
-        # Rows without a run have a placeholder, as wide as a run's, a space narrower for
-        # the 10th's 2-digit rank
+        # Rows without a run say Open Spot (@0, as it's translated), as wide as a run's, a
+        # space narrower for the 10th's 2-digit rank
         if lb[index] == null:
             if lbRank <= 9:
-                lbObj = (
-                    "---, -:--.--, -, '                                               '"
-                )
+                lbObj = "@0, -:--.--, -, ' '"
             else:
-                lbObj = (
-                    "---, -:--.--, -, '                                              '"
-                )
+                lbObj = "@0, -:--.--, -, ''"
         else:
             lbObj = lb[index]
         # lbObj[i]: [0]name [1]time [2]mistakes, or an assisted run's ground time
@@ -784,10 +780,14 @@ rule "Load Leaderboard":
         # The assisted board's empty rows get a ground time placeholder like the time's
         if index > 10 and lb[index] == null:
             lbObj[2] = " -:--.--"
-        # Gold, silver and bronze, then the rest
-        lbObj[4] = ["<fgFFFF00FF>", "<fgB0C4DEFF>", "<fgC46A30FF>", "<fgFFFFFFFF>"][
-            min(lbRank, 4) - 1
-        ]
+        # Gold, silver and bronze, then the rest, and gray without a run
+        lbObj[4] = (
+            "<fg808080FF>"
+            if lb[index] == null
+            else ["<fgFFFF00FF>", "<fgB0C4DEFF>", "<fgC46A30FF>", "<fgFFFFFFFF>"][
+                min(lbRank, 4) - 1
+            ]
+        )
         lbRowText[index] = "{}. {}{}</fg>{}{}{}{}   {}{}</fg>".format(
             lbRank,
             lbObj[4],
@@ -821,6 +821,8 @@ rule "Load Leaderboard":
         # Each leaderboard's first 3 rows, placeholders and all, are its All-Time Top 3 on
         # the HUD (Run: Load HUD), laid out like the Lobby Top 3 (Completion: Record Top Run)
         if lbRank <= 3:
+            if lb[index] == null:
+                lbObj[0] = "---"
             lbObj[1] = lbObj[1].replace(" ", "")
             lbObj[2] = lbObj[2].replace(" ", "")
             # The assisted one's scores are ground times, with a " _" instead of the ×. One row
@@ -842,11 +844,16 @@ rule "Load Leaderboard":
                 allTimeRunsText = "{}{}".format(allTimeRunsText, lbObj[5])
             else:
                 allTimeAssistedText = "{}{}".format(allTimeAssistedText, lbObj[5])
+    # Padded up to the times like a run's name, in each language, with an @1 (left out as it's
+    # shown) that keeps the padding part of the translation
+    lobbyHudText[20] = _("Open Spot                              @1")
     # The rows, which show the runs of the leaderboard each player picked (lbBoard)
     for index in range(1, 11):
         createInWorldText(
             getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
-            lbRowText[evalOnce(index) + localPlayer.lbBoard],
+            lbRowText[evalOnce(index) + localPlayer.lbBoard]
+            .replace(atMark(0), _(lobbyHudText[20]))
+            .replace(atMark(1), ""),
             # Its own row's, as the position is reevaluated (REEVAL_STRING)
             lbPos[evalOnce(index)],
             ROW_SIZE,
