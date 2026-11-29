@@ -27,7 +27,7 @@
 # after the Top-10 roles changed in November 2026):
 #   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=true -f reset_top10=true
 # With forum_tags, it only gives the forum channels their tags from courses.json's forumTags, by category (Leaderboards:
-# Unassisted and Assisted, Courses: Tip, Route, …), and posts no boards (forum-tags.mjs). A dry run says what it would
+# Unassisted and Assisted, Courses: Tip, Route, …) and the 👍 default reaction, and posts no boards (forum-tags.mjs). A dry run says what it would
 # change:
 #   gh workflow run leaderboard-bot.yml --ref develop -f forum_tags=true -f dry_run=false
 # With archive, it only copies the old text channels in archive-channels.json into forum posts named Archived, with

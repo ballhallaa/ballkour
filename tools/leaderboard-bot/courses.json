@@ -1,6 +1,7 @@
 {
   "guild": "1212553452283101245",
   "roles": { "top10": "1498964608260771952", "formerTop10": "1514761072937144360", "legacyTop10": "1533473968210706573", "top10Assisted": "1569916702282489946", "formerTop10Assisted": "1569916703754682500", "top10Run": "1570499884480593921", "formerTop10Run": "1570500125376389370", "ratingsHeading": "1568368171189014538", "formerTop10Global": "1569940882814148689", "badgesHeading": "1570018603548545044", "badges": ["1497735487861817474", "1524824413369929869", "1501301431712354455", "1500700489061371995"] },
+  "forumReaction": "👍",
   "forumTags": {
     "Leaderboards": [{ "name": "Unassisted", "emoji": "⚡" }, { "name": "Assisted", "emoji": "🌸" }],
     "Courses": [{ "name": "Tip", "emoji": "💡" }, { "name": "Route", "emoji": "🧭" }, { "name": "Question", "emoji": "❓" }, { "name": "Clip", "emoji": "🎬" }, { "name": "Discussion", "emoji": "💬" }]

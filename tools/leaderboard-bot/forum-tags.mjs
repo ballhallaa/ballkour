@@ -4,14 +4,15 @@
 // are left alone. A forum's own tag with the same name, or the plural of it ("Clips" for Clip), keeps its id, so its
 // posts keep it, and takes the name, emoji and place of the one in forumTags. Tags a forum has that aren't in forumTags
 // stay, after them, so no post loses a tag. Run it again after adding a forum or changing forumTags (leaderboard-bot.yml's
-// forum_tags). The bot needs Manage Channels on the forums.
+// forum_tags). It gives them forumReaction too, the emoji a post's react button starts with (👍). The bot needs Manage
+// Channels on the forums.
 //   DISCORD_BOT_TOKEN=… node forum-tags.mjs            dry run: says what it would change
 //   DISCORD_BOT_TOKEN=… DRY_RUN= node forum-tags.mjs   changes them
 import { api, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, MAX_TAGS, bare, config, show, tagKey, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = process.env.DRY_RUN !== "";
-const { guild, forumTags } = config();
+const { guild, forumTags, forumReaction } = config();
 const lists = tagLists(forumTags);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
 
@@ -30,7 +31,10 @@ for (const f of forums) {
   }
   const have = f.available_tags || [];
   const want = tagsFor(have, tags);
-  if (want.length === have.length && want.every((t, i) => tagKey(t) === tagKey(have[i]))) {
+  const sameTags = want.length === have.length && want.every((t, i) => tagKey(t) === tagKey(have[i]));
+  const reaction = f.default_reaction_emoji || {};
+  const sameReaction = !forumReaction || (!reaction.emoji_id && reaction.emoji_name === forumReaction);
+  if (sameTags && sameReaction) {
     console.log(`#${f.name} (${category.name}): already has them`);
     continue;
   }
@@ -39,10 +43,17 @@ for (const f of forums) {
     failed++;
     continue;
   }
-  console.log(`#${f.name} (${category.name}): ${have.map(show).join(", ") || "no tags"} → ${want.map(show).join(", ")}`);
+  const changes = [
+    !sameTags && `${have.map(show).join(", ") || "no tags"} → ${want.map(show).join(", ")}`,
+    !sameReaction && `react ${reaction.emoji_name || (reaction.emoji_id ? "a server emoji" : "none")} → ${forumReaction}`,
+  ].filter(Boolean);
+  console.log(`#${f.name} (${category.name}): ${changes.join("; ")}`);
   if (DRY_RUN) continue;
   try {
-    await api("PATCH", `/channels/${f.id}`, { available_tags: want });
+    await api("PATCH", `/channels/${f.id}`, {
+      ...(sameTags ? {} : { available_tags: want }),
+      ...(sameReaction ? {} : { default_reaction_emoji: { emoji_id: null, emoji_name: forumReaction } }),
+    });
   } catch (e) {
     console.log(`  Couldn't change it: ${e.message}`);
     failed++;
