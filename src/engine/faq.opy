@@ -191,7 +191,7 @@ rule "Load HUD":
     )
     faqHudText[5] = (
         "\n\n<fg80D0FFFF>What counts as a mistake?</fg>"
-        "\nLanding anywhere but the next checkpoint, bhopping twice, missing a checkpoint's orb,"
+        "\nLanding anywhere but the next checkpoint, bhopping twice, missing a goal orb,"
         "\nfalling off the map, or leaving mid-attempt with <fgE69700FF>Prev.</fg>/<fgE69700FF>Next CP</fg>, <fgE69700FF>Reset CP</fg>, <fgE69700FF>Freemode</fg>,"
         "\n<fgE69700FF>Assist Mode</fg>, <fgE69700FF>Spectate</fg>, or <fgE69700FF>Lobby/Pause</fg>."
     )
@@ -273,8 +273,8 @@ rule "Load HUD":
     )
     faqHudText[18] = (
         "\n\n<fg80D0FFFF>Why does it take so long to load a Ballkour game?</fg>"
-        "\nIts Workshop script is big, mostly from its translations into 13 languages,"
-        "\nand Overwatch takes a while to load it before the match starts."
+        "\nIts Workshop script holds a lot of text: the HUD, the FAQ, and translations into 13 languages."
+        "\nOverwatch takes a while to read it all in before the match starts."
     )
     faqHudText[19] = (
         "\n\n<fg80D0FFFF>Is something wrong in my language?</fg>"
