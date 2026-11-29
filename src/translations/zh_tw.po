@@ -1066,6 +1066,10 @@ msgstr "已取消資格"
 msgid "Assist Mode On"
 msgstr "輔助模式已開啟"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "輔助模式成績"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "自由視角已開啟"

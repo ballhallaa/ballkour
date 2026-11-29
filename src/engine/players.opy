@@ -17,7 +17,8 @@ rule "Joins":
     eventPlayer.hudHidden[HUD_LINES - 1] = false
     # The host's colors, HUD, hints and Assist Mode from ballkour.com (host-settings.opy), as
     # if picked in the lobby or turned on by hand. Hints turned on by hand stay on from CP to
-    # CP (isHintAutoOn), and a new run in Assist Mode is an assisted one (Run: Reset).
+    # CP (isHintAutoOn), and a run in Assist Mode is an assisted one once its CP is left
+    # (Start Checkpoint Timer).
     if HOST_SETTINGS and eventPlayer == hostPlayer:
         eventPlayer.ringColor = HOST_RING_COLORS.concat(
             eventPlayer.ringColor.slice(CP_SHOWN_AT, 3)

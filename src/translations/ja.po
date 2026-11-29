@@ -1066,6 +1066,10 @@ msgstr "失格"
 msgid "Assist Mode On"
 msgstr "アシストモード ON"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "アシストラン"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "フリーカメラ ON"

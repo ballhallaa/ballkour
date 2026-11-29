@@ -1133,9 +1133,17 @@ def assistModeInput():
 
     if not eventPlayer.isInAssistMode:
         eventPlayer.isInAssistMode = true
-        # The run goes on, for the assisted leaderboard now. A finished run stays as it was,
-        # as Assist Mode is for the next one then.
-        if not eventPlayer.isRunFinished:
+        # The run goes on, for the assisted leaderboard once the player leaves the CP with
+        # it on (Start Checkpoint Timer), so turning it on and off in the start ring or in
+        # Freemode leaves the run as it was (user, 2026-11-28). Away from the CP, outside
+        # Freemode, it's in use right away. A finished run stays as it was, as Assist Mode
+        # is for the next one then.
+        if (
+            not eventPlayer.isRunFinished
+            and not eventPlayer.isInFreemode
+            and distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
+            > eventPlayer.cpData[1]
+        ):
             eventPlayer.isRunAssisted = true
         setCpAbilities()
     else:
@@ -1206,7 +1214,13 @@ rule "Load Freemode HUD":
                 ),
                 (
                     "{}<fgFF80C0FF>{}</fg>".format(
-                        "\n" if f[0] else "", _(counterHudText[4]).replace("\n", "")
+                        "\n" if f[0] else "",
+                        (
+                            _(counterHudText[4])
+                            if isHudPage(localPlayer)
+                            or localPlayer.viewRunner.isInAssistMode
+                            else _(counterHudText[7])
+                        ).replace("\n", "")
                     )
                     if f[1]
                     else ""

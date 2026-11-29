@@ -1066,6 +1066,10 @@ msgstr "ถูกตัดสิทธิ์"
 msgid "Assist Mode On"
 msgstr "เปิดโหมดช่วยเหลือ"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "การเล่นแบบช่วยเหลือ"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "เปิดกล้องอิสระ"

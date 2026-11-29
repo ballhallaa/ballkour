@@ -1066,6 +1066,10 @@ msgstr "Дисквалификация"
 msgid "Assist Mode On"
 msgstr "Режим помощи включён"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "Забег с помощью"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "Свободная камера включена"

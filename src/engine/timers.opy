@@ -119,6 +119,9 @@ rule "Start Checkpoint Timer":
     chaseAtRate(eventPlayer.cpTime, Math.INFINITY, 1)
     # Left the start ring this attempt, so an end ring on it can clear (Completion)
     eventPlayer.cpData[12] = true
+    # Leaving the CP in Assist Mode makes the run an assisted one (Controls: Assist Mode)
+    if eventPlayer.isInAssistMode and not eventPlayer.isRunFinished:
+        eventPlayer.isRunAssisted = true
     # A Fireball freewalk CP is left like its ground is touched: at 15+ m/s, however the ball
     # leaves, a jump too (user, 2026-11-26: walking off Rialto CP 57's bridge into its end
     # ring cleared). Missed Checkpoint makes it a mistake through [26], as for an anti-orb.

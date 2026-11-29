@@ -1066,6 +1066,10 @@ msgstr "Desclassificado"
 msgid "Assist Mode On"
 msgstr "Modo assistido ativado"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "Partida assistida"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "Câmera livre ativada"
