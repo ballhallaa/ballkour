@@ -934,6 +934,10 @@ msgid "Leaderboard"
 msgstr "Classement"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Open Spot                              @1"
+msgstr "Place libre                            @1"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Unassisted"
 msgstr "Sans assistance"
 
