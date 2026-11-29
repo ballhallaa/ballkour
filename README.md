@@ -98,8 +98,6 @@ _Wrecking Ball parkour courses for Overwatch_
 </tr>
 </table>
 
-<sub>Struck-through courses haven't worked since Overwatch's August 2026 map updates.</sub>
-
 ## Leaderboards
 
 Every course has a top 10 on [ballkour.com/courses](https://ballkour.com/courses), and the [Player ratings](https://ballkour.com/ratings) rank everyone over every course.
