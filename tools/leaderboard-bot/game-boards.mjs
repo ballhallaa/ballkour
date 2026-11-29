@@ -1,16 +1,18 @@
 // The remakes' in-game top 10s, their .opy files in leaderboards/, kept the same as their boards: the regular top 10
 // (lb) and the assisted one (assistedLb), which the lobby shows under its Assisted tab, each with its runs' dates and
-// links (lbRunInfo and assistedLbRunInfo, in loadRunInfo). ballkour.com's Get code builds from these files on develop,
-// so a run sent from the website is in the game's code once its board is.
-//   node game-boards.mjs    rewrites every .opy file whose top 10s aren't their boards', and lists them
-// The leaderboard bot runs it after posting the boards, and commits what it changed straight to develop
+// links (lbRunInfo and assistedLbRunInfo, in loadRunInfo). They're live data, so they're kept on the leaderboard-data
+// branch (DATA_ROOT, a checkout of it), at the same paths as in the code: ballkour.com's Get code and the bot read them
+// from there first (boards.mjs liveFile), so a run sent from the website is in the game's code once its board is,
+// with no release. The copies on main are only where each started.
+//   DATA_ROOT=… node game-boards.mjs    rewrites every file whose top 10s aren't their boards', and lists them
+// The leaderboard bot runs it after posting the boards, and commits what it changed to leaderboard-data
 // (.github/workflows/leaderboard-bot.yml).
 // A file is written whole from its top 10s, so its lines are always laid out the same way, and a file that's already
 // up to date comes out unchanged.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { REPO, loadCourses, parseOpy, groundText } from "./boards.mjs";
+import { DATA_ROOT, loadCourses, liveFile, parseOpy, groundText } from "./boards.mjs";
 import { standings } from "./ratings.mjs";
 
 // The third field of a board's line: a run's mistakes, or on the assisted board, its ground time, written the way the
@@ -57,10 +59,14 @@ ${info("lb", lb)}${info("assistedLb", assistedLb)}`;
 export function writeBoards() {
   const assisted = new Map(loadCourses({ assisted: true }).map((c) => [c.n, c]));
   const changed = [];
+  if (!DATA_ROOT) throw new Error("DATA_ROOT isn't set: point it at a checkout of the leaderboard-data branch");
   for (const c of loadCourses()) {
     if (!c.course.file.endsWith(".opy")) continue;
-    const file = path.join(REPO, c.course.file);
-    const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+    // A community course whose files aren't added yet gets its top 10 with them (community-course.yml)
+    const live = liveFile(c.course.file);
+    if (live === null && c.course.community) continue;
+    const file = path.join(DATA_ROOT, c.course.file);
+    const text = live || "";
     const mainFile = /^#!mainFile "[^"]*"/.exec(text);
     const inGame = { lb: parseOpy(text), assistedLb: parseOpy(text, "assistedLb") };
     if (!c.ok || !mainFile || !inGame.lb || !inGame.assistedLb) {
@@ -79,6 +85,7 @@ export function writeBoards() {
     if (next === text) continue;
     // Which top 10s changed, for the commit message (none, when only the layout did)
     const boards = ["lb", "assistedLb"].filter((b) => opyText("", inGame[b], []) !== opyText("", top[b], []));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, next);
     changed.push({ course: c.course, file: c.course.file, boards });
   }

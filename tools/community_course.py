@@ -1,12 +1,19 @@
 """Adds a community course: one sent from ballkour.com (Submit your course, under Make your
 own) that a moderator approved there. It becomes one of Ballkour's courses, with its own
-number, folder in src/courses/, in-game top 10 in leaderboards/ and line in the leaderboard
-bot's courses.json, so it gets a board, runs and ratings like the others.
+number, folder in src/courses/ and in-game top 10 in leaderboards/, so it gets a board,
+runs and ratings like the others.
 
+Its files are live data, like the in-game top 10s, so they go on the leaderboard-data
+branch, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy).
+ballkour.com's Get code and the leaderboard bot read those paths from there first, and the
+rest from main, and the bot lists it from its line in community/courses.json there.
 .github/workflows/community-course.yml runs it when a moderator approves one (the website
-starts that workflow), then commits what it wrote straight to develop:
+starts that workflow), then commits what it wrote to leaderboard-data:
 
     python3 tools/community_course.py add <id> --data <leaderboard-data checkout>
+
+It writes the course here first, in this checkout, so it's compiled with this engine, then
+copies it to the leaderboard-data checkout.
 
 The submission is on the leaderboard-data branch: its line in community/courses.json (name,
 author, map, difficulty, its number and folder name, which the website picked as it was
@@ -22,6 +29,7 @@ course that doesn't compile, or is over Workshop's element limit, isn't added.
 import argparse
 import json
 import re
+import shutil
 import sys
 import unicodedata
 from pathlib import Path
@@ -42,7 +50,6 @@ from course_import import (
 )
 from overpy import SRC, compile_files
 
-COURSES_JSON = ROOT / "tools" / "leaderboard-bot" / "courses.json"
 LEADERBOARDS = ROOT / "leaderboards"
 # The same checks as the website's (COURSE_TEXT_OK in ballkour.com's cloudflare/worker.js):
 # letters in any language (with their accents), numbers, spaces and a little punctuation, so
@@ -218,42 +225,6 @@ def submission(data, sub_id):
     return entry
 
 
-def courses_line(entry):
-    """The course's line in courses.json, laid out like the others. remaker marks it as
-    made on Ballkour's engine (Assist Mode, an assisted board), like the remakes."""
-    fields = {
-        "n": entry["n"],
-        "name": entry["name"],
-        "flag": MAP_FLAGS[entry["map"]],
-        "by": entry["author"],
-        "remaker": entry["author"],
-        "file": f"leaderboards/{entry['slug']}.opy",
-        "community": str(entry["id"]),
-    }
-    if entry.get("difficulty"):
-        fields["difficulty"] = entry["difficulty"]
-    body = ", ".join(
-        f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}"
-        for k, v in fields.items()
-    )
-    return "    { " + body + " }"
-
-
-def add_to_courses_json(entry):
-    text = COURSES_JSON.read_text("utf-8")
-    listed = json.loads(text)["courses"]
-    if any(c["n"] == entry["n"] for c in listed):
-        sys.exit(f"courses.json already has a course {entry['n']}")
-    # Before the list's closing bracket, after its last line
-    m = re.search(r"\}\n  \]\n\}\s*$", text)
-    if not m:
-        sys.exit("courses.json isn't laid out as expected (one course a line)")
-    at = m.start() + 1
-    text = text[:at] + ",\n" + courses_line(entry) + text[at:]
-    json.loads(text)  # still valid
-    COURSES_JSON.write_text(text, "utf-8")
-
-
 def write_main(main, entry, export):
     mode = gamemode_setting(
         export, SimpleNamespace(map=entry["map"], mode=None), current=None
@@ -276,12 +247,15 @@ def add(args):
     slug = entry["slug"]
     folder = SRC / "courses" / slug
     board = LEADERBOARDS / f"{slug}.opy"
-    if any(
-        p.name.split("-")[0] == str(entry["n"]) for p in (SRC / "courses").iterdir()
-    ):
-        sys.exit(f"src/courses/ already has a course {entry['n']}")
-    if board.exists():
-        sys.exit(f"{board.relative_to(ROOT)} already exists")
+    # Not a number either side has already: the code's courses, or a community course
+    for root in (ROOT, data):
+        courses = root / "src" / "courses"
+        if courses.is_dir() and any(
+            p.name.split("-")[0] == str(entry["n"]) for p in courses.iterdir()
+        ):
+            sys.exit(f"{root.name}'s src/courses/ already has a course {entry['n']}")
+        if (root / "leaderboards" / board.name).exists():
+            sys.exit(f"{root.name}'s leaderboards/{board.name} already exists")
 
     lines, _ = latest_export(data / "community" / "exports" / f"{entry['export']}.txt")
     export = parse_export(lines)
@@ -301,13 +275,17 @@ def add(args):
     # Its translations, as the other courses have them: links to the shared ones
     for po in sorted((SRC / "translations").glob("*.po")):
         (folder / f"{slug}.{po.stem}.po").symlink_to(f"../../translations/{po.name}")
-    add_to_courses_json(entry)
     print(
         f"Course {entry['n']} {entry['name']} by {entry['author']}:"
         f" {len(export.cps) - 1} CPs, {len(export.hints)} hints, in {folder.relative_to(ROOT)}"
     )
     if not args.no_compile:
         check_compiles(main)
+    # Onto leaderboard-data, at the same paths (the translations stay links)
+    shutil.copytree(folder, data / "src" / "courses" / slug, symlinks=True)
+    (data / "leaderboards").mkdir(exist_ok=True)
+    shutil.copy2(board, data / "leaderboards" / board.name)
+    print(f"Copied to {data}: src/courses/{slug}/ and leaderboards/{board.name}")
 
 
 def check_compiles(main):
