@@ -110,11 +110,6 @@ Every run is also posted in the runs channels on our [Discord](https://ballkour.
 
 - **Checkpoint rules:** Some checkpoints block or utilize only Grapple, Shield Bounce, and/or Piledriver.
 - **Skip, go back, freemode:** Practice any checkpoint, or roam the map with the clock paused.
-
-### Beta
-
-Try these with the Beta code of a Ballkour remake.
-
 - **Quality of life:** A cleaner HUD with easier menu controls. Hold to restart a checkpoint or your whole run, pause anytime and resume later, and get a bhop of grace on every checkpoint.
 - **Lobby leaderboard:** The top-10 times hang in the lobby and the finish screen shows the time to beat.
 - **Hints:** A recorded route shows you the way through. Turn hints on yourself, or they switch on after 10 mistakes on one checkpoint.
@@ -133,7 +128,7 @@ Try these with the Beta code of a Ballkour remake.
 
 ## FAQ
 
-Answers to questions like what counts as a valid run or a mistake are on [ballkour.com/faq](https://ballkour.com/faq). They're the same as the in-game FAQ, which opens with **Ultimate + Melee** in a beta match.
+Answers to questions like what counts as a valid run or a mistake are on [ballkour.com/faq](https://ballkour.com/faq). They're the same as the in-game FAQ, which opens with **Ultimate + Melee** in a match.
 
 Something missing? [Suggest it on GitHub](https://ballkour.com/issues).
 
@@ -147,7 +142,7 @@ This repo is the game itself. Its release notes are under [Releases](https://git
 
 ## Translations
 
-Ballkour's beta builds and [website](https://ballkour.com) are translated into 13 languages: Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Русский, ไทย, 日本語, 한국어, 简体中文 and 繁體中文.  
+Ballkour and its [website](https://ballkour.com) are translated into 13 languages: Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Русский, ไทย, 日本語, 한국어, 简体中文, and 繁體中文.  
 If you speak one of these languages well, you're welcome to review and improve the translations on [Weblate](https://hosted.weblate.org/engage/ballkour/).
 
 ---
