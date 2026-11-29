@@ -35,7 +35,7 @@ Making a course:
                      closer (unlocked), or the way you look / the other way (locked).
                      Rings slide along the ground, and lock as you edit them.
                      Interact + Jump + fire: bigger / smaller. Interact + Ability 2 + fire:
-                     stronger / weaker (jump clouds and bounce pads). Melee + Jump
+                     stronger / weaker (bounce pads). Melee + Jump
                      resets size and strength to what a new one gets (shown once
                      either differs).
                      Melee tapped on its own places it, Melee + Reload (Discard)
@@ -70,11 +70,8 @@ Making a course:
        Record Hints  On, completing a CP saves the path you took as its hint, as with
                      tools/hints.py.
        Objects       Add Goal Orb (the orbs a CP needs grabbed), Anti-Orb, Anti-Grapple
-                     Orb (the grapple can't be fired into it or through it), Refresh
-                     Orb (how many grapples and shield bounces it gives back, 0 to 5,
-                     Primary Fire less, Secondary Fire more, wrapping around, and
-                     Piledriver on or
-                     off, then Place), Jump Cloud and Bounce Pad at aim. Select
+                     Orb (the grapple can't be fired into it or through it), Bounce Pad
+                     and Freewalk Cloud at aim. Select
                      removes them (Melee + Ability 2). Adds hold the new one like
                      Select, unlocked: Melee places it and hands
                      you another the same, Melee + Ability 2 removes the goal
@@ -82,8 +79,8 @@ Making a course:
                      stops, throwing away only the unplaced one. On the last CP too,
                      for the jump to the CP you add next: Export Course keeps them,
                      and only editor builds load them until that CP exists.
-       Defaults      What each new one gets, on two pages: Objects (orb size, jump
-                     cloud and bounce pad strength) and Checkpoints (CP ring, end
+       Defaults      What each new one gets, on two pages: Objects (orb sizes, bounce
+                     pad size and strength) and Checkpoints (CP ring, end
                      ring, and the grapples and shield bounces with their cooldowns,
                      which Place Start gives the CP it adds). Primary Fire a step
                      less, Secondary Fire a step more, past the most back to the
@@ -129,8 +126,8 @@ OBJECT_CODE_KINDS = 14
 OBJECT_SIZE_STEPS = 20
 # A boop-practice bot spot's code in cpObjects (declarations.opy's OBJECT_BOT)
 OBJECT_BOT = -1
-# The kinds whose value is their size: anti-orb, anti-grapple orb, freewalk cloud. The rest
-# (refresh orbs, jump cloud, bounce pad) have their strength there.
+# The kinds whose value is their size: anti-orb, anti-grapple orb, freewalk cloud. The
+# bounce pad has its strength there.
 SIZE_VALUE_KINDS = {0, 11, 13}
 VECT_RE = re.compile(r"vect\(([^,()]+),([^,()]+),([^,()]+)\)")
 NO_ORB = (0.0, 0.0, 0.0)
@@ -159,10 +156,9 @@ BLOCKS = {
     ),
     "cpObjects": (
         "# Other objects, as pairs: vect(checkpoint, value, code), then where it is. The code is",
-        "# (kind + 14 * size * 20) / 100. Kinds: 0 anti-orb, 1-7 refresh orb (1 grapple + 2 shield",
-        "# bounce + 4 piledriver), 8 jump cloud, 9 bounce pad, 11 anti-grapple orb, 13 freewalk",
-        "# cloud. The value is a refresh orb's grapples + 8 x its shield bounces, a cloud's or pad's",
-        "# strength, or the others' size. Code -1 is a boop-practice bot's spot.",
+        "# (kind + 14 * size * 20) / 100. Kinds: 0 anti-orb, 9 bounce pad, 11 anti-grapple orb,",
+        "# 13 freewalk cloud. The value is a bounce pad's strength, or the others' size. Code -1 is",
+        "# a boop-practice bot's spot.",
     ),
     "cpDefaults[7]": (
         "# Checkpoints' own colors: vect(checkpoint, which, color), which 0 its ring, 1 its end ring,",

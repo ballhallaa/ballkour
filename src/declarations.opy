@@ -127,9 +127,8 @@ globalvar effectSlots = [0, 0, false]
 # CP_FREEWALK and CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
 globalvar cpRules
 # Each checkpoint's other objects, as pairs: vect(checkpoint, value, kind), then where it is.
-# Kinds (OBJECT_*): an anti-orb, a refresh orb (its kind the abilities it gives back), a jump
-# cloud, a bounce pad, an anti-grapple orb or a freewalk cloud. The value is
-# an orb's or freewalk cloud's size, or a jump cloud's or pad's strength.
+# Kinds (OBJECT_*): an anti-orb, a bounce pad, an anti-grapple orb or a freewalk cloud. The
+# value is a bounce pad's strength, or the others' size.
 globalvar cpObjects
 # A grapple as it's fired (Movement: Grapple Use): where the claw pulls from, and from
 # there to where it's aimed
@@ -303,7 +302,7 @@ globalvar grabCycle
 globalvar grabCycleStep
 # Whether the editor sees Export Reminder's HUD text (Editor: Export Reminder)
 globalvar isExportReminderOn
-# The next refresh orb's abilities and what the next of each object gets (Editor: SET_*)
+# What the next of each object gets (Editor: SET_*)
 globalvar editorSettings
 # The editor HUD's counts, [1]CPs with a hint [2]Undo steps [3]Redo steps, worked out on
 # the server (Editor: Count Steps): counting in the HUD's string showed -2147483648. [0]
@@ -684,9 +683,6 @@ subroutine saveHintRoute
 subroutine recordGoalOrbs
 subroutine resetCpMistakes
 
-# Mistakes
-subroutine mistakeTips
-
 # Editor: Save Route saves an undo step too
 subroutine saveUndo
 
@@ -916,15 +912,9 @@ macro withBhops(RULES):
     (RULES + CP_BHOPS * ((editorScratch + 7) % 8 - floor(RULES / CP_BHOPS)))
 
 
-# cpObjects' kinds. A refresh orb's kind adds up the abilities it gives back:
-# REFRESH_GRAPPLE, REFRESH_SHIELD_BOUNCE and REFRESH_PILEDRIVER, so it's 1 to 7. Its
-# strength is how many grapples it gives back, plus ABILITY_COOLDOWN times how many shield
-# bounces, each up to ABILITY_MAX (user, 2026-11-23).
+# cpObjects' kinds. 1 to 7 were refresh orbs and 8 the jump cloud, gone (user, 2026-11-29:
+# their elements); the rest keep their numbers, which isUsable reads.
 macro OBJECT_ANTI_ORB = 0
-macro REFRESH_GRAPPLE = 1
-macro REFRESH_SHIELD_BOUNCE = 2
-macro REFRESH_PILEDRIVER = 4
-macro OBJECT_JUMP_CLOUD = 8
 macro OBJECT_BOUNCE_PAD = 9
 # Kind 10 was a bot goal orb's, gone (user, 2026-11-26). An
 # anti-grapple orb, which the ball can't grapple into or through (Movement: Grapple
@@ -932,24 +922,20 @@ macro OBJECT_BOUNCE_PAD = 9
 # its size, like an anti-orb's.
 macro OBJECT_ANTI_GRAPPLE = 11
 # A checkpoint's things (cps[i][5]) are its goal orbs first, as OBJECT_ORB, then cpObjects'.
-# Only in cps: the cps line and cpExtraOrbs hold the orbs. Past the others, so their tests
-# (isUsable, % OBJECT_SIZE_KIND for a strength) leave it as a plain used-up one.
+# Only in cps: the cps line and cpExtraOrbs hold the orbs. Past the others, so isUsable
+# leaves it as a plain used-up one.
 macro OBJECT_ORB = 12
 # A freewalk cloud, a white cloud (user, 2026-11-26): touched, the ground is safe like
 # freewalk On's until the attempt's reset (cpData[26] 3, isGroundAllowed), and it's used up
-# like a jump cloud. 13 as it passes isUsable (% OBJECT_BOUNCE_PAD 4) and has no strength
-# (% OBJECT_SIZE_KIND 3). In the course file its value is its size, like an anti-grapple
-# orb's.
+# like a goal orb. 13 as it passes isUsable (% OBJECT_BOUNCE_PAD 4). In the course file its
+# value is its size, like an anti-grapple orb's.
 macro OBJECT_FREEWALK_CLOUD = 13
 # How far Wrecking Ball's grappling claw reaches, in meters
 macro GRAPPLE_RANGE = 20
-# The kinds with a strength (refresh orbs, jump clouds, bounce pads) are the ones whose
-# kind % OBJECT_SIZE_KIND is OBJECT_JUMP_CLOUD or past it, or under it but not 0 (refresh).
-macro OBJECT_SIZE_KIND = 10
 # In the course file (cpObjects), every object's kind and size are one code, its z:
 # (kind + OBJECT_CODE_KINDS * size * OBJECT_SIZE_STEPS) / 100, so a 100 m object (OBJECT_SIZE_MAX)
 # still fits hintPack's ±1230 (user, 2026-11-27: was kind + 200 * size, capped at 24 m by
-# compress()). Its value (y) is a refresh orb's, cloud's or pad's strength and the other
+# compress()). Its value (y) is a bounce pad's strength and the other
 # kinds' size, as before (Expand Data). A bot spot's z is OBJECT_BOT.
 macro OBJECT_CODE_KINDS = 14
 macro OBJECT_SIZE_STEPS = 20
@@ -981,7 +967,6 @@ def addMistake():
     eventPlayer.runMistakes += not eventPlayer.isInPracticeMode
     eventPlayer.cpAttempts[eventPlayer.runCurrentCp]++
     eventPlayer.cpMistakes[eventPlayer.runCurrentCp]++
-    mistakeTips()
 
 
 # Leaderboard

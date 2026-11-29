@@ -40,8 +40,7 @@ def syncGrabHud():
             editorGrab[10],
             editorGrab[6],
             grabNeedsReset(),
-            editorGrab[0] == GRAB_OBJECT
-            and editorGrab[5] % OBJECT_SIZE_KIND >= OBJECT_JUMP_CLOUD,
+            editorGrab[0] == GRAB_OBJECT and editorGrab[5] == OBJECT_BOUNCE_PAD,
             # Select holding a CP's ring (1), for Delete CP, or an end ring placed apart
             # (2), for Delete Endpoint, or a goal orb or object (3), for Remove Object
             # (Wheel). An end ring on the next CP's start is Delete CP for that CP with
@@ -103,7 +102,7 @@ def findGrab():
     # off the view. One on the same spot as another (an end ring on the next CP) loses to
     # the one before it.
     # editorGrab: [0]kind (GRAB_*) [1]index [2]distance from the eye [3]size [4]location
-    # [5]an object's kind, -1 for the rest [8]a jump cloud's or bounce pad's strength
+    # [5]an object's kind, -1 for the rest [8]a bounce pad's strength
     # Worked out in its own variables (pickCp, pickResult, pickOrder), and into editorGrab
     # and editorPick only when it changed in Select, which looks again as the view moves
     # (Repeat Mode): reading cps ~15 times a search and rewriting editorGrab, which the
@@ -311,13 +310,8 @@ def dropGrab():
                 cpOrbScratch[0] = editorGrab[4]
                 cpOrbScratch[1] = editorGrab[3]
                 writeCpRow()
-        # The host plays the CP as it is now, keeping what refresh orbs gave back until the
-        # reset (user, 2026-11-22)
-        if HAS_OBJECTS:
-            cpOrbScratch = eventPlayer.cpData[24]
+        # The host plays the CP as it is now
         loadCpData()
-        if HAS_OBJECTS:
-            eventPlayer.cpData[24] = cpOrbScratch
         # An orb or object more than any CP had needs its effect (Checkpoint: Add Effect
         # Slots)
         addEffectSlots()
@@ -397,8 +391,8 @@ def grabMode():
         editorGrab[10] = not editorGrab[6] and not isAiming
         # What it holds doesn't change until it ends (grabHoldsObject)
         grabHoldsObject = editorGrab[0] == GRAB_OBJECT
-        # What Reset puts back (grabNeedsReset): strength only a jump cloud's or bounce
-        # pad's, the rest keeping theirs
+        # What Reset puts back (grabNeedsReset): strength only a bounce pad's, the rest
+        # keeping theirs
         editorGrab[18] = grabDefaultSize()
         # Something just added starts at it too, as Object Option leaves its size to this
         # (each orb its kind's, Defaults: Objects)
@@ -406,7 +400,7 @@ def grabMode():
             editorGrab[3] = editorGrab[18]
         editorGrab[19] = (
             grabDefaultStrength()
-            if grabHoldsObject and editorGrab[5] % OBJECT_SIZE_KIND >= OBJECT_JUMP_CLOUD
+            if grabHoldsObject and editorGrab[5] == OBJECT_BOUNCE_PAD
             else editorGrab[8]
         )
         # Where it was, its size and strength, so the drop says what changed (editLabel)
@@ -513,11 +507,8 @@ def grabMode():
                             (OBJECT_SIZE_MAX if grabHoldsObject else GRAB_SIZE_MAX)
                         )
                 elif eventPlayer.isHoldingButton(Button.ABILITY_2):
-                    # A jump cloud's or bounce pad's strength, and nothing for the rest
-                    if (
-                        grabHoldsObject
-                        and editorGrab[5] % OBJECT_SIZE_KIND >= OBJECT_JUMP_CLOUD
-                    ):
+                    # A bounce pad's strength, and nothing for the rest
+                    if grabHoldsObject and editorGrab[5] == OBJECT_BOUNCE_PAD:
                         editorGrab[8] = min(
                             max(editorGrab[8] + editorGrab[12], STRENGTH_MIN),
                             STRENGTH_MAX
@@ -758,6 +749,5 @@ def grabMode():
             editorGrab[13] = false
         eventPlayer.allowButton(Button.JUMP)
         allowAbility(Button.ABILITY_2)
-        # Crouch as the CP has it (Piledriver on or off), or the cat's, with what refresh
-        # orbs gave back
+        # Crouch as the CP has it (Piledriver on or off), or the cat's
         setCpAbilities()

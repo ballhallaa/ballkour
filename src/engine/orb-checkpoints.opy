@@ -18,7 +18,7 @@ macro isHostHolding = (
 macro isObjectKept = isHostHolding or eventPlayer.isInFreemode
 
 
-# Goal orbs, refresh orbs and jump clouds are grabbed where the ball looks touching them (orbGap).
+# Goal orbs and freewalk clouds are grabbed where the ball looks touching them (orbGap).
 # The ball's centre is 0.7 m up from its position, and in-game a size-1 orb visibly touches the
 # ball 1.24 m from there. The eyes aren't checked: in ball form they sit 1.83 m up, above the
 # ball.
@@ -40,7 +40,7 @@ macro orbGap(player, orb):
     )
 
 
-# The things (cpData[5]) the ball touches: goal orbs, refresh orbs and jump clouds not used
+# The things (cpData[5]) the ball touches: goal orbs and freewalk clouds not used
 # yet (orbGap), and anti-orbs and bounce pads where their sphere (0.6 of their size) touches
 # the ball, whose centre is 0.7 m up from its position. Not anti-grapple orbs, which the ball
 # goes through. Filtered as themselves, not by index, as each
@@ -62,29 +62,6 @@ macro objectsTouched(player):
             and orbGap(player, thing[0]) <= thing[1] * 0.6 + 0.7
         )
     )
-
-
-# A refresh orb's abilities (its kind, touched the orb itself): its grapples and shield
-# bounces (its strength) come back, past the checkpoint's own too (counted used below 0), off
-# cooldown; a piledriver the checkpoint has off gives one use (cpData[24])
-def refreshAbilities():
-    @Name "Refresh Abilities"
-
-    if HAS_OBJECTS:
-        cpOrbScratch = eventPlayer.touched[2]
-        if cpOrbScratch % 2 == 1:
-            eventPlayer.cpData[19] -= abilityCount(eventPlayer.touched[3])
-            eventPlayer.setSecondaryFireEnabled(true)
-            eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-        if floor(cpOrbScratch / 2) % 2 == 1:
-            eventPlayer.cpData[14] -= abilityCooldown(eventPlayer.touched[3])
-            eventPlayer.cpData[13] = 0
-            eventPlayer.setAbility2Enabled(true)
-            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
-        if cpOrbScratch >= 4 and not eventPlayer.cpData[4]:
-            if not hasRefreshed(eventPlayer, REFRESH_PILEDRIVER):
-                eventPlayer.cpData[24] += REFRESH_PILEDRIVER
-            eventPlayer.allowButton(Button.CROUCH)
 
 
 rule "Touch Object":
@@ -121,21 +98,10 @@ rule "Touch Object":
                 eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100
             )
             if HAS_OBJECTS:
-                if eventPlayer.touched[2] == OBJECT_JUMP_CLOUD:
-                    # One jump in the air at its strength, the last cloud's (Mid-Air Jump).
-                    # Freemode's is dropped as it ends (Controls: Freemode).
-                    eventPlayer.cpData[23] = eventPlayer.touched[3]
-                elif eventPlayer.touched[2] == OBJECT_FREEWALK_CLOUD:
+                if eventPlayer.touched[2] == OBJECT_FREEWALK_CLOUD:
                     # The ground is safe until the reset (isGroundAllowed), but not after an
                     # anti-orb's mistake mark (2)
                     eventPlayer.cpData[26] = max(eventPlayer.cpData[26], 3)
-                elif (
-                    eventPlayer.touched[2] != OBJECT_ORB
-                    and not eventPlayer.isInFreemode
-                ):
-                    # A refresh orb, not in Freemode, which has every ability already: what
-                    # it gave back would last into the attempt
-                    refreshAbilities()
             # Not used up, it does it once until the ball leaves it: out past where orbGap
             # can reach (1 / sqrt(0.75) of its reach), so not again at the edge
             if isObjectKept:
@@ -192,36 +158,3 @@ rule "Touch Object":
     wait()
     if RULE_CONDITION:
         loop()
-
-
-# A jump cloud's jump: Jump pressed in the air, not held from the ground, pushes the ball up at
-# the cloud's strength (cpData[23]), however it was falling
-rule "Mid-Air Jump":
-    @Event eachPlayer
-    @Condition HAS_OBJECTS == true
-    @Condition eventPlayer.cpData[23] > 0
-    @Condition eventPlayer.isOnGround() == false
-    @Condition eventPlayer.isHoldingButton(Button.JUMP) == false
-    @Condition eventPlayer.spectating[0] == false
-
-    waitUntil(
-        eventPlayer.isHoldingButton(Button.JUMP)
-        or eventPlayer.isOnGround()
-        or eventPlayer.cpData[23] <= 0,
-        Math.INFINITY
-    )
-    if (
-        eventPlayer.isHoldingButton(Button.JUMP)
-        and not eventPlayer.isOnGround()
-        and eventPlayer.cpData[23] > 0
-    ):
-        eventPlayer.applyImpulse(
-            Vector.UP,
-            eventPlayer.cpData[23],
-            Relativity.TO_WORLD,
-            Impulse.CANCEL_CONTRARY_MOTION_XYZ
-        )
-        eventPlayer.cpData[23] = 0
-        playEffect(
-            eventPlayer, DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer, 100
-        )

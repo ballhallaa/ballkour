@@ -428,14 +428,6 @@ msgstr "คัดลอกวัตถุ @0 ชิ้นแล้ว"
 msgid "Copied @0 Objects"
 msgstr "คัดลอกวัตถุ @0 ชิ้นแล้ว"
 
-# TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#, hasMultipleOccurrencesNotification
-msgid "Refresh Orb"
-msgstr "ออร์บรีเฟรช"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Course exported"
 msgstr "ส่งออกด่านแล้ว"
@@ -471,14 +463,6 @@ msgstr "วัตถุ"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Orb"
 msgstr "เพิ่มแอนตี้ออร์บ"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Refresh Orb"
-msgstr "เพิ่มออร์บรีเฟรช"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Jump Cloud"
-msgstr "เพิ่มเมฆกระโดด"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Bounce Pad"
@@ -520,10 +504,6 @@ msgid "Object limit reached"
 msgstr "วัตถุเต็มแล้ว"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Pick an ability first"
-msgstr "เลือกความสามารถก่อน"
-
-#. file labels.opy, rule "Label Sources"
 msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
 msgstr "@2 + @7 + @0 / @1: เบาลง / แรงขึ้น (@8)"
 
@@ -535,9 +515,7 @@ msgstr "ค่าเริ่มต้น"
 msgid "Goal Orb Size: @0"
 msgstr "ขนาดออร์บเป้าหมาย: @0"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Strength: @0"
 msgstr "ความแรง: @0"
 
@@ -561,10 +539,7 @@ msgstr "ขนาดแอนตี้ออร์บ: @0"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "ขนาดออร์บกันตะขอ: @0"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "ขนาด: @0"
 
@@ -857,10 +832,6 @@ msgid "Anti-Orb"
 msgstr "แอนตี้ออร์บ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Jump Cloud"
-msgstr "เมฆกระโดด"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Bounce Pad"
 msgstr "แผ่นเด้ง"
 
@@ -997,10 +968,6 @@ msgstr "เดินอิสระ: แตะพื้นได้เมื่�
 #. file mistakes.opy, rule "Missed Checkpoint"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "เดินอิสระ: แตะพื้นได้ขณะใช้ตะขอเกี่ยวหรือเมื่อเร็ว 15 m/s ขึ้นไป"
-
-#. file mistakes.opy, rule "Subroutine mistakeTips"
-msgid "Jump after collecting white orb"
-msgstr "กระโดดหลังเก็บออร์บสีขาว"
 
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"

@@ -12,36 +12,22 @@ macro isShieldItem(ITEM):
     (ITEM == L_SHIELD_BOUNCES or editorPage == EDITOR_SET_SHIELD)
 
 
-# What an ability option's @0 shows (Load Wheel's texts), from L_GRAPPLES up: on the Refresh
-# Orb page what the next refresh orb gives back (SET_REFRESH), on Defaults: Checkpoints'
-# Grapple and Shield Bounce pages what new CPs get (SET_GRAPPLE, SET_SHIELD), else the CP's
-# grapples or shield bounces, read from
-# the editor's viewCpData rather than cps, as every edit would make the texts work out cps
-# again. Its abilityCount is a count, held in the ones (base ABILITY_COOLDOWN); a refresh
-# orb's shield bounces and a cooldown are in the eights, so it's divided by
-# ABILITY_COOLDOWN for those.
+# What an ability option's @0 shows (Load Wheel's texts), from L_GRAPPLES up: on Defaults:
+# Checkpoints' Grapple and Shield Bounce pages what new CPs get (SET_GRAPPLE, SET_SHIELD),
+# else the CP's grapples or shield bounces, read from the editor's viewCpData rather than
+# cps, as every edit would make the texts work out cps again. Its abilityCount is a count,
+# held in the ones (base ABILITY_COOLDOWN); a cooldown is in the eights, so it's divided by
+# ABILITY_COOLDOWN for that.
 macro wheelAbilityCount(ITEM):
     floor(
         (
-            editorSettings[SET_REFRESH]
-            # Defaults: Objects' Refresh Orb page too (EDITOR_SET_REFRESH)
-            if editorPage % 20 == EDITOR_REFRESH
-            else (
-                editorSettings[SET_GRAPPLE + isShieldItem(ITEM)]
-                if editorPage >= EDITOR_SET_GRAPPLE
-                else editorPlayer.viewCpData[
-                    2 + (isShieldItem(ITEM) or editorPage == EDITOR_SHIELD)
-                ]
-            )
+            editorSettings[SET_GRAPPLE + isShieldItem(ITEM)]
+            if editorPage >= EDITOR_SET_GRAPPLE
+            else editorPlayer.viewCpData[
+                2 + (isShieldItem(ITEM) or editorPage == EDITOR_SHIELD)
+            ]
         )
-        / (
-            1
-            + (ABILITY_COOLDOWN - 1)
-            * (
-                ITEM == L_COOLDOWN
-                or (editorPage % 20 == EDITOR_REFRESH and ITEM == L_SHIELD_BOUNCES)
-            )
-        )
+        / (1 + (ABILITY_COOLDOWN - 1) * (ITEM == L_COOLDOWN))
     )
 
 
@@ -81,15 +67,8 @@ rule "Load Wheel":
     editorRedo = []
     editorNearIdx = []
     editorNearCps = []
-    # A refresh orb starts out giving back a grapple, a shield bounce and the piledriver
-    editorSettings = [
-        REFRESH_START,
-        cpDefaults[1],
-        cpDefaults[0],
-        cpDefaults[2],
-        CLOUD_STRENGTH,
-        PAD_STRENGTH
-    ]
+    # [0] and [4] unused (SET_ORB)
+    editorSettings = [0, cpDefaults[1], cpDefaults[0], cpDefaults[2], 0, PAD_STRENGTH]
     # And what they start at, after them (SET_DEFAULTS), for Melee's reset (Reset Default),
     # then new CPs' grapples and shield bounces (SET_GRAPPLE, SET_SHIELD): any number of
     # grapples and a shield bounce, as a CP has had. Then the colors as the course had them
@@ -98,8 +77,8 @@ rule "Load Wheel":
         editorSettings.concat(editorSettings.slice(SET_ORB, SET_PAD))
         .concat([ABILITY_ANY, 1])
         .concat(cpDefaults.slice(3, 4))
-        # The recorded goal orbs' size (SET_REC_ORB), then the anti-orbs', anti-grapple
-        # orbs' and refresh orbs' (SET_ANTI_ORB_SIZE on), the jump clouds' and bounce
+        # The recorded goal orbs' size (SET_REC_ORB), then the anti-orbs' and anti-grapple
+        # orbs' (SET_ANTI_ORB_SIZE on), an unused slot, the freewalk clouds' and bounce
         # pads', and what each starts at, five on: the course's orb size (1), CLOUD_SIZE
         # (3) and PAD_SIZE (4), with new CPs' rules (SET_RULES) and the slots between at 0
         .concat(
@@ -259,18 +238,16 @@ def showWheel():
     if isEditorOn:
         eventPlayer.editorWheelIds = []
         # Where an add would put what it adds, looking as it will (Checkpoint: Load Objects): on
-        # the Objects page the goal orb, anti-orb, anti-grapple orb, jump cloud or refresh orb
-        # looked at (a bounce pad has its own, below), on the
-        # Refresh Orb page a refresh orb, and on the Goal Orb and Record Goal Orbs pages a goal
-        # orb wherever the crosshair is, so it stays up from Add Goal Orb on, at the recorded
+        # the Objects page the goal orb, anti-orb or anti-grapple orb looked at (a bounce pad
+        # and freewalk cloud have their own, below), and on the Goal Orb and Record Goal Orbs
+        # pages a goal orb wherever the crosshair is, so it stays up from Add Goal Orb on, at the recorded
         # orbs' own size on Record Goal Orbs (user, 2026-11-24)
         createEffect(
             (
                 editorPlayer
-                if editorPage in [EDITOR_REFRESH, EDITOR_GOAL_ORBS, EDITOR_ORB_REC]
+                if editorPage in [EDITOR_GOAL_ORBS, EDITOR_ORB_REC]
                 or editorPage == EDITOR_OBJECTS
-                and editorItems[editorPick]
-                in [L_ORB_ADD, L_ANTI_ORB, L_CLOUD, L_REFRESH, L_ANTI_GRAPPLE]
+                and editorItems[editorPick] in [L_ORB_ADD, L_ANTI_ORB, L_ANTI_GRAPPLE]
                 else null
             ),
             Effect.SPHERE,
@@ -280,45 +257,23 @@ def showWheel():
                 and editorItems[editorPick] == L_ORB_ADD
                 or editorPage in [EDITOR_GOAL_ORBS, EDITOR_ORB_REC]
                 else (
-                    Color.WHITE
-                    if editorPage == EDITOR_OBJECTS
-                    and editorItems[editorPick] == L_CLOUD
-                    else (
-                        Color.RED
-                        if editorPage == EDITOR_OBJECTS
-                        and editorItems[editorPick] == L_ANTI_ORB
-                        else (
-                            # Only the Objects page has its label
-                            Color.PURPLE
-                            if editorItems[editorPick] == L_ANTI_GRAPPLE
-                            else Color.BLUE
-                        )
-                    )
+                    Color.RED if editorItems[editorPick] == L_ANTI_ORB else Color.PURPLE
                 )
             ),
             editorOrbAt,
             # Each at the size the next of its kind gets (Defaults: Objects). Only the
-            # Objects page has the jump clouds', anti-orbs' and refresh orbs' labels.
+            # Objects page has the anti-orbs' and anti-grapple orbs' labels.
             editorSettings[
                 (
                     SET_REC_ORB
                     if editorPage == EDITOR_ORB_REC
                     else (
-                        SET_CLOUD_SIZE
-                        if editorItems[editorPick] == L_CLOUD
+                        SET_ANTI_ORB_SIZE
+                        if editorItems[editorPick] == L_ANTI_ORB
                         else (
-                            SET_ANTI_ORB_SIZE
-                            if editorItems[editorPick] == L_ANTI_ORB
-                            else (
-                                SET_ANTI_GRAPPLE_SIZE
-                                if editorItems[editorPick] == L_ANTI_GRAPPLE
-                                else (
-                                    SET_REFRESH_SIZE
-                                    if editorPage == EDITOR_REFRESH
-                                    or editorItems[editorPick] == L_REFRESH
-                                    else SET_ORB
-                                )
-                            )
+                            SET_ANTI_GRAPPLE_SIZE
+                            if editorItems[editorPick] == L_ANTI_GRAPPLE
+                            else SET_ORB
                         )
                     )
                 )
@@ -327,8 +282,8 @@ def showWheel():
             EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
         )
         eventPlayer.editorWheelIds.append(getLastCreatedEntity())
-        # A freewalk cloud, a white cloud as it looks once placed (user, 2026-11-26), at a
-        # jump cloud's size like it gets (grabDefaultSize)
+        # A freewalk cloud, a white cloud as it looks once placed (user, 2026-11-26), at the
+        # size it gets (grabDefaultSize)
         createEffect(
             (
                 editorPlayer
@@ -339,7 +294,7 @@ def showWheel():
             Effect.CLOUD,
             Color.WHITE,
             editorOrbAt,
-            editorSettings[SET_CLOUD_SIZE] * 0.6,
+            editorSettings[SET_WALK_CLOUD_SIZE] * 0.6,
             EffectReeval.VISIBILITY_POSITION_AND_RADIUS
         )
         eventPlayer.editorWheelIds.append(getLastCreatedEntity())
@@ -515,7 +470,7 @@ def loadWheelPage():
         elif editorPage == EDITOR_GOAL_ORBS:
             # Place on the left, Record Goal Orbs on the right (wheelTurn; user's screenshot,
             # 2026-11-24)
-            editorItems = [L_REFRESH_ADD, L_ORB_REC_OFF + isRecordingOrbs]
+            editorItems = [L_PLACE, L_ORB_REC_OFF + isRecordingOrbs]
         elif editorPage == EDITOR_ORB_REC:
             # Its On/Off on the left, the recorded goal orbs' size on the right (wheelTurn)
             editorItems = [L_ORB_REC_OFF + isRecordingOrbs, L_REC_ORB_SIZE]
@@ -535,17 +490,15 @@ def loadWheelPage():
         elif editorPage == EDITOR_ABILITIES:
             editorItems = abilityItems()
         elif editorPage == EDITOR_SET_OBJECTS:
-            # Clockwise from the top, where the Objects page has each (user, 2026-11-26):
-            # Goal Orb, Refresh Orb, Jump Cloud, Bounce Pad, Anti-Orb, Anti-Grapple Orb. Each
-            # orb's label stands for its size (setOf), not its place; Refresh Orb, Jump Cloud
-            # and Bounce Pad open their pages (L_SET_OPENERS).
+            # Clockwise from the top, in the Objects page's order (user, 2026-11-26; each one
+            # on clockwise, 2026-11-29): Anti-Grapple Orb, Goal Orb, Bounce Pad, Anti-Orb.
+            # Each orb's label stands for its size (setOf), not its place; Bounce Pad opens
+            # its page (L_SET_OPENERS + 2, the refresh orb's and jump cloud's openers gone).
             editorItems = [
+                L_SET_ANTI_ORB + 1,
                 L_SET_ORB,
-                L_SET_OPENERS,
-                L_SET_OPENERS + 1,
                 L_SET_OPENERS + 2,
-                L_SET_ANTI_ORB,
-                L_SET_ANTI_ORB + 1
+                L_SET_ANTI_ORB
             ]
         elif editorPage >= EDITOR_SET_GRAPPLE:
             # Defaults: Checkpoints' pages (user, 2026-11-26): how many grapples or shield
@@ -557,18 +510,10 @@ def loadWheelPage():
                 if editorPage < EDITOR_SET_RINGS
                 else [L_SET_ORB + 1, L_SET_ORB + 2]
             )
-        elif editorPage >= EDITOR_SET_REFRESH:
-            # The refresh orb's like the Refresh Orb page, its size in Add Refresh Orb's
-            # place, or the jump cloud's or bounce pad's size on the left and strength on the
+        elif editorPage >= EDITOR_SET_OPENED:
+            # The bounce pad's (EDITOR_SET_PAD): its size on the left and strength on the
             # right (wheelTurn; user, 2026-11-26)
-            editorItems = (
-                refreshItems(L_SET_ANTI_ORB + 2)
-                if editorPage == EDITOR_SET_REFRESH
-                else [
-                    L_SET_CLOUD_SIZE + editorPage - EDITOR_SET_CLOUD,
-                    L_SET_ORB + 3 + editorPage - EDITOR_SET_CLOUD
-                ]
-            )
+            editorItems = [L_SET_PAD_SIZE, L_SET_ORB + 4]
         elif editorPage == EDITOR_SET_CPS:
             # Shield Bounce on top and Bhops at the bottom, Grapple upper left and Fly-Through
             # upper right, Ring Size lower right (L_SET_CP_OPENERS) and Freewalk lower left,
@@ -595,22 +540,13 @@ def loadWheelPage():
             # (wheelTurn), or at the top and bottom in a long language
             editorItems = [L_GRAPPLES + (editorPage == EDITOR_SHIELD), L_COOLDOWN]
         elif editorPage == EDITOR_OBJECTS:
-            # Clockwise from the top: Goal Orb, Refresh Orb (a page), Jump Cloud, Bounce Pad,
-            # Freewalk Cloud, Anti-Orb, Anti-Grapple Orb (user, 2026-11-25: Remove Object off
-            # the page, as Select's Melee + Ability 2 removes; 2026-11-26: Goal Orb on top,
-            # Freewalk Cloud; 2026-11-27: Directional Bounce Pad went). Picks go by label
+            # Clockwise from the top: Anti-Grapple Orb, Goal Orb, Freewalk Cloud, Bounce Pad,
+            # Anti-Orb (user, 2026-11-25: Remove Object off the page, as Select's Melee +
+            # Ability 2 removes; 2026-11-26: Goal Orb on top, Freewalk Cloud; 2026-11-27:
+            # Directional Bounce Pad went; 2026-11-29: Refresh Orb and Jump Cloud went, then
+            # the rest each one on clockwise, Freewalk Cloud staying). Picks go by label
             # (Object Option), not by place.
-            editorItems = [
-                L_ORB_ADD,
-                L_REFRESH,
-                L_CLOUD,
-                L_PAD,
-                L_WALK_CLOUD,
-                L_ANTI_ORB,
-                L_ANTI_GRAPPLE
-            ]
-        elif editorPage == EDITOR_REFRESH:
-            editorItems = refreshItems(L_REFRESH_ADD)
+            editorItems = [L_ANTI_GRAPPLE, L_ORB_ADD, L_WALK_CLOUD, L_PAD, L_ANTI_ORB]
         elif editorPage == EDITOR_SETTINGS:
             # Clockwise from the top: Colors, Objects, Checkpoints, each its own page (user,
             # 2026-11-23)
@@ -720,7 +656,7 @@ def chooseOption():
                 # By page, Defaults: Objects' and Checkpoints' own pages back to them
                 editorPage = (
                     EDITOR_SET_OBJECTS + (editorPage >= EDITOR_SET_GRAPPLE)
-                    if editorPage >= EDITOR_SET_REFRESH
+                    if editorPage >= EDITOR_SET_OPENED
                     else [
                         EDITOR_ROOT,
                         EDITOR_OBJECTS,
@@ -798,10 +734,10 @@ def chooseOption():
         elif editorPage == EDITOR_GOAL_ORBS:
             # Place: Add Goal Orb's add (Object Option), which goes by the option's label,
             # so it's Add Goal Orb's for the call
-            if editorChoice == L_REFRESH_ADD:
+            if editorChoice == L_PLACE:
                 editorItems[editorPick] = L_ORB_ADD
                 objectOption()
-                editorItems[editorPick] = L_REFRESH_ADD
+                editorItems[editorPick] = L_PLACE
             # Record Goal Orbs, its own page (user, 2026-11-24)
             else:
                 editorPage = EDITOR_ORB_REC
@@ -857,58 +793,10 @@ def chooseOption():
                 editorPage = -1
             else:
                 refusedSound()
-        elif editorPage == EDITOR_OBJECTS and (
-            editorChoice == L_REFRESH or editorChoice == L_ORB_ADD
-        ):
-            # Refresh Orb and Add Goal Orb, each its own page (user, 2026-11-24)
-            editorPage = (
-                EDITOR_REFRESH if editorChoice == L_REFRESH else EDITOR_GOAL_ORBS
-            )
+        elif editorPage == EDITOR_OBJECTS and editorChoice == L_ORB_ADD:
+            editorPage = EDITOR_GOAL_ORBS
             loadWheelPage()
-        elif (
-            editorPage % 20 == EDITOR_REFRESH
-            and editorChoice != L_REFRESH_ADD
-            and editorChoice != L_SET_ANTI_ORB + 2
-        ):
-            # What the next refresh orb gives back, not an edit, like the Defaults page: its
-            # grapples and shield bounces a step less with Primary Fire, more with Secondary
-            # Fire, 0 to ABILITY_MAX, wrapping around at either end (user, 2026-11-23), its
-            # piledriver on or off with either. editorScratch: the option's place in
-            # SET_REFRESH (refreshKind), cpOrbScratch what it holds there now, then how
-            # much that changes. Here or on Defaults: Objects' Refresh Orb page (EDITOR_REFRESH
-            # % 20), whose holds repeat: the piledriver's toggle is a click only.
-            if editorChoice < L_GRAPPLES and wheelFireHeld():
-                return
-            editorScratch = (
-                1
-                if editorChoice == L_GRAPPLES
-                else (
-                    ABILITY_COOLDOWN
-                    if editorChoice == L_SHIELD_BOUNCES
-                    else REFRESH_PILEDRIVER_ON
-                )
-            )
-            cpOrbScratch = floor(editorSettings[SET_REFRESH] / editorScratch) % (
-                ABILITY_COOLDOWN
-            )
-            cpOrbScratch = (
-                1 - cpOrbScratch
-                if editorChoice < L_GRAPPLES
-                else (cpOrbScratch + wheelStep() + ABILITY_MAX + 1) % (ABILITY_MAX + 1)
-            ) - cpOrbScratch
-            # The piledriver's toggle says what it turns to, from the option as it was,
-            # which the game already has (Save Undo)
-            if editorChoice < L_GRAPPLES:
-                smallMessage(
-                    eventPlayer, editorSays(editorChoice + 1 - (editorChoice % 2) * 2)
-                )
-            doneSound()
-            editorSettings[SET_REFRESH] += cpOrbScratch * editorScratch
-            # The piledriver's On or Off (refreshItems)
-            editorItems[1] = L_PILEDRIVER_OFF + floor(
-                editorSettings[SET_REFRESH] / REFRESH_PILEDRIVER_ON
-            )
-        elif editorPage == EDITOR_OBJECTS or editorPage == EDITOR_REFRESH:
+        elif editorPage == EDITOR_OBJECTS:
             objectOption()
         elif editorPage == EDITOR_SETTINGS:
             # Colors, Objects or Checkpoints, each its own page: one place on from
@@ -969,11 +857,11 @@ def chooseOption():
             )
             doneSound()
         elif editorChoice >= L_SET_OPENERS and editorPage >= EDITOR_SET_OBJECTS:
-            # Defaults: Objects' Refresh Orb, Jump Cloud and Bounce Pad, and Checkpoints'
-            # Grapple, Shield Bounce, Ring Size and Freewalk, each its own page (user,
+            # Defaults: Objects' Bounce Pad, and Checkpoints' Grapple, Shield Bounce, Ring
+            # Size and Freewalk, each its own page (user,
             # 2026-11-26), on a click only, or holding on would go on to repeat what's there
             if not wheelFireHeld():
-                editorPage = EDITOR_SET_REFRESH + editorChoice - L_SET_OPENERS
+                editorPage = EDITOR_SET_OPENED + editorChoice - L_SET_OPENERS
                 loadWheelPage()
         elif editorPage >= EDITOR_SET_OBJECTS and editorChoice >= L_SET_COLOR:
             # The course's color, which every CP without its own shows at once and Export
@@ -1210,14 +1098,9 @@ rule "Wheel":
                 or (
                     editorPick >= 0
                     and editorPage >= EDITOR_SET_OBJECTS
-                    # Not the click-only ones, which pick as they're let go of: the
-                    # openers, and the Refresh Orb page's piledriver (Choose)
+                    # Not the click-only ones, the openers, which pick as they're let go of
+                    # (Choose)
                     and editorItems[editorPick] < L_SET_OPENERS
-                    and not (
-                        editorPage == EDITOR_SET_REFRESH
-                        and editorItems[editorPick] < L_GRAPPLES
-                        and editorItems[editorPick] != L_SET_ANTI_ORB + 2
-                    )
                 )
                 or (
                     editorPick >= 0
