@@ -10,7 +10,7 @@
 #!define COURSE_NAME "Circuit Royal"
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
-settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"circuitRoyal": ["972777519512068154"]}], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"circuitRoyal": ["972777519512068154"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 

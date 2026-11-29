@@ -9,7 +9,7 @@
 #!define COURSE_NAME "Blizzard World (Winter)"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz & ballhallaa"
-settings courseSettings(8Y14F, "skirmish": {"enabledMaps": ["blizzWorldWinter"], "enablePerks": false})
+settings betaCourseSettings(8Y14F, "skirmish": {"enabledMaps": ["blizzWorldWinter"], "enablePerks": false})
 
 #!include "../../declarations.opy"
 
