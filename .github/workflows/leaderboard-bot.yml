@@ -38,6 +38,9 @@
 # With delete_categories (their ids), it only deletes those categories on the server, with every channel in them
 # (delete-categories.mjs), and posts no boards. A dry run lists them and their channels by name:
 #   gh workflow run leaderboard-bot.yml --ref main -f delete_categories="1498160150333096126 …" -f dry_run=false
+# With check_onboarding, it only checks that each course's answer in Onboarding gives its two forums and its role, and
+# fixes the ones that don't (check-onboarding.mjs), and posts no boards. A dry run lists them:
+#   gh workflow run leaderboard-bot.yml --ref main -f check_onboarding=true -f dry_run=false
 name: Leaderboard bot
 
 on:
@@ -87,6 +90,10 @@ on:
         description: "Only delete these categories (their ids) with every channel in them; no boards"
         type: string
         required: false
+      check_onboarding:
+        description: "Only check that each course's Onboarding answer gives its forums and role, and fix them; no boards"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -162,8 +169,30 @@ jobs:
           CATEGORIES: ${{ inputs.delete_categories }}
         run: node delete-categories.mjs
 
+  check-onboarding:
+    if: ${{ inputs.check_onboarding }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: tools/leaderboard-bot
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Check the course answers in Onboarding
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node check-onboarding.mjs
+
   post:
-    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories }}
+    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding }}
     # Pinned: ubuntu-latest is moving to Ubuntu 26, which this Playwright version's browser setup doesn't know yet
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage

@@ -8,9 +8,10 @@ name: Community course
 # (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data, like the in-game top 10s, so they're
 # committed there, not to main: ballkour.com's Get code and the leaderboard bot read those paths from leaderboard-data
 # first, so the course is playable within minutes, with no release. The bot lists it from its line in
-# community/courses.json. Then tools/leaderboard-bot/course-forums.mjs makes its two forums on Discord, like the other
-# courses' (one under Leaderboards, one under Courses); if that fails, the course is added all the same, and it can be
-# run again by hand.
+# community/courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the other courses:
+# its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's "Which Ball
+# parkour maps do you play?", giving both. If that fails, the course is added all the same, and it can be run again by
+# hand.
 # GitHub only starts a workflow_dispatch workflow that's on the default branch (main). Run it by hand (Actions →
 # Community course → Run workflow) to add one again after fixing what stopped it:
 #   gh workflow run community-course.yml --ref main -f id=3
@@ -78,11 +79,11 @@ jobs:
           git push origin HEAD:leaderboard-data
 
       # Not needed for the course to be added: if Discord fails, run it again by hand
-      # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-forums.mjs <n>)
-      - name: Make its forums on Discord
+      # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-discord.mjs <n>)
+      - name: Set it up on Discord (role, forums, Onboarding)
         continue-on-error: true
         working-directory: tools/leaderboard-bot
         env:
           ID: ${{ inputs.id }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-        run: node course-forums.mjs "$(python3 -c 'import json, sys; print(next(c["n"] for c in json.load(open(sys.argv[1]))["courses"] if str(c.get("id")) == sys.argv[2]))' "$DATA_ROOT/community/courses.json" "$ID")"
+        run: node course-discord.mjs "$(python3 -c 'import json, sys; print(next(c["n"] for c in json.load(open(sys.argv[1]))["courses"] if str(c.get("id")) == sys.argv[2]))' "$DATA_ROOT/community/courses.json" "$ID")"
