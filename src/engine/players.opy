@@ -15,10 +15,21 @@ rule "Joins":
     # Every HUD line on, filled out to HUD_LINES, as an index past an array's end fills the
     # rest with zeros
     eventPlayer.hudHidden[HUD_LINES - 1] = false
+    if isLobbyStatsOn:
+        if not "{}".format(eventPlayer) in players:
+            if eventPlayer == hostPlayer:
+                hostPlayerName = "{}".format(eventPlayer)
+            lobbyStats[0]++
+            players[len(players)] = "{}".format(eventPlayer)
+        else:
+            lobbyStats[1]++
+    waitUntil(eventPlayer.hasSpawned(), Math.INFINITY)
     # The host's colors, HUD, hints and Assist Mode from ballkour.com (host-settings.opy), as
     # if picked in the lobby or turned on by hand. Hints turned on by hand stay on from CP to
     # CP (isHintAutoOn), and a run in Assist Mode is an assisted one once its CP is left
-    # (Start Checkpoint Timer).
+    # (Start Checkpoint Timer). Only once they've spawned: OverPy's Initialize player
+    # variables rule gives ringColor its default as they join, and ran after this, putting
+    # the colors back to the course's (user, 2026-11-29).
     if HOST_SETTINGS and eventPlayer == hostPlayer:
         eventPlayer.ringColor = HOST_RING_COLORS.concat(
             eventPlayer.ringColor.slice(CP_SHOWN_AT, 3)
@@ -29,15 +40,6 @@ rule "Joins":
         )
         eventPlayer.isHintOn = HOST_HINTS
         eventPlayer.isInAssistMode = HOST_ASSIST
-    if isLobbyStatsOn:
-        if not "{}".format(eventPlayer) in players:
-            if eventPlayer == hostPlayer:
-                hostPlayerName = "{}".format(eventPlayer)
-            lobbyStats[0]++
-            players[len(players)] = "{}".format(eventPlayer)
-        else:
-            lobbyStats[1]++
-    waitUntil(eventPlayer.hasSpawned(), Math.INFINITY)
     # The game's own HUD and the rest off as they spawn, not after finding their language,
     # which takes from a tick to seconds: meanwhile Skirmish's bar showed at the top (user's
     # video, 2026-11-21)
