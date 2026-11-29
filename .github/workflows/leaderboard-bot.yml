@@ -26,6 +26,10 @@
 # With reset_top10, the Top-10 roles are also taken from everyone who shouldn't have them, given by hand or not (once,
 # after the Top-10 roles changed in November 2026):
 #   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=true -f reset_top10=true
+# With forum_tags, it only gives the forum channels their tags from courses.json's forumTags, by category (Leaderboards:
+# Unassisted and Assisted, Courses: Tip, Route, …), and posts no boards (forum-tags.mjs). A dry run says what it would
+# change:
+#   gh workflow run leaderboard-bot.yml --ref develop -f forum_tags=true -f dry_run=false
 name: Leaderboard bot
 
 on:
@@ -67,12 +71,39 @@ on:
         description: "Take the Top-10 roles from everyone who shouldn't have them, given by hand or not"
         type: boolean
         default: false
+      forum_tags:
+        description: "Only give the forums their tags from courses.json (forumTags, by category); no boards"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
+  forum-tags:
+    if: ${{ inputs.forum_tags }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+          sparse-checkout: tools/leaderboard-bot
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Give the forums their tags
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node forum-tags.mjs
+
   post:
+    if: ${{ !inputs.forum_tags }}
     # Pinned: ubuntu-latest is moving to Ubuntu 26, which this Playwright version's browser setup doesn't know yet
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage
