@@ -69,6 +69,9 @@ function communityCourses(taken) {
       ...(c.difficulty ? { difficulty: c.difficulty } : {}),
     }));
 }
+// Who made a course, as the game credits it (its COURSE_AUTHOR): courses.json's credit, where it isn't just its by
+// ("Spiz & ballhallaa"), or else its by (a community course's author)
+export const creditOf = (course) => course.credit || course.by;
 // The courses: courses.json's, then the community courses
 export const COURSES = [...listed.courses, ...communityCourses(new Set(listed.courses.map((c) => c.n)))];
 

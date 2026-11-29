@@ -39,7 +39,7 @@
 # (delete-categories.mjs), and posts no boards. A dry run lists them and their channels by name:
 #   gh workflow run leaderboard-bot.yml --ref main -f delete_categories="1498160150333096126 …" -f dry_run=false
 # With check_onboarding, it only checks that each course's answer in Onboarding gives its two forums and its role, and
-# fixes the ones that don't (check-onboarding.mjs), and posts no boards. A dry run lists them:
+# credits who made it, and fixes the ones that don't (check-onboarding.mjs), and posts no boards. A dry run lists them:
 #   gh workflow run leaderboard-bot.yml --ref main -f check_onboarding=true -f dry_run=false
 name: Leaderboard bot
 
@@ -91,7 +91,7 @@ on:
         type: string
         required: false
       check_onboarding:
-        description: "Only check that each course's Onboarding answer gives its forums and role, and fix them; no boards"
+        description: "Only check that each course's Onboarding answer gives its forums and role and credits its maker, and fix them; no boards"
         type: boolean
         default: false
 
@@ -173,11 +173,21 @@ jobs:
     if: ${{ inputs.check_onboarding }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    env:
+      DATA_ROOT: ${{ github.workspace }}/leaderboard-data
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
           sparse-checkout: tools/leaderboard-bot
+
+      # The community courses, for their credits
+      - name: Check out the live data
+        uses: actions/checkout@v5
+        with:
+          ref: leaderboard-data
+          path: leaderboard-data
+          sparse-checkout: community
 
       - uses: actions/setup-node@v5
         with:
