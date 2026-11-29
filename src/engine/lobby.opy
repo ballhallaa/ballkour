@@ -205,6 +205,15 @@ def loadLobby():
         eventPlayer.lobbyPage = max(1, -eventPlayer.lobbyPage)
         eventPlayer.isInFreemode = false
         eventPlayer.isInPracticeMode = false
+        # Full size again before their eyes are measured below: a player shrunk for standing
+        # still (Player: Turn Inactive Players Tiny, which lets go only once isInLobby is set)
+        # was placed by a tenth of their eye height and grew ~1.65 m above lobbyCam over the
+        # next few ticks, which put the aim about a row below the crosshair (lobbylab, user,
+        # 2026-11-29)
+        if eventPlayer.isTiny:
+            eventPlayer.isTiny = false
+            eventPlayer.stopScalingSize()
+            wait(0.25)
         # Held in the sky with their eyes at lobbyCam, by stopping them there with no gravity and
         # nothing to move or jump with: forcing their position made their camera feel sluggish.
         # Everyone in the lobby is held at the same spot, so they're invisible and nameless there.
