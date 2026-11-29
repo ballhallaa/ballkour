@@ -62,10 +62,10 @@
         } \
     } \
 }
-# Ballkour's courses: their number and name, then their Beta code, the only one the remakes
-# list for now (#954)
+# Ballkour's courses: their number and name, who made them, then their Beta code, the only
+# one the remakes list for now (#954). COURSE_AUTHOR has to come before it in the course file.
 #!define courseSettings(BETA_CODE, GAMEMODE) gameSettings( \
-    f"Course {COURSE_ID} ● {COURSE_NAME} \n\nv{VERSION} \n\nBeta Code: BETA_CODE", \
+    f"Course {COURSE_ID} ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION} \n\nBeta Code: BETA_CODE", \
     GAMEMODE \
 )
 # Courses made with the editor (tools/editor.py import): their name, who made them, and

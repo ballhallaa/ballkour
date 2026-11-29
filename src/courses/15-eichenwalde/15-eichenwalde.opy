@@ -8,9 +8,9 @@
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 15
 #!define COURSE_NAME "Eichenwalde"
-settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"eichenwalde": ["972777519512095572"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
+settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"eichenwalde": ["972777519512095572"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 

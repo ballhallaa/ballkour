@@ -7,9 +7,9 @@
 #!define GRAPPLE_COOLDOWN 0
 #!define COURSE_ID 1
 #!define COURSE_NAME "Watchpoint: Gibraltar"
+# Who made the course, credited under BALLKOUR.COM
+#!define COURSE_AUTHOR "Spiz & ballhallaa"
 settings courseSettings(9GTJH, "skirmish": {"enabledMaps": [{"watchpointGibraltar": ["972777519512068292"]}], "enablePerks": false})
-# The course's original author, credited under BALLKOUR.COM
-#!define COURSE_AUTHOR "Spiz"
 
 #!include "../../declarations.opy"
 

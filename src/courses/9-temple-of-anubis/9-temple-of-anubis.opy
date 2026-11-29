@@ -8,9 +8,9 @@
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 9
 #!define COURSE_NAME "Temple of Anubis"
-settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"templeOfAnubis": ["972777519512068154"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
+settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"templeOfAnubis": ["972777519512068154"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 
