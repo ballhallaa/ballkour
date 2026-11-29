@@ -1,19 +1,20 @@
-# Posts a leaderboard to its Discord channel whenever it changes, then saves the board to leaderboards/history.json.
-# A board changes with its course's file here on develop, or with leaderboards/runs.json (the runs sent from the
-# website) on the leaderboard-data branch, whose own workflow calls this one. history.json is on that branch too, so the
-# commits for every run stay off develop. Run it by hand (Actions → Leaderboard bot → Run workflow) for a dry run that
+# Posts a leaderboard to Discord whenever it changes, then saves the board to leaderboards/history.json.
+# A board changes with leaderboards/runs.json (the runs sent from the website) on the leaderboard-data branch, whose own
+# workflow calls this one. history.json and the rest of the live data (the in-game top 10s, the community courses) are
+# on that branch too, so the commits for every run stay off the code. The bot itself comes from main, like everything
+# players get: a change to it is live once it's released. Run it by hand (Actions → Leaderboard bot → Run workflow) for a dry run that
 # only draws the pictures, or to post courses' newest boards again (an empty top 10 for a course with no runs).
 # Each course's assisted board (runs played in Assist Mode) goes to the course's own assistedChannel in courses.json,
 # and is saved under "assisted" in history.json. A course without one has its assisted board posted once it gets one.
-#   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=false -f course=3-12
+#   gh workflow run leaderboard-bot.yml --ref main -f dry_run=false -f course=3-12
 # With legacy, it posts the boards from before May 2026 to each course's legacy channel instead (course picks which):
-#   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=false -f legacy=true
+#   gh workflow run leaderboard-bot.yml --ref main -f dry_run=false -f legacy=true
 # With no_congrats, boards go out without the "Congrats …" line, so nobody is pinged again for a board they're already on:
-#   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=false -f course=all -f no_congrats=true
+#   gh workflow run leaderboard-bot.yml --ref main -f dry_run=false -f course=all -f no_congrats=true
 # With not_new, the pictures have no NEW chip or green border on new runs (add no_congrats to also skip the pings):
-#   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=false -f course=all -f no_congrats=true -f not_new=true
+#   gh workflow run leaderboard-bot.yml --ref main -f dry_run=false -f course=all -f no_congrats=true -f not_new=true
 # With boards, it only posts the unassisted boards, or only the assisted ones:
-#   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=false -f course=all -f no_congrats=true -f boards=unassisted
+#   gh workflow run leaderboard-bot.yml --ref main -f dry_run=false -f course=all -f no_congrats=true -f boards=unassisted
 # After posting, it gives every rated player their rating role on Discord, Top 0.1% (Unassisted) … Top 90% (Unassisted)
 # or Rated (Unassisted), the same with (Assisted) for the assisted rating and (Legacy) for the Legacy rating, Top-10 Run
 # and Former Top-10 Run, Top-10 Rating and Former Top-10 Rating (Unassisted, Assisted and Global), Legacy Top-10
@@ -21,26 +22,22 @@
 # leaderboard-data branch, for ball-bot to give someone the moment they join the server. It also runs once a day, from
 # .github/workflows/leaderboard-daily.yml on main: GitHub only runs scheduled workflows from the default branch, so a
 # schedule here would never start.
-# Then it rewrites the remakes' in-game top 10s (leaderboards/*.opy) to match their boards and commits them straight to
-# develop (game-boards.mjs), so ballkour.com's Get code, which builds from develop, has every run.
+# Then it rewrites the remakes' in-game top 10s (leaderboards/*.opy) to match their boards and saves them on
+# leaderboard-data (game-boards.mjs), where ballkour.com's Get code reads them, so the code it gives has every run.
 # With reset_top10, the Top-10 roles are also taken from everyone who shouldn't have them, given by hand or not (once,
 # after the Top-10 roles changed in November 2026):
-#   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=true -f reset_top10=true
+#   gh workflow run leaderboard-bot.yml --ref main -f dry_run=true -f reset_top10=true
 # With forum_tags, it only gives the forum channels their tags from courses.json's forumTags, by category (Leaderboards:
 # Unassisted and Assisted, Courses: Tip, Route, …) and the 👍 default reaction, and posts no boards (forum-tags.mjs). A dry run says what it would
 # change:
-#   gh workflow run leaderboard-bot.yml --ref develop -f forum_tags=true -f dry_run=false
+#   gh workflow run leaderboard-bot.yml --ref main -f forum_tags=true -f dry_run=false
 # With archive, it only copies the old text channels in archive-channels.json into forum posts named Archived, with
 # their tags (archive-channels.mjs), and posts no boards. A dry run counts their messages; a run that stops can be
 # started again, and carries on where it left off:
-#   gh workflow run leaderboard-bot.yml --ref develop -f archive=true -f dry_run=false
+#   gh workflow run leaderboard-bot.yml --ref main -f archive=true -f dry_run=false
 name: Leaderboard bot
 
 on:
-  push:
-    branches: [develop]
-    paths:
-      - "leaderboards/**"
   # From .github/workflows/leaderboard-new-runs.yml on the leaderboard-data branch, when runs.json or history.json
   # changes there, and from .github/workflows/leaderboard-daily.yml on main, once a day
   workflow_call:
@@ -95,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: main
           sparse-checkout: tools/leaderboard-bot
 
       - uses: actions/setup-node@v5
@@ -120,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: main
           sparse-checkout: tools/leaderboard-bot
 
       - uses: actions/setup-node@v5
@@ -153,7 +150,7 @@ jobs:
       # congratulated twice. (The daily run would start on the default branch, main, otherwise.)
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: main
 
       - name: Check out the runs and the posted boards
         uses: actions/checkout@v5
@@ -323,33 +320,27 @@ jobs:
           RESET_TOP10: ${{ inputs.reset_top10 && '1' || '' }}
         run: node roles.mjs
 
-      # The in-game top 10s, rewritten to match the boards that were just posted, and committed straight to develop with
-      # no pull request. The develop ruleset only lets deploy keys past it (GitHub won't let a personal repo's ruleset
-      # make an exception for the workflow's own token), so it's pushed with the LEADERBOARD_DEPLOY_KEY secret, the
-      # private half of the repo's "Leaderboard bot (in-game top 10s)" deploy key. A push with a deploy key starts
-      # workflows, so [skip ci] keeps it from starting this one again. A file with a name the lobby can't show is left
-      # as it is, and the step fails, after the others are committed.
+      # The in-game top 10s (leaderboards/*.opy), rewritten to match the boards that were just posted. They're live
+      # data, so they're saved on leaderboard-data with the runs, where ballkour.com's Get code reads them, not on main.
+      # Pushed with the workflow's own token, so it doesn't start another run. A file with a name the lobby can't show is
+      # left as it is, and the step fails, after the others are saved.
       - name: Update the in-game top 10s
         if: ${{ !cancelled() && !inputs.dry_run && !inputs.legacy }}
-        env:
-          DEPLOY_KEY: ${{ secrets.LEADERBOARD_DEPLOY_KEY }}
         run: |
           set +e
           node tools/leaderboard-bot/game-boards.mjs > "$RUNNER_TEMP/game-boards.txt"
           status=$?
           set -e
           cat "$RUNNER_TEMP/game-boards.txt"
+          cd leaderboard-data
           git add leaderboards/*.opy
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            { echo "chore(leaderboard): update the in-game top 10s [skip ci]"; echo; cat "$RUNNER_TEMP/game-boards.txt"; } > "$RUNNER_TEMP/message.txt"
+            { echo "chore(leaderboard): update the in-game top 10s"; echo; cat "$RUNNER_TEMP/game-boards.txt"; } > "$RUNNER_TEMP/message.txt"
             git commit -F "$RUNNER_TEMP/message.txt"
-            git pull --rebase origin develop
-            ( umask 077; printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy-key" )
-            GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-              git push "git@github.com:${{ github.repository }}.git" HEAD:develop
-            rm -f "$RUNNER_TEMP/deploy-key"
+            git pull --rebase --autostash origin leaderboard-data
+            git push origin HEAD:leaderboard-data
           fi
           exit $status
 

@@ -7,9 +7,10 @@ import { fileURLToPath } from "node:url";
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = process.env.REPO_ROOT ? path.resolve(process.env.REPO_ROOT) : path.resolve(HERE, "../..");
-// history.json and runs.json live on the leaderboard-data branch, not here, so the commits ballkour.com and the bot
-// make for every run stay off develop. DATA_ROOT is a checkout of that branch (the workflow makes one, and the bot
-// saves history.json there). Without it, they're read from the branch as GitHub has it now, which is all the tools
+// history.json, runs.json and the rest of the live data (the in-game top 10s, the community courses) live on the
+// leaderboard-data branch, not here, so the commits ballkour.com and the bot make for every run stay off the code.
+// DATA_ROOT is a checkout of that branch (the workflow makes one, and the bot saves history.json and the in-game top
+// 10s there). Without it, they're read from the branch as GitHub has it now, which is all the tools
 // run by hand need.
 export const DATA_BRANCH = "leaderboard-data";
 export const DATA_ROOT = process.env.DATA_ROOT ? path.resolve(process.env.DATA_ROOT) : null;
@@ -26,6 +27,9 @@ export const RUNS = "leaderboards/runs.json";
 //   { "everyone": [role ID, …], "members": { "Discord ID": [role ID, …], … } }
 export const JOIN_ROLES = "leaderboards/join-roles.json";
 export const ASSISTED = "assisted";
+// The courses sent from ballkour.com, and what moderators did with them: an approved one is one of the courses (see
+// communityCourses)
+export const COMMUNITY = "community/courses.json";
 let fetched = false;
 // One of the files above, as text
 export function readData(file) {
@@ -34,14 +38,39 @@ export function readData(file) {
     execFileSync("git", ["fetch", "--quiet", "origin", `+${DATA_BRANCH}:refs/remotes/origin/${DATA_BRANCH}`], { cwd: REPO, stdio: "inherit" });
     fetched = true;
   }
-  return execFileSync("git", ["show", `origin/${DATA_BRANCH}:${file}`], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  return execFileSync("git", ["show", `origin/${DATA_BRANCH}:${file}`], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+}
+// The live copy of one of the courses' files: the in-game top 10s (leaderboards/*.opy), which the bot keeps up to date,
+// and the community courses' files are on the leaderboard-data branch, at the same paths as here. A file that isn't
+// there is read from here (main), or null if neither has it.
+export function liveFile(file) {
+  try { return readData(file); } catch { /* not on leaderboard-data */ }
+  const here = path.join(REPO, file);
+  return fs.existsSync(here) ? fs.readFileSync(here, "utf8") : null;
 }
 // The server, the Top-10 Run, Former Top-10 Run, Top-10 Rating (Unassisted), Former Top-10 Rating (Unassisted), Top-10
 // Rating (Assisted), Former Top-10 Rating (Assisted), Former Top-10 Rating (Global), Legacy Top-10 Rating, ratings
 // heading, and badges heading roles' IDs (roles.mjs gives them out), the other badges' IDs, and the courses
-export const {
-  guild: GUILD, roles: ROLES = {}, courses: COURSES,
-} = JSON.parse(fs.readFileSync(path.join(HERE, "courses.json"), "utf8"));
+const listed = JSON.parse(fs.readFileSync(path.join(HERE, "courses.json"), "utf8"));
+export const { guild: GUILD, roles: ROLES = {} } = listed;
+// Each approved community course (community/courses.json on leaderboard-data), as a line like courses.json's. They're
+// made on Ballkour's engine, so they're remakes for everything else (remaker: their author): Assist Mode, an assisted
+// board, and the ratings. One is a course as soon as it's approved, like on ballkour.com, before
+// community-course.yml has added its files (an empty board until then, see courseText).
+function communityCourses(taken) {
+  let data;
+  try { data = JSON.parse(readData(COMMUNITY)); } catch { return []; }
+  return (Array.isArray(data && data.courses) ? data.courses : [])
+    .filter((c) => c && c.status === "approved" && Number.isInteger(c.n) && !taken.has(c.n) && /^\d+-[^\s/\\.]+$/u.test(c.slug || ""))
+    .sort((a, b) => a.n - b.n)
+    .map((c) => ({
+      n: c.n, name: String(c.name || `Course ${c.n}`), flag: c.flag || "🏁", by: String(c.author || "Anonymous"),
+      remaker: String(c.author || "Anonymous"), file: `leaderboards/${c.slug}.opy`, community: String(c.id),
+      ...(c.difficulty ? { difficulty: c.difficulty } : {}),
+    }));
+}
+// The courses: courses.json's, then the community courses
+export const COURSES = [...listed.courses, ...communityCourses(new Set(listed.courses.map((c) => c.n)))];
 
 export const TIME = /^(\d{1,2}:)?\d{1,2}:\d{2}\.\d{2}$/;
 export const DISCORD_ID = /^\d{17,20}$/;
@@ -114,9 +143,13 @@ function jsonRuns(text) {
   if (!Array.isArray(runs)) return null;
   return runs.map(cleanRun).filter(Boolean).sort(byTime);
 }
+// A course's file, live (see liveFile). A community course whose files aren't added yet has an empty top 10, the same
+// as ballkour.com's (boardStub in its Worker).
 function courseText(course) {
-  const file = path.join(REPO, course.file);
-  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  const text = liveFile(course.file);
+  if (text !== null || !course.community) return text;
+  const slug = path.basename(course.file, ".opy");
+  return `#!mainFile "../src/courses/${slug}/${slug}.opy"\n\nrule "Leaderboard":\n    @Condition isEditorOn == false\n    lb = []\n    assistedLb = []\n`;
 }
 // A removed run: its player (name, and Discord ID if it has one) and time are enough to find it
 function cleanRemoved(r) {

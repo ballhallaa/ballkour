@@ -1,6 +1,6 @@
 # ballkour.com's Worker starts this for each run post (and checked-run DM) it sends on Discord (startPicture in
 # cloudflare/worker.js there), through workflow_dispatch with the GitHub App. That only reaches workflows on the default
-# branch, main, so this lives there too, and draws with run-picture-draw.yml from develop.
+# branch, main, so this lives there too, and draws with run-picture-draw.yml, from main too.
 name: Run picture
 run-name: Run picture for message ${{ fromJSON(inputs.post).id }}
 
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   draw:
-    uses: ballhallaa/ballkour/.github/workflows/run-picture-draw.yml@develop
+    uses: ballhallaa/ballkour/.github/workflows/run-picture-draw.yml@main
     with:
       post: ${{ inputs.post }}
     secrets: inherit
