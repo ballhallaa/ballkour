@@ -45,11 +45,24 @@ rule "Missed Checkpoint":
     @Condition eventPlayer.isDummy() == false
 
     # Bhop grace: on a CP that allows more than one bhop, a jump from the ground within
-    # BHOP_GRACE is a bhop, not a landing (Already Bhopped still judges it)
+    # BHOP_GRACE is a bhop, not a landing (Already Bhopped still judges it). Rolling into the
+    # end ring meanwhile doesn't clear it (cpData[17]; Completion), as without the grace.
     if HAS_FREEWALK and eventPlayer.isOnGround() and bhopLimit(eventPlayer) >= 2:
+        eventPlayer.cpData[17] = true
         waitUntil(eventPlayer.isJumping(), BHOP_GRACE)
-        if eventPlayer.isJumping():
+        # Or a reset or another CP (which unset [17]), a mode without mistakes, the lobby, or
+        # spectating came first
+        if (
+            not eventPlayer.cpData[17]
+            or eventPlayer.isJumping()
+            or isFreePlay(eventPlayer)
+            or eventPlayer.isLoading
+            or eventPlayer.isInLobby
+            or eventPlayer.spectating[0]
+        ):
+            eventPlayer.cpData[17] = false
             return
+        eventPlayer.cpData[17] = false
     eventPlayer.isLoading = true
     addMistake()
     # Nothing says what a checkpoint's Grapple/Fireball or Fireball freewalk allows (its
