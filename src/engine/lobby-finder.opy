@@ -1,7 +1,7 @@
 #!mainFile "../main.opy"
 #!rulePrefix "Lobby Finder"
 
-# The lobby finder (+lobby builds, tools/editor.py): a course's build only for finding
+# The lobby finder (+lobby-finder builds, tools/editor.py): a course's build only for finding
 # where its lobby goes (user, 2026-11-29). Players spawn in the sky where the lobby is, as
 # Freecam's Jetpack Cat (Editor: Freecam), with no run, HUD or rings. The host's Interact
 # shows or hides the lobby's main page, which follows the cat, where its eyes are and the

@@ -98,7 +98,7 @@ Making a course:
      (CPs, orbs, objects, hints), the map, mode and team it was made on, and its name.
      It writes the course's OverPy files (one of Ballkour's goes back into src/courses/,
      any other into my-courses/<name>/), then compiles <name>.txt to play (copied to the
-     clipboard), <name> (editor).txt to keep editing and <name> (lobby).txt to find its
+     clipboard), <name> (editor).txt to keep editing and <name> (lobby finder).txt to find its
      lobby (below), beside a course of the editor's and in builds/ for one of Ballkour's.
        --code      the course's share code, shown in its description (Workshop > Summary
                    > Import Code, once you've uploaded it)
@@ -112,8 +112,8 @@ Making a course:
                    rainbow, color-cycle
        --opy       only write the OverPy files, to compile in VS Code yourself
        file        an Inspector log to read, instead of the newest with an export
-  5. Where the lobby goes: host <name> (lobby).txt (or compile one of Ballkour's courses with
-     +lobby on the end of src/VERSION). You start in the sky where the lobby is, flying as
+  5. Where the lobby goes: host <name> (lobby finder).txt (or compile one of Ballkour's courses with
+     +lobby-finder on the end of src/VERSION). You start in the sky where the lobby is, flying as
      Freecam's Jetpack Cat (Secondary Fire held is faster, Ability 2 slows it down).
      Interact shows or hides the lobby's main page, which follows you: it's where your
      eyes are, toward the way you face, up and down too. Primary Fire sets the lobby there,
