@@ -172,11 +172,18 @@ macro isDisqualifiedLineShown(player):
 
 # Whether Assist Mode On's line shows: in Disqualified's place, or under it for a disqualified
 # run, unless it's turned off. It can be, as the ground time's icon on the right says so too.
+# Assisted Run, after leaving Assist Mode mid-run, can't be turned off, like Disqualified, as
+# nothing else says the run is for the assisted leaderboard then (user, 2026-11-28).
 macro isAssistLineShown(player):
     (
         isDisqualifiedShown(player)
-        and (isHudPage(player) or isViewedRunAssisted(player))
-        and isHudLineOn(player, HUD_ASSIST)
+        and (
+            isHudLineOn(player, HUD_ASSIST)
+            and (isHudPage(player) or player.viewRunner.isInAssistMode)
+            or not isHudPage(player)
+            and not player.viewRunner.isInAssistMode
+            and player.viewRunner.isRunAssisted
+        )
     )
 
 

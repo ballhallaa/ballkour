@@ -1195,6 +1195,7 @@ rule "Load Freemode HUD":
                 and (
                     not isAssistModeShown(localPlayer)
                     or isHudLineOn(localPlayer, HUD_ASSIST)
+                    or not localPlayer.viewRunner.isInAssistMode
                 )
                 or isFreemodeLineShown(localPlayer)
             )

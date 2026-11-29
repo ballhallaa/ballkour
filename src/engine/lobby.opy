@@ -1358,9 +1358,10 @@ rule "Show HUD Page":
         ],
         HUD_ORANGE
     )
-    # Disqualified can't be turned off (Run: isDisqualifiedLineShown), so it never grays out
-    # or gets arrows, and a second text strikes it through (below). The box's color is
-    # Freemode On's, so its arrows are too.
+    # Disqualified and Assisted Run can't be turned off (Run: isDisqualifiedLineShown,
+    # isAssistLineShown), so they share a line that never grays out or gets arrows, and a
+    # second text strikes it through (below). The box's color is Freemode On's, so its
+    # arrows are too.
     hudBoxText(
         2,
         [
@@ -1372,13 +1373,14 @@ rule "Show HUD Page":
         ].map(
             lambda v: (
                 "{}"
-                "\n{}<fgFF4646FF>{}</fg>{}"
+                "\n{}<fgFF4646FF>{} /</fg> <fgFF80C0FF>{}</fg>{}"
                 "\n{}"
                 "\n{}"
             ).format(
                 HUD_LEFT_PAD,
                 HUD_ARROW_ROOM_L,
                 _(counterHudText[3]).replace("\n", ""),
+                _(counterHudText[7]).replace("\n", ""),
                 HUD_ARROW_ROOM_R,
                 hudBoxLine(
                     HUD_ASSIST,
@@ -1393,9 +1395,10 @@ rule "Show HUD Page":
         ],
         rgb(203, 135, 255)
     )
-    # The strike: the box's lines, so it lines up with it, Disqualified's an em dash line
-    # (strikeDashes) and the others soft hyphens, which show nothing. The dashes are counted per
-    # language to cover each translation (an em dash is about 12 px wide at 1080p).
+    # The strike: the box's lines, so it lines up with it, Disqualified / Assisted Run's an em
+    # dash line (strikeDashes) and the others soft hyphens, which show nothing. The dashes are
+    # counted per language to cover each translation (an em dash is about 12 px wide at 1080p),
+    # scaled from Disqualified's measured counts by length, so not measured yet (2026-11-28).
     hudBoxText(
         2,
         (
@@ -1406,7 +1409,7 @@ rule "Show HUD Page":
         ).format(
             HUD_LEFT_PAD,
             HUD_ARROW_ROOM_L,
-            strikeDashes([9, 11, 10, 8, 9, 3, 3, 15, 12, 15, 7, 8, 8, 8])
+            strikeDashes([19, 23, 23, 19, 22, 11, 12, 33, 25, 30, 17, 21, 16, 16])
         ),
         HUD_RED
     )
