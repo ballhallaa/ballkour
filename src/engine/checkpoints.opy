@@ -17,8 +17,9 @@ macro bhopLimit(player):
 
 
 # How long a landing may touch the ground before its jump still counts as a bhop, on a CP
-# that allows more than one (user, 2026-11-26: a bhop after the first was hard to time)
-macro BHOP_GRACE = 0.15
+# that allows more than one: none made a second bhop impossible, and 0.15 s was too long
+# (user, 2026-11-29, who picked 48 ms in a lab)
+macro BHOP_GRACE = 0.048
 
 
 # Every object is drawn (Load Objects) and touched at 0.6 of its size, like the checkpoint
@@ -203,7 +204,7 @@ rule "Expand Data":
 def loadCpData():
     @Name "Load Data"
 
-    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]shieldBounces [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13]when the shield bounce's cooldown ends [14]shieldBouncesUsed [15]isPiledriving [16]grabbedOrbs [17](unused)
+    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]shieldBounces [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13]when the shield bounce's cooldown ends [14]shieldBouncesUsed [15]isPiledriving [16]grabbedOrbs [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
     # [19]grapplesUsed; with HAS_FREEWALK,
     # [18]rules; with HAS_OBJECTS, [22]usedObjects (freewalk clouds) [26]1 while on a bounce
     # pad, 3 once a freewalk cloud is touched, 2 once an anti-orb is touched (Orb Checkpoint:
@@ -1113,6 +1114,9 @@ def cpResetPlayer():
         # Timer), or a freewalk cloud's safe ground
         if HAS_OBJECTS or HAS_FREEWALK:
             eventPlayer.cpData[26] = 0
+        # And the bhop grace of the landing the reset cut short (Mistake: Missed Checkpoint)
+        if HAS_FREEWALK:
+            eventPlayer.cpData[17] = false
         # The bot's task starts over, with the bot back on its spot (user, 2026-11-23)
         if isBotsOn:
             eventPlayer.cpData[BOT_BOOPED] = false
