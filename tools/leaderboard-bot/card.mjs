@@ -28,7 +28,7 @@ function fontFaces(fonts) {
 }
 
 /**
- * course: { name, flag, code, by, remaker, legacyCode } from courses.json, board: board number, date: "YYYY-MM-DD",
+ * course: { name, flag, code, by, credit, remaker, legacyCode } from courses.json, board: board number, date: "YYYY-MM-DD",
  * runs: [{ name, time, mistakes, date }] (up to 10, an assisted board's with ground instead of mistakes: see
  * groundText in boards.mjs), fresh: Set of the runs that are new,
  * people: Map of run → { name, avatar } from Discord, ratings: Map of run → its player's rating over every course
@@ -72,16 +72,15 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
   // The mistakes column is as wide as the widest mistakes or ground time on the board (its icon, the gap, and a 9.6px
   // character each in JetBrains Mono at 16px), so the times line up close beside them and the names get the rest
   const missChars = Math.max(1, ...slots.filter(Boolean).map((r) => String(Number.isInteger(r.ground) ? groundText(r.ground) : r.mistakes).length));
-  // Two lines under the title: which board this is, then the course's code and who made it. A broken code is shown
-  // like any other, unless the course has a beta code that still works (beta in courses.json): then that's the one
-  // shown, as Beta, since it's the code to play. So is a course with only a Beta code (no code in courses.json), like
-  // Paraíso (3), Eichenwalde (4), and Practice Range (5). A legacy board was set on the original course, so it shows that
-  // course's code (legacyCode).
+  // Two lines under the title: which board this is, then who made the course, as the game credits it (credit in
+  // courses.json, the COURSE_AUTHOR in its .opy file, where it isn't just by). There's no code, as Get code on
+  // ballkour.com is how to play them now. A legacy board was set on the original course, so it shows that course's code
+  // (legacyCode), and Spiz alone, as those were Spiz's courses.
   const line = (parts) => parts.filter(Boolean).map((s) => `<span>${s}</span>`).join("<span>·</span>");
   const field = (label, value) => (value ? `${label} <b>${esc(value)}</b>` : "");
   const sub = legacy ? line(["Legacy top 10", "Before May 2026"])
     : line(["Top 10", board ? `Board ${board}` : "", date]);
-  const credits = line([(legacy ? field("Code", course.legacyCode) : course.beta && (course.broken || !course.code) ? field("Beta", course.beta) : field("Code", course.code)), field("Course by", course.by)]);
+  const credits = legacy ? line([field("Code", course.legacyCode), field("Course by", course.by)]) : line([field("Course by", course.credit || course.by)]);
 
   return `<!doctype html><meta charset="utf-8"><style>
 ${fontFaces(fonts)}
