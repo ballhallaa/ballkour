@@ -20,6 +20,11 @@ Needs black on the PATH (sudo pacman -S python-black, or pipx install black). Wr
 against black 26.10.1: black's style changes a little each year. --fix also needs node
 and the OverPy VS Code extension, because it compiles every course before and after and
 only writes the changes if the compiled output is the same.
+
+It also checks the editor's labels (src/engine/editor/labels.opy): editorText is one array, each
+label at its index, with a "# index name" comment naming its L_* macro (or "unused"). One
+whose comment doesn't match its place, or whose macro has another value, fails the check,
+as the wheel would show the wrong label.
 """
 
 import argparse
@@ -33,6 +38,7 @@ import tempfile
 from pathlib import Path
 
 from overpy import SRC, compile_files, courses
+from translations import PACKED_LABELS, packed_labels
 
 RULE_RE = re.compile(r"^rule\b")
 ANNOTATION_RE = re.compile(r"^(\s*)@(\w+) (.*)$")
@@ -131,32 +137,37 @@ def run_black(sources):
 def check_compiled_output(changed):
     """Exits unless every course compiles exactly the same with the changed files."""
     names = [course.relative_to(SRC) for course in courses()]
+    # Tagged for every dev-only feature (declarations.opy), so their code is checked too.
+    # +editor leaves the lobby, FAQ and spectating out, so it gets builds of its own.
+    tag_sets = ("+inspector+load+stats", "+editor")
+    builds = [(tags, name) for tags in tag_sets for name in names]
     with tempfile.TemporaryDirectory() as tmp:
-        before, after = Path(tmp, "before"), Path(tmp, "after")
-        for copy in (before, after):
-            shutil.copytree(SRC, copy)
-            # Tagged for every dev-only feature (declarations.opy), so their code is checked too
-            version = copy / "VERSION"
-            version.write_text(
-                re.sub(
-                    r'"([^"+]*)[^"]*"',
-                    r'"\1+inspector+load+stats+hint-recorder"',
-                    version.read_text(),
+        files = {"before": [], "after": []}
+        for tags in tag_sets:
+            for when in files:
+                copy = Path(tmp, tags.replace("+", "_"), when)
+                shutil.copytree(SRC, copy)
+                version = copy / "VERSION"
+                version.write_text(
+                    re.sub(r'"([^"+]*)[^"]*"', rf'"\1{tags}"', version.read_text())
                 )
+                if when == "after":
+                    for file, text in changed.items():
+                        (copy / file.relative_to(SRC)).write_text(text)
+                files[when] += [copy / n for n in names]
+            # The courses include their leaderboards from beside src/, which both copies share
+            shutil.copytree(
+                SRC.parent / "leaderboards",
+                Path(tmp, tags.replace("+", "_"), "leaderboards"),
             )
-        # The courses include their leaderboards from beside src/, which both copies share
-        shutil.copytree(SRC.parent / "leaderboards", Path(tmp, "leaderboards"))
-        for file, text in changed.items():
-            (after / file.relative_to(SRC)).write_text(text)
-        results = compile_files(
-            [before / n for n in names] + [after / n for n in names]
-        )
+        results = compile_files(files["before"] + files["after"])
     if results is None:
         sys.exit(
             "--fix needs node and the OverPy VS Code extension, to check that the"
             " compiled output doesn't change"
         )
-    for name, old, new in zip(names, results, results[len(names) :]):
+    for (tags, name), old, new in zip(builds, results, results[len(builds) :]):
+        name = f"{name} ({tags})"
         if "error" in old:
             sys.exit(f"{name} doesn't compile even before formatting: {old['error']}")
         if "error" in new:
@@ -178,6 +189,69 @@ def check_compiled_output(changed):
             )
 
 
+EDITOR = SRC / "engine/editor/labels.opy"
+LABEL_RE = re.compile(r"#\s*(\d+)\s+(\S.*?)\s*$")
+
+
+def check_editor_labels(text):
+    """Returns what's wrong with labels.opy's editorText array, one line each."""
+    macros = {}
+    for file in sorted(SRC.rglob("*.opy")):
+        for m in re.finditer(r"^macro (\w+) = (-?\d+)\s*$", file.read_text(), re.M):
+            macros.setdefault(m[1], int(m[2]))
+    start = text.find("    editorText = [\n")
+    if start < 0:
+        return ["editorText = [ not found"]
+    # The array's items, split at its own commas (not ones in strings, comments or calls),
+    # each with the lines up to the end of its comma's line, where its comment goes
+    i, depth, item_start, items = start + len("    editorText = ["), 0, None, []
+    item_start = i
+    while depth >= 0:
+        c = text[i]
+        if c == '"':
+            i += 1
+            while text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+        elif c == "#":
+            i = text.index("\n", i) - 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            # The last item, which has no comma after it (OverPy rejects one)
+            if depth < 0 and text[item_start:i].strip():
+                items.append(text[item_start:i])
+        elif c == "," and depth == 0:
+            line_end = text.index("\n", i)
+            items.append(text[item_start:line_end])
+            item_start = line_end
+        i += 1
+    problems = []
+    for index, item in enumerate(items):
+        labels = [
+            m for line in item.split("\n") if (m := LABEL_RE.search(line.split('"')[-1]))
+        ]
+        line = text.count("\n", 0, text.find(item)) + 1
+        if len(labels) != 1:
+            problems.append(f"{line}: item {index} needs one '# {index} name' comment")
+            continue
+        number, name = int(labels[0][1]), labels[0][2]
+        if number != index:
+            problems.append(f"{line}: '# {number} {name}' is item {index}")
+        elif name == "unused":
+            if "null" not in item:
+                problems.append(f"{line}: item {index} is marked unused but isn't null")
+        else:
+            try:
+                value = eval(name, {"__builtins__": {}}, macros)
+            except Exception:
+                problems.append(f"{line}: can't work out '{name}'")
+                continue
+            if value != index:
+                problems.append(f"{line}: {name} is {value}, but its label is item {index}")
+    return problems
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -186,7 +260,11 @@ def main():
     parser.add_argument("--fix", action="store_true", help="apply black's changes")
     args = parser.parse_args()
 
-    skipped = set(SRC.glob("courses/*/*.opy")) | {SRC / "game-settings.opy"}
+    # And Load Labels, which tools/translations.py writes (checked below instead)
+    skipped = set(SRC.glob("courses/*/*.opy")) | {
+        SRC / "game-settings.opy",
+        PACKED_LABELS,
+    }
     files = [f.resolve() for f in args.files] or [
         p for p in sorted(SRC.rglob("*.opy")) if p not in skipped
     ]
@@ -206,6 +284,28 @@ def main():
         elif (text := from_python(python, swapped)) != source:
             changed[file] = text
     failed = any(errors)
+    # The editor's labels, as they'll be written
+    editor_text = changed.get(EDITOR) or (
+        sources[files.index(EDITOR)] if EDITOR in files else None
+    )
+    if editor_text is not None:
+        for problem in check_editor_labels(editor_text):
+            print(f"{os.path.relpath(EDITOR)}:{problem}", file=sys.stderr)
+            failed = True
+
+    # Load Labels (labels-packed.opy), written from the labels and the .po files
+    packed = packed_labels()
+    stale = not PACKED_LABELS.exists() or PACKED_LABELS.read_text() != packed
+    if stale and args.fix:
+        PACKED_LABELS.write_text(packed)
+        print(f"wrote {os.path.relpath(PACKED_LABELS)}")
+    elif stale:
+        print(
+            f"{os.path.relpath(PACKED_LABELS)} is out of date: run tools/translations.py"
+            " or tools/format.py --fix",
+            file=sys.stderr,
+        )
+        failed = True
 
     if not args.fix:
         for file, text in changed.items():

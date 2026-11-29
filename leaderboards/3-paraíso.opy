@@ -1,6 +1,9 @@
 #!mainFile "../src/courses/3-paraíso/3-paraíso.opy"
 
 rule "Leaderboard":
+    # Not in editor builds, which have no lobby or run end to show it
+    @Condition isEditorOn == false
+
     # lb[i]: [0]name [1]time [2]mistakes [3]alignmentSeparator, then a # discord: ID comment to link the player
     lb = []
     # The assisted leaderboard, for runs played in Assist Mode, laid out the same way, with

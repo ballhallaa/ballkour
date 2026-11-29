@@ -4,14 +4,40 @@
 #   +inspector: the Workshop Inspector and its logs, and raw times in place of formatted ones
 #   +load (or +server-load): the host's Server Load HUD
 #   +stats: Lobby Stats
-#   +hint-recorder: the Hint Recorder (tools/hints.py)
+#   +editor: the course editor (hold Interact, press Crouch for its wheel): checkpoints,
+#     objects and hints, exported for tools/editor.py import. It leaves out the lobby,
+#     the run's end and scorecard, spectating and the FAQ, which it has no use for, to save
+#     elements.
 #   +all-ctrls: every Controls line on screen at once, for checking their padding
+#   +no-minify: the compiled script keeps its variables' and subroutines' names and its
+#     indentation, for reading it in the Workshop editor or Inspector (see minify.js)
 macro isDebugOn = strContains(VERSION, "+inspector")
 macro isServerLoadOn = strContains(VERSION, "+load") or strContains(
     VERSION, "+server-load"
 )
 macro isLobbyStatsOn = strContains(VERSION, "+stats")
-macro isHintRecorderOn = strContains(VERSION, "+hint-recorder")
+macro isEditorOn = strContains(VERSION, "+editor")
+# The host's settings from ballkour.com's course compiler, off unless it wrote them in
+#!include "host-settings.opy"
+# How many goal orbs and objects the editor lets a CP have, all together: 24, the most a run
+# can track, as cpData[16] (orbs grabbed) and cpData[22] (objects used) keep a bit each, by
+# their place among them, in a number exact to 2^24 (user, 2026-11-20: as many as can be;
+# 2026-11-22: one cap, 24 per CP). An effect each, for as many as the CP with the most needs
+# (Checkpoint: Add Effect Slots).
+macro EDITOR_OBJECT_SLOTS = 24
+# How many CPs the editor lets a course have, past CP 0 (user, 2026-11-21: 250, was 200):
+# the longest course run so far (the 250-CP lab, 2026-11-20). ~5.7 elements a CP with its
+# hint, ~2.5 more with an orb, object and DED each: 250 CPs with a hint on each came to
+# 28,611 of 32,768 to play and 31,455 in the editor (31,459 / 30,019 with ORB_SIZES,
+# CP_OBJECTS and FREEWALK on, 2026-11-21). Past ~333, cps' 3 entries a CP may pass a
+# 1,000-entry array cap (untested).
+macro MAX_CPS = 250
+# What an Undo step keeps, its [0] (Editor: Save Undo): one CP and the one before it, one
+# CP's hint, or the CP added or deleted, with the one before it and where its hint is. 1 was
+# the DEDs a step added and removed, gone with them (2026-11-23).
+macro STEP_CP = 0
+macro STEP_HINT = 2
+macro STEP_ADD_DELETE = 3
 macro ALL_CONTROLS = strContains(VERSION, "+all-ctrls")
 
 # Leaderboard
@@ -21,7 +47,6 @@ globalvar assistedLb
 globalvar lbPos
 globalvar lbObj
 globalvar lbRank
-globalvar lbTimeChar
 globalvar lbRunCount
 globalvar assistedRunCount
 # Each row's text, the regular leaderboard's at 1 to 10 and the assisted one's at 11 to 20,
@@ -37,7 +62,53 @@ globalvar timeToBeatFormatted
 globalvar cps
 # -1 until Checkpoint: Expand Data sets it, so nobody counts as being on the final checkpoint
 globalvar lastCp = -1
+# cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors as
+# indexes of ringColors (colorIndex). [5] and [6] were the light shafts' colors, gone since
+# only a fly-through CP's end ring has one, gray (CP_FLY_THROUGH, user, 2026-11-26). [7] is
+# the course's own CP colors, compressed, until Expand Data unpacks them into the CPs
+# (CP_COLOR_SLOT).
 globalvar cpDefaults
+# The colors a CP's ring and end ring, and a fly-through CP's light shaft, can be (Checkpoint:
+# Load Objects): [0]the Workshop colors [1]their names [2]their <fg> tags, at the same indexes,
+# [3]Rainbow Rings' effects. Every Workshop color but Team 1 and Team 2, which change with the
+# viewer's team.
+globalvar ringColors
+macro RING_COLORS = 17
+# Past the Workshop colors: Rainbow, the ring red with RAINBOW_BANDS more inside it in the
+# rainbow's colors (Rainbow Rings), and Color Cycle, one ring going around the color wheel
+# (ringColorOf). Both are a course's default or a lobby pick (user, 2026-11-23).
+macro RING_RAINBOW = 15
+macro RING_CYCLE = 16
+# A light shaft has no Rainbow: its index is None there, no light shaft (user, 2026-11-23),
+# named at RING_NONE_NAME. Only a player's lobby pick can be None (Fly-Through Light Shaft).
+macro RING_NONE = 15
+macro RING_NONE_NAME = 18
+# The lobby's Course Default: the course's color for the CP (its own, else cpDefaults), which
+# players start on (user, 2026-11-23: a lobby pick wins over a CP's own color), and gray
+# (RING_SHAFT) for the fly-through light shaft
+macro RING_COURSE = 17
+macro RING_SHAFT = 13
+# A CP's own colors, past its cpData's slots (Expand Data, the editor's CP Colors page):
+# [CP_COLOR_SLOT + PART] for PART 0 its ring, 1 its end ring, each a ringColors index + 1,
+# or 0 (unset) for the course's (cpDefaults[3 + PART]). The 2 slots after were the light
+# shafts', unused since 2026-11-26.
+macro CP_COLOR_SLOT = 27
+# Where ringColor has the colors a player sees for the CP they view, after their picks
+# (Resolve Colors, ringColorIndex)
+macro CP_SHOWN_AT = 3
+macro RAINBOW_BANDS = 6
+# Rainbow Rings' effects, only while someone sees a Rainbow ring (effects that show nothing
+# still cost frames, 2026-11-19 lab), in ringColors as every global is taken
+macro rainbowRings = ringColors[3]
+# Effects that show only now and then, made while someone sees them and destroyed after, as
+# effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
+# [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
+# Lobby Eye), [3] unused, [4] how many bot slots have their arrow and pointer (Bot: Sync),
+# kept for the next bot in them, [5] the sparkles in Grapple/Fireball (aqua) and Fireball
+# (orange) freewalk CPs' start rings and the clouds in On ones' (Checkpoint: Freewalk Effects)
+globalvar onDemandFx = [null, null, null, null, 0, []]
+# Seconds an on-demand effect is kept once nobody sees it, so it isn't remade at every turn
+macro FX_KEEP = 5
 # Orbs past each checkpoint line's own, as pairs: vect(checkpoint, 0, 0), then the orb
 globalvar cpExtraOrbs
 # Sizes past cpDefaults, one vect(checkpoint, cpSize, nextCpSize) each; 0 keeps the default
@@ -46,18 +117,74 @@ globalvar cpSizes = []
 # lands; clearing it there teleports the player to the checkpoint
 globalvar cpLandings = []
 globalvar cpOrbScratch
-# Each size a checkpoint ring has, with one set of ring effects per size
+# Each size a start ring has (Load Objects), for the freewalk effects
 globalvar cpRingSizes
+# The goal orb and object effects (Checkpoint: Add Effect Slots): [0] how many slots, one per
+# thing the CP with the most of them has, [1] how many of them have a freewalk cloud's cloud,
+# [2] true once a CP has a freewalk cloud (Expand Data, the editor's Object Option)
+globalvar effectSlots = [0, 0, false]
+# Checkpoint rules: one vect(checkpoint, rules, 0) each, rules adding up CP_FLY_THROUGH,
+# CP_FREEWALK and CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
+globalvar cpRules
+# Each checkpoint's other objects, as pairs: vect(checkpoint, value, kind), then where it is.
+# Kinds (OBJECT_*): an anti-orb, a refresh orb (its kind the abilities it gives back), a jump
+# cloud, a bounce pad, an anti-grapple orb or a freewalk cloud. The value is
+# an orb's or freewalk cloud's size, or a jump cloud's or pad's strength.
+globalvar cpObjects
+# A grapple as it's fired (Movement: Grapple Use): where the claw pulls from, and from
+# there to where it's aimed
+globalvar grappleFrom
+globalvar grappleRay
+
 
 # Hints
+# The courses' hint routes, 10 CPs to a block (Hints: Decompress Routes), each a string of
+# vectors from hintPack (src/hint-pack.js), 2 symbols a number from hintAlphabetText:
+# HINT_BASE of them, numbers in hundredths, less HINT_OFFSET (the script's, kept in step)
 globalvar hintData
 globalvar hintScratch
+#!define hintPack(data) __script__("hint-pack.js")
+#!define hintAlphabet(alphabetOnly) __script__("hint-pack.js")
+macro HINT_BASE = 496
+macro HINT_OFFSET = 1230
+
+
+# Where a CP's hint is in the hint arrays: in the editor, a map (Hints: Decompress Routes)
+macro hintCp(HINT_CP):
+    (hintScratch[HINT_CP] if isEditorOn else HINT_CP)
+
+
 globalvar hintDecodeIndex
 globalvar hintRoutes
 globalvar hintTimes
 globalvar hintActions
 globalvar hintAnchors
-globalvar hintColors
+# The hint actions' colors (indexed by an action's kind, Hints: Playback): movement, grapple,
+# piledrive, shield bounce, jump (user, 2026-11-26): the piledrive pure red, as the
+# HUD's red (255, 70, 70) it shared read pink beside the movement's violet, and the shield
+# bounce aqua, shield-blue but apart from the movement. Then the HUD's custom colors, read
+# from here as each rgb() written out cost 9 elements and a read 5. Set here, so in the
+# first rule, before any text takes its color.
+macro allColors():
+    [
+        Color.VIOLET,
+        rgb(255, 210, 0),
+        Color.RED,
+        Color.AQUA,
+        Color.WHITE,
+        rgb(230, 151, 0),
+        Color.LIGHT_VIOLET,
+        rgb(0, 224, 146),
+        rgb(255, 70, 70)
+    ]
+
+
+globalvar hintColors = allColors()
+# The HUD's orange, red, the editor's violet and the green (ballkour.com, the wheel's pick)
+macro HUD_ORANGE = hintColors[5]
+macro HUD_RED = hintColors[8]
+macro EDITOR_VIOLET = hintColors[6]
+macro HUD_GREEN = hintColors[7]
 
 # Lobby
 globalvar lobbyCam
@@ -95,8 +222,108 @@ globalvar hudPageTopRunsText
 # Match
 globalvar elapsedTime
 globalvar elapsedTimeFormatted
-globalvar dedBots = []
-globalvar ded
+# Color Cycle's color now, an index of ringColors[0] (Checkpoint: Ring Cycle)
+globalvar ringCycle
+# Color Cycle's color for the end ring's flag, blended between ringCycle's colors (Checkpoint:
+# Flag Cycle)
+globalvar flagColor
+# Match: Fence Breaker's points and count, -1 until it starts and null once it's done
+globalvar fenceBreaker = -1
+# A blank course's CPs still to place (Editor: Blank Course): 2 for the start and the
+# finish, 1 for the finish, 0 once placed or for any other course. Every global is taken,
+# so it's lbRank, which editor builds (no leaderboard) never use: 2 elements a read where
+# an array slot cost 5, and the editor reads it ~50 times (2026-11-23). Editor code only: in other
+# builds this is the leaderboard's.
+macro blankCps = lbRank
+# The editor while their wheel is open (editorPage >= 0), else null: the Controls list grays
+# out lines for them (isWheelOpenFor), which read it as one value rather than checking it
+# all each time. Synced by Editor: Sync Wheel Editor. Every global is taken, so it's lbPos,
+# which editor builds never use (as blankCps). Editor code only.
+macro wheelEditor = lbPos
+# The last CP as placed: a blank course's finish sits on its start until Place End places it,
+# so it has none. Next CP and Next Step go nowhere there, grayed out as on the last CP (user,
+# 2026-11-21: Next CP finished the run and disqualified it), and the HUD's CP counts read 0
+# (user, 2026-11-21: "0/1" with no CPs).
+macro placedLastCp = (lastCp - (blankCps > 0)) if isEditorOn else lastCp
+# The CPs Reset CP works on: up to the last CP, and in editor builds the last one too, which
+# puts you back on the finish (user, 2026-11-21). Not on a blank course, as before.
+macro resetCpEnd = (lastCp + (blankCps == 0)) if isEditorOn else lastCp
+# The CPs Freemode toggles on: before the last CP, and in editor builds the last one too,
+# so its orbs and objects can be tried there (user, 2026-11-23). Not on a blank course,
+# which stays in Freemode.
+macro freemodeCpEnd = (placedLastCp + (blankCps == 0)) if isEditorOn else lastCp
+
+# Editor (+editor)
+# The wheel's page (EDITOR_*), or -1 while it's closed, and the option looked at, or -1.
+# Editor: Load Wheel starts them at -1, so other builds don't spend elements on it.
+globalvar editorPage
+globalvar editorPick
+# The wheel's options for its page, as indexes of editorText, and every label it shows
+globalvar editorItems
+
+
+# The "@0" to "@8" that texts' placeholders are replaced at, in one array (Match: Initialize):
+# a Custom String costs 4 elements wherever it's written, a read of this 2 or 3 (2026-11-26
+# trim, ~130 in editor builds). Every global is taken, so it borrows one each build never
+# uses: the HUD page's texts in editor builds (no lobby), the wheel's options in the others.
+macro AT_MARKS = ["@0", "@1", "@2", "@3", "@4", "@5", "@6", "@7", "@8"]
+
+
+macro atMark(MARK):
+    (hudPageTexts if isEditorOn else editorItems)[MARK]
+
+
+globalvar editorText
+# The view when the wheel opened or turned a page, which its options circle: ahead, right
+# and up
+globalvar editorDir
+globalvar editorRight
+globalvar editorUp
+# Where the host's eye was and what they aimed at when the wheel opened, for orbs and objects
+globalvar editorEye
+globalvar editorAim
+# Interact, Primary Fire and Secondary Fire in the wheel: 1 held, 0 not, -1 held since a pick
+# (no pick when let go of)
+globalvar editorInteract
+# The checkpoint an edit changes, and scratch for building its new data
+globalvar editorCp
+globalvar editorScratch
+# Who uses the editor: the host, until the wheel's Switch Editor passes it on, and the host
+# again as the editor leaves or the host takes it back (Editor: Keep Editor, Wheel)
+globalvar editorPlayer
+# Hint Recorder: Record Route only records while the wheel has it on
+globalvar isRecordingHints
+# Hint Recorder: with Record Goal Orbs on, Primary Fire toggles whether goal orbs go along
+# the route (Editor: Place Goal Orbs)
+globalvar isPlacingOrbs
+# When a wheel option held down repeats next (Editor: Wheel)
+globalvar nextHeldPick
+# Select's cycle (Editor: grabCycle)
+globalvar grabCycle
+globalvar grabCycleStep
+# Whether the editor sees Export Reminder's HUD text (Editor: Export Reminder)
+globalvar isExportReminderOn
+# The next refresh orb's abilities and what the next of each object gets (Editor: SET_*)
+globalvar editorSettings
+# The editor HUD's counts, [1]CPs with a hint [2]Undo steps [3]Redo steps, worked out on
+# the server (Editor: Count Steps): counting in the HUD's string showed -2147483648. [0]
+# holds hintPack's alphabet until Decompress Routes is done with it (hintAlphabetText), as
+# every global is taken.
+globalvar editorCounts = [hintAlphabet(1)]
+macro hintAlphabetText = editorCounts[0]
+# What the wheel's Grab takes and moves: [0]kind (GRAB_*) [1]its orb's or object's index
+# [2]how far from the eye [3]size [4]where it is. Editor: Find Grab picks what's nearest the
+# aim as the wheel opens, and Grab moves it while it's held.
+globalvar editorGrab
+# Find Grab's own working: [0]the crosshair's hit, then what it picks (as editorGrab), and
+# the rings' sizes, then the candidates' order, then the pick's index. Kept apart, as each
+# write to editorGrab or editorPick wakes what reads them (selectlab S1-S4, 2026-11-25).
+globalvar pickResult
+globalvar pickOrder
+# Undo's and Redo's saved states (editorState), the newest last. Each edit saves one to
+# editorUndo first (Editor: Save Undo) and clears editorRedo.
+globalvar editorUndo
+globalvar editorRedo
 globalvar serverLoadAvg
 
 # Players
@@ -124,14 +351,16 @@ globalvar allTimeAssistedText = ""
 
 # Spectating
 globalvar playerToEnableFreecam
-globalvar freecamStartPos
+# Where Enable Freecam starts the freecam. It only runs outside editor builds, which leave
+# the editor's scratch free, so it borrows that (every global is taken).
+macro freecamStartPos = editorScratch
 globalvar freecamQueue = []
 
 # Translated HUD Text
 # Each HUD text's translations are stored here once and shown with _(), instead of written into the HUD text.
 # Overwatch reprocesses every HUD text's definition every 5s, and a translated string puts every language
 # into it, which took that spike from ~66% to ~90% server load. A stored string can't have {} placeholders,
-# so its arguments are @0, @1... markers, filled in with .replace("@0", value) where it's shown.
+# so its arguments are @0, @1... markers, filled in with .replace(atMark(0), value) where it's shown.
 globalvar ctrlsHudText = []
 globalvar freemodeHudText
 globalvar practiceModeHudText
@@ -157,17 +386,34 @@ playervar isTiny
 
 # Lobby
 # The page they're on: 1 for the buttons and leaderboard, 2 for Lobby Stats, HUD_PAGE for
-# the HUD page, or 0 outside the lobby. -HUD_PAGE on the way into the lobby opens it on the
-# HUD page (Lobby: Load).
+# the HUD page, SETTINGS_PAGE for the Settings page, or 0 outside the lobby. -SETTINGS_PAGE
+# on the way into the lobby opens it on the Settings page (Lobby: Load).
 playervar lobbyPage
 playervar lobbyAim
+# Where they looked on the page as they last clicked: vect(lookUp, pageAcross, langUp)
+# (Lobby: Select Input)
+playervar lobbyLook
+# The button they're looking at, from 0 (Lobby: Lobby Aim), and on the HUD page the HUD line
+# (HUD_ number, -1 if none), which the page's texts show their arrows from; the next value
+# and a box's line while working it out
+playervar buttonAim
+playervar hudAim
+playervar hudAimNext
+playervar hudAimLine
 # Whether they're being turned back toward the page (Lobby: Pull Back)
 playervar isPulledToPage
+# The colors they picked in the lobby (Lobby: Select Input), [0]CP ring [1]end ring
+# [2]fly-through light shaft, as indexes of ringColors: RING_COURSE, the course's, until
+# then, from the start, as Resolve Colors reads them before Player: Joins is done. Then
+# [CP_SHOWN_AT] on, the colors they see for the CP they view, in the same order.
+playervar ringColor = [RING_COURSE, RING_COURSE, RING_COURSE]
 
 # HUD
 # The HUD lines a player turned off on the HUD page: true at each one's HUD_ number. It's
 # HUD_LINES long from the moment they join (Player: Joins), so a slice of it is never short.
 playervar hudHidden
+# The HUD page's right column's rows, with their values, by row (Lobby: Load HUD Rows)
+playervar hudRows
 
 # Leaderboard
 playervar lbInfoRow
@@ -198,6 +444,9 @@ playervar viewRunner
 
 # Checkpoints
 playervar cpData
+# The goal orb or object the ball touches, or 0 (Orb Checkpoint: Touch Object), written every
+# tick, so kept off cpData, whose conditions it would wake
+playervar touched
 playervar isCpTimerActive
 playervar cpTime
 playervar cpTimeFormatted
@@ -205,6 +454,10 @@ playervar cpStartMistakes
 playervar cpAttempts
 playervar cpMistakes
 playervar viewCp
+# cps[viewCp], which the checkpoint's effects read instead of cps (Load Objects)
+playervar viewCpData
+# Whether viewCp has a hint, which the hints line reads instead of the hint arrays
+playervar viewHasHint
 
 # Splits
 playervar splitStart
@@ -291,18 +544,103 @@ playervar scorecardSecond
 # Ultimate Input / Watch Input: the buttons held (heldButtons) and the ones before, and
 # whether that combination's input already ran, so holding it doesn't run it again
 playervar ultInputKey
+# ultInputKey without Melee's bit (ultInputIs)
+playervar ultInputCombo
 playervar ultInputLastKey
 playervar ultInputDone
 playervar watchInputKey
 playervar watchInputLastKey
 playervar watchInputDone
-# Prev./Next CP: the steps a hold has taken so far, which make each next step longer (cpHoldStep)
-playervar cpHoldSteps
+# Prev./Next CP held: [0] when the hold started, [1] the CP it started from, [2] the CP it's
+# reached (cpHoldMoved). Step Route's too (Editor: Step Route), with [1] the stops taken.
+playervar cpHold
+
+
+# Prev./Next CP held: after the first CP and a 0.25s wait, CPs go by at CP_HOLD_SPEED a second,
+# and that speed doubles every CP_HOLD_DOUBLE seconds held, so nearby CPs come slowly and are
+# easy to stop on, while far ones rush by (10 CPs ~1.3s, 20 ~1.6s, 50 ~2s, 100 ~2.35s,
+# 250 ~2.8s). The CPs passed by then are the speed summed over the time held.
+macro CP_HOLD_SPEED = 2.6
+macro CP_HOLD_DOUBLE = 0.33
+
+
+# How far the hold has gone by now, from when it started ([0]): Prev./Next CP's CPs, Step
+# Route's stops
+macro cpHoldMoved():
+    (
+        1
+        + floor(
+            CP_HOLD_SPEED
+            * CP_HOLD_DOUBLE
+            / 0.6931
+            * (
+                2 ** ((getTotalTimeElapsed() - eventPlayer.cpHold[0]) / CP_HOLD_DOUBLE)
+                - 1
+            )
+        )
+    )
+
 
 # Spectating
 playervar spectating
 playervar firstPersonSpectatingTime
 playervar spectateTargets
+# The editor's wheel texts and effects while it's open, the host's (Editor: Show Wheel)
+playervar editorWheelIds
+# Where Freecam's Jetpack Cat was, and its facing, for Wrecking Ball as it's left (Editor: Freecam)
+playervar editorFreecamAt
+# Misc.'s Show Nearby CPs (Editor: Sync Nearby CPs): the CPs it draws
+# (editorNearIdx), each one's [location, size, where its jump lands, end ring size, whether
+# that's its own end ring] as drawn (editorNearCps), its ring's, beam's and own end ring's
+# effects and its number's text, four each, null for no own end ring, after 3 slots: where
+# it last sorted, the CP it was on (-1 off, NEAR_EDITED after an edit) and the last CP
+# (editorNearIds), the drawn CPs to take down (editorNearNext), and the CPs to draw
+# (editorNearPick)
+# Both start as [] (Editor: Load Wheel), as the rule appends to them: appending to an unset
+# one made it [0, cp], a CP 0 counted as drawn with no effects, one ahead of editorNearIds,
+# so taking a CP down destroyed the one before it and Select switched to CP 0 (lab,
+# 2026-11-24: drawn 50, ids 147).
+# Globals, as one editor draws them at a time: on the editor as player variables, a
+# Transfer Control left the effects (shown to editorPlayer) with the new editor while the
+# list stayed with the old one, so the new editor got them twice and they never came down.
+# Each read through editorPlayer cost an element more too (2026-11-24). Lobby globals
+# editor builds never use (as blankCps). Editor code only.
+macro editorNearIdx = langPos
+macro editorNearCps = langNames
+macro editorNearIds = lobbyForward
+macro editorNearNext = lobbyUp
+macro editorNearPick = lobbyRight
+# Sync Nearby CPs' drawn CP to take down this tick, by its place in editorNearIdx
+macro editorNearAt = hudRightPos
+# A boop-practice bot's [0]owner [1]spot (src/engine/bots.opy). Its owner's own: [its CP's
+# spot, its bot, whether it's the editor's preview] (Bot: Sync).
+playervar botSpawn
+# Whether the host was in ball form while the wheel was open, which it switches to mech
+# (crab) form and back (Editor: Wheel): when it last pressed Ability 1 for that, 0 once
+# the ball is back (or it never took it)
+playervar editorWasBall
+# What Grab's HUD lines show, the host's (Editor: Sync Grab HUD): [0]size [1]strength, to
+# the step shown [2]isLocked [3]addLabel [4]needsReset [5]hasStrength [6]Select's held kind
+# [7]the CP ring that goes gray while held (ringColorOf). Their own copy, as
+# reading editorGrab, whose held position changes every tick, rebuilt their strings every
+# tick and took the host from ~340 FPS to ~130 (user's video, 2026-11-20).
+playervar editorHud
+# Select's view as Find Grab last looked ([0]eye [1]facing [2]CP [3]nearby rings drawn),
+# which it looks again once that changes (Repeat Mode), and the CP's data, read once a look
+# (Find Grab)
+playervar pickView
+playervar pickCp
+# Hold Mode Keys' chords: [0]Ability 2 is a chord's until let go of [1]Secondary Fire stays
+# allowed until let go of. Kept off editorGrab (its [21] and [28] until 2026-11-25), as
+# writing them every tick woke all that reads editorGrab, and Select idled at 70% rather
+# than 50% (selectlab S4, 2026-11-25)
+playervar grabHeld
+# Export Course (Editor: Wheel): whether it's to run once the wheel shuts, and the CP and
+# item it's at, and that CP's hint's place in the hint arrays
+playervar editorExporting
+playervar editorExportCp
+playervar editorExportItem
+playervar editorExportHint
 
 playervar index 127
 
@@ -314,6 +652,7 @@ subroutine loadLobby
 subroutine leaveLobby
 subroutine resumeRun
 subroutine showRunInfo
+subroutine loadHudRows
 # Each course's leaderboard has its own, if it has runs
 subroutine loadRunInfo
 
@@ -325,6 +664,7 @@ subroutine pauseRun
 
 # Checkpoints
 subroutine loadCpData
+subroutine resolveCpColors
 subroutine setCpAbilities
 subroutine cpResetPlayer
 subroutine faceNextCp
@@ -340,7 +680,15 @@ subroutine loadPace
 # Hints
 subroutine decompressScratch
 subroutine saveHintRoute
+# Editor: Record Goal Orbs, which a clear calls too
+subroutine recordGoalOrbs
 subroutine resetCpMistakes
+
+# Mistakes
+subroutine mistakeTips
+
+# Editor: Save Route saves an undo step too
+subroutine saveUndo
 
 # Time Formatting
 subroutine formatTime
@@ -350,11 +698,32 @@ subroutine prevCpInput
 subroutine nextCpInput
 subroutine newRunInput
 subroutine freemodeInput
+# The editor's Freecam, which leaveEditorFreecam calls from rules before editor/freecam.opy
+subroutine editorFreecam
+# A blank course's start, which Player: Joins calls (Editor: Blank Course)
+subroutine startBlankCourse
 subroutine assistModeInput
 subroutine practiceModeInput
 subroutine lobbyInput
 subroutine goToLobby
 subroutine hudInput
+
+
+# Turning Freemode off, Practice Mode on or a new run leaves the editor's Freecam first,
+# as they'd play the course as the cat (Editor: Freecam)
+macro leaveEditorFreecam():
+    if isEditorOn:
+        if eventPlayer.getHero() == Hero.JETPACK_CAT:
+            editorFreecam()
+
+
+# An ability's button back, but not for the editor's Freecam cat: its own abilities (Purr
+# breaks things) stay held back there, its keys only changing its speed (Editor: Freecam
+# Speed)
+macro allowAbility(BUTTON):
+    if not (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT):
+        eventPlayer.allowButton(BUTTON)
+
 
 # Spectating
 subroutine prevPlayerInput
@@ -411,12 +780,22 @@ macro HUD_SPEED = 27
 macro HUD_LINES = 28
 # The lobby page that turns them on and off (lobbyPage)
 macro HUD_PAGE = 3
+# The lobby page with Customize HUD (the HUD page) and the ring colors (Lobby: Load Ring Colors)
+macro SETTINGS_PAGE = 4
 # The made-up spectator count the HUD shows on the HUD page, so Spectators has a number
 macro HUD_PAGE_SPECTATORS = 2
 
 
+# Never in editor builds, which have no lobby, so the HUD texts' HUD page checks fold away
+# there (~250 elements)
 macro isHudPage(player):
-    (player.lobbyPage == HUD_PAGE)
+    (not isEditorOn and player.lobbyPage == HUD_PAGE)
+
+
+# Whether a player is on the HUD page or the Settings page, whose first 3 buttons are Back's
+# and others' in place of the main page's (Lobby: Load Buttons)
+macro isLobbySubPage(player):
+    (player.lobbyPage >= HUD_PAGE)
 
 
 # Whether the main page's texts that are also the HUD page's (Lobby: Load Buttons, Load
@@ -426,10 +805,15 @@ macro isLobbyPageShown(player):
     (player.lobbyPage == 1 or isHudPage(player) and isHudPageReady)
 
 
+# Whether the main page's first 3 buttons show a player: those pages, and the Settings page
+macro isButtonPageShown(player):
+    (isLobbyPageShown(player) or player.lobbyPage == SETTINGS_PAGE)
+
+
 # Whether a player sees the course's HUD: off the lobby, and on the HUD page, so they can see
 # what each line they turn off was
 macro isCourseHudShown(player):
-    (not player.isInLobby or isHudPage(player))
+    (isHudPage(player) or not player.isInLobby)
 
 
 macro isHudLineOn(player, line):
@@ -449,9 +833,22 @@ macro areHudLinesOff(player, first, count):
 
 
 # Whether the Controls list shows: while Ultimate is held (Controls: HUD Input), apart from
-# in the lobby, where its controls are buttons
+# in the lobby, where its controls are buttons, and the FAQ
 macro isViewingCtrlsList(player):
-    (player.isViewingCtrlsHud and not player.isInLobby)
+    player.isViewingCtrlsHud
+
+
+# Whether the Controls list is to show now, as Ultimate's pressed or the lobby or FAQ closes
+# with it held (Controls: HUD Input): set once then, so the list's texts don't each check
+# every tick. The editor has no lobby or FAQ.
+macro ctrlsListShowsNow(player):
+    (
+        true
+        if isEditorOn
+        else player.isHoldingButton(Button.ULTIMATE)
+        and not player.isInLobby
+        and player.faqPage == 0
+    )
 
 
 # Who a control's text shows for: who it normally does, or with ALL_CONTROLS, everyone,
@@ -472,6 +869,110 @@ macro isFreePlay(player):
     (player.isInFreemode or player.isInAssistMode)
 
 
+# A CP's grapples and shield bounces (cps[i][2] and [3]): how many each attempt gets, 0 for
+# none, 1 to 5, or ABILITY_ANY for any number, plus ABILITY_COOLDOWN times the seconds
+# (0 to 5) between them (user, 2026-11-23: set in the editor's Abilities page). Courses from
+# the Giga parkour editor count grapples the same way, with no cooldown of their own.
+macro ABILITY_ANY = 7
+macro ABILITY_COOLDOWN = 8
+macro ABILITY_MAX = 5
+
+
+# Checkpoint rules (cpRules), adding up. Fly-through: the CP's end ring clears in the air
+# too, flying through it (user, 2026-11-26: the editor's Abilities page). Its end ring has a
+# gray light shaft (Checkpoint: Load Objects).
+macro CP_FLY_THROUGH = 1
+# Freewalk, one option of four (user, 2026-11-26: was Freewalk and Fastball Freewalk), in
+# CP_FREEWALK and CP_WALK (freewalkOf): where the ground isn't a Missed Checkpoint (Mistake:
+# Missed Checkpoint). A landing still uses up the bhop (Movement: Bhopping).
+macro CP_FREEWALK = 2
+macro CP_WALK = 4
+# CP_FREEWALK alone: at 15+ m/s or while the grapple is out (Grapple/Fireball)
+macro FREEWALK_GRAPPLE = 1
+# CP_WALK alone: anywhere (On)
+macro FREEWALK_ON = 2
+# Both: only at 15+ m/s (Fireball)
+macro FREEWALK_FIREBALL = 3
+
+
+# A CP's freewalk from its rules: 0 for Off, or FREEWALK_GRAPPLE, FREEWALK_ON or
+# FREEWALK_FIREBALL
+macro freewalkOf(RULES):
+    (floor(RULES / CP_FREEWALK) % 4)
+
+
+# Bhops a CP allows (user, 2026-11-26), past the rules' bits: CP_BHOPS times (bhops + 7) % 8,
+# so Ballkour's one bhop is none, and a CP without rules has one. 0 to 5 bhops, 7 any number
+# (like ABILITY_ANY), which Senimar's courses have on every CP, as in the Giga parkour editor.
+macro CP_BHOPS = 8
+
+
+macro bhopsOf(RULES):
+    ((floor(RULES / CP_BHOPS) + 1) % 8)
+
+
+# A rules value with editorScratch's bhops
+macro withBhops(RULES):
+    (RULES + CP_BHOPS * ((editorScratch + 7) % 8 - floor(RULES / CP_BHOPS)))
+
+
+# cpObjects' kinds. A refresh orb's kind adds up the abilities it gives back:
+# REFRESH_GRAPPLE, REFRESH_SHIELD_BOUNCE and REFRESH_PILEDRIVER, so it's 1 to 7. Its
+# strength is how many grapples it gives back, plus ABILITY_COOLDOWN times how many shield
+# bounces, each up to ABILITY_MAX (user, 2026-11-23).
+macro OBJECT_ANTI_ORB = 0
+macro REFRESH_GRAPPLE = 1
+macro REFRESH_SHIELD_BOUNCE = 2
+macro REFRESH_PILEDRIVER = 4
+macro OBJECT_JUMP_CLOUD = 8
+macro OBJECT_BOUNCE_PAD = 9
+# Kind 10 was a bot goal orb's, gone (user, 2026-11-26). An
+# anti-grapple orb, which the ball can't grapple into or through (Movement: Grapple
+# Use; user, 2026-11-25). Nothing happens on touching it. In the course file its value is
+# its size, like an anti-orb's.
+macro OBJECT_ANTI_GRAPPLE = 11
+# A checkpoint's things (cps[i][5]) are its goal orbs first, as OBJECT_ORB, then cpObjects'.
+# Only in cps: the cps line and cpExtraOrbs hold the orbs. Past the others, so their tests
+# (isUsable, % OBJECT_SIZE_KIND for a strength) leave it as a plain used-up one.
+macro OBJECT_ORB = 12
+# A freewalk cloud, a white cloud (user, 2026-11-26): touched, the ground is safe like
+# freewalk On's until the attempt's reset (cpData[26] 3, isGroundAllowed), and it's used up
+# like a jump cloud. 13 as it passes isUsable (% OBJECT_BOUNCE_PAD 4) and has no strength
+# (% OBJECT_SIZE_KIND 3). In the course file its value is its size, like an anti-grapple
+# orb's.
+macro OBJECT_FREEWALK_CLOUD = 13
+# How far Wrecking Ball's grappling claw reaches, in meters
+macro GRAPPLE_RANGE = 20
+# The kinds with a strength (refresh orbs, jump clouds, bounce pads) are the ones whose
+# kind % OBJECT_SIZE_KIND is OBJECT_JUMP_CLOUD or past it, or under it but not 0 (refresh).
+macro OBJECT_SIZE_KIND = 10
+# In the course file (cpObjects), every object's kind and size are one code, its z:
+# (kind + OBJECT_CODE_KINDS * size * OBJECT_SIZE_STEPS) / 100, so a 100 m object (OBJECT_SIZE_MAX)
+# still fits hintPack's ±1230 (user, 2026-11-27: was kind + 200 * size, capped at 24 m by
+# compress()). Its value (y) is a refresh orb's, cloud's or pad's strength and the other
+# kinds' size, as before (Expand Data). A bot spot's z is OBJECT_BOT.
+macro OBJECT_CODE_KINDS = 14
+macro OBJECT_SIZE_STEPS = 20
+# Boop-practice bots (BOTS, src/engine/bots.opy): cps[cp][BOT_SPOT] is where the CP's bot
+# stands, 0 for none (one a CP), past the CP's own colors (CP_COLOR_SLOT). In the course
+# file, a cpObjects pair of kind OBJECT_BOT (Expand Data). Every bot is BOT_HERO, the most
+# average-sized hero, at its own size, which the editor's ring for it shows as BOT_RING
+# (user, 2026-11-23: picking a hero per CP and resizing cost too many elements).
+macro isBotsOn = BOTS
+macro BOT_SPOT = 31
+macro BOT_HERO = Hero.SOLDIER
+macro BOT_RING = 1
+macro OBJECT_BOT = -1
+# Bots are on the other team, which has no player slots (the extension lets them in), so
+# the ball can boop them
+macro BOT_TEAM = getOppositeTeam(PLAYER_TEAM)
+# A player's own bot
+macro myBot = getPlayers(BOT_TEAM).filter(lambda bot: bot.botSpawn[0] == eventPlayer)[0]
+# The bot's task on its owner's CP this attempt, past the CP's slots in cpData: whether it
+# was booped by its owner (Bot: Knockback). Cleared each attempt (Checkpoint: Reset Player).
+macro BOT_BOOPED = 35
+
+
 # Every mistake also ends an attempt at the CP. Practice Mode's don't count toward the run,
 # which is paused. A subroutine, as many rules count mistakes.
 def addMistake():
@@ -480,6 +981,7 @@ def addMistake():
     eventPlayer.runMistakes += not eventPlayer.isInPracticeMode
     eventPlayer.cpAttempts[eventPlayer.runCurrentCp]++
     eventPlayer.cpMistakes[eventPlayer.runCurrentCp]++
+    mistakeTips()
 
 
 # Leaderboard

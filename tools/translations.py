@@ -44,6 +44,30 @@ ENTRY_RE = re.compile(r'^msgid ((?:".*"\n)+)msgstr ((?:".*"\n?)+)', re.M)
 SOURCE_RE = re.compile(r'\b_\(\s*((?:"(?:[^"\\\n]|\\.)*"\s*)+)\)')
 LITERAL_RE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 FILE_RE = re.compile(r"file (\S+), rule")
+# The editor's labels (Label Sources) and what Load Labels holds them as: one string per
+# language, the labels joined by LABEL_SEPARATOR, which no label may contain
+EDITOR_LABELS = SRC / "engine/editor/labels.opy"
+PACKED_LABELS = SRC / "engine/editor/labels-packed.opy"
+LABEL_SEPARATOR = "`"
+PACKED_HEADER = """#!mainFile "../../main.opy"
+#!rulePrefix "Editor"
+
+# Written by tools/translations.py from labels.opy's Label Sources and the .po files: don't
+# edit it, run tools/translations.py (or tools/format.py --fix) after changing either.
+# Every label in every language: one string a language, in #!translations order, split at
+# run time. Then the editor's language's labels go first, flat (editorLabel, which a lookup
+# costs 4 elements fewer than editorText[language][label]), then which language that is
+# (EDITOR_LANG_AT), then every language's (editorLabelFor). Editor Language keeps the first
+# part to the editor's.
+"""
+
+
+PACKED_RULE = """# Before Load Wheel, whose texts show them
+rule "Load Labels":
+    @Condition isEditorOn == true
+
+    editorText = [
+"""
 
 
 def languages():
@@ -141,10 +165,17 @@ def recover_from_commit():
             if m[2].strip() != '""':
                 before.setdefault(spacing_key(m[1]), []).append(m[2])
         text = path.read_text()
+        # Lines alike but for their spaces (the controls HUD's padded "Editor:" and the hints
+        # HUD's) can't tell which old translation is theirs, so they're left for by hand
+        keys = [spacing_key(m[1]) for m in ENTRY_RE.finditer(text)]
         recovered = 0
         for m in ENTRY_RE.finditer(text):
             found = before.get(spacing_key(m[1]), [])
-            if m[2].strip() == '""' and len(found) == 1:
+            if (
+                m[2].strip() == '""'
+                and len(found) == 1
+                and keys.count(spacing_key(m[1])) == 1
+            ):
                 text = text.replace(m[0], f"msgid {m[1]}msgstr {found[0]}", 1)
                 recovered += 1
         if recovered:
@@ -209,6 +240,75 @@ def progress(language):
     return sum(msgstr.strip() != '""' for _, msgstr in entries), len(entries)
 
 
+def editor_labels():
+    """Label Sources' labels in order: each one's English, or None for an unused slot."""
+    text = EDITOR_LABELS.read_text()
+    i = text.index("    editorText = [\n") + len("    editorText = [")
+    items, item, depth = [], "", 0
+    while depth >= 0:
+        c = text[i]
+        if c == '"':
+            end = i + 1
+            while text[end] != '"':
+                end += 2 if text[end] == "\\" else 1
+            item += text[i : end + 1]
+            i = end
+        elif c == "#":
+            i = text.index("\n", i) - 1
+        elif c in "([{":
+            depth += 1
+            item += c
+        elif c in ")]}":
+            depth -= 1
+            item += c
+        elif c == "," and depth == 0:
+            items.append(item)
+            item = ""
+        else:
+            item += c
+        i += 1
+    items.append(item[:-1])
+    return ["".join(LITERAL_RE.findall(item)) or None for item in items if item.strip()]
+
+
+def packed_labels():
+    """Load Labels as it should be, from Label Sources and the .po files."""
+    labels = editor_labels()
+    rows = []
+    for language in [None] + languages():
+        found = {}
+        if language:
+            for m in ENTRY_RE.finditer((TRANSLATIONS / f"{language}.po").read_text()):
+                found["".join(LITERAL_RE.findall(m[1]))] = "".join(
+                    LITERAL_RE.findall(m[2])
+                )
+        # A label not translated yet shows the English, as OverPy's _() does
+        parts = [(found.get(label) or label) if label else "" for label in labels]
+        for part in parts:
+            if LABEL_SEPARATOR in part or "{" in part or "}" in part:
+                sys.exit(
+                    f"{language or 'en'}: {part!r} has {LABEL_SEPARATOR} or a brace,"
+                    " which Load Labels can't hold"
+                )
+        rows.append(f'        "{LABEL_SEPARATOR.join(parts)}".split("{LABEL_SEPARATOR}")')
+    return (
+        PACKED_HEADER
+        + f"macro EDITOR_LANG_AT = {len(labels)}\n\n\n"
+        + PACKED_RULE
+        + ",\n".join(rows)
+        + "\n    ]\n"
+        + "    editorText = editorText[0].concat([0]).concat(editorText)\n"
+    )
+
+
+def write_packed_labels():
+    """Writes Load Labels if it's out of date, and says so."""
+    text = packed_labels()
+    if not PACKED_LABELS.exists() or PACKED_LABELS.read_text() != text:
+        PACKED_LABELS.write_text(text)
+        print(f"wrote {os.path.relpath(PACKED_LABELS)}")
+
+
 def status():
     TRANSLATIONS.mkdir(exist_ok=True)
     for course in courses():
@@ -217,6 +317,7 @@ def status():
     follow_respacing()
     recover_from_commit()
     sort_entries()
+    write_packed_labels()
     for language in languages():
         translated, total = progress(language)
         print(f"{language}: {translated}/{total} translated")

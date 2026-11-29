@@ -4,6 +4,90 @@ msgstr ""
 "Language: tr\n"
 "X-Generator: OverPy\n"
 
+#. file checkpoints.opy, rule "Load Objects"
+msgid "White"
+msgstr "Beyaz"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Yellow"
+msgstr "Sarı"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Lime Green"
+msgstr "Limon Yeşili"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Green"
+msgstr "Yeşil"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Turquoise"
+msgstr "Turkuaz"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Aqua"
+msgstr "Su Mavisi"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Sky Blue"
+msgstr "Gök Mavisi"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Blue"
+msgstr "Mavi"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Violet"
+msgstr "Menekşe"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Purple"
+msgstr "Mor"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rose"
+msgstr "Gül"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Red"
+msgstr "Kırmızı"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Orange"
+msgstr "Turuncu"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Gray"
+msgstr "Gri"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Black"
+msgstr "Siyah"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rainbow"
+msgstr "Gökkuşağı"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Color Cycle"
+msgstr "Renk döngüsü"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Course Default"
+msgstr "Parkur varsayılanı"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "None"
+msgstr "Yok"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Collect orange orbs"
+msgstr "Turuncu küreleri topla"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Boop the bot"
+msgstr "Botu it"
+
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Tebrikler, @0!"
@@ -75,12 +159,28 @@ msgid "No Hint For This CP"
 msgstr "Bu CP için ipucu yok"
 
 #. file controls.opy, rule "Load HUD"
+msgid "Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Editör:       <fgFFFFFFFF>@0 (basılı tut) + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Serbest kamera:                   <fgFFFFFFFF>@0 + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
 msgid "@0Prev. CP:                                  @1@2 + @3</fg>"
 msgstr "@0Önceki CP:                                    @1@2 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Next CP:                                   @1@2 + @3</fg>"
 msgstr "@0Sonraki CP:                                 @1@2 + @3</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid ""
+"@0Prev. Step:                        @1@2 + @3 + @4</fg>\n"
+"@5Next Step:                        @6@2 + @3 + @7</fg>"
+msgstr ""
+"@0Önceki adım:                        @1@2 + @3 + @4</fg>\n"
+"@5Sonraki adım:                     @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
@@ -123,8 +223,8 @@ msgid "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
 msgstr "SSS:                                              <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "Arayüzü özelleştir:    <fgFFFFFFFF>@0 + @1</fg>"
+msgid "Settings:                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Ayarlar:                          <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -192,6 +292,606 @@ msgstr "Son sayfa: <fgFFFFFFFF>@0</fg>"
 msgid "FAQ in English: <fgFFFFFFFF>ballkour.com/faq</fg>"
 msgstr "Türkçe SSS: <fgFFFFFFFF>ballkour.com/faq</fg>"
 
+#. file labels.opy, rule "Label Sources"
+msgid "Checkpoints"
+msgstr "Kontrol noktaları"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: Off"
+msgstr "İpucu kaydı: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: On"
+msgstr "İpucu kaydı: açık"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copy"
+msgstr "Kopyala"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Paste"
+msgstr "Yapıştır"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option | Reset: @1"
+msgstr "Seç: @0 | Geri: ortadaki seçenek | Sıfırla: @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Abilities"
+msgstr "Yetenekler"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: Off"
+msgstr "Kazık Çakma: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: On"
+msgstr "Kazık Çakma: açık"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Goal Orb"
+msgstr "Hedef küre ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hints: @0/@1 (Recorder: @2)"
+msgstr "İpuçları: @0/@1 (Kaydedici: @2)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option"
+msgstr "Seç: @0 | Geri: ortadaki seçenek"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Off"
+msgstr "Kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ready"
+msgstr "Hazır"
+
+#. file labels.opy, rule "Label Sources"
+msgid "<fgFF4646FF>Active</fg>"
+msgstr "<fgFF4646FF>Sürüyor</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
+msgstr "@2 + @0 / @1: Yaklaştır / Uzaklaştır (Sıfırla: @3 + @0)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal orb limit reached"
+msgstr "Hedef küre sınırına ulaşıldı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Select"
+msgstr "Seç"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo"
+msgstr "Geri al"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo"
+msgstr "Yinele"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hint Saved"
+msgstr "İpucu kaydedildi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3, Reset: @5 + @4)"
+msgstr "@2 + @4 + @0 / @1: Küçült / Büyüt (@3, Sıfırla: @5 + @4)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Canceled"
+msgstr "İptal edildi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo: @0"
+msgstr "Geri alındı: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo: @0"
+msgstr "Yinelendi: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to undo"
+msgstr "Geri alınacak bir şey yok"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to redo"
+msgstr "Yinelenecek bir şey yok"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor | CP @0"
+msgstr "Editör | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 of @1"
+msgstr "CP @0 / @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Abilities"
+msgstr "CP @0 yetenekleri"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Objects"
+msgstr "CP @0 nesneleri"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0"
+msgstr "Seç: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Object"
+msgstr "@0 nesne kopyalandı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Objects"
+msgstr "@0 nesne kopyalandı"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Refresh Orb"
+msgstr "Yenileme küresi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "Parkur dışa aktarıldı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "Daha fazla"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Editör: <fgFFFFFFFF>@0 (basılı tut) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "Serbest yürüyüş: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "Serbest yürüyüş: açık"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: Yaklaştır / Uzaklaştır"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "Nesneler"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "Anti-küre ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Refresh Orb"
+msgstr "Yenileme küresi ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Jump Cloud"
+msgstr "Zıplama bulutu ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "Zıplama pedi ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "Nesne kaldır"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "Uçarak geçiş: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "Uçarak geçiş: açık"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Place"
+msgstr "Yerleştir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Grapple/Fireball"
+msgstr "Serbest yürüyüş: kanca/ateş topu"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Fireball"
+msgstr "Serbest yürüyüş: ateş topu"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This CP has no objects"
+msgstr "Bu CP'de nesne yok"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Object limit reached"
+msgstr "Nesne sınırına ulaşıldı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick an ability first"
+msgstr "Önce bir yetenek seç"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
+msgstr "@2 + @7 + @0 / @1: Zayıflat / Güçlendir (@8)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults"
+msgstr "Varsayılanlar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb Size: @0"
+msgstr "Hedef küre boyutu: @0"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Strength: @0"
+msgstr "Güç: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults for New Ones"
+msgstr "Yeniler için varsayılanlar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course?"
+msgstr "Parkur dışa aktarılsın mı?"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Orb Size: @0"
+msgstr "Küre boyutu: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb Size: @0"
+msgstr "Anti-küre boyutu: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb Size: @0"
+msgstr "Anti-kanca küresi boyutu: @0"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Size: @0"
+msgstr "Boyut: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course"
+msgstr "Parkuru dışa aktar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Confirm"
+msgstr "Onayla"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cancel"
+msgstr "İptal"
+
+#. file labels.opy, rule "Label Sources"
+msgid "A course can have up to 250 CPs"
+msgstr "Bir parkurda en fazla 250 CP olabilir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring Color: @0"
+msgstr "CP halkası rengi: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring Color: @0"
+msgstr "Bitiş halkası rengi: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Lock Location"
+msgstr "Konumu kilitle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlock Location"
+msgstr "Konumun kilidini aç"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Done"
+msgstr "Bitir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Discard"
+msgstr "Vazgeç"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0: Place | @0 + @1: @2"
+msgstr "@0: Yerleştir | @0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3)"
+msgstr "@2 + @4 + @0 / @1: Küçült / Büyüt (@3)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1: @2"
+msgstr "@0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This Ring Only"
+msgstr "Yalnızca bu halka"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Both Rings"
+msgstr "Her iki halka"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Colors"
+msgstr "Varsayılanlar: Renkler"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Colors"
+msgstr "CP @0 renkleri"
+
+# TODO: check if all occurrences have the same translation
+#. file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Move @0"
+msgstr "Taşı: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place Start"
+msgstr "Başlangıcı yerleştir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place End"
+msgstr "İnişi yerleştir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: Off"
+msgstr "Hedef küre yerleştirme: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: On"
+msgstr "Hedef küre yerleştirme: açık"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "CP'yi sil"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move Endpoint"
+msgstr "İnişi taşı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete Endpoint"
+msgstr "İnişi sil"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Previous"
+msgstr "Önceki"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Next"
+msgstr "Sonraki"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Resize @0"
+msgstr "Yeniden boyutlandır: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Change @0 Strength"
+msgstr "Gücü değiştir: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move & Resize @0"
+msgstr "Taşı ve yeniden boyutlandır: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place your start first (Place Start)"
+msgstr "Önce başlangıcı koy (Başlangıcı yerleştir)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
+msgstr "Yeni parkur: <fgFFFFFFFF>Kontrol noktaları > Başlangıcı yerleştir</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Then <fgFFFFFFFF>Place End</fg>"
+msgstr "Sonra <fgFFFFFFFF>İnişi yerleştir</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place a start and finish first"
+msgstr "Önce bir başlangıç ve bitiş koy"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Transfer Control"
+msgstr "Kontrolü devret"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete"
+msgstr "Sil"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "Diğer"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Grapple"
+msgstr "Kanca"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Shield Bounce"
+msgstr "Kalkan sekmesi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Spawn Bot"
+msgstr "Bot oluştur"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Bot"
+msgstr "Botu kaldır"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: Off"
+msgstr "Hedef küre kaydı: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: On"
+msgstr "Hedef küre kaydı: açık"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orbs Recorded"
+msgstr "Hedef küreler kaydedildi"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "Hedef küre"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Grapple Orb"
+msgstr "Anti-kanca küresi ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Freewalk Cloud"
+msgstr "Serbest yürüyüş bulutu ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Diğer | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Grapple"
+msgstr "CP @0 kancası"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Shield Bounce"
+msgstr "CP @0 kalkan sekmesi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Objects"
+msgstr "Varsayılanlar: Nesneler"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Checkpoints"
+msgstr "Varsayılanlar: Kontrol noktaları"
+
+#. file labels.opy, rule "Label Sources"
+msgid "No other players here"
+msgstr "Burada başka oyuncu yok"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cannot place end ring on last CP"
+msgstr "Son CP'ye bitiş halkası yerleştirilemez"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: Off"
+msgstr "Yakındaki CP'leri göster: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: On"
+msgstr "Yakındaki CP'leri göster: açık"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is now editing"
+msgstr "Artık @0 düzenliyor"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops: @0"
+msgstr "Bhop: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops"
+msgstr "Bhop"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapples: @0"
+msgstr "Kancalar: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Shield Bounces: @0"
+msgstr "Kalkan sekmeleri: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cooldown: @0s"
+msgstr "Bekleme süresi: @0 sn"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlimited"
+msgstr "Sınırsız"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is editing"
+msgstr "@0 düzenliyor"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs"
+msgstr "Hedef küre kaydı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring"
+msgstr "CP halkası"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring"
+msgstr "Bitiş halkası"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bot"
+msgstr "Bot"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb"
+msgstr "Anti-küre"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Jump Cloud"
+msgstr "Zıplama bulutu"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bounce Pad"
+msgstr "Zıplama pedi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb"
+msgstr "Anti-kanca küresi"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud"
+msgstr "Serbest yürüyüş bulutu"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ring Size"
+msgstr "Halka boyutu"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Elapsed Time: @0"
+msgstr "Geçen süre: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "REMEMBER TO EXPORT!"
+msgstr "DIŞA AKTARMAYI UNUTMA!"
+
+#. file labels.opy, rule "Label Sources"
+msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
+msgstr "OW SUNUCULARI BİR SÜRE SONRA KENDİLİĞİNDEN KAPANIR"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Close: @0"
+msgstr "Kapat: @0"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Yeni deneme"
@@ -209,6 +909,10 @@ msgid "Show All"
 msgstr "Tümünü göster"
 
 #. file lobby.opy, rule "Load Buttons"
+msgid "Customize HUD"
+msgstr "Arayüzü özelleştir"
+
+#. file lobby.opy, rule "Load Buttons"
 msgid "Spectate"
 msgstr "İzle"
 
@@ -217,8 +921,8 @@ msgid "FAQ"
 msgstr "SSS"
 
 #. file lobby.opy, rule "Load Buttons"
-msgid "Customize HUD"
-msgstr "Arayüzü özelleştir"
+msgid "Settings"
+msgstr "Ayarlar"
 
 #. file lobby.opy, rule "Load Languages"
 msgid "Language"
@@ -250,6 +954,28 @@ msgstr "Geri"
 msgid "Click on a Run to View More Info"
 msgstr "Daha fazla bilgi için bir denemeye tıkla"
 
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Colors"
+msgstr "Renkler"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "CP Ring: @0"
+msgstr "CP halkası: @0"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "End Ring: @0"
+msgstr "Bitiş halkası: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Fly-Through Light Shaft: @0"
+msgstr "Uçarak geçiş ışık huzmesi: @0"
+
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
 msgstr "Skorlar"
@@ -264,37 +990,25 @@ msgstr "Skorlar"
 msgid "{0}"
 msgstr "{0}"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"30min"
-msgstr ""
-"Sunucu yeniden başlıyor:\n"
-"30 dk"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe at 15+ m/s"
+msgstr "Serbest yürüyüş: 15 m/s ve üzerinde zemin güvenli"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"15min"
-msgstr ""
-"Sunucu yeniden başlıyor:\n"
-"15 dk"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
+msgstr "Serbest yürüyüş: kanca takılıyken veya 15 m/s ve üzerinde zemin güvenli"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"5min"
-msgstr ""
-"Sunucu yeniden başlıyor:\n"
-"5 dk"
+#. file mistakes.opy, rule "Subroutine mistakeTips"
+msgid "Jump after collecting white orb"
+msgstr "Beyaz küreyi topladıktan sonra zıpla"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"1min"
-msgstr ""
-"Sunucu yeniden başlıyor:\n"
-"1 dk"
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: On"
+msgstr "Yavaş serbest kamera: açık"
+
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: Off"
+msgstr "Yavaş serbest kamera: kapalı"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -393,9 +1107,7 @@ msgid "Attempt: @0"
 msgstr "Deneme: @0"
 
 # TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file splits.opy, rule "Load HUD"
-#.  - file splits.opy, rule "Load HUD"
+#. file splits.opy, rule "Load HUD"
 #, hasMultipleOccurrencesNotification
 msgid ""
 "Best: <fgFFFFFFFF>@0</fg>\n"

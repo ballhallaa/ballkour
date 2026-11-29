@@ -4,6 +4,90 @@ msgstr ""
 "Language: ko\n"
 "X-Generator: OverPy\n"
 
+#. file checkpoints.opy, rule "Load Objects"
+msgid "White"
+msgstr "흰색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Yellow"
+msgstr "노란색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Lime Green"
+msgstr "라임색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Green"
+msgstr "초록색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Turquoise"
+msgstr "청록색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Aqua"
+msgstr "아쿠아"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Sky Blue"
+msgstr "하늘색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Blue"
+msgstr "파란색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Violet"
+msgstr "바이올렛"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Purple"
+msgstr "보라색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rose"
+msgstr "장미색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Red"
+msgstr "빨간색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Orange"
+msgstr "주황색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Gray"
+msgstr "회색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Black"
+msgstr "검은색"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rainbow"
+msgstr "무지개"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Color Cycle"
+msgstr "색상 순환"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Course Default"
+msgstr "코스 기본값"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "None"
+msgstr "없음"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Collect orange orbs"
+msgstr "주황색 오브를 모으세요"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Boop the bot"
+msgstr "봇을 밀어내세요"
+
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "축하합니다, @0님!"
@@ -75,12 +159,28 @@ msgid "No Hint For This CP"
 msgstr "이 CP에는 힌트가 없습니다"
 
 #. file controls.opy, rule "Load HUD"
+msgid "Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "에디터:      <fgFFFFFFFF>@0 (길게 누르기) + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "자유 카메라:                          <fgFFFFFFFF>@0 + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
 msgid "@0Prev. CP:                                  @1@2 + @3</fg>"
 msgstr "@0이전 CP:                                          @1@2 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Next CP:                                   @1@2 + @3</fg>"
 msgstr "@0다음 CP:                                         @1@2 + @3</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid ""
+"@0Prev. Step:                        @1@2 + @3 + @4</fg>\n"
+"@5Next Step:                        @6@2 + @3 + @7</fg>"
+msgstr ""
+"@0이전 단계:                                @1@2 + @3 + @4</fg>\n"
+"@5다음 단계:                                @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
@@ -123,8 +223,8 @@ msgid "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
 msgstr "FAQ:                                              <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "HUD 사용자 지정:         <fgFFFFFFFF>@0 + @1</fg>"
+msgid "Settings:                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "설정:                              <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -132,7 +232,7 @@ msgid ""
 "Next Language:   <fgFFFFFFFF>@0 + @1 + @3</fg>"
 msgstr ""
 "이전 언어:                      <fgFFFFFFFF>@0 + @1 + @2</fg>\n"
-"다음 언어:                     <fgFFFFFFFF>@0 + @1 + @3</fg>"
+"다음 언어:                      <fgFFFFFFFF>@0 + @1 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -192,6 +292,606 @@ msgstr "마지막 페이지: <fgFFFFFFFF>@0</fg>"
 msgid "FAQ in English: <fgFFFFFFFF>ballkour.com/faq</fg>"
 msgstr "한국어 FAQ: <fgFFFFFFFF>ballkour.com/faq</fg>"
 
+#. file labels.opy, rule "Label Sources"
+msgid "Checkpoints"
+msgstr "체크포인트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: Off"
+msgstr "힌트 녹화: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: On"
+msgstr "힌트 녹화: 켬"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copy"
+msgstr "복사"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Paste"
+msgstr "붙여넣기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option | Reset: @1"
+msgstr "선택: @0 | 뒤로: 가운데 항목 | 초기화: @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Abilities"
+msgstr "기술"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: Off"
+msgstr "파일 드라이버: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: On"
+msgstr "파일 드라이버: 켬"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Goal Orb"
+msgstr "목표 오브 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hints: @0/@1 (Recorder: @2)"
+msgstr "힌트: @0/@1 (녹화: @2)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option"
+msgstr "선택: @0 | 뒤로: 가운데 항목"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Off"
+msgstr "끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ready"
+msgstr "준비"
+
+#. file labels.opy, rule "Label Sources"
+msgid "<fgFF4646FF>Active</fg>"
+msgstr "<fgFF4646FF>진행 중</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
+msgstr "@2 + @0 / @1: 가까이 / 멀리 (초기화: @3 + @0)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal orb limit reached"
+msgstr "목표 오브 한도 도달"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Select"
+msgstr "선택"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo"
+msgstr "실행 취소"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo"
+msgstr "다시 실행"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hint Saved"
+msgstr "힌트 저장됨"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3, Reset: @5 + @4)"
+msgstr "@2 + @4 + @0 / @1: 작게 / 크게 (@3, 초기화: @5 + @4)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Canceled"
+msgstr "취소됨"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo: @0"
+msgstr "실행 취소: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo: @0"
+msgstr "다시 실행: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to undo"
+msgstr "실행 취소할 항목 없음"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to redo"
+msgstr "다시 실행할 항목 없음"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor | CP @0"
+msgstr "에디터 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 of @1"
+msgstr "CP @0 / @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Abilities"
+msgstr "CP @0 기술"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Objects"
+msgstr "CP @0 오브젝트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0"
+msgstr "선택: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Object"
+msgstr "오브젝트 @0개 복사됨"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Objects"
+msgstr "오브젝트 @0개 복사됨"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Refresh Orb"
+msgstr "재충전 오브"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "코스를 내보냈습니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "더 보기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "에디터: <fgFFFFFFFF>@0 (길게 누르기) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "자유 이동: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "자유 이동: 켬"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: 가까이 / 멀리"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "오브젝트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "안티 오브 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Refresh Orb"
+msgstr "재충전 오브 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Jump Cloud"
+msgstr "점프 구름 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "점프대 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "오브젝트 제거"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "공중 통과: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "공중 통과: 켬"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Place"
+msgstr "배치"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Grapple/Fireball"
+msgstr "자유 이동: 갈고리/파이어볼"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Fireball"
+msgstr "자유 이동: 파이어볼"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This CP has no objects"
+msgstr "이 CP에는 오브젝트가 없습니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Object limit reached"
+msgstr "오브젝트 한도 도달"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick an ability first"
+msgstr "먼저 기술을 고르세요"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
+msgstr "@2 + @7 + @0 / @1: 약하게 / 강하게 (@8)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults"
+msgstr "기본값"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb Size: @0"
+msgstr "목표 오브 크기: @0"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Strength: @0"
+msgstr "강도: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults for New Ones"
+msgstr "새 항목 기본값"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course?"
+msgstr "코스를 내보낼까요?"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Orb Size: @0"
+msgstr "오브 크기: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb Size: @0"
+msgstr "안티 오브 크기: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb Size: @0"
+msgstr "안티 갈고리 오브 크기: @0"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Size: @0"
+msgstr "크기: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course"
+msgstr "코스 내보내기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Confirm"
+msgstr "확인"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cancel"
+msgstr "취소"
+
+#. file labels.opy, rule "Label Sources"
+msgid "A course can have up to 250 CPs"
+msgstr "코스에는 CP를 250개까지 둘 수 있습니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring Color: @0"
+msgstr "CP 링 색상: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring Color: @0"
+msgstr "도착 링 색상: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Lock Location"
+msgstr "위치 고정"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlock Location"
+msgstr "위치 고정 해제"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Done"
+msgstr "완료"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Discard"
+msgstr "버리기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0: Place | @0 + @1: @2"
+msgstr "@0: 배치 | @0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3)"
+msgstr "@2 + @4 + @0 / @1: 작게 / 크게 (@3)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1: @2"
+msgstr "@0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This Ring Only"
+msgstr "이 링만"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Both Rings"
+msgstr "두 링 모두"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Colors"
+msgstr "기본값: 색상"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Colors"
+msgstr "CP @0 색상"
+
+# TODO: check if all occurrences have the same translation
+#. file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Move @0"
+msgstr "@0 이동"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place Start"
+msgstr "시작 배치"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place End"
+msgstr "착지점 배치"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: Off"
+msgstr "목표 오브 배치: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: On"
+msgstr "목표 오브 배치: 켬"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "CP 삭제"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move Endpoint"
+msgstr "착지점 이동"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete Endpoint"
+msgstr "착지점 삭제"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Previous"
+msgstr "이전"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Next"
+msgstr "다음"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Resize @0"
+msgstr "@0 크기 조절"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Change @0 Strength"
+msgstr "@0 강도 변경"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move & Resize @0"
+msgstr "@0 이동 및 크기 조절"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place your start first (Place Start)"
+msgstr "먼저 출발점을 두세요 (시작 배치)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
+msgstr "새 코스: <fgFFFFFFFF>체크포인트 > 시작 배치</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Then <fgFFFFFFFF>Place End</fg>"
+msgstr "다음은 <fgFFFFFFFF>착지점 배치</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place a start and finish first"
+msgstr "먼저 출발점과 도착점을 배치하세요"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Transfer Control"
+msgstr "권한 넘기기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete"
+msgstr "삭제"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "기타"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Grapple"
+msgstr "갈고리 발사"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Shield Bounce"
+msgstr "방벽 튕기기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Spawn Bot"
+msgstr "봇 생성"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Bot"
+msgstr "봇 제거"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: Off"
+msgstr "목표 오브 녹화: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: On"
+msgstr "목표 오브 녹화: 켬"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orbs Recorded"
+msgstr "목표 오브 녹화됨"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "목표 오브"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Grapple Orb"
+msgstr "안티 갈고리 오브 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Freewalk Cloud"
+msgstr "자유 이동 구름 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "기타 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Grapple"
+msgstr "CP @0 갈고리 발사"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Shield Bounce"
+msgstr "CP @0 방벽 튕기기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Objects"
+msgstr "기본값: 오브젝트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Checkpoints"
+msgstr "기본값: 체크포인트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "No other players here"
+msgstr "다른 플레이어가 없습니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cannot place end ring on last CP"
+msgstr "마지막 CP에는 끝 링을 배치할 수 없습니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: Off"
+msgstr "주변 CP 표시: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: On"
+msgstr "주변 CP 표시: 켬"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is now editing"
+msgstr "이제 @0 님이 편집합니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops: @0"
+msgstr "버니합: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops"
+msgstr "버니합"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapples: @0"
+msgstr "갈고리 발사: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Shield Bounces: @0"
+msgstr "방벽 튕기기: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cooldown: @0s"
+msgstr "재사용 대기시간: @0초"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlimited"
+msgstr "무제한"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is editing"
+msgstr "@0 님이 편집 중입니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs"
+msgstr "목표 오브 녹화"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring"
+msgstr "CP 링"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring"
+msgstr "도착 링"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bot"
+msgstr "봇"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb"
+msgstr "안티 오브"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Jump Cloud"
+msgstr "점프 구름"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bounce Pad"
+msgstr "점프대"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb"
+msgstr "안티 갈고리 오브"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud"
+msgstr "자유 이동 구름"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ring Size"
+msgstr "링 크기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Elapsed Time: @0"
+msgstr "경과 시간: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "REMEMBER TO EXPORT!"
+msgstr "내보내기를 잊지 마세요!"
+
+#. file labels.opy, rule "Label Sources"
+msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
+msgstr "OW 서버는 일정 시간이 지나면 자동으로 닫힙니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Close: @0"
+msgstr "닫기: @0"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "처음부터"
@@ -209,6 +909,10 @@ msgid "Show All"
 msgstr "모두 표시"
 
 #. file lobby.opy, rule "Load Buttons"
+msgid "Customize HUD"
+msgstr "HUD 사용자 지정"
+
+#. file lobby.opy, rule "Load Buttons"
 msgid "Spectate"
 msgstr "관전"
 
@@ -217,8 +921,8 @@ msgid "FAQ"
 msgstr "FAQ"
 
 #. file lobby.opy, rule "Load Buttons"
-msgid "Customize HUD"
-msgstr "HUD 사용자 지정"
+msgid "Settings"
+msgstr "설정"
 
 #. file lobby.opy, rule "Load Languages"
 msgid "Language"
@@ -250,6 +954,28 @@ msgstr "돌아가기"
 msgid "Click on a Run to View More Info"
 msgstr "기록을 클릭해 자세히 보기"
 
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Colors"
+msgstr "색상"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "CP Ring: @0"
+msgstr "CP 링: @0"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "End Ring: @0"
+msgstr "도착 링: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Fly-Through Light Shaft: @0"
+msgstr "공중 통과 빛기둥: @0"
+
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
 msgstr "점수"
@@ -264,37 +990,25 @@ msgstr "점수"
 msgid "{0}"
 msgstr "{0}"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"30min"
-msgstr ""
-"서버 재시작:\n"
-"30분 후"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe at 15+ m/s"
+msgstr "자유 이동: 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"15min"
-msgstr ""
-"서버 재시작:\n"
-"15분 후"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
+msgstr "자유 이동: 갈고리 발사 중이거나 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"5min"
-msgstr ""
-"서버 재시작:\n"
-"5분 후"
+#. file mistakes.opy, rule "Subroutine mistakeTips"
+msgid "Jump after collecting white orb"
+msgstr "흰색 오브를 먹은 뒤 점프하세요"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"1min"
-msgstr ""
-"서버 재시작:\n"
-"1분 후"
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: On"
+msgstr "느린 자유 카메라: 켬"
+
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: Off"
+msgstr "느린 자유 카메라: 끔"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -393,9 +1107,7 @@ msgid "Attempt: @0"
 msgstr "시도: @0"
 
 # TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file splits.opy, rule "Load HUD"
-#.  - file splits.opy, rule "Load HUD"
+#. file splits.opy, rule "Load HUD"
 #, hasMultipleOccurrencesNotification
 msgid ""
 "Best: <fgFFFFFFFF>@0</fg>\n"

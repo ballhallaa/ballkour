@@ -7,7 +7,10 @@ rule "HUD Input":
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == true
     @Condition eventPlayer.spectating[5] == false
 
-    eventPlayer.isViewingCtrlsHud = true
+    # Not in the lobby, where its controls are buttons, or the FAQ. Opening either hides it
+    # (Lobby: Load, the FAQ's Melee below), and closing either shows it again if Ultimate's
+    # still held.
+    eventPlayer.isViewingCtrlsHud = ctrlsListShowsNow(eventPlayer)
     eventPlayer.disallowButton(Button.PRIMARY_FIRE)
     eventPlayer.disallowButton(Button.SECONDARY_FIRE)
     eventPlayer.disallowButton(Button.ABILITY_1)
@@ -46,6 +49,9 @@ rule "HUD Input":
                     else LANGUAGES - 1
                 )
             ) % LANGUAGES
+            # The HUD page's rows are in the language they were built in
+            if isHudPage(eventPlayer):
+                loadHudRows()
             waitUntil(
                 not eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
                 and not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE),
@@ -56,26 +62,88 @@ rule "HUD Input":
     # (Lobby: Leave), Melee too as it's their close key
     if eventPlayer.faqPage > 0 or eventPlayer.isInLobby:
         return
-    eventPlayer.allowButton(Button.MELEE)
+    # Not the ones the editor holds back meanwhile, which it gives back itself as it's
+    # done (Editor: Wheel): either fire while its wheel is open, or Grab or repeat mode is on.
+    # Ultimate + Interact toggling Freemode mid-Grab let the fires shoot and grapple again
+    # (user, 2026-11-19). Those modes hold Ability 2 back again themselves while it's part of
+    # a chord.
+    # Melee too while the wheel's open or Grab or repeat mode is on, which hold it back
+    # (user, 2026-11-23: an Ultimate press mid-mode let it punch again)
+    if not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1):
+        eventPlayer.allowButton(Button.MELEE)
     if not eventPlayer.spectating[0] or eventPlayer.spectating[2]:
-        eventPlayer.allowButton(Button.PRIMARY_FIRE)
-        eventPlayer.allowButton(Button.SECONDARY_FIRE)
+        if not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1):
+            # Nor while Record Goal Orbs holds Primary Fire back (isPrimaryHeldBack)
+            if not isPrimaryHeldBack(eventPlayer):
+                eventPlayer.allowButton(Button.PRIMARY_FIRE)
+            eventPlayer.allowButton(Button.SECONDARY_FIRE)
     if not eventPlayer.spectating[0]:
-        eventPlayer.allowButton(Button.ABILITY_1)
-        eventPlayer.allowButton(Button.ABILITY_2)
+        allowAbility(Button.ABILITY_1)
+        allowAbility(Button.ABILITY_2)
 
 
-# Whether Reset CP, Freemode and Practice Mode work: on the course, before the last CP.
-# Their lines are grayed out otherwise. Assist Mode only needs the course, as it's for the
+# Whether Freemode and Practice Mode work: on the course, before the last CP (as
+# placed, so not on a blank course). Their lines are grayed out otherwise. Assist Mode only needs the course, as it's for the
 # next run too.
 macro canUseCpControls(player):
-    (not player.spectating[0] and player.runCurrentCp < lastCp)
+    (not player.spectating[0] and player.runCurrentCp < placedLastCp)
+
+
+# Whether Freemode works: as the controls above, but on the last CP too in editor builds
+# (freemodeCpEnd)
+macro canToggleFreemode(player):
+    (not player.spectating[0] and player.runCurrentCp < freemodeCpEnd)
+
+
+# Whether Reset CP works: as the controls above, but on the last CP too in editor builds
+# (resetCpEnd)
+macro canResetCp(player):
+    (not player.spectating[0] and player.runCurrentCp < resetCpEnd)
 
 
 # Whether the hint toggle works: before the last CP, on a course with hints. Its lines are
-# grayed out otherwise.
+# grayed out otherwise. The editor counts its hints (Hints: Count Hints), so the texts don't
+# read the hint arrays, which its edits change.
 macro canToggleHints(player):
-    (player.viewCp < lastCp and len(hintRoutes) > 0)
+    (
+        player.viewCp < lastCp
+        and (editorCounts[1] > 0 if isEditorOn else len(hintRoutes) > 0)
+    )
+
+
+# The editor (editorPlayer) has their wheel open, when some Ultimate combos do nothing
+# (Controls: Ultimate Input), and Reload cancels or stops (Editor: Wheel). Their lines gray
+# out meanwhile (user, 2026-11-19).
+macro isWheelOpenFor(player):
+    (player == wheelEditor)
+
+
+# COND, and the editor's wheel not open, in editor builds: Freemode, Practice Mode, Assist
+# Mode, Hints, Prev./Next CP and the Steps work while Grab moves something placed too (user,
+# 2026-11-24)
+macro unlessWheelOpen(COND):
+    (((COND) and not isWheelOpenFor(localPlayer)) if isEditorOn else (COND))
+
+
+# A line without gray arguments (New Run, the editor's) in gray when GRAY: its white keys
+# go the label's gray
+macro grayLineIf(TEXT, GRAY):
+    (
+        "<fg808080FF>{}".format(TEXT.replace("<fgFFFFFFFF>", ""))
+        if isEditorOn and (GRAY)
+        else TEXT
+    )
+
+
+# A line with gray arguments (@0 the label's, @1 the keys'): as it is when OK, else grayed
+# out, keys and all. OK is worked out once, as a one-item map's element (the HUD page's
+# trick, Lobby: Show HUD Page), rather than once for each argument.
+macro grayUnless(TEXT, OK):
+    [OK].map(
+        lambda ok: TEXT.replace(atMark(0), "" if ok else "<fg808080FF>").replace(
+            atMark(1), "<fgFFFFFFFF>" if ok else ""
+        )
+    )[0]
 
 
 rule "Load HUD":
@@ -83,81 +151,148 @@ rule "Load HUD":
     # its own, which the padding keeps lined up.
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
         "\n",
         HudPosition.TOP,
         4,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
+    # The editor's wheel (Editor: Wheel) at the very top, padded like New Run (same key
+    # count), as in the hints HUD's line
+    if isEditorOn:
+        ctrlsHudText[21] = _("Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>")
+        # And Freecam under it, in the same text (Editor: Freecam)
+        ctrlsHudText[22] = _(
+            "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            "{}\n{}".format(
+                # Only the editor's, and not again while it's open, but in repeat mode
+                # (Select and the rest) and Grab, which it opens from (Repeat Mode, Grab
+                # Mode; user, 2026-11-23/24). The host's too while it's closed, as opening
+                # it takes it back (Editor: Wheel).
+                grayLineIf(
+                    _(ctrlsHudText[21]),
+                    (
+                        localPlayer != editorPlayer
+                        and (localPlayer != hostPlayer or editorPage != -1)
+                    )
+                    or isWheelOpenFor(localPlayer)
+                )
+                .replace(atMark(0), inputBindingString(Button.INTERACT))
+                .replace(atMark(1), inputBindingString(Button.CROUCH)),
+                # Not while the wheel's open
+                grayLineIf(
+                    _(ctrlsHudText[22]), localPlayer == editorPlayer and editorPage >= 0
+                )
+                .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+                .replace(atMark(1), inputBindingString(Button.ABILITY_1))
+            ),
+            HudPosition.TOP,
+            4.005,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     # Each line is one translated string with its padding inside, so a translation can
     # pad its own label. Grayed-out lines take their colors as arguments for the same reason.
     ctrlsHudText[0] = _("@0Prev. CP:                                  @1@2 + @3</fg>")
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        _(ctrlsHudText[0])
-        .replace("@0", "" if localPlayer.viewCp > 0 else "<fg808080FF>")
-        .replace("@1", "<fgFFFFFFFF>" if localPlayer.viewCp > 0 else "")
-        .replace("@2", inputBindingString(Button.ULTIMATE))
-        .replace("@3", inputBindingString(Button.PRIMARY_FIRE)),
+        grayUnless(_(ctrlsHudText[0]), unlessWheelOpen(localPlayer.viewCp > 0))
+        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(3), inputBindingString(Button.PRIMARY_FIRE)),
         HudPosition.TOP,
         4.01,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     ctrlsHudText[1] = _("@0Next CP:                                   @1@2 + @3</fg>")
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        _(ctrlsHudText[1])
-        .replace("@0", "" if localPlayer.viewCp < lastCp else "<fg808080FF>")
-        .replace("@1", "<fgFFFFFFFF>" if localPlayer.viewCp < lastCp else "")
-        .replace("@2", inputBindingString(Button.ULTIMATE))
-        .replace("@3", inputBindingString(Button.SECONDARY_FIRE)),
+        grayUnless(
+            _(ctrlsHudText[1]), unlessWheelOpen(localPlayer.viewCp < placedLastCp)
+        )
+        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(3), inputBindingString(Button.SECONDARY_FIRE)),
         HudPosition.TOP,
         4.02,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
+    # The editor's Step Route back and on (Editor: Step Route), under Prev./Next CP, padded
+    # like the language lines (same key count). Back is gray on CP 0 and Next on the last
+    # CP; back from CP 0's own end still works. Both work while Grab moves something
+    # placed too (unlessWheelOpen).
+    if isEditorOn:
+        ctrlsHudText[20] = _(
+            "@0Prev. Step:                        @1@2 + @3 + @4</fg>"
+            "\n@5Next Step:                        @6@2 + @3 + @7</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            # Back's line (@0, @1), then Next's (@5, @6), each test worked out once
+            [
+                [
+                    unlessWheelOpen(
+                        localPlayer.runCurrentCp > 0 or isAtOwnEnd(localPlayer)
+                    ),
+                    unlessWheelOpen(localPlayer.runCurrentCp < placedLastCp)
+                ]
+            ]
+            .map(
+                lambda ok: _(ctrlsHudText[20])
+                .replace(atMark(0), "" if ok[0] else "<fg808080FF>")
+                .replace(atMark(1), "<fgFFFFFFFF>" if ok[0] else "")
+                .replace(atMark(5), "" if ok[1] else "<fg808080FF>")
+                .replace(atMark(6), "<fgFFFFFFFF>" if ok[1] else "")
+            )[0]
+            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(3), inputBindingString(Button.INTERACT))
+            .replace(atMark(4), inputBindingString(Button.PRIMARY_FIRE))
+            .replace(atMark(7), inputBindingString(Button.SECONDARY_FIRE)),
+            HudPosition.TOP,
+            4.025,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     ctrlsHudText[2] = _("@0Reset CP:                               @1@2 (Hold)</fg>")
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        _(ctrlsHudText[2])
-        .replace("@0", "" if canUseCpControls(localPlayer) else "<fg808080FF>")
-        .replace("@1", "<fgFFFFFFFF>" if canUseCpControls(localPlayer) else "")
-        .replace("@2", inputBindingString(Button.RELOAD)),
+        # The editor's Grab and repeat mode too, whose chords are Melee's (Reset Checkpoint
+        # Input)
+        grayUnless(_(ctrlsHudText[2]), canResetCp(localPlayer)).replace(
+            atMark(2), inputBindingString(Button.RELOAD)
+        ),
         HudPosition.TOP,
         4.03,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     ctrlsHudText[3] = _("New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        _(ctrlsHudText[3])
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.RELOAD)),
+        # Gray while the editor's wheel is open, not in Grab (user, 2026-11-24)
+        grayLineIf(_(ctrlsHudText[3]), isWheelOpenFor(localPlayer))
+        .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(1), inputBindingString(Button.RELOAD)),
         HudPosition.TOP,
         4.04,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     ctrlsHudText[4] = _("@0Freemode:                                @1@2 + @3</fg>")
@@ -167,32 +302,35 @@ rule "Load HUD":
     ctrlsHudText[18] = _("@0Assist Mode:               @1@2 + @3 + @4</fg>")
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
         "{}\n{}\n{}".format(
-            _(ctrlsHudText[4])
-            .replace("@0", "" if canUseCpControls(localPlayer) else "<fg808080FF>")
-            .replace("@1", "<fgFFFFFFFF>" if canUseCpControls(localPlayer) else "")
-            .replace("@2", inputBindingString(Button.ULTIMATE))
-            .replace("@3", inputBindingString(Button.INTERACT)),
-            _(ctrlsHudText[19])
-            .replace("@0", "" if canUseCpControls(localPlayer) else "<fg808080FF>")
-            .replace("@1", "<fgFFFFFFFF>" if canUseCpControls(localPlayer) else "")
-            .replace("@2", inputBindingString(Button.ULTIMATE))
-            .replace("@3", inputBindingString(Button.INTERACT))
-            .replace("@4", inputBindingString(Button.RELOAD)),
-            _(ctrlsHudText[18])
-            .replace("@0", "<fg808080FF>" if localPlayer.spectating[0] else "")
-            .replace("@1", "" if localPlayer.spectating[0] else "<fgFFFFFFFF>")
-            .replace("@2", inputBindingString(Button.ULTIMATE))
-            .replace("@3", inputBindingString(Button.INTERACT))
-            .replace("@4", inputBindingString(Button.MELEE))
+            grayUnless(
+                _(ctrlsHudText[4]),
+                (
+                    unlessWheelOpen(canToggleFreemode(localPlayer))
+                    if isEditorOn
+                    else canUseCpControls(localPlayer)
+                )
+            )
+            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(3), inputBindingString(Button.INTERACT)),
+            grayUnless(
+                _(ctrlsHudText[19]), unlessWheelOpen(canUseCpControls(localPlayer))
+            )
+            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(3), inputBindingString(Button.INTERACT))
+            .replace(atMark(4), inputBindingString(Button.RELOAD)),
+            grayUnless(
+                _(ctrlsHudText[18]), unlessWheelOpen(not localPlayer.spectating[0])
+            )
+            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(3), inputBindingString(Button.INTERACT))
+            .replace(atMark(4), inputBindingString(Button.MELEE))
         ),
         HudPosition.TOP,
         4.05,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     # Toggles them either way, so it's one line whether they're on or off
@@ -201,252 +339,240 @@ rule "Load HUD":
     )
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        _(ctrlsHudText[5])
-        .replace("@0", "" if canToggleHints(localPlayer) else "<fg808080FF>")
-        .replace("@1", "<fgFFFFFFFF>" if canToggleHints(localPlayer) else "")
-        .replace("@2", inputBindingString(Button.ULTIMATE))
-        .replace("@3", inputBindingString(Button.ABILITY_2)),
+        grayUnless(_(ctrlsHudText[5]), unlessWheelOpen(canToggleHints(localPlayer)))
+        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(3), inputBindingString(Button.ABILITY_2)),
         HudPosition.TOP,
         4.06,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    ctrlsHudText[7] = _("Spectate:                           <fgFFFFFFFF>@0 + @1</fg>")
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer)
-                and not localPlayer.spectating[0]
-                and localPlayer.faqPage == 0
-            )
-        ),
-        _(ctrlsHudText[7])
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.ABILITY_1)),
-        HudPosition.TOP,
-        4.08,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # Lobby/Pause, or just Lobby while spectating. One text for both, as texts are capped at
-    # 128 per server, HUD texts included (Lobby: Load Buttons).
-    ctrlsHudText[8] = _("Lobby/Pause:             <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
-    ctrlsHudText[9] = _(
-        "Lobby:                          <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-    )
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
-        ),
-        (_(ctrlsHudText[9]) if localPlayer.spectating[0] else _(ctrlsHudText[8]))
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.ABILITY_2)),
-        HudPosition.TOP,
-        4.09,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # Under Lobby/Pause (or Lobby), for everyone, as it works anywhere but first person,
-    # where the list doesn't show (HUD Input)
-    ctrlsHudText[6] = _(
-        "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
-    )
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
-        ),
-        _(ctrlsHudText[6])
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.MELEE)),
-        HudPosition.TOP,
-        4.11,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # Under FAQ, for everyone, as it works wherever FAQ does (Controls: HUD)
-    ctrlsHudText[17] = _("Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>")
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
-        ),
-        _(ctrlsHudText[17])
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.CROUCH)),
-        HudPosition.TOP,
-        4.115,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # Under Customize HUD, for everyone, as it works anywhere (HUD Input)
+    # The editor has no spectating, lobby, FAQ or HUD page
+    if not isEditorOn:
+        ctrlsHudText[7] = _(
+            "Spectate:                           <fgFFFFFFFF>@0 + @1</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and not localPlayer.spectating[0]
+                )
+            ),
+            _(ctrlsHudText[7])
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.ABILITY_1)),
+            HudPosition.TOP,
+            4.08,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        # Lobby/Pause, or just Lobby while spectating. One text for both, as texts are capped at
+        # 128 per server, HUD texts included (Lobby: Load Buttons).
+        ctrlsHudText[8] = _("Lobby/Pause:             <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
+        ctrlsHudText[9] = _(
+            "Lobby:                          <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            (_(ctrlsHudText[9]) if localPlayer.spectating[0] else _(ctrlsHudText[8]))
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.ABILITY_2)),
+            HudPosition.TOP,
+            4.09,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        # Under Lobby/Pause (or Lobby), for everyone, as it works anywhere but first person,
+        # where the list doesn't show (HUD Input)
+        ctrlsHudText[6] = _(
+            "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            _(ctrlsHudText[6])
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.MELEE)),
+            HudPosition.TOP,
+            4.11,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        # Under FAQ, for everyone, as it works wherever FAQ does (Controls: Settings)
+        ctrlsHudText[17] = _("Settings:                   <fgFFFFFFFF>@0 + @1</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            _(ctrlsHudText[17])
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.CROUCH)),
+            HudPosition.TOP,
+            4.115,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+    # Under Settings, for everyone, as it works anywhere (HUD Input)
     ctrlsHudText[16] = _(
         "Prev. Language:   <fgFFFFFFFF>@0 + @1 + @2</fg>"
         "\nNext Language:   <fgFFFFFFFF>@0 + @1 + @3</fg>"
     )
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer) and localPlayer.faqPage == 0
-            )
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
         _(ctrlsHudText[16])
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.JUMP))
-        .replace("@2", inputBindingString(Button.PRIMARY_FIRE))
-        .replace("@3", inputBindingString(Button.SECONDARY_FIRE)),
+        .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(1), inputBindingString(Button.JUMP))
+        .replace(atMark(2), inputBindingString(Button.PRIMARY_FIRE))
+        .replace(atMark(3), inputBindingString(Button.SECONDARY_FIRE)),
         HudPosition.TOP,
         4.12,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    ctrlsHudText[10] = _(
-        "<fg808080FF>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</fg>\n"
-        "<fgEC9900FF>        Spectator Controls</fg>\n"
-        "Disable:                             <fgFFFFFFFF>@0 + @1</fg>"
-    )
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer)
-                and localPlayer.spectating[0]
-                and localPlayer.faqPage == 0
-            )
-        ),
-        _(ctrlsHudText[10])
-        .replace("@0", inputBindingString(Button.ULTIMATE))
-        .replace("@1", inputBindingString(Button.ABILITY_1)),
-        HudPosition.TOP,
-        4.13,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    ctrlsHudText[11] = _("@0Reattach:                          @1@2 + @3</fg>")
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer)
-                and localPlayer.spectating[0]
-                and localPlayer.faqPage == 0
-            )
-        ),
-        _(ctrlsHudText[11])
-        .replace(
-            "@0",
-            (
-                ""
-                if localPlayer.spectating[1] != null and localPlayer.spectating[2]
-                else "<fg808080FF>"
-            )
+    # The editor has no spectating
+    if not isEditorOn:
+        ctrlsHudText[10] = _(
+            "<fg808080FF>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</fg>\n"
+            "<fgEC9900FF>        Spectator Controls</fg>\n"
+            "Disable:                             <fgFFFFFFFF>@0 + @1</fg>"
         )
-        .replace(
-            "@1",
-            (
-                "<fgFFFFFFFF>"
-                if localPlayer.spectating[1] != null and localPlayer.spectating[2]
-                else ""
-            )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and localPlayer.spectating[0]
+                )
+            ),
+            _(ctrlsHudText[10])
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.ABILITY_1)),
+            HudPosition.TOP,
+            4.13,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
         )
-        .replace("@2", inputBindingString(Button.ABILITY_1))
-        .replace("@3", inputBindingString(Button.RELOAD)),
-        HudPosition.TOP,
-        4.14,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    ctrlsHudText[12] = _("@0First Person:                   @1@2 + @3</fg>")
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer)
-                and localPlayer.spectating[0]
-                and localPlayer.faqPage == 0
+        ctrlsHudText[11] = _("@0Reattach:                          @1@2 + @3</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and localPlayer.spectating[0]
+                )
+            ),
+            _(ctrlsHudText[11])
+            .replace(
+                atMark(0),
+                (
+                    ""
+                    if localPlayer.spectating[1] != null and localPlayer.spectating[2]
+                    else "<fg808080FF>"
+                )
             )
-        ),
-        _(ctrlsHudText[12])
-        .replace("@0", "" if localPlayer.spectating[1] != null else "<fg808080FF>")
-        .replace("@1", "<fgFFFFFFFF>" if localPlayer.spectating[1] != null else "")
-        .replace("@2", inputBindingString(Button.ABILITY_1))
-        .replace("@3", inputBindingString(Button.INTERACT)),
-        HudPosition.TOP,
-        4.15,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    ctrlsHudText[13] = _(
-        "@0Prev. Player:                  @1@2 + @3</fg>"
-        "\n@0Next Player:                   @1@2 + @4</fg>"
-    )
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer)
-                and localPlayer.spectating[0]
-                and localPlayer.faqPage == 0
+            .replace(
+                atMark(1),
+                (
+                    "<fgFFFFFFFF>"
+                    if localPlayer.spectating[1] != null and localPlayer.spectating[2]
+                    else ""
+                )
             )
-        ),
-        _(ctrlsHudText[13])
-        .replace("@0", "" if localPlayer.spectating[7] else "<fg808080FF>")
-        .replace("@1", "<fgFFFFFFFF>" if localPlayer.spectating[7] else "")
-        .replace("@2", inputBindingString(Button.ABILITY_1))
-        .replace("@3", inputBindingString(Button.PRIMARY_FIRE))
-        .replace("@4", inputBindingString(Button.SECONDARY_FIRE)),
-        HudPosition.TOP,
-        4.16,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    ctrlsHudText[14] = _("@0X-Hair Player:         @1@2 + @3</fg>@4")
-    ctrlsHudText[15] = _("\nFreecam:                             <fgFFFFFFFF>Move</fg>")
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                isViewingCtrlsList(localPlayer)
-                and localPlayer.spectating[0]
-                and localPlayer.faqPage == 0
-            )
-        ),
-        # Freecam shares X-Hair Player's text
-        _(ctrlsHudText[14])
-        .replace(
-            "@0",
-            (
-                ""
-                if localPlayer.spectating[2] and localPlayer.spectating[7]
-                else "<fg808080FF>"
-            )
+            .replace(atMark(2), inputBindingString(Button.ABILITY_1))
+            .replace(atMark(3), inputBindingString(Button.RELOAD)),
+            HudPosition.TOP,
+            4.14,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
         )
-        .replace(
-            "@1",
-            (
-                "<fgFFFFFFFF>"
-                if localPlayer.spectating[2] and localPlayer.spectating[7]
-                else ""
+        ctrlsHudText[12] = _("@0First Person:                   @1@2 + @3</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and localPlayer.spectating[0]
+                )
+            ),
+            _(ctrlsHudText[12])
+            .replace(
+                atMark(0), "" if localPlayer.spectating[1] != null else "<fg808080FF>"
             )
+            .replace(
+                atMark(1), "<fgFFFFFFFF>" if localPlayer.spectating[1] != null else ""
+            )
+            .replace(atMark(2), inputBindingString(Button.ABILITY_1))
+            .replace(atMark(3), inputBindingString(Button.INTERACT)),
+            HudPosition.TOP,
+            4.15,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
         )
-        .replace("@2", inputBindingString(Button.ABILITY_1))
-        .replace("@3", inputBindingString(Button.JUMP))
-        .replace(
-            "@4",
-            (
-                _(ctrlsHudText[15])
-                if allControlsOr(not localPlayer.spectating[2])
-                else ""
+        ctrlsHudText[13] = _(
+            "@0Prev. Player:                  @1@2 + @3</fg>"
+            "\n@0Next Player:                   @1@2 + @4</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and localPlayer.spectating[0]
+                )
+            ),
+            _(ctrlsHudText[13])
+            .replace(atMark(0), "" if localPlayer.spectating[7] else "<fg808080FF>")
+            .replace(atMark(1), "<fgFFFFFFFF>" if localPlayer.spectating[7] else "")
+            .replace(atMark(2), inputBindingString(Button.ABILITY_1))
+            .replace(atMark(3), inputBindingString(Button.PRIMARY_FIRE))
+            .replace(atMark(4), inputBindingString(Button.SECONDARY_FIRE)),
+            HudPosition.TOP,
+            4.16,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        ctrlsHudText[14] = _("@0X-Hair Player:         @1@2 + @3</fg>@4")
+        ctrlsHudText[15] = _(
+            "\nFreecam:                             <fgFFFFFFFF>Move</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and localPlayer.spectating[0]
+                )
+            ),
+            # Freecam shares X-Hair Player's text
+            _(ctrlsHudText[14])
+            .replace(
+                atMark(0),
+                (
+                    ""
+                    if localPlayer.spectating[2] and localPlayer.spectating[7]
+                    else "<fg808080FF>"
+                )
             )
-        ),
-        HudPosition.TOP,
-        4.17,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
+            .replace(
+                atMark(1),
+                (
+                    "<fgFFFFFFFF>"
+                    if localPlayer.spectating[2] and localPlayer.spectating[7]
+                    else ""
+                )
+            )
+            .replace(atMark(2), inputBindingString(Button.ABILITY_1))
+            .replace(atMark(3), inputBindingString(Button.ABILITY_2))
+            .replace(
+                atMark(4),
+                (
+                    _(ctrlsHudText[15])
+                    if allControlsOr(not localPlayer.spectating[2])
+                    else ""
+                )
+            ),
+            HudPosition.TOP,
+            4.17,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
 
 
 # The buttons held besides Ultimate, one bit each, so each input's combination of buttons is
@@ -485,9 +611,10 @@ macro ultInputKeyNow():
     (heldButtons(eventPlayer) + eventPlayer.isHoldingButton(Button.MELEE) * 256)
 
 
-# Whether ultInputKey is Ultimate + this button alone, with or without Melee
+# Whether ultInputKey is Ultimate + this button alone, with or without Melee: the key
+# without Melee's bit, worked out once a tick in ultInputCombo (−~28, 2026-11-24)
 macro ultInputIs(ultCombo):
-    (eventPlayer.ultInputKey % 256 == ultCombo)
+    (eventPlayer.ultInputCombo == ultCombo)
 
 
 # Prev./Next CP: not already on the first or last CP, theirs on the course or the one being
@@ -501,24 +628,9 @@ macro canGoToPrevCp(player):
 
 macro canGoToNextCp(player):
     (
-        (player.runCurrentCp < lastCp and not player.spectating[0])
+        (player.runCurrentCp < placedLastCp and not player.spectating[0])
         or (player.spectating[4] < lastCp and player.spectating[0])
     )
-
-
-# Prev./Next CP held: after the first CP and a 0.25s wait, a step of one CP every 0.12s, each
-# wait 0.01s shorter down to 0.02s (10 steps, ~0.75s), so nearby CPs are easy to stop on, then
-# one CP longer every CP_HOLD_RAMP steps (~0.5s), so far CPs come up faster the longer it's held
-macro CP_HOLD_RAMP = 15
-
-
-macro cpHoldStep():
-    (1 + floor(eventPlayer.cpHoldSteps / CP_HOLD_RAMP))
-
-
-# After cpHoldSteps++, so the first step waits 0.12s
-macro cpHoldWait():
-    max(0.02, 0.13 - 0.01 * eventPlayer.cpHoldSteps)
 
 
 # The inputs that need the player out of the lobby: the modes, Prev. and Next CP. Freemode
@@ -540,10 +652,29 @@ macro ultCourseInputReady():
                 and not eventPlayer.isLoading
                 and (
                     (ultInputIs(ULT_PREV_CP) and canGoToPrevCp(eventPlayer))
-                    or (ultInputIs(ULT_NEXT_CP) and canGoToNextCp(eventPlayer))
+                    # Next CP on the course, Route Step and Practice Mode all need the
+                    # player before the last CP, checked once for the 3 (2026-11-26 trim);
+                    # the editor's checks first, so they fold away in other builds
                     or (
-                        eventPlayer.ultInputKey == ULT_PRACTICE
-                        and canUseCpControls(eventPlayer)
+                        eventPlayer.runCurrentCp < placedLastCp
+                        and (
+                            (isEditorOn and eventPlayer.ultInputKey == ULT_ROUTE_STEP)
+                            or not eventPlayer.spectating[0]
+                            and (
+                                ultInputIs(ULT_NEXT_CP)
+                                or eventPlayer.ultInputKey == ULT_PRACTICE
+                            )
+                        )
+                    )
+                    or (
+                        ultInputIs(ULT_NEXT_CP)
+                        and eventPlayer.spectating[4] < lastCp
+                        and eventPlayer.spectating[0]
+                    )
+                    or (
+                        isEditorOn
+                        and eventPlayer.ultInputKey == ULT_ROUTE_BACK
+                        and (eventPlayer.runCurrentCp > 0 or isAtOwnEnd(eventPlayer))
                     )
                 )
             )
@@ -567,9 +698,18 @@ macro ultInputReady():
                     or (
                         eventPlayer.faqPage == 0
                         and (
-                            eventPlayer.ultInputKey == ULT_FAQ
-                            or ultInputIs(ULT_SPECTATE)
-                            or ultInputIs(ULT_HUD)
+                            # The editor has no FAQ, spectating or HUD page
+                            not isEditorOn
+                            and (
+                                eventPlayer.ultInputKey == ULT_FAQ
+                                or ultInputIs(ULT_SPECTATE)
+                                or ultInputIs(ULT_HUD)
+                                and not eventPlayer.isLoading
+                            )
+                            # Its Freecam instead of spectating (Editor: Freecam)
+                            or isEditorOn
+                            and ultInputIs(ULT_SPECTATE)
+                            and eventPlayer.hasSpawned()
                             and not eventPlayer.isLoading
                             or ultCourseInputReady()
                         )
@@ -587,19 +727,16 @@ rule "Ultimate Input":
     # Every Ultimate + button input, in one rule instead of one each, since every eachPlayer
     # rule and condition adds to the per-player load that closes the server. An input runs
     # once per press, like a rule of its own would: when its buttons are held, or later
-    # while they still are, once it can (say, after loading).
+    # while they still are, once it can (say, after loading). Each tick while Ultimate is
+    # held, the buttons are read once (ultInputKeyNow cost ~60 elements, and a wait for them
+    # to change read them a second time).
     eventPlayer.ultInputKey = -1
     while eventPlayer.isHoldingButton(Button.ULTIMATE):
-        waitUntil(
-            not eventPlayer.isHoldingButton(Button.ULTIMATE)
-            or ultInputKeyNow() != eventPlayer.ultInputKey
-            or ultInputReady(),
-            Math.INFINITY
-        )
         eventPlayer.ultInputLastKey = eventPlayer.ultInputKey
         eventPlayer.ultInputKey = ultInputKeyNow()
+        eventPlayer.ultInputCombo = eventPlayer.ultInputKey % 256
         if eventPlayer.ultInputKey != eventPlayer.ultInputLastKey:
-            # A new press, so its input can run, at once if it's ready (the wait passes).
+            # A new press, so its input can run, at once if it's ready (below).
             # Letting go of one button of a combo isn't one: letting go of Reload or Melee
             # after Practice Mode or Assist Mode left Freemode's keys held, and letting go
             # of Interact first left New Run's. Buttons change one at a time, so fewer
@@ -607,12 +744,28 @@ rule "Ultimate Input":
             eventPlayer.ultInputDone = (
                 eventPlayer.ultInputKey < eventPlayer.ultInputLastKey
             )
-        elif eventPlayer.isHoldingButton(Button.ULTIMATE):
-            # With the same buttons still held, the wait only passed because the input can
-            # run. The code after a wait runs in the tick it passes (tested), so that still
-            # holds.
+        if eventPlayer.isHoldingButton(Button.ULTIMATE) and ultInputReady():
             eventPlayer.ultInputDone = true
-            if eventPlayer.ultInputKey == ULT_FAQ:
+            if (
+                isEditorOn
+                and eventPlayer == editorPlayer
+                and isEditorBusy()
+                and (
+                    editorPage >= -1
+                    or ultInputIs(ULT_HUD)
+                    or eventPlayer.ultInputKey == ULT_FAQ
+                )
+            ):
+                # For the editor in control, not everyone (user, 2026-11-22: another
+                # player's Prev. CP and New Run did nothing while it added a CP): nothing
+                # while the editor's wheel is open, and all but the HUD page and the FAQ
+                # (user, 2026-11-24: Freemode, Practice Mode, Assist Mode, Hints, Freecam,
+                # Prev./Next CP, the Steps and New Run) while Grab moves something already
+                # placed, whose drop still goes to its CP (editorCp). Every combo
+                # in repeat mode and while adding (isEditorBusy; user, 2026-11-24), which
+                # ignore their own keys while Ultimate is held.
+                pass
+            elif eventPlayer.ultInputKey == ULT_FAQ:
                 # Opens the FAQ, where either fire turns its pages, once Melee is let go, so
                 # the same press doesn't close it again at once. Interact joining in first
                 # makes it Assist Mode instead, which the next pass runs.
@@ -623,20 +776,34 @@ rule "Ultimate Input":
                 )
                 if not eventPlayer.isHoldingButton(Button.MELEE):
                     eventPlayer.faqPage = 1
+                    eventPlayer.isViewingCtrlsHud = false
             elif ultInputIs(ULT_PREV_CP):
                 prevCpInput()
             elif ultInputIs(ULT_NEXT_CP):
                 nextCpInput()
+            elif isEditorOn and (
+                eventPlayer.ultInputKey == ULT_ROUTE_STEP
+                or eventPlayer.ultInputKey == ULT_ROUTE_BACK
+            ):
+                stepRoute()
             elif ultInputIs(ULT_NEW_RUN):
                 newRunInput()
             elif eventPlayer.ultInputKey == ULT_FREEMODE:
                 # Toggles Freemode once it's let go, unless Reload or Melee joined in first,
-                # which picks Practice Mode or Assist Mode instead, run by the next pass
+                # which picks Practice Mode or Assist Mode instead, run by the next pass, or
+                # in the editor either fire, its Step Route (Editor: Step Route)
                 waitUntil(
                     not eventPlayer.isHoldingButton(Button.ULTIMATE)
                     or not eventPlayer.isHoldingButton(Button.INTERACT)
                     or eventPlayer.isHoldingButton(Button.RELOAD)
-                    or eventPlayer.isHoldingButton(Button.MELEE),
+                    or eventPlayer.isHoldingButton(Button.MELEE)
+                    or (
+                        isEditorOn
+                        and (
+                            eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
+                            or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
+                        )
+                    ),
                     Math.INFINITY
                 )
                 if (
@@ -644,7 +811,7 @@ rule "Ultimate Input":
                         eventPlayer.isHoldingButton(Button.ULTIMATE)
                         and eventPlayer.isHoldingButton(Button.INTERACT)
                     )
-                    and eventPlayer.runCurrentCp < lastCp
+                    and eventPlayer.runCurrentCp < freemodeCpEnd
                 ):
                     freemodeInput()
             elif eventPlayer.ultInputKey == ULT_PRACTICE:
@@ -654,9 +821,20 @@ rule "Ultimate Input":
             elif ultInputIs(ULT_HUD):
                 hudInput()
             elif ultInputIs(ULT_SPECTATE):
-                toggleSpectator()
+                if isEditorOn:
+                    eventPlayer.isLoading = true
+                    editorFreecam()
+                    eventPlayer.isLoading = false
+                    # Ultimate reads as up in the tick the hero changes, which ended this
+                    # loop while it was held (and the rule can't start again until it's let
+                    # go of), so toggling again needed a fresh press (user, 2026-11-21)
+                    if not eventPlayer.isHoldingButton(Button.ULTIMATE):
+                        waitUntil(eventPlayer.isHoldingButton(Button.ULTIMATE), 0.25)
+                else:
+                    toggleSpectator()
             elif ultInputIs(ULT_LOBBY):
                 lobbyInput()
+        wait()
 
 
 def prevCpInput():
@@ -687,7 +865,17 @@ def prevCpInput():
         or not eventPlayer.isHoldingButton(Button.PRIMARY_FIRE),
         0.25
     )
-    if (
+    # The hold's CP goes in cpHold[2] once its loop runs, which then loads where it stopped
+    # (one copy of the hold's keys and limits: an if around it had a second, 2026-11-25 trim)
+    eventPlayer.cpHold = [
+        getTotalTimeElapsed(),
+        (
+            eventPlayer.spectating[4]
+            if eventPlayer.spectating[0]
+            else eventPlayer.runCurrentCp
+        )
+    ]
+    while (
         eventPlayer.isHoldingButton(Button.ULTIMATE)
         and eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
         and (
@@ -695,29 +883,20 @@ def prevCpInput():
             or (eventPlayer.spectating[4] > 0 and eventPlayer.spectating[0])
         )
     ):
-        eventPlayer.cpHoldSteps = 0
-        while (
-            eventPlayer.isHoldingButton(Button.ULTIMATE)
-            and eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
-            and (
-                (eventPlayer.runCurrentCp > 0 and not eventPlayer.spectating[0])
-                or (eventPlayer.spectating[4] > 0 and eventPlayer.spectating[0])
-            )
-        ):
-            if not eventPlayer.spectating[0]:
-                eventPlayer.runCurrentCp = max(
-                    eventPlayer.runCurrentCp - cpHoldStep(), 0
-                )
-                syncSpectatorCps()
+        eventPlayer.cpHold[2] = max(eventPlayer.cpHold[1] - cpHoldMoved(), 0)
+        if not eventPlayer.spectating[0]:
+            if eventPlayer.runCurrentCp != eventPlayer.cpHold[2]:
+                eventPlayer.runCurrentCp = eventPlayer.cpHold[2]
                 eventPlayer.teleport(cps[eventPlayer.runCurrentCp][0])
-                showCpNameplate()
-            else:
-                eventPlayer.spectating[4] = max(
-                    eventPlayer.spectating[4] - cpHoldStep(), 0
-                )
-                eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
-            eventPlayer.cpHoldSteps++
-            wait(cpHoldWait())
+        elif eventPlayer.spectating[4] != eventPlayer.cpHold[2]:
+            eventPlayer.spectating[4] = eventPlayer.cpHold[2]
+            eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
+        wait()
+    if len(eventPlayer.cpHold) > 2:
+        # The nameplate and spectators once the hold ends, not at each CP (2026-11-27 lab R)
+        if not eventPlayer.spectating[0]:
+            syncSpectatorCps()
+            showCpNameplate()
         loadCpData()
         cpResetPlayer()
         setCpAbilities()
@@ -761,7 +940,17 @@ def nextCpInput():
         or not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE),
         0.25
     )
-    if (
+    # The hold's CP goes in cpHold[2] once its loop runs, which then loads where it stopped
+    # (one copy of the hold's keys and limits: an if around it had a second, 2026-11-25 trim)
+    eventPlayer.cpHold = [
+        getTotalTimeElapsed(),
+        (
+            eventPlayer.spectating[4]
+            if eventPlayer.spectating[0]
+            else eventPlayer.runCurrentCp
+        )
+    ]
+    while (
         eventPlayer.isHoldingButton(Button.ULTIMATE)
         and eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
         and (
@@ -769,36 +958,28 @@ def nextCpInput():
             or (eventPlayer.spectating[4] < lastCp and eventPlayer.spectating[0])
         )
     ):
-        eventPlayer.cpHoldSteps = 0
-        while (
-            eventPlayer.isHoldingButton(Button.ULTIMATE)
-            and eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
-            and (
-                (eventPlayer.runCurrentCp < lastCp and not eventPlayer.spectating[0])
-                or (eventPlayer.spectating[4] < lastCp and eventPlayer.spectating[0])
-            )
-        ):
-            if not eventPlayer.spectating[0]:
-                # A step that reaches the last CP stops there, and disqualifies the run first,
-                # as a single skip onto it does
+        eventPlayer.cpHold[2] = min(eventPlayer.cpHold[1] + cpHoldMoved(), lastCp)
+        if not eventPlayer.spectating[0]:
+            if eventPlayer.runCurrentCp != eventPlayer.cpHold[2]:
+                # Reaching the last CP stops there, and disqualifies the run first, as a
+                # single skip onto it does
                 if (
-                    eventPlayer.runCurrentCp + cpHoldStep() >= lastCp
+                    eventPlayer.cpHold[2] == lastCp
                     and eventPlayer.runFurthestCp < lastCp
                 ):
                     eventPlayer.isRunLegit = false
-                eventPlayer.runCurrentCp = min(
-                    eventPlayer.runCurrentCp + cpHoldStep(), lastCp
-                )
+                eventPlayer.runCurrentCp = eventPlayer.cpHold[2]
                 eventPlayer.teleport(cps[eventPlayer.runCurrentCp][0])
-                showCpNameplate()
-            else:
-                eventPlayer.spectating[4] = min(
-                    eventPlayer.spectating[4] + cpHoldStep(), lastCp
-                )
-                eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
+        elif eventPlayer.spectating[4] != eventPlayer.cpHold[2]:
+            eventPlayer.spectating[4] = eventPlayer.cpHold[2]
+            eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
             syncSpectatorCps()
-            eventPlayer.cpHoldSteps++
-            wait(cpHoldWait())
+        wait()
+    if len(eventPlayer.cpHold) > 2:
+        # The nameplate and spectators once the hold ends, not at each CP (2026-11-27 lab R)
+        if not eventPlayer.spectating[0]:
+            syncSpectatorCps()
+            showCpNameplate()
         loadCpData()
         cpResetPlayer()
         setCpAbilities()
@@ -808,22 +989,39 @@ def nextCpInput():
     eventPlayer.isLoading = false
 
 
+# The editor in control holding Melee or Interact: Melee + Reload is Grab's Discard/Done,
+# and Interact holds the wheel open (Reset Checkpoint Input)
+macro editorChordHeld():
+    (
+        isEditorOn
+        and eventPlayer == editorPlayer
+        and (
+            eventPlayer.isHoldingButton(Button.MELEE)
+            or eventPlayer.isHoldingButton(Button.INTERACT)
+        )
+    )
+
+
 rule "Reset Checkpoint Input":
     @Event eachPlayer
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
     @Condition eventPlayer.isHoldingButton(Button.RELOAD) == true
     @Condition eventPlayer.isHoldingButton(Button.ABILITY_1) == false
     @Condition eventPlayer.spectating[5] == false
-    @Condition eventPlayer.runCurrentCp < lastCp
+    @Condition eventPlayer.runCurrentCp < resetCpEnd
     @Condition eventPlayer.isInLobby == false
     @Condition (eventPlayer.hasSpawned() and not eventPlayer.isLoading) == true
     @Condition eventPlayer.faqPage == 0
 
-    waitUntil(not eventPlayer.isHoldingButton(Button.RELOAD), 0.15)
-    if (
-        not eventPlayer.isHoldingButton(Button.RELOAD)
-        and eventPlayer.runCurrentCp < lastCp
-    ):
+    # The editor's Grab and repeat mode chord with Melee and Interact, so Reload resets in
+    # both (user, 2026-11-23: Grab's edits were Reload's). With Melee it's Grab's
+    # Discard/Done and Select's Done (user, 2026-11-24), which can end either the same
+    # tick, before this checks, so Melee held, or
+    # joining in during the hold, skips it, and Interact, which holds the wheel open (user,
+    # 2026-11-21: cancelling Place Start reset them). Only for the
+    # editor in control: the others' resets still work meanwhile (user, 2026-11-22).
+    waitUntil(not eventPlayer.isHoldingButton(Button.RELOAD) or editorChordHeld(), 0.15)
+    if not eventPlayer.isHoldingButton(Button.RELOAD) or editorChordHeld():
         return
     eventPlayer.isLoading = true
     # Practice Mode's run is paused, but its resets still end an attempt
@@ -882,6 +1080,12 @@ def freemodeInput():
         showCpNameplate()
     else:
         eventPlayer.isLoading = true
+        leaveEditorFreecam()
+        # A jump cloud's jump or a freewalk cloud's safe ground from Freemode (Orb
+        # Checkpoint: Touch Object) doesn't carry into the attempt
+        if HAS_OBJECTS:
+            eventPlayer.cpData[23] = 0
+            eventPlayer.cpData[26] = 0
         # Freemode can't clear CPs, and turning it off away from the CP puts the player back
         # on it, so it doesn't disqualify the run
         if (
@@ -893,7 +1097,10 @@ def freemodeInput():
         setCpAbilities()
         showCpNameplate()
         eventPlayer.isLoading = false
-    eventPlayer.allowButton(Button.MELEE)
+    # Not with the wheel open or mid-Grab or repeat mode, which hold it back until they end
+    # (Editor: Wheel)
+    if not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1):
+        eventPlayer.allowButton(Button.MELEE)
 
 
 def practiceModeInput():
@@ -904,6 +1111,7 @@ def practiceModeInput():
     # Turning it off puts the player back on the CP, which resumes the run once they leave it.
     eventPlayer.isLoading = true
     if not eventPlayer.isInPracticeMode:
+        leaveEditorFreecam()
         pauseRun()
         eventPlayer.isInFreemode = false
         eventPlayer.isInPracticeMode = true
@@ -953,9 +1161,9 @@ def assistModeInput():
 macro isFreemodeLineShown(player):
     (
         (
-            (player.isInFreemode or player.isInPracticeMode)
+            isHudPage(player)
+            or (player.isInFreemode or player.isInPracticeMode)
             and not player.spectating[0]
-            or isHudPage(player)
         )
         and isHudLineOn(player, HUD_FREEMODE)
     )
@@ -1008,8 +1216,8 @@ rule "Load Freemode HUD":
                         "\n" if f[0] or f[1] else "",
                         (
                             _(practiceModeHudText)
-                            if localPlayer.isInPracticeMode
-                            and not isHudPage(localPlayer)
+                            if not isHudPage(localPlayer)
+                            and localPlayer.isInPracticeMode
                             else _(freemodeHudText)
                         )
                     )
@@ -1067,33 +1275,35 @@ def lobbyInput():
 def goToLobby():
     @Name "Go To Lobby"
 
-    # Lobby/Pause, and HUD from the course, which sets lobbyPage to open the HUD page
-    eventPlayer.isLoading = true
-    if eventPlayer.spectating[0]:
-        disableSpectator()
-    eventPlayer.setAbility2Enabled(false)
-    pauseRun()
-    eventPlayer.isViewingRunCompletionText = false
-    loadLobby()
-    eventPlayer.isLoading = false
+    if not isEditorOn:
+        # Lobby/Pause, and HUD from the course, which sets lobbyPage to open the HUD page
+        eventPlayer.isLoading = true
+        if eventPlayer.spectating[0]:
+            disableSpectator()
+        eventPlayer.setAbility2Enabled(false)
+        pauseRun()
+        eventPlayer.isViewingRunCompletionText = false
+        loadLobby()
+        eventPlayer.isLoading = false
 
 
 def hudInput():
-    @Name "HUD"
+    @Name "Settings"
 
-    # Opens the HUD page, pausing the run to go to the lobby like Lobby/Pause. In the lobby
-    # it turns to it from the other pages, and on it goes back the way its buttons do: to the
-    # course if the run can be resumed, otherwise to the main page.
-    if eventPlayer.isInLobby:
-        if eventPlayer.lobbyPage != HUD_PAGE:
-            eventPlayer.lobbyPage = HUD_PAGE
-        elif canResumeRun(eventPlayer):
-            resumeRun()
-        else:
-            eventPlayer.lobbyPage = 1
-        return
-    eventPlayer.lobbyPage = -HUD_PAGE
-    goToLobby()
+    if not isEditorOn:
+        # Opens the Settings page, pausing the run to go to the lobby like Lobby/Pause. In the
+        # lobby it turns to it from the other pages, and on it goes back the way its buttons do:
+        # to the course if the run can be resumed, otherwise to the main page.
+        if eventPlayer.isInLobby:
+            if eventPlayer.lobbyPage != SETTINGS_PAGE:
+                eventPlayer.lobbyPage = SETTINGS_PAGE
+            elif canResumeRun(eventPlayer):
+                resumeRun()
+            else:
+                eventPlayer.lobbyPage = 1
+            return
+        eventPlayer.lobbyPage = -SETTINGS_PAGE
+        goToLobby()
 
 
 rule "Load Hints HUD":
@@ -1115,17 +1325,24 @@ rule "Load Hints HUD":
         "{}{}{}{}{}".format(
             (
                 "{}\n".format(
-                    _(runHudText).replace("@0", inputBindingString(Button.ULTIMATE))
+                    _(runHudText).replace(
+                        atMark(0), inputBindingString(Button.ULTIMATE)
+                    )
                 )
                 if isCourseHudShown(localPlayer)
                 and isHudLineOn(localPlayer, HUD_CONTROLS)
                 else ""
             ),
+            # The editor has no FAQ, so its line shows the editor's wheel keys instead
             (
                 "{}\n".format(
-                    _(faqHudText[0])
-                    .replace("@0", inputBindingString(Button.ULTIMATE))
-                    .replace("@1", inputBindingString(Button.MELEE))
+                    editorLabelFor(localPlayer, L_MENU_KEYS)
+                    .replace(atMark(0), inputBindingString(Button.INTERACT))
+                    .replace(atMark(1), inputBindingString(Button.CROUCH))
+                    if isEditorOn
+                    else _(faqHudText[0])
+                    .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+                    .replace(atMark(1), inputBindingString(Button.MELEE))
                 )
                 if isCourseHudShown(localPlayer) and isHudLineOn(localPlayer, HUD_FAQ)
                 else ""
@@ -1133,29 +1350,29 @@ rule "Load Hints HUD":
             (
                 " "
                 if localPlayer.hudHidden[HUD_HINTS]
-                else (
-                    _(hintsHudText[0])
-                    .replace(
-                        "@0", "" if canToggleHints(localPlayer) else "<fg808080FF>"
+                # canToggleHints worked out once, mapping over a one-item array of it, as
+                # it's read 3 times (2026-11-26 trim)
+                else [canToggleHints(localPlayer)].map(
+                    lambda canToggle: (
+                        _(hintsHudText[0])
+                        .replace(atMark(0), "" if canToggle else "<fg808080FF>")
+                        .replace(atMark(1), "<fgFFFFFFFF>" if canToggle else "")
+                        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+                        .replace(atMark(3), inputBindingString(Button.ABILITY_2))
+                        if allControlsOr(
+                            not localPlayer.isHintOn
+                            or not canToggle
+                            or localPlayer.viewHasHint
+                        )
+                        else _(hintsHudText[1])
                     )
-                    .replace(
-                        "@1", "<fgFFFFFFFF>" if canToggleHints(localPlayer) else ""
-                    )
-                    .replace("@2", inputBindingString(Button.ULTIMATE))
-                    .replace("@3", inputBindingString(Button.ABILITY_2))
-                    if allControlsOr(
-                        not localPlayer.isHintOn
-                        or not canToggleHints(localPlayer)
-                        or len(hintRoutes[localPlayer.viewCp]) > 1
-                    )
-                    else _(hintsHudText[1])
-                )
+                )[0]
             ),
             "\n" if localPlayer.hudHidden[HUD_CONTROLS] else "",
             "\n" if localPlayer.hudHidden[HUD_FAQ] else ""
         ),
         HudPosition.LEFT,
         0,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )

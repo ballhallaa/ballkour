@@ -4,6 +4,90 @@ msgstr ""
 "Language: pt\n"
 "X-Generator: OverPy\n"
 
+#. file checkpoints.opy, rule "Load Objects"
+msgid "White"
+msgstr "Branco"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Yellow"
+msgstr "Amarelo"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Lime Green"
+msgstr "Verde-limão"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Green"
+msgstr "Verde"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Turquoise"
+msgstr "Turquesa"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Aqua"
+msgstr "Azul-piscina"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Sky Blue"
+msgstr "Azul-celeste"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Blue"
+msgstr "Azul"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Violet"
+msgstr "Violeta"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Purple"
+msgstr "Roxo"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rose"
+msgstr "Rosa"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Red"
+msgstr "Vermelho"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Orange"
+msgstr "Laranja"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Gray"
+msgstr "Cinza"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Black"
+msgstr "Preto"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rainbow"
+msgstr "Arco-íris"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Color Cycle"
+msgstr "Ciclo de cores"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Course Default"
+msgstr "Padrão do percurso"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "None"
+msgstr "Nenhum"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Collect orange orbs"
+msgstr "Colete os orbes laranja"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Boop the bot"
+msgstr "Empurre o bot"
+
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Parabéns, @0!"
@@ -75,12 +159,28 @@ msgid "No Hint For This CP"
 msgstr "Sem dica para este CP"
 
 #. file controls.opy, rule "Load HUD"
+msgid "Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Editor:       <fgFFFFFFFF>@0 (segurar) + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Câmera livre:                       <fgFFFFFFFF>@0 + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
 msgid "@0Prev. CP:                                  @1@2 + @3</fg>"
 msgstr "@0CP anterior:                               @1@2 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Next CP:                                   @1@2 + @3</fg>"
 msgstr "@0Próximo CP:                               @1@2 + @3</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid ""
+"@0Prev. Step:                        @1@2 + @3 + @4</fg>\n"
+"@5Next Step:                        @6@2 + @3 + @7</fg>"
+msgstr ""
+"@0Passo anterior:                 @1@2 + @3 + @4</fg>\n"
+"@5Próximo passo:                 @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
@@ -123,8 +223,8 @@ msgid "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
 msgstr "FAQ:                                           <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "Personalizar HUD:    <fgFFFFFFFF>@0 + @1</fg>"
+msgid "Settings:                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Configurações:         <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -192,6 +292,606 @@ msgstr "Última página: <fgFFFFFFFF>@0</fg>"
 msgid "FAQ in English: <fgFFFFFFFF>ballkour.com/faq</fg>"
 msgstr "FAQ em português: <fgFFFFFFFF>ballkour.com/faq</fg>"
 
+#. file labels.opy, rule "Label Sources"
+msgid "Checkpoints"
+msgstr "Pontos de controle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: Off"
+msgstr "Gravar dicas: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: On"
+msgstr "Gravar dicas: sim"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copy"
+msgstr "Copiar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Paste"
+msgstr "Colar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option | Reset: @1"
+msgstr "Escolher: @0 | Voltar: opção do meio | Redefinir: @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Abilities"
+msgstr "Habilidades"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: Off"
+msgstr "Bate-estaca: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: On"
+msgstr "Bate-estaca: sim"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Goal Orb"
+msgstr "Adicionar orbe objetivo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hints: @0/@1 (Recorder: @2)"
+msgstr "Dicas: @0/@1 (Gravador: @2)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option"
+msgstr "Escolher: @0 | Voltar: opção do meio"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Off"
+msgstr "Não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ready"
+msgstr "Pronto"
+
+#. file labels.opy, rule "Label Sources"
+msgid "<fgFF4646FF>Active</fg>"
+msgstr "<fgFF4646FF>Ativa</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
+msgstr "@2 + @0 / @1: Mais perto / Mais longe (Redefinir: @3 + @0)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal orb limit reached"
+msgstr "Limite de orbes objetivo atingido"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Select"
+msgstr "Selecionar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo"
+msgstr "Desfazer"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo"
+msgstr "Refazer"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hint Saved"
+msgstr "Dica salva"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3, Reset: @5 + @4)"
+msgstr "@2 + @4 + @0 / @1: Menor / Maior (@3, Redefinir: @5 + @4)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Canceled"
+msgstr "Cancelado"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo: @0"
+msgstr "Desfeito: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo: @0"
+msgstr "Refeito: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to undo"
+msgstr "Nada para desfazer"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to redo"
+msgstr "Nada para refazer"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor | CP @0"
+msgstr "Editor | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 of @1"
+msgstr "CP @0 de @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Abilities"
+msgstr "CP @0: habilidades"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Objects"
+msgstr "CP @0: objetos"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0"
+msgstr "Escolher: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Object"
+msgstr "@0 objeto copiado"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Objects"
+msgstr "@0 objetos copiados"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Refresh Orb"
+msgstr "Orbe de recarga"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "Percurso exportado"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "Mais"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Editor: <fgFFFFFFFF>@0 (segurar) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "Caminho livre: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "Caminho livre: sim"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: Mais perto / Mais longe"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "Objetos"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "Adicionar antiorbe"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Refresh Orb"
+msgstr "Adicionar orbe de recarga"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Jump Cloud"
+msgstr "Adicionar nuvem de salto"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "Adicionar plataforma de impulso"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "Remover objeto"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "Passagem aérea: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "Passagem aérea: sim"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Place"
+msgstr "Colocar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Grapple/Fireball"
+msgstr "Caminho livre: gancho/bola de fogo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Fireball"
+msgstr "Caminho livre: bola de fogo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This CP has no objects"
+msgstr "Este CP não tem objetos"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Object limit reached"
+msgstr "Limite de objetos atingido"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick an ability first"
+msgstr "Escolha uma habilidade primeiro"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
+msgstr "@2 + @7 + @0 / @1: Mais fraco / Mais forte (@8)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults"
+msgstr "Padrões"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb Size: @0"
+msgstr "Tamanho do orbe objetivo: @0"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Strength: @0"
+msgstr "Força: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults for New Ones"
+msgstr "Padrões para novos"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course?"
+msgstr "Exportar percurso?"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Orb Size: @0"
+msgstr "Tamanho do orbe: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb Size: @0"
+msgstr "Tamanho do antiorbe: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb Size: @0"
+msgstr "Tamanho do orbe antigancho: @0"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Size: @0"
+msgstr "Tamanho: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course"
+msgstr "Exportar percurso"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Confirm"
+msgstr "Confirmar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "A course can have up to 250 CPs"
+msgstr "Um percurso pode ter até 250 CPs"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring Color: @0"
+msgstr "Cor do anel do CP: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring Color: @0"
+msgstr "Cor do anel de chegada: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Lock Location"
+msgstr "Travar posição"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlock Location"
+msgstr "Destravar posição"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Done"
+msgstr "Concluir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Discard"
+msgstr "Descartar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0: Place | @0 + @1: @2"
+msgstr "@0: Colocar | @0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3)"
+msgstr "@2 + @4 + @0 / @1: Menor / Maior (@3)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1: @2"
+msgstr "@0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This Ring Only"
+msgstr "Só este anel"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Both Rings"
+msgstr "Ambos os anéis"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Colors"
+msgstr "Padrões: Cores"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Colors"
+msgstr "CP @0: cores"
+
+# TODO: check if all occurrences have the same translation
+#. file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Move @0"
+msgstr "Mover: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place Start"
+msgstr "Colocar início"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place End"
+msgstr "Colocar chegada"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: Off"
+msgstr "Colocar orbes objetivo: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: On"
+msgstr "Colocar orbes objetivo: sim"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "Excluir CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move Endpoint"
+msgstr "Mover a chegada"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete Endpoint"
+msgstr "Excluir chegada"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Previous"
+msgstr "Anterior"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Next"
+msgstr "Próximo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Resize @0"
+msgstr "Redimensionar: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Change @0 Strength"
+msgstr "Alterar força: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move & Resize @0"
+msgstr "Mover e redimensionar: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place your start first (Place Start)"
+msgstr "Coloque a largada primeiro (Colocar início)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
+msgstr "Novo percurso: <fgFFFFFFFF>Pontos de controle > Colocar início</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Then <fgFFFFFFFF>Place End</fg>"
+msgstr "Depois <fgFFFFFFFF>Colocar chegada</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place a start and finish first"
+msgstr "Coloque primeiro uma largada e uma chegada"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Transfer Control"
+msgstr "Transferir controle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete"
+msgstr "Excluir"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "Diversos"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Grapple"
+msgstr "Gancho"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Shield Bounce"
+msgstr "Quique no escudo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Spawn Bot"
+msgstr "Gerar bot"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Bot"
+msgstr "Remover bot"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: Off"
+msgstr "Gravar orbes objetivo: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: On"
+msgstr "Gravar orbes objetivo: sim"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orbs Recorded"
+msgstr "Orbes objetivo gravados"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "Orbe objetivo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Grapple Orb"
+msgstr "Adicionar orbe antigancho"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Freewalk Cloud"
+msgstr "Adicionar nuvem de caminho livre"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Diversos | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Grapple"
+msgstr "CP @0: gancho"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Shield Bounce"
+msgstr "CP @0: quique no escudo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Objects"
+msgstr "Padrões: Objetos"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Checkpoints"
+msgstr "Padrões: Pontos de controle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "No other players here"
+msgstr "Nenhum outro jogador aqui"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cannot place end ring on last CP"
+msgstr "Não é possível colocar o anel final no último CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: Off"
+msgstr "Mostrar CPs próximos: não"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: On"
+msgstr "Mostrar CPs próximos: sim"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is now editing"
+msgstr "Agora @0 está editando"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops: @0"
+msgstr "Bhops: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops"
+msgstr "Bhops"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapples: @0"
+msgstr "Ganchos: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Shield Bounces: @0"
+msgstr "Quiques no escudo: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cooldown: @0s"
+msgstr "Recarga: @0 s"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlimited"
+msgstr "Ilimitado"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is editing"
+msgstr "@0 está editando"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs"
+msgstr "Gravar orbes objetivo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring"
+msgstr "Anel do CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring"
+msgstr "Anel de chegada"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bot"
+msgstr "Bot"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb"
+msgstr "Antiorbe"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Jump Cloud"
+msgstr "Nuvem de salto"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bounce Pad"
+msgstr "Plataforma de impulso"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb"
+msgstr "Orbe antigancho"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud"
+msgstr "Nuvem de caminho livre"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ring Size"
+msgstr "Tamanho do anel"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Elapsed Time: @0"
+msgstr "Tempo decorrido: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "REMEMBER TO EXPORT!"
+msgstr "LEMBRE-SE DE EXPORTAR!"
+
+#. file labels.opy, rule "Label Sources"
+msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
+msgstr "OS SERVIDORES DO OW FECHAM SOZINHOS DEPOIS DE UM TEMPO"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Close: @0"
+msgstr "Fechar: @0"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Nova partida"
@@ -209,6 +909,10 @@ msgid "Show All"
 msgstr "Mostrar tudo"
 
 #. file lobby.opy, rule "Load Buttons"
+msgid "Customize HUD"
+msgstr "Personalizar HUD"
+
+#. file lobby.opy, rule "Load Buttons"
 msgid "Spectate"
 msgstr "Assistir"
 
@@ -217,8 +921,8 @@ msgid "FAQ"
 msgstr "FAQ"
 
 #. file lobby.opy, rule "Load Buttons"
-msgid "Customize HUD"
-msgstr "Personalizar HUD"
+msgid "Settings"
+msgstr "Configurações"
 
 #. file lobby.opy, rule "Load Languages"
 msgid "Language"
@@ -250,6 +954,28 @@ msgstr "Voltar"
 msgid "Click on a Run to View More Info"
 msgstr "Clique em uma partida para ver mais info"
 
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Colors"
+msgstr "Cores"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "CP Ring: @0"
+msgstr "Anel do CP: @0"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "End Ring: @0"
+msgstr "Anel de chegada: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Fly-Through Light Shaft: @0"
+msgstr "Feixe de luz da passagem aérea: @0"
+
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
 msgstr "Placar"
@@ -264,37 +990,25 @@ msgstr "Placar"
 msgid "{0}"
 msgstr "{0}"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"30min"
-msgstr ""
-"Reinício do servidor:\n"
-"30 min"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe at 15+ m/s"
+msgstr "Caminho livre: o chão é seguro a partir de 15 m/s"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"15min"
-msgstr ""
-"Reinício do servidor:\n"
-"15 min"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
+msgstr "Caminho livre: o chão é seguro com o gancho ou a partir de 15 m/s"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"5min"
-msgstr ""
-"Reinício do servidor:\n"
-"5 min"
+#. file mistakes.opy, rule "Subroutine mistakeTips"
+msgid "Jump after collecting white orb"
+msgstr "Pule depois de coletar o orbe branco"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"1min"
-msgstr ""
-"Reinício do servidor:\n"
-"1 min"
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: On"
+msgstr "Câmera livre lenta: sim"
+
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: Off"
+msgstr "Câmera livre lenta: não"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -393,9 +1107,7 @@ msgid "Attempt: @0"
 msgstr "Tentativa: @0"
 
 # TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file splits.opy, rule "Load HUD"
-#.  - file splits.opy, rule "Load HUD"
+#. file splits.opy, rule "Load HUD"
 #, hasMultipleOccurrencesNotification
 msgid ""
 "Best: <fgFFFFFFFF>@0</fg>\n"
