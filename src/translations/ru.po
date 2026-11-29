@@ -321,6 +321,14 @@ msgid "Abilities"
 msgstr "Способности"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "Трасса экспортирована"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "Ещё"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Piledriver: Off"
 msgstr "Копёр: выкл."
 
@@ -331,6 +339,10 @@ msgstr "Копёр: вкл."
 #. file labels.opy, rule "Label Sources"
 msgid "Add Goal Orb"
 msgstr "Добавить целевую сферу"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Hints: @0/@1 (Recorder: @2)"
@@ -353,6 +365,18 @@ msgid "<fgFF4646FF>Active</fg>"
 msgstr "<fgFF4646FF>Идёт</fg>"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Редактор: <fgFFFFFFFF>@0 (удерживать) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "Свободный ход: выкл."
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "Свободный ход: вкл."
+
+#. file labels.opy, rule "Label Sources"
 msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
 msgstr "@2 + @0 / @1: Ближе / Дальше (Сбросить: @3 + @0)"
 
@@ -363,6 +387,10 @@ msgstr "Достигнут предел целевых сфер"
 #. file labels.opy, rule "Label Sources"
 msgid "Select"
 msgstr "Выбрать"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: Ближе / Дальше"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Undo"
@@ -401,6 +429,30 @@ msgid "Nothing to redo"
 msgstr "Нечего повторять"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "Объекты"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "Добавить антисферу"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "Добавить батут"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "Убрать объект"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "Пролёт: выкл."
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "Пролёт: вкл."
+
+#. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
 msgstr "Редактор | CP @0"
 
@@ -427,58 +479,6 @@ msgstr "Скопировано объектов: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Copied @0 Objects"
 msgstr "Скопировано объектов: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Трасса экспортирована"
-
-#. file labels.opy, rule "Label Sources"
-msgid "More"
-msgstr "Ещё"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@0 + @1 / @2: @3 / @4"
-msgstr "@0 + @1 / @2: @3 / @4"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Редактор: <fgFFFFFFFF>@0 (удерживать) + @1</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: Off"
-msgstr "Свободный ход: выкл."
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: On"
-msgstr "Свободный ход: вкл."
-
-#. file labels.opy, rule "Label Sources"
-msgid "@2 + @0 / @1: Closer / Farther"
-msgstr "@2 + @0 / @1: Ближе / Дальше"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Objects"
-msgstr "Объекты"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Anti-Orb"
-msgstr "Добавить антисферу"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Добавить батут"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Object"
-msgstr "Убрать объект"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "Пролёт: выкл."
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "Пролёт: вкл."
 
 #. 3 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -934,8 +934,8 @@ msgid "Leaderboard"
 msgstr "Таблица лидеров"
 
 #. file lobby.opy, rule "Load Leaderboard"
-msgid "Open Spot                              @1"
-msgstr "Свободно                              @1"
+msgid "Open Spot"
+msgstr "Свободно"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Unassisted"

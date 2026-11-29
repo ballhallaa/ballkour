@@ -65,7 +65,7 @@ export function groundText(cs) {
 }
 const byTime = (a, b) => toSeconds(a.time) - toSeconds(b.time) || score(a) - score(b);
 
-// lb[i] = "NAME, M:SS.cc, MISTAKES, '...'"  # discord: ID
+// lb[i] = "NAME, M:SS.cc, MISTAKES"  # discord: ID
 // and lbRunInfo(rank, "YYYY-MM-DD", "host/path"), the same as the website reads. With board "assistedLb", the
 // in-game assisted top 10 instead (assistedLb[i] and assistedLbRunInfo), which only game-boards.mjs reads: the
 // assisted boards are made from runs.json alone. Its third field is the ground time ("12.34", see score).

@@ -44,8 +44,9 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
     return m ? `<span>${esc(m[1])}<span class="na">.--</span></span>` : esc(t); // one span, so the gap stays by the icon
   };
   const row = (r, i) => {
+    // A spot nobody has taken yet, as in the lobby. Nobody can take one on a legacy board, or on a broken course
     if (!r) {
-      return `<li class="run empty"><span class="rank">${i + 1}</span><span class="line"><span class="name">---</span></span>` +
+      return `<li class="run empty"><span class="rank">${i + 1}</span><span class="line"><span class="name">${legacy || (course.broken && !course.beta) ? "---" : "Open Spot"}</span></span>` +
         `<span class="time">${BOLT}-:--.--</span><span class="miss"></span></li>`;
     }
     const isNew = fresh.has(r);
