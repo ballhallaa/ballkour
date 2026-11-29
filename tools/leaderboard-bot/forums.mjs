@@ -16,10 +16,13 @@ export function tagLists(forumTags) {
   return new Map(Object.entries(forumTags).map(([category, tags]) => [bare(category), tags]));
 }
 
-const same = (a, b) => {
+// "Clips" is the Clip tag, "Tips" the Tip tag
+export const same = (a, b) => {
   const x = a.toLowerCase(), y = b.toLowerCase();
   return x === y || x === `${y}s` || `${x}s` === y;
 };
+// A course's forum is named for it, starting with its number: "16-🇬🇮-gibby-test"
+export const numberOf = (channel) => Number((/^(\d+)-/.exec(channel.name) || [])[1]);
 export const show = (t) => `${t.emoji_name ? `${t.emoji_name} ` : ""}${t.name}`;
 export const tagKey = (t) => JSON.stringify([t.id || "", t.name, !!t.moderated, t.emoji_id || null, t.emoji_name || null]);
 

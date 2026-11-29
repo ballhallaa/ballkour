@@ -7,7 +7,7 @@
 //   DISCORD_BOT_TOKEN=… node course-forums.mjs 16
 import { readFileSync, writeFileSync } from "node:fs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, COURSES_JSON, FORUM, bare, config, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, COURSES_JSON, FORUM, bare, config, numberOf, tagLists, tagsFor } from "./forums.mjs";
 
 const REQUIRE_TAG = 1 << 4; // a forum's flag: posts need a tag
 // The id each category's forum is saved under on the course's line
@@ -21,7 +21,6 @@ if (!course) throw new Error(`courses.json has no course ${process.argv[2]}`);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
 const slug = String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
 const name = `${n}-${course.flag}-${slug}`.toLowerCase().slice(0, 100);
-const numberOf = (c) => Number((/^(\d+)-/.exec(c.name) || [])[1]);
 
 const channels = await api("GET", `/guilds/${guild}/channels`);
 const made = {};

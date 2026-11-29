@@ -1,11 +1,14 @@
-// Posts each course's leaderboard to its Discord channel when it changes: a picture of the top 10 and a
-// "Congrats @X, @Y, and @Z for the new top-10 times!" line that pings only the new runners. Then it adds the
+// Posts each course's leaderboard to Discord when it changes: a picture of the top 10 and a
+// "Congrats @X, @Y, and @Z for the new top-10 times!" line that pings only the new runners. Each board is a new post in
+// the course's leaderboard forum (its leaderboardForum in courses.json, or the forum under Leaderboards named for it,
+// "1-🇬🇮-wp-gibraltar"), titled "Top 10 · <date>" and tagged Unassisted or Assisted. A course without one has its boards
+// posted to its channel and assistedChannel instead, as messages. Then it adds the
 // new board to leaderboards/history.json, which is also how it knows what it has already posted. A board is the
 // course's file and the runs sent from the website (leaderboards/runs.json) together: see ratings.mjs. Both files
 // are on the leaderboard-data branch (see boards.mjs).
-// Each course's assisted board (the runs played in Assist Mode) is posted the same way, to the course's own
-// assistedChannel in courses.json, and kept in history.json under "assisted". A course without an assistedChannel
-// has nothing posted, and isn't marked as posted either, so its newest assisted board goes out once it has one.
+// Each course's assisted board (the runs played in Assist Mode) is posted the same way, tagged Assisted (or to the
+// course's own assistedChannel), and kept in history.json under "assisted". A course with nowhere to post it has
+// nothing posted, and isn't marked as posted either, so its newest assisted board goes out once it has somewhere.
 //
 // Run by .github/workflows/leaderboard-bot.yml. Settings come from the environment:
 //   DATA_ROOT=…        a checkout of the leaderboard-data branch, where history.json is saved. Only a dry run goes
@@ -32,6 +35,7 @@ import { chromium } from "playwright";
 import { cardHtml } from "./card.mjs";
 import { HERE, HISTORY, DATA_ROOT, readData, GUILD, COURSES, DISCORD_ID, ASSISTED, loadCourses, groundText } from "./boards.mjs";
 import { TOKEN, api } from "./discord.mjs";
+import { CATEGORY, FORUM, bare, numberOf, same } from "./forums.mjs";
 import { standings, rate, playerKey, topShare } from "./ratings.mjs";
 
 const OUT = path.join(HERE, "out");
@@ -128,6 +132,23 @@ async function person(id) {
   return found;
 }
 
+// Each course's leaderboard forum, by its number: its leaderboardForum in courses.json, or the forum under the
+// Leaderboards category named for it. Without the bot's token (a dry run), none are known.
+async function boardForums() {
+  const found = new Map();
+  if (!TOKEN) return found;
+  const channels = await api("GET", `/guilds/${GUILD}/channels`);
+  const boardsCategory = channels.find((c) => c.type === CATEGORY && bare(c.name) === "leaderboards");
+  for (const course of COURSES) {
+    const forum = channels.find((c) => c.type === FORUM && (course.leaderboardForum
+      ? c.id === course.leaderboardForum : boardsCategory && c.parent_id === boardsCategory.id && numberOf(c) === course.n));
+    if (forum) found.set(course.n, forum);
+  }
+  return found;
+}
+// A board's post title: the day of its newest run (today for a board with none)
+const postTitle = (runs) => `Top 10 · ${boardDate(runs).slice(0, 10) || new Date().toISOString().slice(0, 10)}`;
+
 /* ---------- The message ---------- */
 const mdEscape = (s) => String(s).replace(/([\\*_~`|>#-])/g, "\\$1");
 // The course's board on the website: ballkour.com/courses/1/leaderboard opens Watchpoint: Gibraltar's top 10, and
@@ -203,6 +224,7 @@ for (const course of LEGACY ? COURSES : []) {
 // top 10, from the assisted runs alone, kept in history.json under "assisted" instead of "boards". Each player's
 // rating is shown on their rows: their rating over every course, or on an assisted board, their assisted rating
 // (none on legacy boards, which count toward neither).
+const forums = LEGACY ? new Map() : await boardForums();
 const kinds = LEGACY ? [] : [
   ...(BOARDS !== "assisted" ? [{ assisted: false, key: "boards", courses: loadCourses() }] : []),
   ...(BOARDS !== "unassisted" ? [{ assisted: true, key: ASSISTED, courses: loadCourses({ assisted: true }) }] : []),
@@ -217,24 +239,25 @@ for (const kind of kinds) {
     const data = boards.get(course.n);
     if (!data) continue; // an assisted board, for a course without Assist Mode (only the remakes have it)
     const live = data.ok ? standings(data).top : null;
-    // An assisted board goes to the course's own assisted channel. Without one (or without a channel at all), the
-    // board isn't posted or saved, and only a board with runs on it is mentioned, so the courses with nothing to post
-    // don't fill the log.
-    const channel = kind.assisted ? course.assistedChannel : course.channel;
-    if (!channel) {
-      if (live && live.length) console.warn(`${course.n} ${course.name} has no ${kind.assisted ? "assistedChannel" : "channel"} in courses.json, so its ${kind.assisted ? "assisted " : ""}board isn't posted`);
+    // A board goes to the course's leaderboard forum, or without one, to its channel (assistedChannel for an assisted
+    // board). With neither, the board isn't posted or saved, and only a board with runs on it is mentioned, so the
+    // courses with nothing to post don't fill the log.
+    const forum = forums.get(course.n);
+    const channel = forum ? null : kind.assisted ? course.assistedChannel : course.channel;
+    if (!forum && !channel) {
+      if (live && live.length) console.warn(`${course.n} ${course.name} has no leaderboard forum or ${kind.assisted ? "assistedChannel" : "channel"} in courses.json, so its ${kind.assisted ? "assisted " : ""}board isn't posted`);
       continue;
     }
     if (FORCE) {
       if (FORCE !== "all" && !FORCE.has(course.n)) continue;
       // The newest posted board, or the live one if none was posted yet, or an empty board if there are no runs
       const list = archived.length ? archived : live && live.length ? [live] : [[]];
-      jobs.push({ course, list, at: list.length - 1, isNew: false, channel, kind });
+      jobs.push({ course, list, at: list.length - 1, isNew: false, forum, channel, kind });
       continue;
     }
     if (!live || !live.length) continue;
     if (archived.length && sameBoard(live, archived[archived.length - 1])) continue;
-    jobs.push({ course, list: [...archived, live], at: archived.length, isNew: true, channel, kind });
+    jobs.push({ course, list: [...archived, live], at: archived.length, isNew: true, forum, channel, kind });
   }
 }
 if (!jobs.length) {
@@ -252,7 +275,7 @@ const channelTypes = new Map();
 const archivedNow = [];
 let failed = false;
 
-for (const { course, list, at, isNew, legacy, channel, kind } of jobs) {
+for (const { course, list, at, isNew, legacy, forum, channel, kind } of jobs) {
   const { assisted, ratingOf } = kind;
   const runs = list[at];
   const board = runs.length && !legacy ? at + 1 : 0; // 0: no runs yet or a legacy board, so no board number
@@ -276,24 +299,29 @@ for (const { course, list, at, isNew, legacy, channel, kind } of jobs) {
     const png = await page.locator(".card").screenshot({ path: path.join(OUT, filename) });
     const { content, users } = legacy ? legacyMessage() : runs.length ? message(course, runs, fresh, assisted) : emptyMessage(course);
     fs.writeFileSync(path.join(OUT, `${base}.txt`), content + "\n");
-    console.log(`\n${label}\n${content}`);
+    const tag = forum && (forum.available_tags || []).find((t) => same(t.name, assisted ? "Assisted" : "Unassisted"));
+    console.log(`\n${label}${forum ? ` → #${forum.name}: "${postTitle(runs)}"${tag ? `, tagged ${tag.name}` : ", no tag"}` : ""}\n${content}`);
     if (DRY) continue;
 
-    const form = new FormData();
-    form.append("payload_json", JSON.stringify({
+    const posting = {
       content,
       allowed_mentions: { parse: [], users }, // ping only the new runners
       attachments: [{ id: 0, filename, description: altText(course, board, runs, legacy, assisted).slice(0, 1024) }],
       flags: 4, // no link previews
-    }));
+    };
+    const form = new FormData();
+    // In a forum, a new post with the board as its first message; in a channel, a message
+    form.append("payload_json", JSON.stringify(forum ? { name: postTitle(runs), applied_tags: tag ? [tag.id] : [], message: posting } : posting));
     form.append("files[0]", new Blob([png], { type: "image/png" }), filename);
-    const posted = await api("POST", `/channels/${channel}/messages`, form);
+    const posted = await api("POST", forum ? `/channels/${forum.id}/threads` : `/channels/${channel}/messages`, form);
     console.log(`Posted ${label}`);
 
     // In an announcement channel, publish it so servers following the channel get it too
-    if (!channelTypes.has(channel)) channelTypes.set(channel, (await api("GET", `/channels/${channel}`)).type);
-    if (channelTypes.get(channel) === 5) {
-      await api("POST", `/channels/${channel}/messages/${posted.id}/crosspost`).catch((e) => console.warn(`Couldn't publish ${label}: ${e.message}`));
+    if (!forum) {
+      if (!channelTypes.has(channel)) channelTypes.set(channel, (await api("GET", `/channels/${channel}`)).type);
+      if (channelTypes.get(channel) === 5) {
+        await api("POST", `/channels/${channel}/messages/${posted.id}/crosspost`).catch((e) => console.warn(`Couldn't publish ${label}: ${e.message}`));
+      }
     }
 
     if (isNew) {
