@@ -863,6 +863,30 @@ msgstr "OW伺服器會在一段時間後自動關閉"
 msgid "Close: @0"
 msgstr "關閉：@0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "顯示/隱藏大廳：<fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "將大廳設在此處：<fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "重置大廳：<fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "預覽大廳：<fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "大廳已重置"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "大廳已設定"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "重新開始"

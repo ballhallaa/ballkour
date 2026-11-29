@@ -863,6 +863,30 @@ msgstr "I SERVER DI OW SI CHIUDONO DA SOLI DOPO UN PO'"
 msgid "Close: @0"
 msgstr "Chiudi: @0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Mostra/nascondi lobby: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "Imposta lobby qui: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Ripristina lobby: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Anteprima lobby: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "Lobby ripristinata"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "Lobby impostata"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Nuova partita"

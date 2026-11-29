@@ -863,6 +863,30 @@ msgstr "LOS SERVIDORES DE OW SE CIERRAN SOLOS PASADO UN TIEMPO"
 msgid "Close: @0"
 msgstr "Cerrar: @0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Mostrar/ocultar lobby: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "Fijar lobby aquí: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Restablecer lobby: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Vista previa del lobby: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "Lobby restablecido"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "Lobby fijado"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Nueva partida"

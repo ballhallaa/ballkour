@@ -863,6 +863,30 @@ msgstr "OW-SERVER SCHLIESSEN SICH NACH EINER WEILE VON SELBST"
 msgid "Close: @0"
 msgstr "Schließen: @0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobby ein-/ausblenden: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobby hier setzen: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobby zurücksetzen: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobby-Vorschau: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "Lobby zurückgesetzt"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "Lobby gesetzt"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Neuer Lauf"

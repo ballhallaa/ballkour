@@ -14,6 +14,10 @@ rule "Checkpoints":
     cpDefaults[2] = 2.5
     cpDefaults[3] = 0
     cpDefaults[4] = 16
+    # The lobby (tools/editor.py lobby): [5] where it holds players' eyes, 0 for
+    # 100 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees
+    # lower than usual they look
+    cpDefaults[6] = 180
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, shield bounces, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. Put it where the jump takes the player. The

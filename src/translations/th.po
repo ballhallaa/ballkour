@@ -863,6 +863,30 @@ msgstr "เซิร์ฟเวอร์ OW จะปิดเองหลั�
 msgid "Close: @0"
 msgstr "ปิด: @0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "แสดง/ซ่อนล็อบบี้: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "ตั้งล็อบบี้ที่นี่: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "รีเซ็ตล็อบบี้: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "ดูตัวอย่างล็อบบี้: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "รีเซ็ตล็อบบี้แล้ว"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "ตั้งล็อบบี้แล้ว"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "เริ่มใหม่"

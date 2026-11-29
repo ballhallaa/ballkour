@@ -863,6 +863,30 @@ msgstr "OW SUNUCULARI BİR SÜRE SONRA KENDİLİĞİNDEN KAPANIR"
 msgid "Close: @0"
 msgstr "Kapat: @0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobiyi göster/gizle: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobiyi buraya koy: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobiyi sıfırla: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Lobi önizlemesi: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "Lobi sıfırlandı"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "Lobi ayarlandı"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Yeni deneme"

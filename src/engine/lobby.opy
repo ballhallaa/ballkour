@@ -2,14 +2,29 @@
 #!rulePrefix "Lobby"
 
 
-# The lobby floats in the sky this far above CP 0, the same on every course. Its players are
-# held there in first person (Load), so they look around as usual and their crosshair picks
-# a button. Its texts are LOBBY_DISTANCE from their eyes, toward the horizontal angle
-# lobbyAngle (0 unless a course turns it away from its sun), each at its own vertical angle
-# (negative is up). In-world text stays about the same size on screen at
-# any distance, so the angles alone space the texts out, and every page is high enough above
-# the horizon to only have sky behind it.
+# The lobby floats in the sky this far above CP 0, unless the course sets its own spot
+# (cpDefaults[5], from the lobby finder). Its players are held there in first
+# person (Load), so they look around as usual and their crosshair picks a button. Its texts
+# are LOBBY_DISTANCE from their eyes, toward the horizontal angle lobbyAngle (0 unless the
+# course turns it, cpDefaults[6]), each at its own vertical angle (negative is up). In-world
+# text stays about the same size on screen at any distance, so the angles alone space the
+# texts out, and every page is high enough above the horizon to only have sky behind it,
+# unless the course tilts the lobby down (lobbyTilt).
 macro LOBBY_HEIGHT = 100
+# How many degrees lower than LOOK_ANGLE players look at the page: the course's (cpDefaults[8],
+# from the lobby finder, user, 2026-11-29), 0 unless set (Load Buttons). The whole lobby turns
+# down with it, about lobbyRight (placeLobby), so every look at the page, measured from
+# lobbyForward and lobbyUp, stays the same. From 0, as the top button is already near
+# straight up, to LOBBY_TILT_MAX, where the page's bottom is near straight down (players
+# can't look past 89°). Every global is taken, so it's editorPick, which only editor builds
+# (no lobby) use: a read of cpDefaults[8] at each of the page's spots cost ~50 elements more.
+macro lobbyTilt = editorPick
+macro LOBBY_TILT_MAX = 115
+# The main page's texts move with lobbyCam and lobbyAngle in the lobby finder, whose page
+# follows its player (placeLobby). In every build, as OverPy can't pick a reevaluation by
+# build (an if here doesn't compile); elsewhere their spots never change after Load Buttons.
+macro REEVAL_STRING = WorldTextReeval.VISIBILITY_POSITION_AND_STRING
+macro REEVAL_STRING_AND_COLOR = WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR
 macro LOBBY_DISTANCE = 10
 # The buttons, with the leaderboard under them. Players arrive looking at LOOK_ANGLE, the
 # 5th row, from where all of it fits on screen between BALLKOUR.COM and their guns. The top
@@ -101,8 +116,14 @@ macro canResumeRun(player):
     (player.isRunLoaded and not player.isRunFinished)
 
 
+# The way to a vertical angle on the page from the eyes, tilted down lobbyTilt: turning the
+# lobby about lobbyRight only adds to its vertical angles, which stay within ±90° (LOBBY_TILT_MAX)
+macro pageDir(angle):
+    directionFromAngles(lobbyAngle, (angle) + lobbyTilt)
+
+
 macro lobbyAt(angle):
-    lobbyCam + directionFromAngles(lobbyAngle, angle) * LOBBY_DISTANCE
+    lobbyCam + pageDir(angle) * LOBBY_DISTANCE
 
 
 # Left and up on a player's screen, wherever they look
@@ -171,8 +192,7 @@ macro columnAt(angle, across):
     (
         lobbyCam
         + normalize(
-            directionFromAngles(lobbyAngle, angle)
-            + lobbyRight * tanDeg(across) * cosDeg(angle - LOOK_ANGLE)
+            pageDir(angle) + lobbyRight * tanDeg(across) * cosDeg(angle - LOOK_ANGLE)
         )
         * LOBBY_DISTANCE
     )
@@ -185,7 +205,8 @@ macro languageAt(angle):
 def loadLobby():
     @Name "Load"
 
-    if not isEditorOn:
+    # Not in the lobby finder, whose players fly about with the page (Lobby Finder: Start)
+    if not isEditorOn and not isLobbyFinderOn:
         # Anyone watching them drops into freecam, as a player in the lobby has nothing to watch
         enableFreecamForSpectators()
         # Back to mech form: the ball's camera is behind it, so its crosshair wouldn't point
@@ -249,6 +270,12 @@ def loadLobby():
             directionTowards(lobbyCam, lobbyPos[0]), Relativity.TO_WORLD
         )
         wait()
+    elif isLobbyFinderOn:
+        # A fall off the map in the lobby finder (Mistake: Environment Death): back to the
+        # usual spot, as where it happened might kill again
+        eventPlayer.teleport(
+            lobbyFinderSpot - (eventPlayer.getEyePosition() - eventPlayer.getPosition())
+        )
 
 
 def leaveLobby():
@@ -511,10 +538,47 @@ macro BUTTON_LABELS = [
 ]
 
 
+# The page's spots from lobbyCam, lobbyAngle and lobbyTilt (Load Buttons; the lobby finder's
+# Follow, Set, Reset and Preview, as its page moves)
+def placeLobby():
+    @Name "Place"
+
+    # Not in editor builds, which have no lobby
+    if not isEditorOn:
+        # The view from LOOK_ANGLE, tilted down lobbyTilt: ahead, up and to the right.
+        # Every look at the page and every spot on it measures from them, so they're
+        # worked out once here instead of in each text.
+        lobbyForward = directionFromAngles(lobbyAngle, LOOK_ANGLE + lobbyTilt)
+        lobbyUp = directionFromAngles(lobbyAngle, LOOK_ANGLE + lobbyTilt - 90)
+        lobbyRight = directionFromAngles(lobbyAngle - 90, 0)
+        # lobbyPos[i]: [0]lookAt [1]newRun [2]resumeRun [3]spectate [4]faq [5]hud [6]back
+        lobbyPos = [lobbyAt(LOOK_ANGLE)]
+        for index in range(1, 6):
+            lobbyPos[index] = lobbyAt(BUTTON_ANGLE + BUTTON_SPACING * (index - 1))
+        # Lobby Stats' Back, where the 10th row is
+        lobbyPos[6] = lobbyAt(ROW_ANGLE + ROW_SPACING * 9)
+        # lbPos[i]: [0] where the rows' arrows wait (below), [1] to [10] the rows, [11] the
+        # tabs
+        lbPos = []
+        for index in range(1, 11):
+            lbPos[index] = lobbyAt(LB_ANGLE + ROW_SPACING * (index - 1))
+        lbPos[11] = lobbyAt(TAB_ANGLE)
+        langPos = []
+        for index in range(1, LANGUAGES + 1):
+            langPos[index] = languageAt(ROW_ANGLE + LANGUAGE_SPACING * (index - 1))
+        # Arrows around the language being looked at, like the leaderboard's, parked far
+        # below the lobby at langPos[0] otherwise
+        langPos[0] = langPos[1] + vect(0, -1000, 0)
+
+
 rule "Load Buttons":
     @Condition isEditorOn == false
-    # Checkpoint: Expand Data has unpacked cps by now, as its file is included first
-    lobbyCam = cps[0][0] + vect(0, LOBBY_HEIGHT, 0)
+    # The course's own lobby spot and angle (cpDefaults[5] and [6], from the lobby
+    # finder), else LOBBY_HEIGHT above CP 0, facing angle 0, tilted by lobbyTilt. Checkpoint: Expand Data has
+    # unpacked cps by now, as its file is included first.
+    lobbyCam = cpDefaults[5] if cpDefaults[5] else cps[0][0] + vect(0, LOBBY_HEIGHT, 0)
+    lobbyAngle = cpDefaults[6]
+    lobbyTilt = cpDefaults[8]
     # lobbyArrows[i]: [0]notAimedAt [1]aimedAt, for lobbyButton
     lobbyArrows = [
         "@",
@@ -530,17 +594,7 @@ rule "Load Buttons":
         # [5] a button that can't be clicked, grayed out with no arrows
         "<fg808080FF>@</fg>"
     ]
-    # The view from LOOK_ANGLE: ahead, up and to the right. Every look at the page measures
-    # from them, so they're worked out once here instead of in each text.
-    lobbyForward = directionFromAngles(lobbyAngle, LOOK_ANGLE)
-    lobbyUp = directionFromAngles(lobbyAngle, LOOK_ANGLE - 90)
-    lobbyRight = directionFromAngles(lobbyAngle - 90, 0)
-    # lobbyPos[i]: [0]lookAt [1]newRun [2]resumeRun [3]spectate [4]faq [5]hud [6]back
-    lobbyPos = [lobbyAt(LOOK_ANGLE)]
-    for index in range(1, 6):
-        lobbyPos[index] = lobbyAt(BUTTON_ANGLE + BUTTON_SPACING * (index - 1))
-    # Lobby Stats' Back, where the 10th row is
-    lobbyPos[6] = lobbyAt(ROW_ANGLE + ROW_SPACING * 9)
+    placeLobby()
     # An arrow by the crosshair pointing back to the page, for players who looked away and
     # only see sky. It shows once the page's middle is off their screen, so it never covers
     # the page, and points left, right, up or down, whichever way the page is furthest.
@@ -613,7 +667,7 @@ rule "Load Buttons":
             lobbyPos[evalOnce(index)],
             BUTTON_SIZE,
             Clip.NONE,
-            WorldTextReeval.VISIBILITY_AND_STRING,
+            REEVAL_STRING,
             HUD_GREEN
         )
     # The column of buttons is full, so the host's Lobby Stats is on the page's empty left
@@ -651,11 +705,12 @@ rule "Lobby Eye":
     if not onDemandFx[2]:
         # With an eye on the page's middle, which clings to the edge of their screen on the
         # page's side, as close to the page as the screen goes
+        # Its position too for the lobby finder's page, which moves (REEVAL_STRING)
         createIcon(
             getAllPlayers().filter(lambda localPlayer: isPageLost(localPlayer)),
             lobbyPos[0],
             Icon.EYE,
-            IconReeval.VISIBILITY,
+            IconReeval.VISIBILITY_AND_POSITION,
             HUD_ORANGE,
             true
         )
@@ -681,14 +736,9 @@ rule "Load Leaderboard":
         lobbyAt(TITLE_ANGLE),
         TITLE_SIZE,
         Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
+        REEVAL_STRING,
         HUD_ORANGE
     )
-    # lbPos[i]: [0] where the rows' arrows wait (below), [1] to [10] the rows, [11] the tabs
-    lbPos = []
-    for index in range(1, 11):
-        lbPos[index] = lobbyAt(LB_ANGLE + ROW_SPACING * (index - 1))
-    lbPos[11] = lobbyAt(TAB_ANGLE)
     # lb[0] and assistedLb[0] are unused, so these are -1 without runs
     lbRunCount = len(lb) - 1
     assistedRunCount = len(assistedLb) - 1
@@ -789,7 +839,7 @@ rule "Load Leaderboard":
             lbPos[index],
             ROW_SIZE,
             Clip.NONE,
-            WorldTextReeval.VISIBILITY_AND_STRING,
+            REEVAL_STRING,
             HUD_ORANGE
         )
     # The tabs that pick it (Select Input). The picked one is green, like the language a
@@ -852,7 +902,7 @@ rule "Load Leaderboard":
         lbPos[11],
         ROW_SIZE,
         Clip.NONE,
-        WorldTextReeval.VISIBILITY_STRING_AND_COLOR,
+        REEVAL_STRING_AND_COLOR,
         HUD_GREEN if localPlayer.lbBoard else HUD_ORANGE
     )
     # Lobby Stats' way back to the buttons and leaderboard, only made where Lobby Stats is,
@@ -922,7 +972,7 @@ rule "Load Leaderboard":
         lobbyAt(LB_ANGLE + ROW_SPACING * 10),
         HINT_SIZE,
         Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
+        REEVAL_STRING,
         HUD_ORANGE
     )
 
@@ -947,7 +997,7 @@ rule "Load Languages":
         languageAt(TITLE_ANGLE),
         LANGUAGE_TITLE_SIZE,
         Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
+        REEVAL_STRING,
         HUD_ORANGE
     )
     # Each in its own language, in the order of #!translations (ballkour.opy). The one a
@@ -968,12 +1018,6 @@ rule "Load Languages":
         "简体中文",
         "繁體中文"
     ]
-    langPos = []
-    for index in range(1, LANGUAGES + 1):
-        langPos[index] = languageAt(ROW_ANGLE + LANGUAGE_SPACING * (index - 1))
-    # Arrows around the language being looked at, like the leaderboard's, parked far below
-    # the lobby at langPos[0] otherwise
-    langPos[0] = langPos[1] + vect(0, -1000, 0)
     # A language's row is also the HUD page's right column's row at the same place in its
     # column (hudRightPos), showing the HUD line it turns on and off: one text for both, as
     # texts are capped at 128 per server (Load Buttons). The one language a player is reading
@@ -1521,11 +1565,21 @@ rule "Show HUD Page":
 # adds to the server's load, and everyone in the lobby turns toward the same direction, as
 # their eyes are all at lobbyCam. The turn runs on the server, so it starts a round trip after
 # they look past PULL_ANGLE.
+# In the lobby finder, only Preview's Wrecking Ball, which shows the lobby as its players see
+# it (user, 2026-11-29): the cat's page follows its look (Lobby Finder: Follow)
+macro isPulled(p):
+    (
+        (isPullStarting(p) and p.getHero() == Hero.WRECKING_BALL)
+        if isLobbyFinderOn
+        else isPullStarting(p)
+    )
+
+
 rule "Pull Back":
     @Condition isEditorOn == false
-    @Condition getAllPlayers().any(lambda p: isPullStarting(p)) == true
+    @Condition getAllPlayers().any(lambda p: isPulled(p)) == true
 
-    lobbyPulled = getAllPlayers().filter(lambda p: isPullStarting(p))
+    lobbyPulled = getAllPlayers().filter(lambda p: isPulled(p))
     lobbyPulled.startFacing(
         lobbyForward, PULL_RATE, Relativity.TO_WORLD, FacingReeval.NONE
     )
@@ -1554,6 +1608,9 @@ rule "Release":
 rule "Select Input":
     @Event eachPlayer
     @Condition isEditorOn == false
+    # The lobby finder's page is only to look at, and its fires are its own (Lobby Finder:
+    # Input)
+    @Condition isLobbyFinderOn == false
     @Condition (
         eventPlayer.isHoldingButton(Button.INTERACT)
         or eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)

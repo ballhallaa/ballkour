@@ -863,6 +863,30 @@ msgstr "СЕРВЕРЫ OW САМИ ЗАКРЫВАЮТСЯ ЧЕРЕЗ НЕКОТ�
 msgid "Close: @0"
 msgstr "Закрыть: @0"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Показать/скрыть лобби: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Set Lobby Here: <fgFFFFFFFF>@0</fg>"
+msgstr "Поставить лобби здесь: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Reset Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Сбросить лобби: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
+msgstr "Предпросмотр лобби: <fgFFFFFFFF>@0</fg>"
+
+#. file lobby-finder.opy, rule "Reset Input"
+msgid "Lobby Reset"
+msgstr "Лобби сброшено"
+
+#. file lobby-finder.opy, rule "Set Input"
+msgid "Lobby Set"
+msgstr "Лобби установлено"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "Новый забег"

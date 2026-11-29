@@ -128,6 +128,10 @@ rule "Joins":
         faceNextCp()
         eventPlayer.isLoading = false
         return
+    # The lobby finder's own start instead (Lobby Finder: Start)
+    if isLobbyFinderOn:
+        startLobbyFinder()
+        return
     loadLobby()
     # Where the host starts from ballkour.com, as if they'd pressed Start or Spectate (Select
     # Input), then turned on Freemode or Practice Mode

@@ -6,6 +6,9 @@ rule "HUD Input":
     @Event eachPlayer
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == true
     @Condition eventPlayer.spectating[5] == false
+    # The lobby finder has its own controls (Lobby Finder: Load HUD), and its fires stay held
+    # back for its input
+    @Condition isLobbyFinderOn == false
 
     # Not in the lobby, where its controls are buttons, or the FAQ. Opening either hides it
     # (Lobby: Load, the FAQ's Melee below), and closing either shows it again if Ultimate's
@@ -722,6 +725,8 @@ macro ultInputReady():
 
 rule "Ultimate Input":
     @Event eachPlayer
+    # None of the run's shortcuts in the lobby finder
+    @Condition isLobbyFinderOn == false
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == true
 
     # Every Ultimate + button input, in one rule instead of one each, since every eachPlayer
