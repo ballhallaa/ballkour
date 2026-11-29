@@ -352,6 +352,10 @@ msgstr "Diskalifiye"
 msgid "Assist Mode On"
 msgstr "Yardım modu açık"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "Yardımlı deneme"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "Serbest kamera açık"

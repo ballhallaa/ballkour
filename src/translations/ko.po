@@ -352,6 +352,10 @@ msgstr "실격"
 msgid "Assist Mode On"
 msgstr "어시스트 모드 켜짐"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "어시스트 플레이"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "자유 카메라 켜짐"

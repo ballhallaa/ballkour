@@ -158,26 +158,32 @@ macro cpPart(player):
     )
 
 
-# Whether Disqualified's spot shows: while the viewed run doesn't count, or the viewed runner
-# is in Assist Mode (see isAssistModeShown), outside disconnected freecam
+# Whether the viewed run is for the assisted leaderboard: in Assist Mode now, or left it
+# mid-run (Assisted Run instead of Assist Mode On, Load HUD)
+macro isViewedRunAssisted(player):
+    (player.viewRunner.isInAssistMode or player.viewRunner.isRunAssisted)
+
+
+# Whether Disqualified's spot shows: while the viewed run doesn't count, or the viewed run is
+# assisted (see isAssistModeShown), outside disconnected freecam
 macro isDisqualifiedShown(player):
     (
         isCourseHudShown(player)
         and not player.spectating[3]
         and (
             not player.viewRunner.isRunLegit
-            or player.viewRunner.isInAssistMode
+            or isViewedRunAssisted(player)
             or isHudPage(player)
         )
     )
 
 
-# Whether Disqualified says Assist Mode instead: while the viewed runner is in it, unless the
+# Whether Disqualified says Assist Mode instead: while the viewed run is assisted, unless the
 # run is disqualified, which counts for neither leaderboard then (Disqualified shows Assist
 # Mode On under it then), and apart from on the HUD page, which shows both that way
 macro isAssistModeShown(player):
     (
-        player.viewRunner.isInAssistMode
+        isViewedRunAssisted(player)
         and player.viewRunner.isRunLegit
         and not isHudPage(player)
     )
@@ -194,7 +200,7 @@ macro isDisqualifiedLineShown(player):
 macro isAssistLineShown(player):
     (
         isDisqualifiedShown(player)
-        and (player.viewRunner.isInAssistMode or isHudPage(player))
+        and (isViewedRunAssisted(player) or isHudPage(player))
         and isHudLineOn(player, HUD_ASSIST)
     )
 
@@ -481,6 +487,9 @@ rule "Load HUD":
     # text (Controls: Load Freemode HUD).
     counterHudText[3] = _("\nDisqualified")
     counterHudText[4] = _("\nAssist Mode On")
+    # Once the player leaves Assist Mode mid-run, the run is still an assisted one, so the
+    # line says so instead (user, 2026-11-28)
+    counterHudText[7] = _("\nAssisted Run")
     # The All-Time Top 3, then the Lobby Top 3, at the bottom of the right column, under the
     # speedometer, in one HUD text so they left-align. Hiding the scorecard leaves them up.
     # The speedometer is always above them on the course and ends without blank lines, so
@@ -735,8 +744,9 @@ def resetRun():
     eventPlayer.isInPracticeMode = false
     eventPlayer.isRunFinished = false
     eventPlayer.isRunLegit = true
-    # Assist Mode stays on through New Run, so the new run is an assisted one too
-    eventPlayer.isRunAssisted = eventPlayer.isInAssistMode
+    # Assist Mode stays on through New Run, and the new run is an assisted one once the
+    # player leaves CP 0 with it on (Start Checkpoint Timer)
+    eventPlayer.isRunAssisted = false
     eventPlayer.runCurrentCp = 0
     eventPlayer.runFurthestCp = 0
     eventPlayer.runTime = 0

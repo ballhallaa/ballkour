@@ -117,6 +117,9 @@ rule "Start Checkpoint Timer":
 
     eventPlayer.isCpTimerActive = true
     chaseAtRate(eventPlayer.cpTime, Math.INFINITY, 1)
+    # Leaving the CP in Assist Mode makes the run an assisted one (Controls: Assist Mode)
+    if eventPlayer.isInAssistMode and not eventPlayer.isRunFinished:
+        eventPlayer.isRunAssisted = true
 
 
 rule "Restart Checkpoint Timer":
