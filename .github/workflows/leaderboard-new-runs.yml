@@ -1,4 +1,4 @@
-# When the runs change, posts the new boards to Discord with the leaderboard bot from develop
+# When the runs change, posts the new boards to Discord with the leaderboard bot from main
 # (.github/workflows/leaderboard-bot.yml there, which saves what it posted to leaderboards/history.json here), then
 # gives out the roles. history.json changing starts it too: that's ballkour.com linking someone's legacy runs (or an
 # edit by hand), which can earn them Legacy Top 10 straight away. The bot's own saves to history.json don't start it
@@ -16,5 +16,5 @@ permissions:
 
 jobs:
   post:
-    uses: ballhallaa/ballkour/.github/workflows/leaderboard-bot.yml@develop
+    uses: ballhallaa/ballkour/.github/workflows/leaderboard-bot.yml@main
     secrets: inherit
