@@ -62,10 +62,10 @@
         } \
     } \
 }
-# Ballkour's courses: their number and name, then their codes (the Beta's only in betas)
-#!define courseSettings(LATEST_CODE, BETA_CODE, GAMEMODE) gameSettings( \
-    f"Course {COURSE_ID} ● {COURSE_NAME} \n\nv{VERSION} \n\nLatest Code: LATEST_CODE \n\nBeta Code: BETA_CODE" if strContains(VERSION, "-beta.") else \
-    f"Course {COURSE_ID} ● {COURSE_NAME} \n\nv{VERSION} \n\nLatest Code: LATEST_CODE", \
+# Ballkour's courses: their number and name, then their Beta code, the only one the remakes
+# list for now (#954)
+#!define courseSettings(BETA_CODE, GAMEMODE) gameSettings( \
+    f"Course {COURSE_ID} ● {COURSE_NAME} \n\nv{VERSION} \n\nBeta Code: BETA_CODE", \
     GAMEMODE \
 )
 # Courses made with the editor (tools/editor.py import): their name, who made them, and

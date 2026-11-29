@@ -8,7 +8,7 @@
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 8
 #!define COURSE_NAME "Paraíso"
-settings courseSettings(N/A, N/A, "skirmish": {"enabledMaps": [{"paraiso": ["972777519512095571"]}], "enablePerks": false})
+settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"paraiso": ["972777519512095571"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
 

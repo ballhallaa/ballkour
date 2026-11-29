@@ -12,7 +12,7 @@ _Wrecking Ball parkour courses for Overwatch_
 
 ## Courses
 
-![How to import a course: 1. In Overwatch, go to Play › More › Custom Games › Create. 2. Go to Settings › Import Code (under Summary) and paste a code below (e.g. 59W28). 3. Start the match. Good luck!](gallery/import-instructions.png)
+![How to import a course: 1. In Overwatch, go to Play › More › Custom Games › Create. 2. Go to Settings › Import Code (under Summary) and paste a code below (e.g. 9GTJH). 3. Start the match. Good luck!](gallery/import-instructions.png)
 
 <table>
 <tr><th align="right">#</th><th align="left">Course</th><th align="right" colspan="2">Codes</th></tr>
@@ -20,13 +20,7 @@ _Wrecking Ball parkour courses for Overwatch_
 <tr>
 <td align="right">1</td>
 <td>🇬🇮 Watchpoint: Gibraltar</td>
-<td align="right"><sub>Latest</sub>
-
-```
-59W28
-```
-
-</td>
+<td></td>
 <td align="right"><sub>Beta</sub>
 
 ```
@@ -38,13 +32,7 @@ _Wrecking Ball parkour courses for Overwatch_
 <tr>
 <td align="right">2</td>
 <td>🇺🇸 Blizzard World (Winter)</td>
-<td align="right"><sub>Latest</sub>
-
-```
-GMWRF
-```
-
-</td>
+<td></td>
 <td align="right"><sub>Beta</sub>
 
 ```
@@ -56,7 +44,7 @@ GMWRF
 <tr>
 <td align="right">3</td>
 <td>🇧🇷 Paraíso</td>
-<td align="right"><sub>Broken</sub><pre><del>NT5G3K</del></pre></td>
+<td></td>
 <td align="right"><sub>Beta</sub>
 
 ```
@@ -68,7 +56,7 @@ MXJ0W
 <tr>
 <td align="right">4</td>
 <td>🇩🇪 Eichenwalde</td>
-<td align="right"><sub>Broken</sub><pre><del>9AVPN</del></pre></td>
+<td></td>
 <td align="right"><sub>Beta</sub>
 
 ```
@@ -80,42 +68,11 @@ S7QD6
 <tr>
 <td align="right">5</td>
 <td>🎯 Practice Range</td>
-<td align="right"><sub>Code</sub>
-
-```
-KSG9E9
-```
-
-</td>
+<td></td>
 <td align="right"><sub>Beta</sub>
 
 ```
 7RR2Z
-```
-
-</td>
-</tr>
-<tr><td colspan="4">Courses by <b>Fasteroid</b></td></tr>
-<tr>
-<td align="right">6</td>
-<td>🇲🇽 Dorado</td>
-<td></td>
-<td align="right"><sub>Code</sub>
-
-```
-N8ZFR
-```
-
-</td>
-</tr>
-<tr>
-<td align="right">7</td>
-<td>🇬🇷 Ilios</td>
-<td></td>
-<td align="right"><sub>Code</sub>
-
-```
-4BA40
 ```
 
 </td>
@@ -227,20 +184,20 @@ Every run is also posted in the runs channels on our [Discord](https://ballkour.
 
 - **Checkpoint rules:** Some checkpoints block or utilize only Grapple, Shield Bounce, and/or Piledriver.
 - **Skip, go back, freemode:** Practice any checkpoint, or roam the map with the clock paused.
-- **Quality of life:** A cleaner HUD with easier menu controls. Hold to restart a checkpoint or your whole run, pause anytime and resume later, and get a bhop of grace on every checkpoint.
-- **Lobby leaderboard:** On the Ballkour remakes, the top-10 times hang in the lobby and the finish screen shows the time to beat.
 
 ### Beta
 
 Try these with the Beta code of a Ballkour remake.
 
+- **Quality of life:** A cleaner HUD with easier menu controls. Hold to restart a checkpoint or your whole run, pause anytime and resume later, and get a bhop of grace on every checkpoint.
+- **Lobby leaderboard:** The top-10 times hang in the lobby and the finish screen shows the time to beat.
 - **Hints:** A recorded route shows you the way through. Turn hints on yourself, or they switch on after 10 mistakes on one checkpoint.
 - **Spectate:** Watch other runners in first or third person, or fly in freecam mode.
 - **Splits:** Best and average times for every checkpoint, plus a pace timer to see your estimated finish time. Each clear flashes your time against your best and average.
 - **Practice & Assist modes:** Practice Mode lets you replay one checkpoint as many times as you like while your run stays paused. Assist Mode gives you every ability as often as you like and free usage of the ground. Assisted runs have their own leaderboards.
 - **Scorecards:** See every player's checkpoint, time, and mistakes live, along with the lobby's top 3.
 - **Customize HUD:** Turn any line of the HUD on or off from the lobby, so it only shows what you want to see.
-- **Quality of life:** Idle runners shrink so they never block your view, see your current run and attempt numbers, customize the HUD, and view the FAQ if you're a newcomer.
+- **More quality of life:** Idle runners shrink so they never block your view, see your current run and attempt numbers, customize the HUD, and view the FAQ if you're a newcomer.
 - **Translations:** Translated into 13 languages, so each player gets a similar experience in their own language.
 
 ### On ballkour.com

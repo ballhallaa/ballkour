@@ -8,7 +8,7 @@
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 11
 #!define COURSE_NAME "Blizzard World"
-settings courseSettings(N/A, N/A, "skirmish": {"enabledMaps": [{"blizzWorldWinter": ["972777519512063901"]}], "enablePerks": false})
+settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"blizzWorldWinter": ["972777519512063901"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
 

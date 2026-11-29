@@ -8,7 +8,7 @@
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 14
 #!define COURSE_NAME "King’s Row"
-settings courseSettings(N/A, N/A, "skirmish": {"enabledMaps": [{"kingsRowWinter": ["972777519512063901"]}], "enablePerks": false})
+settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"kingsRowWinter": ["972777519512063901"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
 

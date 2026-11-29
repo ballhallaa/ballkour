@@ -8,7 +8,7 @@
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 13
 #!define COURSE_NAME "Neon Junction"
-settings courseSettings(N/A, N/A, "skirmish": {"enabledMaps": [{"neonJunction": ["972777519512068154"]}], "enablePerks": false})
+settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"neonJunction": ["972777519512068154"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
 

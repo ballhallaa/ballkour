@@ -20,8 +20,8 @@ macro isObjectKept = isHostHolding or eventPlayer.isInFreemode
 
 # Goal orbs, refresh orbs and jump clouds are grabbed where the ball looks touching them (orbGap).
 # The ball's centre is 0.7 m up from its position, and in-game a size-1 orb visibly touches the
-# ball 1.24 m from there. Unlike Fasteroid's fork of the Giga editor, the eyes aren't checked:
-# in ball form they sit 1.83 m up, above the ball.
+# ball 1.24 m from there. The eyes aren't checked: in ball form they sit 1.83 m up, above the
+# ball.
 # The gap as the camera sees it: depth doesn't show on screen, so an orb just behind or in
 # front of the ball looks touching from further away. Sideways and vertically the reach is the
 # orb's radius + 0.3 m, along the view direction up to radius + 0.5 m

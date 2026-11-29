@@ -7,7 +7,7 @@
 #!define GRAPPLE_COOLDOWN 0
 #!define COURSE_ID 3
 #!define COURSE_NAME "Paraíso"
-settings courseSettings(NT5G3K, MXJ0W, "skirmish": {"enabledMaps": ["paraiso"], "enablePerks": false})
+settings courseSettings(MXJ0W, "skirmish": {"enabledMaps": ["paraiso"], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz"
 

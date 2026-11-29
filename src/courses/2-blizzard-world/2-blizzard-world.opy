@@ -7,7 +7,7 @@
 #!define GRAPPLE_COOLDOWN 0
 #!define COURSE_ID 2
 #!define COURSE_NAME "Blizzard World (Winter)"
-settings courseSettings(GMWRF, 8Y14F, "skirmish": {"enabledMaps": ["blizzWorldWinter"], "enablePerks": false})
+settings courseSettings(8Y14F, "skirmish": {"enabledMaps": ["blizzWorldWinter"], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz"
 
