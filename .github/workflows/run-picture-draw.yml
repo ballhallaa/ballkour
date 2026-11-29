@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: main
           sparse-checkout: tools/leaderboard-bot
 
       - uses: actions/setup-node@v5
