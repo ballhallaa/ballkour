@@ -130,9 +130,9 @@ async function person(id) {
 
 /* ---------- The message ---------- */
 const mdEscape = (s) => String(s).replace(/([\\*_~`|>#-])/g, "\\$1");
-// The course's board on the website: ballkour.com/leaderboards/1 opens Watchpoint: Gibraltar's top 10, and
-// ballkour.com/leaderboards/1/assisted its assisted top 10
-const boardLink = (course, assisted = false) => `ballkour.com/leaderboards/${course.n}${assisted ? "/assisted" : ""}`;
+// The course's board on the website: ballkour.com/courses/1/leaderboard opens Watchpoint: Gibraltar's top 10, and
+// ballkour.com/courses/1/leaderboard/assisted its assisted top 10
+const boardLink = (course, assisted = false) => `ballkour.com/courses/${course.n}/leaderboard${assisted ? "/assisted" : ""}`;
 // assisted: an assisted board
 function message(course, runs, fresh, assisted = false) {
   const newRuns = NO_CONGRATS ? [] : runs.filter((r) => fresh.has(r));

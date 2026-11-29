@@ -6,13 +6,13 @@
 
 _Wrecking Ball parkour courses for Overwatch_
 
-[Website](https://ballkour.com) • [Leaderboards](https://ballkour.com/leaderboards) • [Gameplay](https://ballkour.com/gameplay) • [Discord](https://ballkour.com/discord)
+[Website](https://ballkour.com) • [Leaderboards](https://ballkour.com/courses) • [Gameplay](https://ballkour.com/gameplay) • [Discord](https://ballkour.com/discord)
 
 </div>
 
 ## Courses
 
-![How to import a course: 1. In Overwatch, go to Play › More › Custom Games › Create. 2. Go to Settings › Import Code (under Summary) and paste a code below (e.g. 9GTJH). 3. Start the match. Good luck!](gallery/import-instructions.png)
+![How to import a course: 1. In Overwatch, go to Play › More › Custom Games › Create. 2. Press Get code on a course at ballkour.com, then paste its code in Settings › Paste settings. 3. Start the match. Good luck!](gallery/import-instructions.png)
 
 <table>
 <tr><th align="right">#</th><th align="left">Course</th><th align="right" colspan="2">Codes</th></tr>
@@ -21,110 +21,80 @@ _Wrecking Ball parkour courses for Overwatch_
 <td align="right">1</td>
 <td>🇬🇮 Watchpoint: Gibraltar</td>
 <td></td>
-<td align="right"><sub>Beta</sub>
-
-```
-9GTJH
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/courses/1/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">2</td>
 <td>🇺🇸 Blizzard World (Winter)</td>
 <td></td>
-<td align="right"><sub>Beta</sub>
-
-```
-8Y14F
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/courses/2/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">3</td>
 <td>🇧🇷 Paraíso</td>
 <td></td>
-<td align="right"><sub>Beta</sub>
-
-```
-MXJ0W
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/courses/3/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">4</td>
 <td>🇩🇪 Eichenwalde</td>
 <td></td>
-<td align="right"><sub>Beta</sub>
-
-```
-S7QD6
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/courses/4/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">5</td>
 <td>🎯 Practice Range</td>
 <td></td>
-<td align="right"><sub>Beta</sub>
-
-```
-7RR2Z
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/courses/5/get-code">Get code</a></td>
 </tr>
 <tr><td colspan="4">Courses by <b>Senimar</b> &nbsp;<sub>easiest → hardest</sub></td></tr>
 <tr>
 <td align="right">8</td>
 <td>🇧🇷 Paraíso</td>
-<td></td>
-<td align="right"><sub>Broken</sub><pre><del>5P58Q</del></pre></td>
+<td align="right"><sub>Broken</sub></td>
+<td align="right"><a href="https://ballkour.com/courses/8/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">9</td>
 <td>🇪🇬 Temple of Anubis</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/9">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/9/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">10</td>
 <td>🌙 Horizon Lunar Colony</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/10">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/10/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">11</td>
 <td>🇺🇸 Blizzard World (Winter)</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/11">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/11/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">12</td>
 <td>🇲🇨 Circuit Royal</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/12">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/12/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">13</td>
 <td>🇯🇵 Neon Junction</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/13">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/13/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">14</td>
 <td>🇬🇧 King's Row (Winter)</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/14">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/14/get-code">Get code</a></td>
 </tr>
 <tr>
 <td align="right">15</td>
 <td>🇩🇪 Eichenwalde</td>
 <td></td>
-<td align="right"><a href="https://ballkour.com/leaderboards/15">Get code</a></td>
+<td align="right"><a href="https://ballkour.com/courses/15/get-code">Get code</a></td>
 </tr>
 </table>
 
@@ -132,7 +102,7 @@ S7QD6
 
 ## Leaderboards
 
-Every course has a top 10 on [ballkour.com/leaderboards](https://ballkour.com/leaderboards), and the [Player ratings](https://ballkour.com/leaderboards/ratings) rank everyone over every course.
+Every course has a top 10 on [ballkour.com/courses](https://ballkour.com/courses), and the [Player ratings](https://ballkour.com/ratings) rank everyone over every course.
 
 To submit a run, sign in with Discord at [ballkour.com/submit](https://ballkour.com/submit) and send your time with a link to your video. It goes on the board straight away, and a new top-10 time goes up once a moderator checks the video.
 

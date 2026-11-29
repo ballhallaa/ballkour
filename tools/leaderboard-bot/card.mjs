@@ -170,7 +170,7 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
     <ol>${slots.slice(0, 5).map((r, i) => row(r, i)).join("")}</ol>
     <ol>${slots.slice(5, 10).map((r, i) => row(r, i + 5)).join("")}</ol>
   </div>
-  <div class="foot"><span>Course <b>${course.n}</b></span><span class="url">ballkour.com/leaderboards/${course.n}${legacy ? "/legacy" : assisted ? "/assisted" : ""}</span>` +
+  <div class="foot"><span>Course <b>${course.n}</b></span><span class="url">ballkour.com/courses/${course.n}/leaderboard${legacy ? "/legacy" : assisted ? "/assisted" : ""}</span>` +
     (legacy ? `<span class="note">Videos weren’t required</span>`
       : runs.length ? `<span class="note">Dates: <b>YYYY-MM-DD (UTC)</b></span>`
       : course.broken && !course.beta ? `<span class="note broken">Broken</span>`
