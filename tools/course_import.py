@@ -26,6 +26,12 @@ ROOT = SRC.parent
 MY_COURSES = ROOT / "my-courses"
 BUILDS = ROOT / "builds"
 EXPORT_RE = re.compile(r"\beditor export (\w+)\b ?(.*?)\s*$")
+# The lobby finder's Set and Reset (src/engine/lobby-finder.opy): the course's number, the
+# lobby's spot (a vector, or 0 for the usual one), its angle, its tilt, then the course's
+# name
+LOBBY_RE = re.compile(
+    r"\beditor lobby (-?\d+) (\([^()]*\)|0) (-?[\d.]+) (-?[\d.]+) ?(.*?)\s*$"
+)
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 # Workshop's element limit, past which a paste is refused
 ELEMENT_LIMIT = 32768
@@ -47,24 +53,27 @@ def close(a, b):
     return abs(a - b) <= SAME
 
 
+def inspector_logs(file=None):
+    """The file given, else every Inspector log, newest first."""
+    if file:
+        return [Path(file)]
+    # A set, as ~/.steam/steam can link to the same folder
+    return sorted(
+        {
+            log.resolve()
+            for folder in WORKSHOP_LOG_DIRS
+            for log in Path(folder).expanduser().glob("*.txt")
+            if LOG_NAME_RE.fullmatch(log.name)
+        },
+        key=lambda log: log.name,
+        reverse=True,
+    )
+
+
 def latest_export(file=None):
     """The newest complete export (its lines, from start to end) and the log it's in:
     the file given, else the newest Inspector log that has one."""
-    if file:
-        logs = [Path(file)]
-    else:
-        # A set, as ~/.steam/steam can link to the same folder
-        logs = sorted(
-            {
-                log.resolve()
-                for folder in WORKSHOP_LOG_DIRS
-                for log in Path(folder).expanduser().glob("*.txt")
-                if LOG_NAME_RE.fullmatch(log.name)
-            },
-            key=lambda log: log.name,
-            reverse=True,
-        )
-    for log in logs:
+    for log in inspector_logs(file):
         found, current = None, None
         for line in read_text(log).splitlines():
             if not (m := EXPORT_RE.search(line)):
@@ -89,7 +98,14 @@ def parse_export(lines):
     """The export as a course: cps as tools/editor.py's read_cps gives them, the
     defaults, hint recordings and what it says about itself."""
     export = SimpleNamespace(
-        defaults={}, course_id=-1, name="", author="", map="", mode="", team=0
+        defaults={},
+        course_id=-1,
+        name="",
+        author="",
+        map="",
+        mode="",
+        team=0,
+        lobby=None,
     )
     cp_lines, orbs, objects, bots, hint_text, last = {}, {}, {}, {}, [], None
     for m in lines:
@@ -107,6 +123,11 @@ def parse_export(lines):
             setattr(export, kind, rest.strip())
         elif kind == "team":
             export.team = int(float(rest))
+        elif kind == "lobby":
+            # Its spot (a vector, or 0 for the usual one above CP 0), its angle and its tilt
+            values = numbers(rest)
+            spot = tuple(round(c, 2) for c in values[:3]) if len(values) > 4 else None
+            export.lobby = (spot, round(values[-2], 2), round(values[-1], 2))
         elif kind == "cp":
             values = numbers(rest)
             cp_lines[int(values[0])] = values[1:]
@@ -466,6 +487,42 @@ def write_defaults(path, defaults):
     path.write_text(text)
 
 
+# The lobby's lines in checkpoints.opy, right after cpDefaults[4]: the comment, then
+# cpDefaults[5] (its spot), [6] (its angle) and [8] (its tilt), each only when set. From the
+# lobby finder (set_lobby), and kept by an import (parse_export).
+LOBBY_COMMENT = (
+    "    # The lobby (tools/editor.py lobby): [5] where it holds players' eyes, 0 for\n"
+    "    # 100 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
+    "    # lower than usual they look\n"
+)
+LOBBY_LINE_RE = re.compile(r"^\s*cpDefaults\[[568]\] = .*\n", re.M)
+
+
+def write_lobby(path, lobby):
+    """The export's lobby (spot, angle, tilt) into checkpoints.opy, or none for the usual
+    one."""
+    spot, angle, tilt = lobby
+    text = LOBBY_LINE_RE.sub("", path.read_text().replace(LOBBY_COMMENT, ""))
+    lines = ""
+    if spot:
+        import editor
+
+        lines += f"    cpDefaults[5] = {editor.vect(spot)}\n"
+    if angle:
+        lines += f"    cpDefaults[6] = {angle:g}\n"
+    if tilt:
+        lines += f"    cpDefaults[8] = {tilt:g}\n"
+    if lines:
+        text = re.sub(
+            r"^\s*cpDefaults\[4\] = .*\n",
+            lambda m: m[0] + LOBBY_COMMENT + lines,
+            text,
+            count=1,
+            flags=re.M,
+        )
+    path.write_text(text)
+
+
 def write_course(main, export, args):
     """The export into the course's files. A hint the course already has keeps its
     keyframes: an export logs them as they are in-game, already simplified, and simplifying
@@ -474,6 +531,9 @@ def write_course(main, export, args):
 
     checkpoints = main.with_name("checkpoints.opy")
     write_defaults(checkpoints, export.defaults)
+    # An export from before the editor logged the lobby leaves the course's be
+    if export.lobby:
+        write_lobby(checkpoints, export.lobby)
     editor.write_cps(checkpoints, export.cps, export.defaults)
     hint_name, old_hints = hint_tool.read_hints(hint_tool.hints_path(main))
     hints = {}
@@ -503,12 +563,17 @@ def write_course(main, export, args):
     hint_tool.write_hints(hint_tool.hints_path(main), hint_name, hints)
 
 
-BUILD_KINDS = {"to play": ("", ""), "with the editor": ("+editor", " (editor)")}
+BUILD_KINDS = {
+    "to play": ("", ""),
+    "with the editor": ("+editor", " (editor)"),
+    # Only for finding where the lobby goes (src/engine/lobby-finder.opy, set_lobby)
+    "to find the lobby": ("+lobby", " (lobby)"),
+}
 
 
 def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
-    """The course's Workshop code: to play, and with the editor (+editor), in its own
-    folder for a course of the editor's, in builds/ for one of ours (src/courses/ being
+    """The course's Workshop code: to play, with the editor (+editor) and the lobby
+    finder (+lobby), in its own folder for a course of the editor's, in builds/ for one of ours (src/courses/ being
     in git). From copies of src/ (and the course's folder), as each build sets its own
     VERSION."""
     # The editor's labels up to date with the .po files first (labels-packed.opy)
@@ -529,7 +594,7 @@ def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
                 shutil.copytree(main.parent, root / "my-courses" / main.parent.name)
             mains.append(root / main.relative_to(ROOT))
             # Every editor build has bots (user, 2026-11-22)
-            if tags:
+            if tags == "+editor":
                 mains[-1].write_text(with_bots(mains[-1].read_text()))
         results = compile_files(mains, install=True)
     if results is None:
@@ -686,4 +751,51 @@ def new_course(args):
         print(
             "Copied the editor build to the clipboard: paste it in Workshop > Workshop"
             " Settings > Paste Settings"
+        )
+
+
+def set_lobby(args):
+    """The lobby finder's newest Set or Reset into its course's checkpoints.opy, then the
+    course's builds again."""
+    for log in inspector_logs(args.file):
+        found = None
+        for line in read_text(log).splitlines():
+            if m := LOBBY_RE.search(line):
+                found = m
+        if found:
+            break
+    else:
+        where = args.file or "any Workshop Inspector log"
+        sys.exit(
+            f"No lobby set in {where}. In the course's lobby finder, <name> (lobby).txt,"
+            " press Primary Fire where the lobby goes, or Reload for the usual spot. If the"
+            ' log setting is off, turn on Options > Gameplay > General > "Enable Workshop'
+            ' Inspector Log File" first.'
+        )
+    course_id, spot, name = int(found[1]), found[2], found[5]
+    spot = None if spot == "0" else tuple(round(c, 2) for c in numbers(spot))
+    angle, tilt = round(float(found[3]), 2), round(float(found[4]), 2)
+    ours = [p for p in courses() if p.stem.split("-")[0] == str(course_id)]
+    if course_id >= 0 and ours:
+        main, official = ours[0], True
+    else:
+        main, official = MY_COURSES / slug(name) / f"{slug(name)}.opy", False
+        if not main.exists():
+            sys.exit(f"No course {name!r} in my-courses/ for the lobby in {log.name}")
+    write_lobby(main.with_name("checkpoints.opy"), (spot, angle, tilt))
+    where = f"at {spot}" if spot else "at the usual spot"
+    print(
+        f"{main.stem}: the lobby {where}, facing {angle:g}, tilted down {tilt:g}"
+        f" (from {log.name})"
+    )
+    if args.opy:
+        print(f"OverPy files written. Compile {os.path.relpath(main, ROOT)} with OverPy.")
+        return
+    if not official:
+        copy_translations(main)
+    builds = compile_builds(main, official)
+    if copy_to_clipboard(builds["to play"]):
+        print(
+            "Copied the Workshop code to play to the clipboard: paste it in Workshop >"
+            " Workshop Settings > Paste Settings"
         )

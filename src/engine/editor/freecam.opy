@@ -8,8 +8,8 @@
 
 # Both Freecams' speeds (Movement: Freecam Speed), the editor's then the spectators': the
 # normal speed (the editor's for control) and Secondary Fire's boost while held
-macro FREECAM_SPEED = 100 if isEditorOn else 300
-macro FREECAM_BOOST_SPEED = 600 if isEditorOn else 400
+macro FREECAM_SPEED = 100 if isEditorOn or isLobbyFinderOn else 300
+macro FREECAM_BOOST_SPEED = 600 if isEditorOn or isLobbyFinderOn else 400
 # The crawl, which a tap of Ability 2 turns on or off (user, 2026-11-22: was Ability 1
 # held, in the spectators'): 20% of either speed, the boost's too (user, 2026-11-22: was 33%)
 macro FREECAM_CRAWL = 0.2
@@ -35,7 +35,7 @@ macro freecamSpeed = (
 ) * (FREECAM_CRAWL if eventPlayer.editorFreecamAt[4] else 1)
 # Jetpack Cat is Freecam's in both builds, but in the normal ones only once it's on
 macro isFreecamCat = (
-    isEditorOn or eventPlayer.spectating[2]
+    isEditorOn or isLobbyFinderOn or eventPlayer.spectating[2]
 ) and eventPlayer.getHero() == Hero.JETPACK_CAT
 
 

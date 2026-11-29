@@ -8,7 +8,8 @@ macro EXPORT_LINES = 10
 # Export Course: the whole course to the Inspector log, which is all tools/editor.py import
 # needs, on any computer (user, 2026-11-20). Its lines, each "editor export ...":
 #   start <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors, 0)>, course <id>
-#   <name>, author <name>, map <name>, mode <name>, then per CP: cp <cp> <location>
+#   <name>, author <name>, map <name>, mode <name>, team <1 or 2>, lobby <its spot, 0 for
+#   the usual one> <its angle> <its tilt>, then per CP: cp <cp> <location>
 #   <vect(abilities)> <ring> <end ring> <where its jump lands> <rules> <vect(its own ring
 #   and end ring colors, 0)> (CP_COLOR_SLOT), orb <cp> <location> <size>, object <cp>
 #   <kind> <size> <strength> <location>, bot <cp> <location> (its bot spot), and hint <cp>
@@ -38,6 +39,14 @@ def exportCourse():
         logToInspector("editor export mode {}".format(getCurrentGamemode()))
         # The team players start on (PLAYER_TEAM), which the import keeps
         logToInspector("editor export team {}".format(TEAM_NUMBER))
+        # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
+        # eyes, 0 for the usual spot above CP 0, the horizontal angle they face and how far
+        # down it's tilted (cpDefaults[5], [6] and [8]), so an import keeps it
+        logToInspector(
+            "editor export lobby {} {} {}".format(
+                cpDefaults[5], cpDefaults[6], cpDefaults[8]
+            )
+        )
         # Each CP copied into editorScratch, an object into cpOrbScratch, and its hint's place
         # in the hint arrays (hintCp, -1 for none) into editorExportHint, as indexing cps and
         # the hint arrays over again in every line cost ~250 elements. The last CP logs its own

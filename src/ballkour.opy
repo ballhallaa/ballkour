@@ -38,4 +38,5 @@
 #!include "engine/bots.opy"
 #!include "engine/completion.opy"
 #!include "engine/controls.opy"
+#!include "engine/lobby-finder.opy"
 #!include "engine/faq.opy"

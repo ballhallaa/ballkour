@@ -19,13 +19,8 @@ settings courseSettings(MXJ0W, "skirmish": {"enabledMaps": ["paraiso"], "enableP
 #!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/3-paraíso.opy"
+# Its lobby faces away from the sun, which is behind the usual direction here
+# (cpDefaults[6] in checkpoints.opy)
 #!include "checkpoints.opy"
-
-
-rule "Lobby":
-    # The sun is behind the lobby's usual direction here
-    lobbyAngle = 180
-
-
 #!include "hints.opy"
 #!include "../../ballkour.opy"

@@ -17,6 +17,9 @@ macro isServerLoadOn = strContains(VERSION, "+load") or strContains(
 )
 macro isLobbyStatsOn = strContains(VERSION, "+stats")
 macro isEditorOn = strContains(VERSION, "+editor")
+# The lobby finder (+lobby, tools/editor.py): a build only for finding where the course's
+# lobby goes (src/engine/lobby-finder.opy)
+macro isLobbyFinderOn = strContains(VERSION, "+lobby")
 # The host's settings from ballkour.com's course compiler, off unless it wrote them in
 #!include "host-settings.opy"
 # How many goal orbs and objects the editor lets a CP have, all together: 24, the most a run
@@ -63,10 +66,13 @@ globalvar cps
 # -1 until Checkpoint: Expand Data sets it, so nobody counts as being on the final checkpoint
 globalvar lastCp = -1
 # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors as
-# indexes of ringColors (colorIndex). [5] and [6] were the light shafts' colors, gone since
-# only a fly-through CP's end ring has one, gray (CP_FLY_THROUGH, user, 2026-11-26). [7] is
-# the course's own CP colors, compressed, until Expand Data unpacks them into the CPs
-# (CP_COLOR_SLOT).
+# indexes of ringColors (colorIndex). [5]lobbyCam [6]lobbyAngle [8]lobbyTilt: where the
+# course's lobby holds players' eyes, 0 for LOBBY_HEIGHT above CP 0, the horizontal angle
+# they face, and how many degrees lower than usual they look, each 0 unless set (Lobby: Load
+# Buttons; from the lobby finder, user, 2026-11-29).
+# They were the light shafts' colors, gone since only a fly-through CP's end ring has one,
+# gray (CP_FLY_THROUGH, user, 2026-11-26). [7] is the course's own CP colors, compressed,
+# until Expand Data unpacks them into the CPs (CP_COLOR_SLOT).
 globalvar cpDefaults
 # The colors a CP's ring and end ring, and a fly-through CP's light shaft, can be (Checkpoint:
 # Load Objects): [0]the Workshop colors [1]their names [2]their <fg> tags, at the same indexes,
@@ -281,6 +287,16 @@ globalvar editorUp
 # Where the host's eye was and what they aimed at when the wheel opened, for orbs and objects
 globalvar editorEye
 globalvar editorAim
+# The lobby finder's usual spot (LOBBY_HEIGHT above CP 0) and the angle Reset goes back to
+# (Lobby Finder: Start). Every global is taken, so they're editorEye and editorDir, which
+# only editor builds use.
+macro lobbyFinderSpot = editorEye
+macro lobbyFinderAngle = editorDir
+# And the lobby as last set (Set, Reset), which Preview shows: editorAim, editorRight and
+# editorUp
+macro lobbySetSpot = editorAim
+macro lobbySetAngle = editorRight
+macro lobbySetTilt = editorUp
 # Interact, Primary Fire and Secondary Fire in the wheel: 1 held, 0 not, -1 held since a pick
 # (no pick when let go of)
 globalvar editorInteract
@@ -648,6 +664,8 @@ subroutine showCpNameplate
 
 # Lobby
 subroutine loadLobby
+subroutine placeLobby
+subroutine startLobbyFinder
 subroutine leaveLobby
 subroutine resumeRun
 subroutine showRunInfo
@@ -860,9 +878,11 @@ macro allControlsOr(check):
 
 
 # Run
-# Freemode or Assist Mode: every ability as often as they like, and no mistakes for landing
+# Freemode or Assist Mode: every ability as often as they like, and no mistakes for landing.
+# Always in the lobby finder, whose cat has no CP: a boost counted as a grapple and turned
+# Secondary Fire off once let go (Movement: Grapple Use; user, 2026-11-29).
 macro isFreePlay(player):
-    (player.isInFreemode or player.isInAssistMode)
+    (isLobbyFinderOn or player.isInFreemode or player.isInAssistMode)
 
 
 # A CP's grapples and shield bounces (cps[i][2] and [3]): how many each attempt gets, 0 for

@@ -98,8 +98,8 @@ Making a course:
      (CPs, orbs, objects, hints), the map, mode and team it was made on, and its name.
      It writes the course's OverPy files (one of Ballkour's goes back into src/courses/,
      any other into my-courses/<name>/), then compiles <name>.txt to play (copied to the
-     clipboard) and <name> (editor).txt to keep editing, beside a course of the editor's
-     and in builds/ for one of Ballkour's.
+     clipboard), <name> (editor).txt to keep editing and <name> (lobby).txt to find its
+     lobby (below), beside a course of the editor's and in builds/ for one of Ballkour's.
        --code      the course's share code, shown in its description (Workshop > Summary
                    > Import Code, once you've uploaded it)
        --name, --author   rename it or credit someone else
@@ -112,6 +112,17 @@ Making a course:
                    rainbow, color-cycle
        --opy       only write the OverPy files, to compile in VS Code yourself
        file        an Inspector log to read, instead of the newest with an export
+  5. Where the lobby goes: host <name> (lobby).txt (or compile one of Ballkour's courses with
+     +lobby on the end of src/VERSION). You start in the sky where the lobby is, flying as
+     Freecam's Jetpack Cat (Secondary Fire held is faster, Ability 2 slows it down).
+     Interact shows or hides the lobby's main page, which follows you: it's where your
+     eyes are, toward the way you face, up and down too. Primary Fire sets the lobby there,
+     Reload goes back to the usual spot, 100 m above CP 0, at the usual height up. Ability 1 shows the lobby as players will, as Wrecking
+     Ball held there (again: back to the cat). Then
+       python3 tools/editor.py lobby
+     writes the newest one into the course's checkpoints.opy and compiles its builds again.
+       --opy       only write the OverPy files
+       file        an Inspector log to read, instead of the newest with a lobby set
 """
 
 import argparse
@@ -389,6 +400,22 @@ def main():
     for flag, kind, default, text in hint_options:
         import_parser.add_argument(flag, type=kind, default=default, help=text)
     import_parser.set_defaults(run=lambda args: course_import.import_export(args))
+
+    lobby_parser = commands.add_parser(
+        "lobby",
+        help="write where the lobby finder set the lobby into its course, and compile it",
+    )
+    lobby_parser.add_argument(
+        "file",
+        nargs="?",
+        help="Inspector log file (default: the newest one with a lobby set)",
+    )
+    lobby_parser.add_argument(
+        "--opy",
+        action="store_true",
+        help="only write the OverPy files, without compiling them to Workshop code",
+    )
+    lobby_parser.set_defaults(run=lambda args: course_import.set_lobby(args))
 
     new_parser = commands.add_parser(
         "new", help="start a new course: a blank one, and its editor build"
