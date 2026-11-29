@@ -20,8 +20,9 @@
 # Rating, and the ratings heading over them (roles.mjs), and saves them to leaderboards/join-roles.json on the
 # leaderboard-data branch, for ball-bot to give someone the moment they join the server. It also runs once a day, from
 # .github/workflows/leaderboard-daily.yml on main: GitHub only runs scheduled workflows from the default branch, so a
-# schedule here would never start. That daily run also has Ballkyrie DM ballhallaa the in-game boards to update
-# (todo.mjs), when any are behind.
+# schedule here would never start.
+# Then it rewrites the remakes' in-game top 10s (leaderboards/*.opy) to match their boards and commits them straight to
+# develop (game-boards.mjs), so ballkour.com's Get code, which builds from develop, has every run.
 # With reset_top10, the Top-10 roles are also taken from everyone who shouldn't have them, given by hand or not (once,
 # after the Top-10 roles changed in November 2026):
 #   gh workflow run leaderboard-bot.yml --ref develop -f dry_run=true -f reset_top10=true
@@ -258,14 +259,35 @@ jobs:
           RESET_TOP10: ${{ inputs.reset_top10 && '1' || '' }}
         run: node roles.mjs
 
-      # The daily run only (called from leaderboard-daily.yml on main, whose name github.workflow_ref has):
-      # Ballkyrie DMs ballhallaa the in-game boards that are behind their course's board, if any (todo.mjs)
-      - name: Send the daily to-do
-        if: ${{ !cancelled() && contains(github.workflow_ref, '/leaderboard-daily.yml@') }}
-        working-directory: tools/leaderboard-bot
+      # The in-game top 10s, rewritten to match the boards that were just posted, and committed straight to develop with
+      # no pull request. The develop ruleset only lets deploy keys past it (GitHub won't let a personal repo's ruleset
+      # make an exception for the workflow's own token), so it's pushed with the LEADERBOARD_DEPLOY_KEY secret, the
+      # private half of the repo's "Leaderboard bot (in-game top 10s)" deploy key. A push with a deploy key starts
+      # workflows, so [skip ci] keeps it from starting this one again. A file with a name the lobby can't show is left
+      # as it is, and the step fails, after the others are committed.
+      - name: Update the in-game top 10s
+        if: ${{ !cancelled() && !inputs.dry_run && !inputs.legacy }}
         env:
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-        run: node todo.mjs
+          DEPLOY_KEY: ${{ secrets.LEADERBOARD_DEPLOY_KEY }}
+        run: |
+          set +e
+          node tools/leaderboard-bot/game-boards.mjs > "$RUNNER_TEMP/game-boards.txt"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/game-boards.txt"
+          git add leaderboards/*.opy
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            { echo "chore(leaderboard): update the in-game top 10s [skip ci]"; echo; cat "$RUNNER_TEMP/game-boards.txt"; } > "$RUNNER_TEMP/message.txt"
+            git commit -F "$RUNNER_TEMP/message.txt"
+            git pull --rebase origin develop
+            ( umask 077; printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy-key" )
+            GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+              git push "git@github.com:${{ github.repository }}.git" HEAD:develop
+            rm -f "$RUNNER_TEMP/deploy-key"
+          fi
+          exit $status
 
       - name: Keep the pictures
         if: always()

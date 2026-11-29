@@ -1,10 +1,12 @@
-// The remakes' in-game top 10s (their .opy files) only change with a release, while runs sent from the website go on
-// the boards straight away. This prints the lines for every .opy file that's behind its board, and for its assisted
-// top 10 (assistedLb), which the lobby shows under its Assisted tab:
-//   node game-boards.mjs
-// Paste them over the file's lb[…] and lbRunInfo(…) lines, or assistedLb[…] and assistedLbRunInfo(…), before a
-// release. assistedLbRunInfo(…) lines go in loadRunInfo with the others.
-// todo.mjs uses behindBoards() for the daily message listing them.
+// The remakes' in-game top 10s, their .opy files in leaderboards/, kept the same as their boards: the regular top 10
+// (lb) and the assisted one (assistedLb), which the lobby shows under its Assisted tab, each with its runs' dates and
+// links (lbRunInfo and assistedLbRunInfo, in loadRunInfo). ballkour.com's Get code builds from these files on develop,
+// so a run sent from the website is in the game's code once its board is.
+//   node game-boards.mjs    rewrites every .opy file whose top 10s aren't their boards', and lists them
+// The leaderboard bot runs it after posting the boards, and commits what it changed straight to develop
+// (.github/workflows/leaderboard-bot.yml).
+// A file is written whole from its top 10s, so its lines are always laid out the same way, and a file that's already
+// up to date comes out unchanged.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,33 +16,80 @@ import { standings } from "./ratings.mjs";
 // The third field of a board's line: a run's mistakes, or on the assisted board, its ground time, written the way the
 // lobby shows it ("12.34", under the Piledriver's icon), which parseOpy() reads back as ground
 const third = (r) => (Number.isInteger(r.ground) ? groundText(r.ground) : r.mistakes);
-const sameRuns = (a, b) => a.length === b.length && a.every((r, i) =>
-  r.name === b[i].name && r.time === b[i].time && third(r) === third(b[i]) && r.discord === b[i].discord);
+// A name the lobby can't show: one that would end its string ("), split its fields (,), escape the next character (\),
+// or start a placeholder in the Workshop's text ({ }). ballkour.com only takes the first three from moderators, and
+// in-game names can't have any of them, so a file with one is left for a person to fix rather than changed
+const BAD_NAME = /["\\,{}]/;
 
-// Every in-game board that's behind the course's board: [{ course, board: "lb" or "assistedLb", top: [run, …] }, …],
-// in course order, the unassisted board before the assisted one
-export function behindBoards() {
+// A course's .opy file with these top 10s (runs as parseOpy() and standings() give them)
+function opyText(mainFile, lb, assistedLb) {
+  const rows = (board, top) => top.map((r, i) =>
+    `    ${board}[${i + 1}] = "${r.name.toUpperCase()}, ${r.time}, ${third(r)}"${r.discord ? `  # discord: ${r.discord}` : ""}\n`).join("");
+  const info = (board, top) => top.map((r, i) =>
+    `    ${board}RunInfo(${i + 1}, "${r.date}", "${r.video.replace(/^https:\/\//, "")}")\n`).join("");
+  let text = `${mainFile}
+
+rule "Leaderboard":
+    # Not in editor builds, which have no lobby or run end to show it
+    @Condition isEditorOn == false
+
+    # lb[i]: [0]name [1]time [2]mistakes, then a # discord: ID comment to link the player
+    lb = []
+${rows("lb", lb)}    # The assisted leaderboard, for runs played in Assist Mode, laid out the same way, with
+    # assistedLbRunInfo(rank, date, link) for its runs' info in loadRunInfo
+    assistedLb = []
+${rows("assistedLb", assistedLb)}`;
+  // Only a course with runs has run info, as the lobby only loads it then
+  if (lb.length || assistedLb.length) {
+    text += `
+
+def loadRunInfo():
+    @Name "Leaderboard Run Info"
+
+    # lbRunInfo(rank, submission date (UTC, YYYY-MM-DD), video link without https://)
+${info("lb", lb)}${info("assistedLb", assistedLb)}`;
+  }
+  return text;
+}
+
+// Rewrites every .opy file that isn't up to date → [{ course, file, boards: ["lb" and/or "assistedLb"] }, …], in
+// course order. A file whose layout changed (parseOpy() can't read it) is left alone and reported.
+export function writeBoards() {
   const assisted = new Map(loadCourses({ assisted: true }).map((c) => [c.n, c]));
-  const out = [];
+  const changed = [];
   for (const c of loadCourses()) {
     if (!c.course.file.endsWith(".opy")) continue;
-    if (!c.ok) { console.error(`Couldn't read ${c.course.file}`); continue; }
-    const inGame = parseOpy(fs.readFileSync(path.join(REPO, c.course.file), "utf8"), "assistedLb");
-    if (!inGame) { console.error(`${c.course.file} has no assistedLb = [] to read its assisted top 10 from`); continue; }
-    for (const [board, file, top] of [["lb", c.file, standings(c).top], ["assistedLb", inGame, standings(assisted.get(c.n)).top]]) {
-      if (!sameRuns(file, top)) out.push({ course: c.course, board, top });
+    const file = path.join(REPO, c.course.file);
+    const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+    const mainFile = /^#!mainFile "[^"]*"/.exec(text);
+    const inGame = { lb: parseOpy(text), assistedLb: parseOpy(text, "assistedLb") };
+    if (!c.ok || !mainFile || !inGame.lb || !inGame.assistedLb) {
+      console.error(`Couldn't read ${c.course.file}, so it's left as it is`);
+      process.exitCode = 1;
+      continue;
     }
+    const top = { lb: standings(c).top, assistedLb: assisted.has(c.n) ? standings(assisted.get(c.n)).top : [] };
+    const bad = [...top.lb, ...top.assistedLb].find((r) => BAD_NAME.test(r.name));
+    if (bad) {
+      console.error(`${c.course.file}: ${bad.name} has a character the lobby can't show, so the file is left as it is`);
+      process.exitCode = 1;
+      continue;
+    }
+    const next = opyText(mainFile[0], top.lb, top.assistedLb);
+    if (next === text) continue;
+    // Which top 10s changed, for the commit message (none, when only the layout did)
+    const boards = ["lb", "assistedLb"].filter((b) => opyText("", inGame[b], []) !== opyText("", top[b], []));
+    fs.writeFileSync(file, next);
+    changed.push({ course: c.course, file: c.course.file, boards });
   }
-  return out;
+  return changed;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const behind = behindBoards();
-  for (const { course, board, top } of behind) {
-    console.log(`\n${course.file} (${course.n} ${course.name}${board === "lb" ? "" : ", assisted"}):\n`);
-    top.forEach((r, i) => console.log(`    ${board}[${i + 1}] = "${r.name.toUpperCase()}, ${r.time}, ${third(r)}"${r.discord ? `  # discord: ${r.discord}` : ""}`));
-    console.log("");
-    top.forEach((r, i) => console.log(`    ${board}RunInfo(${i + 1}, "${r.date}", "${r.video.replace(/^https:\/\//, "")}")`));
+  const changed = writeBoards();
+  for (const { course, file, boards } of changed) {
+    const which = boards.map((b) => (b === "lb" ? "Unassisted" : "Assisted")).join(" and ") || "layout";
+    console.log(`${file}: ${course.n} ${course.name} (${which})`);
   }
-  if (!behind.length) console.log("Every in-game board is up to date.");
+  if (!changed.length) console.log("Every in-game top 10 is up to date.");
 }
