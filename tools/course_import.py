@@ -567,13 +567,13 @@ BUILD_KINDS = {
     "to play": ("", ""),
     "with the editor": ("+editor", " (editor)"),
     # Only for finding where the lobby goes (src/engine/lobby-finder.opy, set_lobby)
-    "to find the lobby": ("+lobby", " (lobby)"),
+    "to find the lobby": ("+lobby-finder", " (lobby finder)"),
 }
 
 
 def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
     """The course's Workshop code: to play, with the editor (+editor) and the lobby
-    finder (+lobby), in its own folder for a course of the editor's, in builds/ for one of ours (src/courses/ being
+    finder (+lobby-finder), in its own folder for a course of the editor's, in builds/ for one of ours (src/courses/ being
     in git). From copies of src/ (and the course's folder), as each build sets its own
     VERSION."""
     # The editor's labels up to date with the .po files first (labels-packed.opy)
@@ -767,7 +767,7 @@ def set_lobby(args):
     else:
         where = args.file or "any Workshop Inspector log"
         sys.exit(
-            f"No lobby set in {where}. In the course's lobby finder, <name> (lobby).txt,"
+            f"No lobby set in {where}. In the course's lobby finder, <name> (lobby finder).txt,"
             " press Primary Fire where the lobby goes, or Reload for the usual spot. If the"
             ' log setting is off, turn on Options > Gameplay > General > "Enable Workshop'
             ' Inspector Log File" first.'

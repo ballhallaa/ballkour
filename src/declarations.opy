@@ -17,9 +17,9 @@ macro isServerLoadOn = strContains(VERSION, "+load") or strContains(
 )
 macro isLobbyStatsOn = strContains(VERSION, "+stats")
 macro isEditorOn = strContains(VERSION, "+editor")
-# The lobby finder (+lobby, tools/editor.py): a build only for finding where the course's
+# The lobby finder (+lobby-finder, tools/editor.py): a build only for finding where the course's
 # lobby goes (src/engine/lobby-finder.opy)
-macro isLobbyFinderOn = strContains(VERSION, "+lobby")
+macro isLobbyFinderOn = strContains(VERSION, "+lobby-finder")
 # The host's settings from ballkour.com's course compiler, off unless it wrote them in
 #!include "host-settings.opy"
 # How many goal orbs and objects the editor lets a CP have, all together: 24, the most a run
