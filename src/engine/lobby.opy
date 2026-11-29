@@ -847,7 +847,8 @@ rule "Load Leaderboard":
         createInWorldText(
             getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
             lbRowText[evalOnce(index) + localPlayer.lbBoard],
-            lbPos[index],
+            # Its own row's, as the position is reevaluated (REEVAL_STRING)
+            lbPos[evalOnce(index)],
             ROW_SIZE,
             Clip.NONE,
             REEVAL_STRING,
