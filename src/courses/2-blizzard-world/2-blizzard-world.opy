@@ -7,9 +7,9 @@
 #!define GRAPPLE_COOLDOWN 0
 #!define COURSE_ID 2
 #!define COURSE_NAME "Blizzard World (Winter)"
+# Who made the course, credited under BALLKOUR.COM
+#!define COURSE_AUTHOR "Spiz & ballhallaa"
 settings courseSettings(8Y14F, "skirmish": {"enabledMaps": ["blizzWorldWinter"], "enablePerks": false})
-# The course's original author, credited under BALLKOUR.COM
-#!define COURSE_AUTHOR "Spiz"
 
 #!include "../../declarations.opy"
 
