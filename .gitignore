@@ -1,0 +1,7 @@
+__pycache__/
+tools/.imports/
+tools/.overpy/
+# Courses made with the editor (tools/editor.py import), with their Workshop code, and our
+# courses' Workshop code
+my-courses/
+builds/

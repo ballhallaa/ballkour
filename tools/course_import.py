@@ -1,0 +1,801 @@
+"""Turns the in-game editor's Export Course into a course: its OverPy files, and its
+Workshop code to paste. Used by tools/editor.py (import and new), which explains the
+workflow.
+
+An export is everything the course is (src/engine/editor/export.opy), so an import
+needs nothing else: not the course's earlier files, nor the session's edits. One of our
+courses (its number in src/courses/) goes back into its own folder there; any other goes
+into my-courses/<name>/, made from scratch the first time.
+"""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+import hints as hint_tool
+from inspector_log import LOG_NAME_RE, WORKSHOP_LOG_DIRS, read_text
+from overpy import SRC, compile_files, courses, find_overpy
+from translations import write_packed_labels
+
+ROOT = SRC.parent
+MY_COURSES = ROOT / "my-courses"
+BUILDS = ROOT / "builds"
+EXPORT_RE = re.compile(r"\beditor export (\w+)\b ?(.*?)\s*$")
+# The lobby finder's Set and Reset (src/engine/lobby-finder.opy): the course's number, the
+# lobby's spot (a vector, or 0 for the usual one), its angle, its tilt, then the course's
+# name
+LOBBY_RE = re.compile(
+    r"\beditor lobby (-?\d+) (\([^()]*\)|0) (-?[\d.]+) (-?[\d.]+) ?(.*?)\s*$"
+)
+NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+# Workshop's element limit, past which a paste is refused
+ELEMENT_LIMIT = 32768
+# Values within this are the same: the log prints 2 decimals
+SAME = 0.006
+# How often the Hint Recorder takes a point, in seconds (Hint Recorder: Record Route)
+RECORD_STEP = 0.1
+# A goal orb's kind in the editor's export, which keeps them with the objects (OBJECT_ORB)
+OBJECT_ORB = 12
+
+
+def numbers(text):
+    return [float(n) for n in NUMBER_RE.findall(text)]
+
+
+def close(a, b):
+    if isinstance(a, tuple):
+        return all(abs(x - y) <= SAME for x, y in zip(a, b))
+    return abs(a - b) <= SAME
+
+
+def inspector_logs(file=None):
+    """The file given, else every Inspector log, newest first."""
+    if file:
+        return [Path(file)]
+    # A set, as ~/.steam/steam can link to the same folder
+    return sorted(
+        {
+            log.resolve()
+            for folder in WORKSHOP_LOG_DIRS
+            for log in Path(folder).expanduser().glob("*.txt")
+            if LOG_NAME_RE.fullmatch(log.name)
+        },
+        key=lambda log: log.name,
+        reverse=True,
+    )
+
+
+def latest_export(file=None):
+    """The newest complete export (its lines, from start to end) and the log it's in:
+    the file given, else the newest Inspector log that has one."""
+    for log in inspector_logs(file):
+        found, current = None, None
+        for line in read_text(log).splitlines():
+            if not (m := EXPORT_RE.search(line)):
+                continue
+            if m[1] == "start":
+                current = [m]
+            elif current is not None:
+                current.append(m)
+                if m[1] == "end":
+                    found, current = current, None
+        if found:
+            return found, log
+    where = file or "any Workshop Inspector log"
+    sys.exit(
+        f"No finished Export Course in {where}. In the editor, pick Export Course on the"
+        " wheel's first page and wait for \"Course exported\". If the log setting is off,"
+        ' turn on Options > Gameplay > General > "Enable Workshop Inspector Log File" first.'
+    )
+
+
+def parse_export(lines):
+    """The export as a course: cps as tools/editor.py's read_cps gives them, the
+    defaults, hint recordings and what it says about itself."""
+    export = SimpleNamespace(
+        defaults={},
+        course_id=-1,
+        name="",
+        author="",
+        map="",
+        mode="",
+        team=0,
+        lobby=None,
+    )
+    cp_lines, orbs, objects, bots, hint_text, last = {}, {}, {}, {}, [], None
+    for m in lines:
+        kind, rest = m[1], m[2]
+        if kind == "start":
+            values = numbers(rest)
+            # The sizes (cpDefaults[0] to [2]), then the ring colors ([3] and [4])
+            export.defaults = {i: round(v, 2) for i, v in enumerate(values[1:4])}
+            export.defaults |= {3 + i: int(v) for i, v in enumerate(values[4:6])}
+        elif kind == "course":
+            course_id, _, name = rest.partition(" ")
+            export.course_id = int(float(course_id)) if course_id else -1
+            export.name = name.strip()
+        elif kind in ("author", "map", "mode"):
+            setattr(export, kind, rest.strip())
+        elif kind == "team":
+            export.team = int(float(rest))
+        elif kind == "lobby":
+            # Its spot (a vector, or 0 for the usual one above CP 0), its angle and its tilt
+            values = numbers(rest)
+            spot = tuple(round(c, 2) for c in values[:3]) if len(values) > 4 else None
+            export.lobby = (spot, round(values[-2], 2), round(values[-1], 2))
+        elif kind == "cp":
+            values = numbers(rest)
+            cp_lines[int(values[0])] = values[1:]
+        elif kind == "orb":
+            # A goal orb's line, as exports wrote them until 2026-11-26: location, size
+            values = numbers(rest)
+            orbs.setdefault(int(values[0]), []).append(
+                (tuple(round(c, 2) for c in values[1:4]), round(values[4], 2))
+            )
+        elif kind == "object" and len(numbers(rest)) < 7:
+            # One without a location (no vector), which no object is: Record Goal Orbs
+            # saved its undo step's CP number as one until 2026-11-25. Left out.
+            print(f"skipped a broken object on CP {int(numbers(rest)[0])}: {rest.strip()}")
+        elif kind == "object" and int(numbers(rest)[1]) == OBJECT_ORB:
+            # A goal orb, which the editor keeps with the objects: kind, size, strength,
+            # location
+            values = numbers(rest)
+            orbs.setdefault(int(values[0]), []).append(
+                (tuple(round(c, 2) for c in values[4:7]), round(values[2], 2))
+            )
+        elif kind == "object":
+            values = numbers(rest)
+            # kind, size, strength, location
+            objects.setdefault(int(values[0]), []).append(
+                (
+                    int(values[1]),
+                    round(values[2], 2),
+                    tuple(round(c, 2) for c in values[4:7]),
+                    round(values[3], 2),
+                )
+            )
+        elif kind == "bot":
+            # Its boop-practice bot spot's location
+            values = numbers(rest)
+            bots[int(values[0])] = tuple(round(c, 2) for c in values[1:4])
+        elif kind == "hint":
+            hint_text.append("hint " + rest)
+        elif kind == "last":
+            last = numbers(rest)
+    if last is None or not cp_lines:
+        sys.exit("The export is missing its checkpoints; export the course again")
+    defaults = export.defaults
+    locs = [tuple(round(c, 2) for c in cp_lines[i][:3]) for i in sorted(cp_lines)]
+    locs.append(tuple(round(c, 2) for c in last[:3]))
+    cps = []
+    for i in sorted(cp_lines):
+        values = cp_lines[i]
+        size, end_size = round(values[6], 2), round(values[7], 2)
+        landing = tuple(round(c, 2) for c in values[8:11])
+        cps.append(
+            {
+                "loc": locs[i],
+                "abilities": tuple(int(round(a)) for a in values[3:6]),
+                "orbs": [
+                    (pos, 0.0 if close(orb_size, defaults.get(1, 1)) else orb_size)
+                    for pos, orb_size in orbs.get(i, [])
+                ],
+                "size": None if close(size, defaults.get(0, 0)) else size,
+                "end_size": None if close(end_size, defaults.get(2, 0)) else end_size,
+                "landing": None if close(landing, locs[i + 1]) else landing,
+                "rules": int(round(values[11])) if len(values) > 11 else 0,
+                "objects": objects.get(i, []),
+                # Its boop-practice bot spot's location, or None
+                "bot": bots.get(i),
+                # Its own ring and end ring colors (CP_COLOR_SLOT), each a ringColors
+                # index + 1, 0 for the course's
+                "colors": tuple(int(round(v)) for v in values[12:14])
+                if len(values) > 13
+                else (0, 0),
+            }
+        )
+    last_size = round(last[3], 2)
+    cps.append(
+        {
+            "loc": locs[-1],
+            "size": None if close(last_size, defaults.get(0, 0)) else last_size,
+            "end_size": None,
+            # Its own ring color; it has no end
+            "colors": (int(round(last[4])), 0) if len(last) > 4 else (0, 0),
+            # Orbs and objects placed for its next CP's jump before that CP exists, which
+            # only editor builds load (Checkpoint: Expand Data)
+            "orbs": [
+                (pos, 0.0 if close(orb_size, defaults.get(1, 1)) else orb_size)
+                for pos, orb_size in orbs.get(len(cp_lines), [])
+            ],
+            "objects": objects.get(len(cp_lines), []),
+            "bot": bots.get(len(cp_lines)),
+            # Its abilities and rules (freewalk...), for its next CP's jump, which only editor
+            # builds load, or None from an export made before them
+            "abilities": tuple(int(round(a)) for a in last[7:10])
+            if len(last) > 9
+            else None,
+            "rules": int(round(last[10])) if len(last) > 10 else 0,
+        }
+    )
+    export.cps = cps
+    export.hints = list(hint_tool.recordings_from_log("\n".join(hint_text)))
+    return export
+
+
+def slug(name):
+    """A folder name for a course name: lowercase words joined by dashes."""
+    text = re.sub(r"[^\w]+", "-", name.lower(), flags=re.UNICODE).strip("-")
+    return text or "new-course"
+
+
+def opy_string(text):
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+# A course made with the editor, in my-courses/<name>/: the files an official course has in
+# src/courses/ and leaderboards/, laid out the same way (see write_template)
+MAIN_TEMPLATE = """#!include "../../src/VERSION"
+#!include "../../src/game-settings.opy"
+# Shrinks the compiled script, so it pastes faster (see minify.js)
+#!postCompileHook "../../src/minify.js"
+
+# Made with Ballkour's editor (tools/editor.py import). The import rewrites the name, author
+# and settings below each time, from the export and what it's given.
+# The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
+#!define GRAPPLE_COOLDOWN 0
+# Courses made with the editor have no number of their own (-1, as 0 is a course)
+#!define COURSE_ID -1
+#!define COURSE_NAME "New Course"
+# Who made the course, credited under BALLKOUR.COM and in the description
+#!define COURSE_AUTHOR "Unknown"
+# Its share code (Workshop > Summary > Import Code), and its game mode and map
+settings editorCourseSettings(N/A, "skirmish": {"enablePerks": false})
+
+#!include "../../src/declarations.opy"
+
+#!optimizeStrict
+# Fewer elements for a little more server work (OverPy)
+#!optimizeForSize
+#!rulePrefix "Course"
+#!include "leaderboard.opy"
+#!include "checkpoints.opy"
+#!include "hints.opy"
+#!include "../../src/ballkour.opy"
+"""
+LEADERBOARD_TEMPLATE = """#!mainFile "{main}"
+
+rule "Leaderboard":
+    # Not in editor builds, which have no lobby or run end to show it
+    @Condition isEditorOn == false
+
+    # lb[i]: [0]name [1]time [2]mistakes
+    lb = []
+    # The assisted leaderboard, for runs played in Assist Mode, laid out the same way
+    assistedLb = []
+"""
+CHECKPOINTS_TEMPLATE = """#!mainFile "{main}"
+# Written by tools/editor.py import from the editor's Export Course.
+# 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
+# fly-through, freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
+#!define CP_OBJECTS 0
+#!define FREEWALK 0
+
+rule "Checkpoints":
+    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors
+    # as indexes of ringColors (0 white, 15 Rainbow, 16 Color Cycle; Checkpoint: Load Objects)
+    cpDefaults = []
+    cpDefaults[0] = 2.5
+    cpDefaults[1] = 1
+    cpDefaults[2] = 2.5
+    cpDefaults[3] = 0
+    cpDefaults[4] = 16
+    # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
+    # its location, vect(grapples, shield bounces, isPiledriverAllowed), and its
+    # orb location, or vect(0, 0, 0) without an orb. The final checkpoint only has its location,
+    # then its abilities for editor builds unless they're a new CP's (vect(7, 1, 1)).
+    # Grapples and shield bounces: how many each attempt gets (0 to 5, 7 for any number), + 8
+    # times the seconds between them (0 to 5).
+    # Sizes come from cpDefaults. hintPack() keeps 2 decimals.
+    cps = hintPack(
+        [
+            vect(0, 0, 0), vect(7, 1, 1), vect(0, 0, 0),
+            vect(0, 0, 0)
+        ]
+    )
+"""
+HINTS_TEMPLATE = """rule "Hint Routes":
+    hintData = []
+"""
+
+
+def write_template(folder, name):
+    """A new course's folder, with no checkpoints of its own yet."""
+    folder.mkdir(parents=True)
+    main = folder / f"{folder.name}.opy"
+    main.write_text(MAIN_TEMPLATE.replace('"New Course"', opy_string(name)))
+    (folder / "leaderboard.opy").write_text(
+        LEADERBOARD_TEMPLATE.format(main=main.name)
+    )
+    (folder / "checkpoints.opy").write_text(CHECKPOINTS_TEMPLATE.format(main=main.name))
+    (folder / "hints.opy").write_text(HINTS_TEMPLATE)
+    return main
+
+
+def copy_translations(main):
+    """OverPy reads a course's translations beside it, as <course>.<language>.po: copies of
+    the shared ones (src/translations/), which also work where symlinks don't (Windows)."""
+    for po in sorted((SRC / "translations").glob("*.po")):
+        shutil.copyfile(po, main.with_name(f"{main.stem}.{po.stem}.po"))
+
+
+def overpy_names():
+    """{map or game mode name in any language, lowercase: (kind, settings key)}, from
+    OverPy's own tables, which list each map's and game mode's name in every language."""
+    path = find_overpy()
+    if not path:
+        return {}
+    names = {}
+    text = Path(path).read_text(encoding="utf-8")
+    for m in re.finditer(r'^    "(\w+)": \{\n((?:      .*\n)+?)    \}', text, re.M):
+        body = m[2]
+        if '"gamemodes"' in body:
+            kind = "map"
+        elif "defaultTeam1Players" in body or "defaultFfaPlayers" in body:
+            kind = "mode"
+        else:
+            continue
+        for name in re.findall(r'^      "\w\w-\w\w": "((?:[^"\\]|\\.)*)"', body, re.M):
+            name = re.sub(
+                r"\\(?:u([0-9A-Fa-f]{4})|x([0-9A-Fa-f]{2}))",
+                lambda e: chr(int(e[1] or e[2], 16)),
+                name,
+            )
+            names.setdefault((kind, name.lower()), m[1])
+    return names
+
+
+def gamemode_setting(export, args, current):
+    """The course's game mode entry for courseSettings: the map and mode it was exported
+    on (or --map/--mode, as settings keys), else what the course file already has. Perks
+    are off in every mode (a per-mode setting, so it's here, not in gameSettings)."""
+    names = overpy_names()
+    map_key = args.map or names.get(("map", export.map.lower()))
+    mode_key = args.mode or names.get(("mode", export.mode.lower()))
+    if not map_key and export.map:
+        print(
+            f"Couldn't tell which map \"{export.map}\" is: pass its settings key with"
+            " --map (e.g. --map watchpointGibraltar)"
+        )
+    if not map_key:
+        return current
+    # The Practice Range is only in its own mode: course 5's settings, whatever the mode
+    if map_key == "practiceRange":
+        mode_key = "practiceRange"
+    mode_key = mode_key or "skirmish"
+    if mode_key == "practiceRange":
+        return (
+            f'"practiceRange": {{"enabledMaps": ["{map_key}"], "spawnTrainingBots":'
+            ' false, "enableTrainingPartner": false, "enablePerks": false}'
+        )
+    return f'"{mode_key}": {{"enabledMaps": ["{map_key}"], "enablePerks": false}}'
+
+
+SETTINGS_RE = re.compile(r"^settings editorCourseSettings\(([^,]*), (.*)\)$", re.M)
+# A course on team 2 (--team 2): PLAYER_TEAM, TEAM_NUMBER and the slots defined again, right after
+# game-settings.opy's team 1. Team 1 courses leave it out.
+TEAM_2 = """# Players start on team 2, the map's other spawn (tools/editor.py --team)
+#!allowMacroRedeclaration
+#!define PLAYER_TEAM Team.2
+#!define TEAM_NUMBER 2
+#!define TEAM_SLOTS "team1Slots": 0, "team2Slots": 12
+"""
+GAME_SETTINGS_INCLUDE = '#!include "../../src/game-settings.opy"\n'
+# Boop-practice bots (BOTS, src/engine/bots.opy): every editor build, and a course with a
+# bot spot. They take the Spawn More Dummy Bots extension, whose 2 extension points the
+# lobby only has with 11 player slots, not 12. Right before the settings line, which reads
+# TEAM_SLOTS, so after a team 2 course's own.
+BOTS_LINES = """# Boop-practice bots: bot spots on its CPs (tools/editor.py import), so the Spawn More Dummy
+# Bots extension, and a player slot less for its 2 extension points
+#!allowMacroRedeclaration
+#!define BOTS 1
+#!define TEAM_SLOTS {slots}
+#!extension spawnMoreDummyBots
+"""
+BOTS_RE = re.compile(r"# Boop-practice bots: .*?#!extension spawnMoreDummyBots\n", re.S)
+
+
+def with_bots(text, on=True):
+    """A course file's text with BOTS_LINES right before its settings line, or without."""
+    text = BOTS_RE.sub("", text)
+    if on:
+        team_2 = "#!define PLAYER_TEAM Team.2" in text
+        slots = (
+            '"team1Slots": 0, "team2Slots": 11'
+            if team_2
+            else '"team1Slots": 11, "team2Slots": 0'
+        )
+        lines = BOTS_LINES.format(slots=slots)
+        text = re.sub(r"^settings ", lambda m: lines + m[0], text, count=1, flags=re.M)
+    return text
+
+
+def set_bots(main, cps):
+    """BOTS_LINES in the course file when one of its CPs has a bot spot, else none."""
+    text = main.read_text()
+    new = with_bots(text, any(cp.get("bot") for cp in cps[:-1]))
+    if new != text:
+        main.write_text(new)
+
+
+def set_team(text, team):
+    """The course file's text, starting players on team `team` (1 or 2)."""
+    text = text.replace(TEAM_2, "")
+    if team == 2:
+        text = text.replace(GAME_SETTINGS_INCLUDE, GAME_SETTINGS_INCLUDE + TEAM_2, 1)
+    return text
+
+
+def update_main(main, export, args):
+    """A course of the editor's: its name, author, code and game mode."""
+    text = main.read_text()
+    name = args.name or export.name
+    author = args.author or export.author
+    if name:
+        text = re.sub(
+            r"^#!define COURSE_NAME .*$",
+            lambda _: f"#!define COURSE_NAME {opy_string(name)}",
+            text,
+            flags=re.M,
+        )
+    if author:
+        text = re.sub(
+            r"^#!define COURSE_AUTHOR .*$",
+            lambda _: f"#!define COURSE_AUTHOR {opy_string(author)}",
+            text,
+            flags=re.M,
+        )
+    # --team, else the team the export was made on (none from one made before it logged it)
+    team = args.team or getattr(export, "team", 0)
+    if team:
+        text = set_team(text, team)
+    settings = SETTINGS_RE.search(text)
+    code = getattr(args, "code", None) or settings[1]
+    mode = gamemode_setting(export, args, settings[2])
+    text = (
+        text[: settings.start()]
+        + f"settings editorCourseSettings({code}, {mode})"
+        + text[settings.end() :]
+    )
+    main.write_text(text)
+
+
+def write_defaults(path, defaults):
+    text = path.read_text()
+    for i, value in defaults.items():
+        text = re.sub(
+            rf"^(\s*cpDefaults\[{i}\] = )[-\d.]+\s*$",
+            lambda m: f"{m[1]}{value:g}",
+            text,
+            flags=re.M,
+        )
+    path.write_text(text)
+
+
+# The lobby's lines in checkpoints.opy, right after cpDefaults[4]: the comment, then
+# cpDefaults[5] (its spot), [6] (its angle) and [8] (its tilt), each only when set. From the
+# lobby finder (set_lobby), and kept by an import (parse_export).
+LOBBY_COMMENT = (
+    "    # The lobby (tools/editor.py lobby): [5] where it holds players' eyes, 0 for\n"
+    "    # 100 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
+    "    # lower than usual they look\n"
+)
+LOBBY_LINE_RE = re.compile(r"^\s*cpDefaults\[[568]\] = .*\n", re.M)
+
+
+def write_lobby(path, lobby):
+    """The export's lobby (spot, angle, tilt) into checkpoints.opy, or none for the usual
+    one."""
+    spot, angle, tilt = lobby
+    text = LOBBY_LINE_RE.sub("", path.read_text().replace(LOBBY_COMMENT, ""))
+    lines = ""
+    if spot:
+        import editor
+
+        lines += f"    cpDefaults[5] = {editor.vect(spot)}\n"
+    if angle:
+        lines += f"    cpDefaults[6] = {angle:g}\n"
+    if tilt:
+        lines += f"    cpDefaults[8] = {tilt:g}\n"
+    if lines:
+        text = re.sub(
+            r"^\s*cpDefaults\[4\] = .*\n",
+            lambda m: m[0] + LOBBY_COMMENT + lines,
+            text,
+            count=1,
+            flags=re.M,
+        )
+    path.write_text(text)
+
+
+def write_course(main, export, args):
+    """The export into the course's files. A hint the course already has keeps its
+    keyframes: an export logs them as they are in-game, already simplified, and simplifying
+    them again would wear them down with every import."""
+    import editor
+
+    checkpoints = main.with_name("checkpoints.opy")
+    write_defaults(checkpoints, export.defaults)
+    # An export from before the editor logged the lobby leaves the course's be
+    if export.lobby:
+        write_lobby(checkpoints, export.lobby)
+    editor.write_cps(checkpoints, export.cps, export.defaults)
+    hint_name, old_hints = hint_tool.read_hints(hint_tool.hints_path(main))
+    hints = {}
+    for cp, points, times, actions, anchors in export.hints:
+        if cp >= len(export.cps) - 1:
+            continue
+        old = old_hints.get(cp)
+        if old and hint_tool.same_route(old[0], points):
+            hints[cp] = old
+            continue
+        # Recorded this session: a point every RECORD_STEP (Hint Recorder: Record Route),
+        # which simplifying always leaves gaps in. Else it's already keyframes (a course
+        # imported on another computer, without its hints file), kept as they are.
+        if all(b - a <= RECORD_STEP * 1.5 for a, b in zip(times, times[1:])):
+            points, times = hint_tool.simplify(
+                points, times, args.tolerance, args.max_gap
+            )
+        else:
+            points = hint_tool.round_vects(points)
+            times = [round(t, 2) for t in times]
+        hints[cp] = (
+            points,
+            times,
+            hint_tool.round_vects(actions),
+            hint_tool.round_vects(anchors),
+        )
+    hint_tool.write_hints(hint_tool.hints_path(main), hint_name, hints)
+
+
+BUILD_KINDS = {
+    "to play": ("", ""),
+    "with the editor": ("+editor", " (editor)"),
+    # Only for finding where the lobby goes (src/engine/lobby-finder.opy, set_lobby)
+    "to find the lobby": ("+lobby-finder", " (lobby finder)"),
+}
+
+
+def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
+    """The course's Workshop code: to play, with the editor (+editor) and the lobby
+    finder (+lobby-finder), in its own folder for a course of the editor's, in builds/ for one of ours (src/courses/ being
+    in git). From copies of src/ (and the course's folder), as each build sets its own
+    VERSION."""
+    # The editor's labels up to date with the .po files first (labels-packed.opy)
+    write_packed_labels()
+    builds = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        mains = []
+        for tags, _ in (BUILD_KINDS[kind] for kind in kinds):
+            root = Path(tmp, tags.strip("+") or "play")
+            shutil.copytree(SRC, root / "src")
+            version = root / "src" / "VERSION"
+            version.write_text(
+                re.sub(r'"([^"+]*)[^"]*"', rf'"\1{tags}"', version.read_text())
+            )
+            if official:
+                shutil.copytree(ROOT / "leaderboards", root / "leaderboards")
+            else:
+                shutil.copytree(main.parent, root / "my-courses" / main.parent.name)
+            mains.append(root / main.relative_to(ROOT))
+            # Every editor build has bots (user, 2026-11-22)
+            if tags == "+editor":
+                mains[-1].write_text(with_bots(mains[-1].read_text()))
+        results = compile_files(mains, install=True)
+    if results is None:
+        sys.exit(
+            "Compiling needs Node.js (https://nodejs.org) and npm, which installs OverPy"
+            " the first time. Or import with --opy and compile the course in VS Code with"
+            " the OverPy extension."
+        )
+    folder = BUILDS if official else main.parent
+    folder.mkdir(exist_ok=True)
+    for label, result in zip(kinds, results):
+        suffix = BUILD_KINDS[label][1]
+        if "error" in result:
+            sys.exit(f"{main.stem} doesn't compile {label}: {result['error']}")
+        path = folder / f"{main.stem}{suffix}.txt"
+        path.write_text(result["result"])
+        elements = result["nbElements"]
+        warning = (
+            f" - over Workshop's {ELEMENT_LIMIT:,}, it won't paste"
+            if elements > ELEMENT_LIMIT
+            else ""
+        )
+        print(f"Workshop code {label}: {path} ({elements:,} elements){warning}")
+        builds[label] = path
+    return builds
+
+
+def copy_to_clipboard(path):
+    """Copies the file's text, if this computer has a clipboard tool. Returns whether."""
+    for command in (["wl-copy"], ["xclip", "-selection", "clipboard"], ["pbcopy"], ["clip"]):
+        if shutil.which(command[0]):
+            # wl-copy stays behind to hold the clipboard: with our output it'd keep a
+            # pipe we're read through (| tail, an editor's terminal) open until the
+            # clipboard changes, hanging the import
+            subprocess.run(
+                command,
+                input=path.read_text(),
+                text=True,
+                check=False,
+                encoding="utf-8",
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return True
+    return False
+
+
+def destination(export, args):
+    """Where the course's files are: one of our courses (its number in src/courses/),
+    else my-courses/<name>/, made now if it's new. Returns (main file, whether ours)."""
+    if export.course_id >= 0:
+        ours = [p for p in courses() if p.stem.split("-")[0] == str(export.course_id)]
+        if ours:
+            return ours[0], True
+    name = args.name or export.name or "New Course"
+    folder = MY_COURSES / slug(name)
+    main = folder / f"{folder.name}.opy"
+    if not main.exists():
+        main = write_template(folder, name)
+        print(f"New course: {folder.relative_to(ROOT)}")
+    return main, False
+
+
+# The ring colors, in the game's order (ringColors, Checkpoint: Load Objects), by the names
+# --cp-color and --end-color take; a course's are cpDefaults[3] and [4], white and Color Cycle
+# unless changed
+RING_COLORS = [
+    "white",
+    "yellow",
+    "lime-green",
+    "green",
+    "turquoise",
+    "aqua",
+    "sky-blue",
+    "blue",
+    "violet",
+    "purple",
+    "rose",
+    "red",
+    "orange",
+    "gray",
+    "black",
+    "rainbow",
+    "color-cycle",
+]
+# cpDefaults[3] and [4]: a white ring and a Color Cycle end ring (user, 2026-11-23)
+DEFAULT_COLORS = (0, 16)
+
+
+def import_export(args):
+    lines, log = latest_export(args.file)
+    export = parse_export(lines)
+    # The colors: the export's (DEFAULT_COLORS from one made before them), or the rings' asked
+    # for
+    for i, default in enumerate(DEFAULT_COLORS):
+        export.defaults.setdefault(3 + i, default)
+    for i, color in enumerate((args.cp_color, args.end_color)):
+        if color:
+            export.defaults[3 + i] = RING_COLORS.index(color)
+    print(f"Importing the export in {log.name}: {export.name or 'a new course'}")
+    main, official = destination(export, args)
+    if official and (
+        args.name or args.author or args.code or args.map or args.mode or args.team
+    ):
+        print(
+            f"{main.stem} is one of Ballkour's courses: its name, author, code, team and"
+            " settings stay as its file has them"
+        )
+    if not official:
+        update_main(main, export, args)
+    set_bots(main, export.cps)
+    write_course(main, export, args)
+    print(
+        f"{main.stem}: {len(export.cps) - 1} CPs, {len(export.hints)} hints"
+    )
+    if args.opy:
+        print(f"OverPy files written. Compile {os.path.relpath(main, ROOT)} with OverPy.")
+        return
+    if not official:
+        copy_translations(main)
+    builds = compile_builds(main, official)
+    if copy_to_clipboard(builds["to play"]):
+        print(
+            "Copied the Workshop code to play to the clipboard: paste it in Workshop >"
+            " Workshop Settings > Paste Settings"
+        )
+
+
+def new_course(args):
+    """A blank course to start a new one with: its folder and its editor build."""
+    name = args.name or "New Course"
+    folder = MY_COURSES / slug(name)
+    if folder.exists():
+        sys.exit(f"{folder.relative_to(ROOT)} already exists")
+    main = write_template(folder, name)
+    if args.author:
+        main.write_text(
+            re.sub(
+                r"^#!define COURSE_AUTHOR .*$",
+                lambda _: f"#!define COURSE_AUTHOR {opy_string(args.author)}",
+                main.read_text(),
+                flags=re.M,
+            )
+        )
+    if args.map or args.mode or args.team:
+        update_main(main, SimpleNamespace(name="", author="", map="", mode=""), args)
+    print(f"New course: {folder.relative_to(ROOT)}")
+    if args.opy:
+        return
+    copy_translations(main)
+    # Only the editor's: a blank course has nothing to play
+    builds = compile_builds(main, official=False, kinds=("with the editor",))
+    if copy_to_clipboard(builds["with the editor"]):
+        print(
+            "Copied the editor build to the clipboard: paste it in Workshop > Workshop"
+            " Settings > Paste Settings"
+        )
+
+
+def set_lobby(args):
+    """The lobby finder's newest Set or Reset into its course's checkpoints.opy, then the
+    course's builds again."""
+    for log in inspector_logs(args.file):
+        found = None
+        for line in read_text(log).splitlines():
+            if m := LOBBY_RE.search(line):
+                found = m
+        if found:
+            break
+    else:
+        where = args.file or "any Workshop Inspector log"
+        sys.exit(
+            f"No lobby set in {where}. In the course's lobby finder, <name> (lobby finder).txt,"
+            " press Primary Fire where the lobby goes, or Reload for the usual spot. If the"
+            ' log setting is off, turn on Options > Gameplay > General > "Enable Workshop'
+            ' Inspector Log File" first.'
+        )
+    course_id, spot, name = int(found[1]), found[2], found[5]
+    spot = None if spot == "0" else tuple(round(c, 2) for c in numbers(spot))
+    angle, tilt = round(float(found[3]), 2), round(float(found[4]), 2)
+    ours = [p for p in courses() if p.stem.split("-")[0] == str(course_id)]
+    if course_id >= 0 and ours:
+        main, official = ours[0], True
+    else:
+        main, official = MY_COURSES / slug(name) / f"{slug(name)}.opy", False
+        if not main.exists():
+            sys.exit(f"No course {name!r} in my-courses/ for the lobby in {log.name}")
+    write_lobby(main.with_name("checkpoints.opy"), (spot, angle, tilt))
+    where = f"at {spot}" if spot else "at the usual spot"
+    print(
+        f"{main.stem}: the lobby {where}, facing {angle:g}, tilted down {tilt:g}"
+        f" (from {log.name})"
+    )
+    if args.opy:
+        print(f"OverPy files written. Compile {os.path.relpath(main, ROOT)} with OverPy.")
+        return
+    if not official:
+        copy_translations(main)
+    builds = compile_builds(main, official)
+    if copy_to_clipboard(builds["to play"]):
+        print(
+            "Copied the Workshop code to play to the clipboard: paste it in Workshop >"
+            " Workshop Settings > Paste Settings"
+        )
