@@ -15,6 +15,20 @@ rule "Joins":
     # Every HUD line on, filled out to HUD_LINES, as an index past an array's end fills the
     # rest with zeros
     eventPlayer.hudHidden[HUD_LINES - 1] = false
+    # The host's colors, HUD, hints and Assist Mode from ballkour.com (host-settings.opy), as
+    # if picked in the lobby or turned on by hand. Hints turned on by hand stay on from CP to
+    # CP (isHintAutoOn), and a run in Assist Mode is an assisted one once its CP is left
+    # (Start Checkpoint Timer).
+    if HOST_SETTINGS and eventPlayer == hostPlayer:
+        eventPlayer.ringColor = HOST_RING_COLORS.concat(
+            eventPlayer.ringColor.slice(CP_SHOWN_AT, 3)
+        )
+        resolveCpColors()
+        eventPlayer.hudHidden = eventPlayer.hudHidden.map(
+            lambda line, i: i in HOST_HUD_HIDDEN and i != HUD_DISQUALIFIED
+        )
+        eventPlayer.isHintOn = HOST_HINTS
+        eventPlayer.isInAssistMode = HOST_ASSIST
     if isLobbyStatsOn:
         if not "{}".format(eventPlayer) in players:
             if eventPlayer == hostPlayer:
@@ -24,6 +38,29 @@ rule "Joins":
         else:
             lobbyStats[1]++
     waitUntil(eventPlayer.hasSpawned(), Math.INFINITY)
+    # The game's own HUD and the rest off as they spawn, not after finding their language,
+    # which takes from a tick to seconds: meanwhile Skirmish's bar showed at the top (user's
+    # video, 2026-11-21)
+    eventPlayer.disableGamemodeHud()
+    eventPlayer.disableKillFeed()
+    eventPlayer.disableGamemodeInWorldUi()
+    # Not with boop-practice bots around, which the ball has to hit (allies pass through each
+    # other anyway)
+    if not isBotsOn:
+        eventPlayer.disablePlayerCollision()
+    eventPlayer.setDamageDealt(false)
+    eventPlayer.disableNameplatesFor(getAllPlayers())
+    getAllPlayers().disableNameplatesFor(eventPlayer)
+    # The editor has no lobby, so it starts straight on CP 0, in ball form like Leave Lobby
+    # puts players. Before finding their language, which takes from a tick to seconds: after
+    # it, a blank course's Freemode On came well after the rest of the HUD (user, 2026-11-21).
+    if isEditorOn:
+        startBlankCourse()
+        newRun()
+        # A blank course's new run is in Freemode (Run: Reset)
+        eventPlayer.forceButtonPress(Button.ABILITY_1)
+        # Still loading while their language is found, which the new run had ended
+        eventPlayer.isLoading = true
     # Their game's language, for the translations (#!translateWithPlayerVar): their client
     # turns them 10° per language, by its name for Ilios Ruins, and the server reads it back
     eventPlayer.startFacing(
@@ -54,13 +91,9 @@ rule "Joins":
         - 1
     )
     eventPlayer.stopFacing()
-    eventPlayer.disableGamemodeHud()
-    eventPlayer.disableKillFeed()
-    eventPlayer.disableGamemodeInWorldUi()
-    eventPlayer.disablePlayerCollision()
-    eventPlayer.setDamageDealt(false)
-    eventPlayer.disableNameplatesFor(getAllPlayers())
-    getAllPlayers().disableNameplatesFor(eventPlayer)
+    # The host's language from ballkour.com, as if picked in the lobby (Select Input)
+    if HOST_SETTINGS and HOST_LANGUAGE >= 0 and eventPlayer == hostPlayer:
+        eventPlayer.__languageIndex__ = HOST_LANGUAGE
     if nameplateObjs[eventPlayer.getSlot()] != null:
         destroyInWorldText(nameplateObjs[eventPlayer.getSlot()])
     if tinyNameplateObjs[eventPlayer.getSlot()] != null:
@@ -88,7 +121,25 @@ rule "Joins":
     )
     tinyNameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
     wait()
+    # Facing the next CP as a new run does, as finding the language turned them
+    if isEditorOn:
+        faceNextCp()
+        eventPlayer.isLoading = false
+        return
     loadLobby()
+    # Where the host starts from ballkour.com, as if they'd pressed Start or Spectate (Select
+    # Input), then turned on Freemode or Practice Mode
+    if HOST_SETTINGS and HOST_START and eventPlayer == hostPlayer:
+        if HOST_START == 4:
+            toggleSpectator()
+        else:
+            newRun()
+            if HOST_START == 2:
+                freemodeInput()
+            elif HOST_START == 3:
+                practiceModeInput()
+        eventPlayer.isLoading = false
+        return
     while (
         angleBetweenVectors(
             eventPlayer.getFacingDirection(),
@@ -120,12 +171,14 @@ rule "Leaves":
     @Event playerLeft
 
     enableFreecamForSpectators()
-    for index in range(len(getAllPlayers())):
-        getAllPlayers()[index].spectating[10] = len(
-            getAllPlayers().filter(
-                lambda p: p.spectating[0] and p.spectating[1] == getAllPlayers()[index]
+    if not isEditorOn:
+        for index in range(len(getAllPlayers())):
+            getAllPlayers()[index].spectating[10] = len(
+                getAllPlayers().filter(
+                    lambda p: p.spectating[0]
+                    and p.spectating[1] == getAllPlayers()[index]
+                )
             )
-        )
     # Their nameplates go with them: Joins only replaces a slot's when someone new takes it,
     # so they'd hold 2 of the server's 128 texts until then. The player who left can't be
     # read anymore, so it's every slot left empty.
@@ -153,6 +206,8 @@ rule "Turn Inactive Players Tiny":
     @Condition eventPlayer.isInLobby == false
     @Condition eventPlayer.spectating[0] == false
     @Condition eventPlayer.isDummy() == false
+    # The editor's host stands still a lot, placing things
+    @Condition isEditorOn == false
 
     wait(60, Wait.ABORT_WHEN_FALSE)
     eventPlayer.isTiny = true

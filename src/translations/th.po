@@ -4,6 +4,90 @@ msgstr ""
 "Language: th\n"
 "X-Generator: OverPy\n"
 
+#. file checkpoints.opy, rule "Load Objects"
+msgid "White"
+msgstr "ขาว"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Yellow"
+msgstr "เหลือง"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Lime Green"
+msgstr "เขียวมะนาว"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Green"
+msgstr "เขียว"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Turquoise"
+msgstr "ฟ้าคราม"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Aqua"
+msgstr "น้ำทะเล"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Sky Blue"
+msgstr "ฟ้า"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Blue"
+msgstr "น้ำเงิน"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Violet"
+msgstr "ม่วงคราม"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Purple"
+msgstr "ม่วง"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rose"
+msgstr "กุหลาบ"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Red"
+msgstr "แดง"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Orange"
+msgstr "ส้ม"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Gray"
+msgstr "เทา"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Black"
+msgstr "ดำ"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rainbow"
+msgstr "สีรุ้ง"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Color Cycle"
+msgstr "วนสี"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Course Default"
+msgstr "ค่าเริ่มต้นของด่าน"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "None"
+msgstr "ไม่มี"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Collect orange orbs"
+msgstr "เก็บออร์บสีส้ม"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Boop the bot"
+msgstr "ผลักบอท"
+
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "ยินดีด้วย @0!"
@@ -75,12 +159,28 @@ msgid "No Hint For This CP"
 msgstr "CP นี้ไม่มีคำใบ้"
 
 #. file controls.opy, rule "Load HUD"
+msgid "Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "ตัวแก้ไข:            <fgFFFFFFFF>@0 (กดค้าง) + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "กล้องอิสระ:                            <fgFFFFFFFF>@0 + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
 msgid "@0Prev. CP:                                  @1@2 + @3</fg>"
 msgstr "@0CP ก่อนหน้า:                                    @1@2 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Next CP:                                   @1@2 + @3</fg>"
 msgstr "@0CP ถัดไป:                                        @1@2 + @3</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid ""
+"@0Prev. Step:                        @1@2 + @3 + @4</fg>\n"
+"@5Next Step:                        @6@2 + @3 + @7</fg>"
+msgstr ""
+"@0ขั้นก่อนหน้า:                              @1@2 + @3 + @4</fg>\n"
+"@5ขั้นถัดไป:                                  @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
@@ -123,8 +223,8 @@ msgid "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
 msgstr "FAQ:                                                 <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "ปรับแต่ง HUD:                <fgFFFFFFFF>@0 + @1</fg>"
+msgid "Settings:                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "การตั้งค่า:                        <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -192,6 +292,606 @@ msgstr "หน้าสุดท้าย: <fgFFFFFFFF>@0</fg>"
 msgid "FAQ in English: <fgFFFFFFFF>ballkour.com/faq</fg>"
 msgstr "FAQ ภาษาไทย: <fgFFFFFFFF>ballkour.com/faq</fg>"
 
+#. file labels.opy, rule "Label Sources"
+msgid "Checkpoints"
+msgstr "เช็กพอยต์"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: Off"
+msgstr "บันทึกคำใบ้: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: On"
+msgstr "บันทึกคำใบ้: เปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copy"
+msgstr "คัดลอก"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Paste"
+msgstr "วาง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option | Reset: @1"
+msgstr "เลือก: @0 | ย้อนกลับ: ตัวเลือกตรงกลาง | รีเซ็ต: @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Abilities"
+msgstr "ความสามารถ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: Off"
+msgstr "ไพล์ไดรเวอร์: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: On"
+msgstr "ไพล์ไดรเวอร์: เปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Goal Orb"
+msgstr "เพิ่มออร์บเป้าหมาย"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hints: @0/@1 (Recorder: @2)"
+msgstr "คำใบ้: @0/@1 (ตัวบันทึก: @2)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option"
+msgstr "เลือก: @0 | ย้อนกลับ: ตัวเลือกตรงกลาง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Off"
+msgstr "ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ready"
+msgstr "พร้อม"
+
+#. file labels.opy, rule "Label Sources"
+msgid "<fgFF4646FF>Active</fg>"
+msgstr "<fgFF4646FF>ทำงานอยู่</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
+msgstr "@2 + @0 / @1: ใกล้ขึ้น / ไกลขึ้น (รีเซ็ต: @3 + @0)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal orb limit reached"
+msgstr "ออร์บเป้าหมายเต็มแล้ว"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Select"
+msgstr "เลือก"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo"
+msgstr "เลิกทำ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo"
+msgstr "ทำซ้ำ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hint Saved"
+msgstr "บันทึกคำใบ้แล้ว"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3, Reset: @5 + @4)"
+msgstr "@2 + @4 + @0 / @1: เล็กลง / ใหญ่ขึ้น (@3, รีเซ็ต: @5 + @4)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Canceled"
+msgstr "ยกเลิกแล้ว"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo: @0"
+msgstr "เลิกทำ: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo: @0"
+msgstr "ทำซ้ำ: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to undo"
+msgstr "ไม่มีอะไรให้เลิกทำ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to redo"
+msgstr "ไม่มีอะไรให้ทำซ้ำ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor | CP @0"
+msgstr "ตัวแก้ไข | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 of @1"
+msgstr "CP @0 จาก @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Abilities"
+msgstr "ความสามารถ CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Objects"
+msgstr "วัตถุ CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0"
+msgstr "เลือก: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Object"
+msgstr "คัดลอกวัตถุ @0 ชิ้นแล้ว"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Objects"
+msgstr "คัดลอกวัตถุ @0 ชิ้นแล้ว"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Refresh Orb"
+msgstr "ออร์บรีเฟรช"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "ส่งออกด่านแล้ว"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "เพิ่มเติม"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "ตัวแก้ไข: <fgFFFFFFFF>@0 (กดค้าง) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "เดินอิสระ: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "เดินอิสระ: เปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: ใกล้ขึ้น / ไกลขึ้น"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "วัตถุ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "เพิ่มแอนตี้ออร์บ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Refresh Orb"
+msgstr "เพิ่มออร์บรีเฟรช"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Jump Cloud"
+msgstr "เพิ่มเมฆกระโดด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "เพิ่มแผ่นเด้ง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "ลบวัตถุ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "บินผ่าน: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "บินผ่าน: เปิด"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Place"
+msgstr "วาง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Grapple/Fireball"
+msgstr "เดินอิสระ: ตะขอ/ลูกไฟ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Fireball"
+msgstr "เดินอิสระ: ลูกไฟ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This CP has no objects"
+msgstr "CP นี้ไม่มีวัตถุ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Object limit reached"
+msgstr "วัตถุเต็มแล้ว"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick an ability first"
+msgstr "เลือกความสามารถก่อน"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
+msgstr "@2 + @7 + @0 / @1: เบาลง / แรงขึ้น (@8)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults"
+msgstr "ค่าเริ่มต้น"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb Size: @0"
+msgstr "ขนาดออร์บเป้าหมาย: @0"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Strength: @0"
+msgstr "ความแรง: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults for New Ones"
+msgstr "ค่าเริ่มต้นของอันใหม่"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course?"
+msgstr "ส่งออกด่านไหม?"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Orb Size: @0"
+msgstr "ขนาดออร์บ: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb Size: @0"
+msgstr "ขนาดแอนตี้ออร์บ: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb Size: @0"
+msgstr "ขนาดออร์บกันตะขอ: @0"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Size: @0"
+msgstr "ขนาด: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course"
+msgstr "ส่งออกด่าน"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Confirm"
+msgstr "ยืนยัน"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#. file labels.opy, rule "Label Sources"
+msgid "A course can have up to 250 CPs"
+msgstr "ด่านมี CP ได้สูงสุด 250 จุด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring Color: @0"
+msgstr "สีวง CP: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring Color: @0"
+msgstr "สีวงปลายทาง: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Lock Location"
+msgstr "ล็อกตำแหน่ง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlock Location"
+msgstr "ปลดล็อกตำแหน่ง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Done"
+msgstr "เสร็จ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Discard"
+msgstr "ทิ้ง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0: Place | @0 + @1: @2"
+msgstr "@0: วาง | @0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3)"
+msgstr "@2 + @4 + @0 / @1: เล็กลง / ใหญ่ขึ้น (@3)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1: @2"
+msgstr "@0 + @1: @2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This Ring Only"
+msgstr "เฉพาะวงนี้"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Both Rings"
+msgstr "ทั้งสองวง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Colors"
+msgstr "ค่าเริ่มต้น: สี"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Colors"
+msgstr "สี CP @0"
+
+# TODO: check if all occurrences have the same translation
+#. file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Move @0"
+msgstr "ย้าย @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place Start"
+msgstr "วางจุดเริ่ม"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place End"
+msgstr "วางจุดลง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: Off"
+msgstr "วางออร์บเป้าหมาย: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: On"
+msgstr "วางออร์บเป้าหมาย: เปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "ลบ CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move Endpoint"
+msgstr "ย้ายจุดลง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete Endpoint"
+msgstr "ลบจุดลง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Previous"
+msgstr "ก่อนหน้า"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Next"
+msgstr "ถัดไป"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Resize @0"
+msgstr "ปรับขนาด @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Change @0 Strength"
+msgstr "เปลี่ยนความแรง @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move & Resize @0"
+msgstr "ย้ายและปรับขนาด @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place your start first (Place Start)"
+msgstr "วางจุดเริ่มก่อน (วางจุดเริ่ม)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
+msgstr "ด่านใหม่: <fgFFFFFFFF>เช็กพอยต์ > วางจุดเริ่ม</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Then <fgFFFFFFFF>Place End</fg>"
+msgstr "ต่อไป <fgFFFFFFFF>วางจุดลง</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place a start and finish first"
+msgstr "วางจุดเริ่มและจุดจบก่อน"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Transfer Control"
+msgstr "โอนการควบคุม"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete"
+msgstr "ลบ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "อื่น ๆ"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Grapple"
+msgstr "ตะขอเกี่ยว"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Shield Bounce"
+msgstr "เด้งโล่"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Spawn Bot"
+msgstr "เพิ่มบอท"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Bot"
+msgstr "ลบบอท"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: Off"
+msgstr "บันทึกออร์บเป้าหมาย: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: On"
+msgstr "บันทึกออร์บเป้าหมาย: เปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orbs Recorded"
+msgstr "บันทึกออร์บเป้าหมายแล้ว"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "ออร์บเป้าหมาย"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Grapple Orb"
+msgstr "เพิ่มออร์บกันตะขอ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Freewalk Cloud"
+msgstr "เพิ่มเมฆเดินอิสระ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "อื่น ๆ | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Grapple"
+msgstr "ตะขอเกี่ยว CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Shield Bounce"
+msgstr "เด้งโล่ CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Objects"
+msgstr "ค่าเริ่มต้น: วัตถุ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Checkpoints"
+msgstr "ค่าเริ่มต้น: เช็กพอยต์"
+
+#. file labels.opy, rule "Label Sources"
+msgid "No other players here"
+msgstr "ไม่มีผู้เล่นคนอื่นที่นี่"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cannot place end ring on last CP"
+msgstr "ไม่สามารถวางวงแหวนปลายทางบน CP สุดท้ายได้"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: Off"
+msgstr "แสดง CP ใกล้เคียง: ปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: On"
+msgstr "แสดง CP ใกล้เคียง: เปิด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is now editing"
+msgstr "ตอนนี้ @0 กำลังแก้ไข"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops: @0"
+msgstr "บันนี่ฮอป: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops"
+msgstr "บันนี่ฮอป"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapples: @0"
+msgstr "ตะขอเกี่ยว: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Shield Bounces: @0"
+msgstr "เด้งโล่: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cooldown: @0s"
+msgstr "คูลดาวน์: @0 วินาที"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlimited"
+msgstr "ไม่จำกัด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is editing"
+msgstr "@0 กำลังแก้ไข"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs"
+msgstr "บันทึกออร์บเป้าหมาย"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring"
+msgstr "วง CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring"
+msgstr "วงปลายทาง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bot"
+msgstr "บอท"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb"
+msgstr "แอนตี้ออร์บ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Jump Cloud"
+msgstr "เมฆกระโดด"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bounce Pad"
+msgstr "แผ่นเด้ง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb"
+msgstr "ออร์บกันตะขอ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud"
+msgstr "เมฆเดินอิสระ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ring Size"
+msgstr "ขนาดวง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Elapsed Time: @0"
+msgstr "เวลาที่ผ่านไป: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "REMEMBER TO EXPORT!"
+msgstr "อย่าลืมส่งออก!"
+
+#. file labels.opy, rule "Label Sources"
+msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
+msgstr "เซิร์ฟเวอร์ OW จะปิดเองหลังผ่านไปสักพัก"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Close: @0"
+msgstr "ปิด: @0"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "เริ่มใหม่"
@@ -209,6 +909,10 @@ msgid "Show All"
 msgstr "แสดงทั้งหมด"
 
 #. file lobby.opy, rule "Load Buttons"
+msgid "Customize HUD"
+msgstr "ปรับแต่ง HUD"
+
+#. file lobby.opy, rule "Load Buttons"
 msgid "Spectate"
 msgstr "ชม"
 
@@ -217,8 +921,8 @@ msgid "FAQ"
 msgstr "FAQ"
 
 #. file lobby.opy, rule "Load Buttons"
-msgid "Customize HUD"
-msgstr "ปรับแต่ง HUD"
+msgid "Settings"
+msgstr "การตั้งค่า"
 
 #. file lobby.opy, rule "Load Languages"
 msgid "Language"
@@ -250,6 +954,28 @@ msgstr "กลับ"
 msgid "Click on a Run to View More Info"
 msgstr "คลิกที่สถิติเพื่อดูข้อมูลเพิ่มเติม"
 
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Colors"
+msgstr "สี"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "CP Ring: @0"
+msgstr "วง CP: @0"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "End Ring: @0"
+msgstr "วงปลายทาง: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Fly-Through Light Shaft: @0"
+msgstr "ลำแสงบินผ่าน: @0"
+
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
 msgstr "คะแนน"
@@ -264,37 +990,25 @@ msgstr "คะแนน"
 msgid "{0}"
 msgstr "{0}"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"30min"
-msgstr ""
-"เซิร์ฟเวอร์จะรีสตาร์ทใน:\n"
-"30 นาที"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe at 15+ m/s"
+msgstr "เดินอิสระ: แตะพื้นได้เมื่อเร็ว 15 m/s ขึ้นไป"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"15min"
-msgstr ""
-"เซิร์ฟเวอร์จะรีสตาร์ทใน:\n"
-"15 นาที"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
+msgstr "เดินอิสระ: แตะพื้นได้ขณะใช้ตะขอเกี่ยวหรือเมื่อเร็ว 15 m/s ขึ้นไป"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"5min"
-msgstr ""
-"เซิร์ฟเวอร์จะรีสตาร์ทใน:\n"
-"5 นาที"
+#. file mistakes.opy, rule "Subroutine mistakeTips"
+msgid "Jump after collecting white orb"
+msgstr "กระโดดหลังเก็บออร์บสีขาว"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"1min"
-msgstr ""
-"เซิร์ฟเวอร์จะรีสตาร์ทใน:\n"
-"1 นาที"
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: On"
+msgstr "กล้องอิสระแบบช้า: เปิด"
+
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: Off"
+msgstr "กล้องอิสระแบบช้า: ปิด"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -397,9 +1111,7 @@ msgid "Attempt: @0"
 msgstr "รอบนี้: @0"
 
 # TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file splits.opy, rule "Load HUD"
-#.  - file splits.opy, rule "Load HUD"
+#. file splits.opy, rule "Load HUD"
 #, hasMultipleOccurrencesNotification
 msgid ""
 "Best: <fgFFFFFFFF>@0</fg>\n"

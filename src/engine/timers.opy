@@ -117,9 +117,23 @@ rule "Start Checkpoint Timer":
 
     eventPlayer.isCpTimerActive = true
     chaseAtRate(eventPlayer.cpTime, Math.INFINITY, 1)
+    # Left the start ring this attempt, so an end ring on it can clear (Completion)
+    eventPlayer.cpData[12] = true
     # Leaving the CP in Assist Mode makes the run an assisted one (Controls: Assist Mode)
     if eventPlayer.isInAssistMode and not eventPlayer.isRunFinished:
         eventPlayer.isRunAssisted = true
+    # A Fireball freewalk CP is left like its ground is touched: at 15+ m/s, however the ball
+    # leaves, a jump too (user, 2026-11-26: walking off Rialto CP 57's bridge into its end
+    # ring cleared). Missed Checkpoint makes it a mistake through [26], as for an anti-orb.
+    # Not Grapple/Fireball, whose ball can drop slowly off a ledge, like out of a building's
+    # window, and only its ground counts (user, 2026-11-26).
+    if (
+        HAS_FREEWALK
+        and not isFreePlay(eventPlayer)
+        and freewalkOf(eventPlayer.cpData[18]) == FREEWALK_FIREBALL
+        and eventPlayer.getSpeed() < 15
+    ):
+        eventPlayer.cpData[26] = 2
 
 
 rule "Restart Checkpoint Timer":
@@ -138,9 +152,25 @@ rule "Restart Checkpoint Timer":
         distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
         <= eventPlayer.cpData[1]
     )
+    # Not back in an end ring on the start ring, where the clear takes the CP's time
+    @Condition (
+        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
+        > eventPlayer.cpData[8]
+    )
+    # At rest, like Record Route's new route: on the ground with no movement input, not
+    # grappling or jumping. A route can pass back through the start ring and go on, keeping
+    # its time and grabbed orbs (user, 2026-11-26: Rialto CP 57).
+    @Condition (
+        eventPlayer.isOnGround()
+        and eventPlayer.getThrottle() == vect(0, 0, 0)
+        and not eventPlayer.isFiringSecondaryFire()
+        and not eventPlayer.isJumping()
+    ) == true
 
     eventPlayer.isCpTimerActive = false
     stopChasingVariable(eventPlayer.cpTime)
     eventPlayer.cpTime = 0
+    # The attempt starts over, so its goal orbs come back
+    eventPlayer.cpData[16] = 0
     # The run can be paused here (after freemode), which stops the formatting loop
     eventPlayer.cpTimeFormatted = "0.00"

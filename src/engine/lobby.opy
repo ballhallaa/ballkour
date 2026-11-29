@@ -34,13 +34,17 @@ macro LB_TAB_PAD = "                                          "
 # from LOOK_ANGLE, a row every LANGUAGE_SPACING from ROW_ANGLE down
 macro LANGUAGE_ACROSS = 30
 macro LANGUAGE_SPACING = 2.3
-# The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the main page's
-# first 3 are, and ballkour.com's row where the leaderboard's title is, with the course's
-# credit under it. Under them, the HUD's lines are in boxes like the HUD's own, a box's lines
-# HUD_LINE_GAP apart (an in-world text's own line height) and a line's gap between boxes,
-# each column from ROW_ANGLE down (Load HUD Page). The right column's rows are this many
-# degrees right of the page's middle, and the left column is about as far left. They stay
-# inside the HUD's own columns at the screen's edges, which show on the page.
+# The Settings page (SETTINGS_PAGE) has the main page's first 3 buttons too (Resume Run,
+# Customize HUD, Back), with the ring colors where the leaderboard is: their title where its
+# title is, then a row each, CP ring, end ring and fly-through light shaft (Load Ring
+# Colors). The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the
+# main page's first 3 are, and ballkour.com's row where the leaderboard's title is, with the
+# course's credit under it. Under them, the HUD's lines are in boxes like the HUD's own, a
+# box's lines HUD_LINE_GAP apart (an in-world text's own line height) and a line's gap
+# between boxes, each column from ROW_ANGLE down (Load HUD Page). The right column's rows
+# are this many degrees right of the page's middle, and the left column is about as far
+# left. They stay inside the HUD's own columns at the screen's edges, which show on the
+# page.
 macro HUD_ACROSS = 18
 macro HUD_LINE_GAP = 1.85
 # The left column's boxes are one text each, which line up their lines at their widest one's
@@ -181,146 +185,201 @@ macro languageAt(angle):
 def loadLobby():
     @Name "Load"
 
-    # Anyone watching them drops into freecam, as a player in the lobby has nothing to watch
-    enableFreecamForSpectators()
-    # Back to mech form: the ball's camera is behind it, so its crosshair wouldn't point
-    # where the lobby measures from. Lobby/Pause is held with Ultimate, which disallows
-    # Ability 1 (Controls: HUD Input), so it's allowed again for the press.
-    if eventPlayer.isUsingAbility1():
-        eventPlayer.allowButton(Button.ABILITY_1)
-        eventPlayer.forceButtonPress(Button.ABILITY_1)
-        waitUntil(not eventPlayer.isUsingAbility1(), 1)
-        # Until the mech stands up, as its eyes are measured below
-        wait(0.5)
-    eventPlayer.isInLobby = true
-    # The main page, or the HUD page when HUD set -HUD_PAGE on the way in (Controls: HUD), so
-    # the main page doesn't flash up first
-    eventPlayer.lobbyPage = max(1, -eventPlayer.lobbyPage)
-    eventPlayer.isInFreemode = false
-    eventPlayer.isInPracticeMode = false
-    # Held in the sky with their eyes at lobbyCam, by stopping them there with no gravity and
-    # nothing to move or jump with: forcing their position made their camera feel sluggish.
-    # Everyone in the lobby is held at the same spot, so they're invisible and nameless there.
-    eventPlayer.setGravity(0)
-    eventPlayer.setMoveSpeed(0)
-    eventPlayer.setJumpVerticalSpeed(0)
-    eventPlayer.teleport(
-        lobbyCam - (eventPlayer.getEyePosition() - eventPlayer.getPosition())
-    )
-    eventPlayer.applyImpulse(
-        eventPlayer.getVelocity() * -0.001,
-        0.001,
-        Relativity.TO_WORLD,
-        Impulse.CANCEL_CONTRARY_MOTION_XYZ
-    )
-    eventPlayer.setInvisibility(Invis.ALL)
-    eventPlayer.nameplate = _("{}").format("")
-    # Looking around is all there is to do. Both fires pick a button and Melee closes a
-    # run's info (Select Input), and their presses can still be read with them off, which
-    # also keeps Melee from punching the others held here. Everything's disallowed rather
-    # than disabled so all the icons look the same, as slam's and ball form's can't show as
-    # off together, and a checkpoint's bans are lifted so they don't show here. The hero HUD
-    # stays, as hiding it hides the crosshair too.
-    eventPlayer.disallowButton(Button.PRIMARY_FIRE)
-    eventPlayer.disallowButton(Button.SECONDARY_FIRE)
-    eventPlayer.disallowButton(Button.MELEE)
-    eventPlayer.disallowButton(Button.ABILITY_1)
-    eventPlayer.disallowButton(Button.ABILITY_2)
-    eventPlayer.disallowButton(Button.CROUCH)
-    eventPlayer.setSecondaryFireEnabled(true)
-    eventPlayer.setAbility2Enabled(true)
-    eventPlayer.setFacing(directionTowards(lobbyCam, lobbyPos[0]), Relativity.TO_WORLD)
-    wait()
+    if not isEditorOn:
+        # Anyone watching them drops into freecam, as a player in the lobby has nothing to watch
+        enableFreecamForSpectators()
+        # Back to mech form: the ball's camera is behind it, so its crosshair wouldn't point
+        # where the lobby measures from. Lobby/Pause is held with Ultimate, which disallows
+        # Ability 1 (Controls: HUD Input), so it's allowed again for the press.
+        if eventPlayer.isUsingAbility1():
+            eventPlayer.allowButton(Button.ABILITY_1)
+            eventPlayer.forceButtonPress(Button.ABILITY_1)
+            waitUntil(not eventPlayer.isUsingAbility1(), 1)
+            # Until the mech stands up, as its eyes are measured below
+            wait(0.5)
+        eventPlayer.isInLobby = true
+        # The Controls list off, as the lobby's controls are buttons (Controls: HUD Input)
+        eventPlayer.isViewingCtrlsHud = false
+        # The main page, or the Settings page when Settings set -SETTINGS_PAGE on the way in
+        # (Controls: Settings), so the main page doesn't flash up first
+        eventPlayer.lobbyPage = max(1, -eventPlayer.lobbyPage)
+        eventPlayer.isInFreemode = false
+        eventPlayer.isInPracticeMode = false
+        # Held in the sky with their eyes at lobbyCam, by stopping them there with no gravity and
+        # nothing to move or jump with: forcing their position made their camera feel sluggish.
+        # Everyone in the lobby is held at the same spot, so they're invisible and nameless there.
+        eventPlayer.setGravity(0)
+        eventPlayer.setMoveSpeed(0)
+        eventPlayer.setJumpVerticalSpeed(0)
+        eventPlayer.teleport(
+            lobbyCam - (eventPlayer.getEyePosition() - eventPlayer.getPosition())
+        )
+        eventPlayer.applyImpulse(
+            eventPlayer.getVelocity() * -0.001,
+            0.001,
+            Relativity.TO_WORLD,
+            Impulse.CANCEL_CONTRARY_MOTION_XYZ
+        )
+        eventPlayer.setInvisibility(Invis.ALL)
+        eventPlayer.nameplate = _("{}").format("")
+        # Looking around is all there is to do. Both fires pick a button and Melee closes a
+        # run's info (Select Input), and their presses can still be read with them off, which
+        # also keeps Melee from punching the others held here. Everything's disallowed rather
+        # than disabled so all the icons look the same, as slam's and ball form's can't show as
+        # off together, and a checkpoint's bans are lifted so they don't show here. The hero HUD
+        # stays, as hiding it hides the crosshair too.
+        eventPlayer.disallowButton(Button.PRIMARY_FIRE)
+        eventPlayer.disallowButton(Button.SECONDARY_FIRE)
+        eventPlayer.disallowButton(Button.MELEE)
+        eventPlayer.disallowButton(Button.ABILITY_1)
+        eventPlayer.disallowButton(Button.ABILITY_2)
+        eventPlayer.disallowButton(Button.CROUCH)
+        eventPlayer.setSecondaryFireEnabled(true)
+        eventPlayer.setAbility2Enabled(true)
+        eventPlayer.setFacing(
+            directionTowards(lobbyCam, lobbyPos[0]), Relativity.TO_WORLD
+        )
+        wait()
 
 
 def leaveLobby():
     @Name "Leave"
 
-    # Undoes Load. Each checkpoint sets the rest of the abilities (Checkpoint: Set Abilities).
-    eventPlayer.isInLobby = false
-    eventPlayer.lobbyPage = 0
-    # Right away rather than in Release, so the pull can't turn them from their CP
-    if eventPlayer.isPulledToPage:
-        eventPlayer.stopFacing()
-        eventPlayer.isPulledToPage = false
-    eventPlayer.setGravity(100)
-    eventPlayer.setMoveSpeed(100)
-    eventPlayer.setJumpVerticalSpeed(100)
-    eventPlayer.setInvisibility(Invis.NONE)
-    # Back to ball form, which Load took them out of. Ability 1 is allowed for the press, as
-    # it's disallowed here. Spectator has swapped them to Jetpack Cat by now, so it's left out.
-    if eventPlayer.getHero() == Hero.WRECKING_BALL:
-        eventPlayer.allowButton(Button.ABILITY_1)
-        eventPlayer.forceButtonPress(Button.ABILITY_1)
-        waitUntil(eventPlayer.isUsingAbility1(), 1)
-    # While Ultimate is held, letting go of it gives them back (Controls: HUD Input)
-    if not eventPlayer.isHoldingButton(Button.ULTIMATE):
-        eventPlayer.allowButton(Button.PRIMARY_FIRE)
-        eventPlayer.allowButton(Button.SECONDARY_FIRE)
-        eventPlayer.allowButton(Button.ABILITY_1)
-        eventPlayer.allowButton(Button.ABILITY_2)
-        eventPlayer.allowButton(Button.MELEE)
-    else:
-        eventPlayer.disallowButton(Button.ABILITY_1)
+    if not isEditorOn:
+        # Undoes Load. Each checkpoint sets the rest of the abilities (Checkpoint: Set Abilities).
+        eventPlayer.isInLobby = false
+        eventPlayer.lobbyPage = 0
+        # And back on if Ultimate's still held (Controls: HUD Input)
+        eventPlayer.isViewingCtrlsHud = ctrlsListShowsNow(eventPlayer)
+        # Right away rather than in Release, so the pull can't turn them from their CP
+        if eventPlayer.isPulledToPage:
+            eventPlayer.stopFacing()
+            eventPlayer.isPulledToPage = false
+        eventPlayer.setGravity(100)
+        eventPlayer.setMoveSpeed(100)
+        eventPlayer.setJumpVerticalSpeed(100)
+        eventPlayer.setInvisibility(Invis.NONE)
+        # Back to ball form, which Load took them out of. Ability 1 is allowed for the press, as
+        # it's disallowed here. Spectator has swapped them to Jetpack Cat by now, so it's left out.
+        if eventPlayer.getHero() == Hero.WRECKING_BALL:
+            eventPlayer.allowButton(Button.ABILITY_1)
+            eventPlayer.forceButtonPress(Button.ABILITY_1)
+            waitUntil(eventPlayer.isUsingAbility1(), 1)
+        # While Ultimate is held, letting go of it gives them back (Controls: HUD Input)
+        if not eventPlayer.isHoldingButton(Button.ULTIMATE):
+            eventPlayer.allowButton(Button.PRIMARY_FIRE)
+            eventPlayer.allowButton(Button.SECONDARY_FIRE)
+            eventPlayer.allowButton(Button.ABILITY_1)
+            eventPlayer.allowButton(Button.ABILITY_2)
+            eventPlayer.allowButton(Button.MELEE)
+        else:
+            eventPlayer.disallowButton(Button.ABILITY_1)
 
 
 def resumeRun():
     @Name "Resume Run"
 
-    # Back to the paused run's CP: Resume Run on the main page or the HUD page, or HUD
-    # (Controls) on the HUD page
-    eventPlayer.isLoading = true
-    leaveLobby()
-    cpResetPlayer()
-    setCpAbilities()
-    showCpNameplate()
-    faceNextCp()
-    eventPlayer.isLoading = false
+    if not isEditorOn:
+        # Back to the paused run's CP: Resume Run on the main page, the HUD page or the Settings
+        # page, or Settings (Controls) on the Settings page
+        eventPlayer.isLoading = true
+        leaveLobby()
+        cpResetPlayer()
+        setCpAbilities()
+        showCpNameplate()
+        faceNextCp()
+        eventPlayer.isLoading = false
 
 
 # Where a player is looking on the page, as seen from LOOK_ANGLE, where their eyes are:
 # the vertical angle it lines up with (negative is up), and how far right of the page's
 # middle it is. Measured from the page, not the horizon, as near straight up a small turn
-# is a big horizontal angle.
-macro pageAngle(player):
-    (
-        LOOK_ANGLE
-        - atan2Deg(
-            dotProduct(player.getFacingDirection(), lobbyUp),
-            dotProduct(player.getFacingDirection(), lobbyForward)
-        )
+# is a big horizontal angle. lookUp is the first without LOOK_ANGLE, which each test below
+# takes away from its constants instead, so they fold into one number.
+# A text shows AIM_LIFT degrees straight up the screen from its spot, at any view angle (it
+# sits on its last line), so the look is measured that far down the screen from the
+# crosshair, where the spot of the text under the crosshair is: its cos and sin.
+macro AIM_LIFT = 1
+macro AIM_COS = 0.99984769515
+macro AIM_SIN = 0.01745240644
+
+
+macro aimFacing(player):
+    (player.getFacingDirection() * AIM_COS - screenUp(player) * AIM_SIN)
+
+
+# Texts are drawn level on the screen, so the row a player looks at is the one whose spot is
+# level with the crosshair on screen (AIM_LIFT below it), not the one on the page's row line
+# through it, which tilts on screen when looking at the page from an angle. The screen-level
+# spots make a plane through the eyes (normal aimNormal), and a column's spots another
+# (normal col): where they cross is the spot, and its page angle is the row's. Its up and
+# forward parts' ratio is the same either way the cross points, so no sign is needed.
+macro aimNormal(player):
+    (screenUp(player) * AIM_COS + player.getFacingDirection() * AIM_SIN)
+
+
+macro lookUpOn(player, col):
+    atan2Deg(
+        dotProduct(crossProduct(aimNormal(player), col), lobbyUp)
+        / dotProduct(crossProduct(aimNormal(player), col), lobbyForward),
+        1
     )
+
+
+macro lookUp(player):
+    lookUpOn(player, lobbyRight)
+
+
+# A column across degrees right of the page's middle (columnAt) shares a plane with the eyes
+macro langUp(player):
+    lookUpOn(player, (lobbyRight - lobbyForward * tanDeg(LANGUAGE_ACROSS)))
+
+
+macro statsUp(player):
+    lookUpOn(player, (lobbyRight + lobbyForward * tanDeg(LANGUAGE_ACROSS)))
 
 
 macro pageAcross(player):
     atan2Deg(
-        dotProduct(player.getFacingDirection(), lobbyRight),
-        dotProduct(player.getFacingDirection(), lobbyForward)
+        dotProduct(aimFacing(player), lobbyRight),
+        dotProduct(aimFacing(player), lobbyForward)
     )
+
+
+# The look each test below takes, up (lookUp) and acr (pageAcross): the viewer's own, live,
+# in a text, and in Select Input the one it saved for the click (lobbyLook), as working it
+# out for each test cost ~25 elements a time
+macro LP_UP = lookUp(localPlayer)
+macro LP_ACR = pageAcross(localPlayer)
+macro EP_UP = eventPlayer.lobbyLook.x
+macro EP_ACR = eventPlayer.lobbyLook.y
+macro EP_LANG_UP = eventPlayer.lobbyLook.z
 
 
 # The row of a column of texts a player is looking at: 1 for its top one at the vertical
 # angle top, counting down a row every spacing degrees, or 0 if they aren't looking across
 # the column, which is across degrees right of the page's middle. Rows past the last wrap
 # to 0.
-macro lobbyAimRow(player, top, spacing, rows, across, width):
+macro lobbyAimRow(up, acr, top, spacing, rows, across, width):
     (
-        max(0, min(round((pageAngle(player) - top) / spacing) + 1, rows + 1))
+        max(
+            0, min(round((LOOK_ANGLE - (top) + (spacing) - (up)) / (spacing)), rows + 1)
+        )
         % (rows + 1)
-        if abs(pageAcross(player) - across) <= width
+        if abs((acr) - (across)) <= width
         else 0
     )
 
 
 # The button a player is looking at (lobbyPos[1] to [5]), or 0
-macro buttonAimRow(player):
-    lobbyAimRow(player, BUTTON_ANGLE, BUTTON_SPACING, 5, 0, BUTTON_WIDTH)
+macro buttonAimRow(up, acr):
+    lobbyAimRow(up, acr, BUTTON_ANGLE, BUTTON_SPACING, 5, 0, BUTTON_WIDTH)
 
 
-macro isAimingAtBack(player):
+macro isAimingAtBack(up, acr):
     (
         lobbyAimRow(
-            player, ROW_ANGLE + ROW_SPACING * 9, BUTTON_SPACING, 1, 0, BUTTON_WIDTH
+            up, acr, ROW_ANGLE + ROW_SPACING * 9, BUTTON_SPACING, 1, 0, BUTTON_WIDTH
         )
         == 1
     )
@@ -328,9 +387,10 @@ macro isAimingAtBack(player):
 
 # The leaderboard's row a player is looking at, on the leaderboard they picked (lbBoard),
 # which has no rows to pick without runs
-macro lbAimRow(player):
+macro lbAimRow(player, up, acr):
     lobbyAimRow(
-        player,
+        up,
+        acr,
         LB_ANGLE,
         ROW_SPACING,
         max(0, assistedRunCount if player.lbBoard else lbRunCount),
@@ -341,58 +401,57 @@ macro lbAimRow(player):
 
 # Whether a player is looking at the leaderboard's tab on a side (-1 left, 1 right): the half
 # of its first row's spot on that side
-macro isAimingAtTab(player, side):
+macro isAimingAtTab(up, acr, side):
     (
-        abs(pageAngle(player) - TAB_ANGLE) <= ROW_SPACING / 2
-        and abs(pageAcross(player) - side * ROW_WIDTH / 2) <= ROW_WIDTH / 2
+        abs(LOOK_ANGLE - TAB_ANGLE - (up)) <= ROW_SPACING / 2
+        and abs((acr) - side * ROW_WIDTH / 2) <= ROW_WIDTH / 2
     )
 
 
 # The languages' column, which is upright as seen from LOOK_ANGLE (languageAt)
-macro langAimRow(player):
+macro langAimRow(up, acr):
     lobbyAimRow(
-        player, ROW_ANGLE, LANGUAGE_SPACING, LANGUAGES, LANGUAGE_ACROSS, LANGUAGE_WIDTH
+        up, acr, ROW_ANGLE, LANGUAGE_SPACING, LANGUAGES, LANGUAGE_ACROSS, LANGUAGE_WIDTH
     )
 
 
+# The Settings page's ring colors: 1 for the CP ring, 2 for the end ring, 3 for the
+# fly-through light shaft
+macro ringAimRow(up, acr):
+    lobbyAimRow(up, acr, ROW_ANGLE, ROW_SPACING, 3, 0, ROW_WIDTH)
+
+
 # The main page's Lobby Stats button, across from the languages' title
-macro isAimingAtLobbyStats(player):
+macro isAimingAtLobbyStats(up, acr):
     (
         lobbyAimRow(
-            player, TITLE_ANGLE, BUTTON_SPACING, 1, -LANGUAGE_ACROSS, LANGUAGE_WIDTH
+            up, acr, TITLE_ANGLE, BUTTON_SPACING, 1, -LANGUAGE_ACROSS, LANGUAGE_WIDTH
         )
         == 1
     )
 
 
-# Whether a player is looking at a HUD page line: the one at the page angle angle
-# (pageAngle), in the column across degrees right of the page's middle
-macro isAimingAtHudLine(player, angle, across):
+# How many degrees a HUD page text's anchor (its last line, hudBoxPos) is above a player's
+# crosshair on their screen. A text is a flat block facing the screen, its lines stacked
+# straight down the screen from the anchor, so a line's spot is measured on the screen, not
+# on the page: looking up at the page and to a side tilts the screen against the page's
+# rows, which moves a word far to the side of its anchor (the left column's, the right
+# column's lined-up rows) a line or more off its row.
+macro textAbove(player, pos):
     (
-        abs(pageAngle(player) - (angle)) <= HUD_LINE_GAP / 2
-        and abs(pageAcross(player) - (across)) <= HUD_ROW_WIDTH
+        atan2Deg(
+            dotProduct((pos) - lobbyCam, screenUp(player)),
+            dotProduct((pos) - lobbyCam, player.getFacingDirection())
+        )
+        + AIM_LIFT
     )
 
 
-# The k-th line (from 0) of a HUD page box (hudBoxTop), in the column across
-macro isAimingAtBoxLine(box, k, across):
-    isAimingAtHudLine(localPlayer, hudBoxTop[box] + HUD_LINE_GAP * k, across)
-
-
-# Where a player is looking on the page (pageAngle, pageAcross), worked out once for a whole
-# box: a box's text maps over a one-item array holding it and its lines' texts, so its lines
-# share them instead of each working them out again
-macro hudLook():
-    vect(pageAngle(localPlayer), pageAcross(localPlayer), 0)
-
-
-# Whether that look (v[0]) is at the k-th line (from 0) of a box (hudBoxTop), in the column
-# across
-macro isLookAtBoxLine(v, box, k, across):
-    (
-        abs(v[0].x - (hudBoxTop[box] + HUD_LINE_GAP * k)) <= HUD_LINE_GAP / 2
-        and abs(v[0].y - (across)) <= HUD_ROW_WIDTH
-    )
+# Whether the HUD line a player looks at (hudAim, Lobby Aim) is the k-th line (from 0) of a
+# box, from its index in the box's lines (v[0]), which a text maps over a one-item array
+# holding it and its lines' texts, so its lines share it
+macro isLookAtBoxLine(v, k):
+    (v[0] == k)
 
 
 # A HUD page line's text with its white values and keys back in its row's color
@@ -401,16 +460,16 @@ macro hudStrip(text):
 
 
 # A line of a HUD page box: onText while it's on (its text, in its own color if it isn't the
-# box's), all gray while it's off, with the buttons' arrows around it while it's looked at
+# box's), all gray while it's off, with the buttons' arrows around it while it's looked at,
+# or their room while it isn't (lobbyArrows[1] and [2])
 macro hudBoxLine(line, text, onText, isAimedAt):
-    "{}{}{}".format(
-        "{}  ".format(iconString(Icon.ARROW_RIGHT)) if isAimedAt else HUD_ARROW_ROOM_L,
+    lobbyArrows[2 - (isAimedAt)].replace(
+        "@",
         (
             "<fg808080FF>{}</fg>".format(hudStrip(text))
             if localPlayer.hudHidden[line]
             else onText
-        ),
-        "  {}".format(iconString(Icon.ARROW_LEFT)) if isAimedAt else HUD_ARROW_ROOM_R
+        )
     )
 
 
@@ -422,13 +481,45 @@ macro lobbyButton(label, isAimedAt):
     lobbyArrows[isAimedAt].replace("@", label)
 
 
+macro BUTTON_LABELS = [
+    (_(lobbyHudText[2]) if isLobbySubPage(localPlayer) else _(lobbyHudText[0])),
+    (
+        (
+            (
+                _(lobbyHudText[12])
+                if areHudLinesAllOff(localPlayer)
+                else _(lobbyHudText[11])
+            )
+            if isHudPage(localPlayer)
+            else _(lobbyHudText[18])
+        )
+        if isLobbySubPage(localPlayer)
+        else _(lobbyHudText[2])
+    ),
+    (_(lobbyHudText[4]) if isLobbySubPage(localPlayer) else _(lobbyHudText[7])),
+    _(lobbyHudText[8]),
+    _(lobbyHudText[9])
+]
+
+
 rule "Load Buttons":
+    @Condition isEditorOn == false
     # Checkpoint: Expand Data has unpacked cps by now, as its file is included first
     lobbyCam = cps[0][0] + vect(0, LOBBY_HEIGHT, 0)
     # lobbyArrows[i]: [0]notAimedAt [1]aimedAt, for lobbyButton
     lobbyArrows = [
         "@",
-        "{}  @  {}".format(iconString(Icon.ARROW_RIGHT), iconString(Icon.ARROW_LEFT))
+        "{}  @  {}".format(iconString(Icon.ARROW_RIGHT), iconString(Icon.ARROW_LEFT)),
+        # [2] the HUD page's box lines' while they aren't looked at, which keep the arrows'
+        # room, so no line moves (hudBoxLine). [3] and [4] its right column's rows that line
+        # up with their box (HUD_RIGHT_PAD), not looked at and looked at.
+        "{}@{}".format(HUD_ARROW_ROOM_L, HUD_ARROW_ROOM_R),
+        "{}\n{}@{}".format(HUD_RIGHT_PAD, HUD_ARROW_ROOM_L, HUD_ARROW_ROOM_R),
+        "{}\n{}  @  {}".format(
+            HUD_RIGHT_PAD, iconString(Icon.ARROW_RIGHT), iconString(Icon.ARROW_LEFT)
+        ),
+        # [5] a button that can't be clicked, grayed out with no arrows
+        "<fg808080FF>@</fg>"
     ]
     # The view from LOOK_ANGLE: ahead, up and to the right. Every look at the page measures
     # from them, so they're worked out once here instead of in each text.
@@ -476,104 +567,46 @@ rule "Load Buttons":
         MARKER_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_POSITION_AND_STRING,
-        rgb(230, 151, 0)
-    )
-    # With an eye on the page's middle, which clings to the edge of their screen on the
-    # page's side, as close to the page as the screen goes
-    createIcon(
-        getAllPlayers().filter(lambda localPlayer: isPageLost(localPlayer)),
-        lobbyPos[0],
-        Icon.EYE,
-        IconReeval.VISIBILITY,
-        rgb(230, 151, 0),
-        true
+        HUD_ORANGE
     )
     # The first 3 buttons are also the HUD page's (Resume Run, Hide All, Back), which sit in
     # the same spots, so the page needs no texts of its own for them: texts are capped at 128
     # per server, HUD texts included, and a full lobby nearly fills that.
+    # Grayed out, with no arrows, without a run to resume: on the main page the 2nd, and on
+    # the other pages the 1st. On the HUD page the 2nd is Hide All, which turns to Show All
+    # once every line is off, and on the Settings page Customize HUD, which opens the HUD
+    # page. The 3rd is the same as the Spectate control, which the lobby's HUD leaves out, and
+    # Back on the other pages (Load Leaderboard). The 4th is the FAQ's, and the 5th opens the
+    # Settings page, with Customize HUD and the ring colors. All are made in one loop, each
+    # picking its label from all 5.
     lobbyHudText[0] = _("New Run")
     lobbyHudText[2] = _("Resume Run")
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
-        (
-            (
-                lobbyButton(_(lobbyHudText[2]), buttonAimRow(localPlayer) == 1)
-                if canResumeRun(localPlayer)
-                else "<fg808080FF>{}</fg>".format(_(lobbyHudText[2]))
-            )
-            if isHudPage(localPlayer)
-            else lobbyButton(_(lobbyHudText[0]), buttonAimRow(localPlayer) == 1)
-        ),
-        lobbyPos[1],
-        BUTTON_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(0, 224, 146)
-    )
-    # Grayed out, with no arrows, without a run to resume. On the HUD page, Hide All, which
-    # turns to Show All once every line is off.
     lobbyHudText[11] = _("Hide All")
     lobbyHudText[12] = _("Show All")
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
-        (
-            lobbyButton(
-                (
-                    _(lobbyHudText[12])
-                    if areHudLinesAllOff(localPlayer)
-                    else _(lobbyHudText[11])
-                ),
-                buttonAimRow(localPlayer) == 2
-            )
-            if isHudPage(localPlayer)
-            else (
-                lobbyButton(_(lobbyHudText[2]), buttonAimRow(localPlayer) == 2)
-                if canResumeRun(localPlayer)
-                else "<fg808080FF>{}</fg>".format(_(lobbyHudText[2]))
-            )
-        ),
-        lobbyPos[2],
-        BUTTON_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(0, 224, 146)
-    )
-    # The same as the Spectate and FAQ controls, which the lobby's HUD leaves out. On the
-    # HUD page, Back (Load Leaderboard).
+    lobbyHudText[18] = _("Customize HUD")
     lobbyHudText[7] = _("Spectate")
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
-        lobbyButton(
-            _(lobbyHudText[4]) if isHudPage(localPlayer) else _(lobbyHudText[7]),
-            buttonAimRow(localPlayer) == 3
-        ),
-        lobbyPos[3],
-        BUTTON_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(0, 224, 146)
-    )
     lobbyHudText[8] = _("FAQ")
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
-        lobbyButton(_(lobbyHudText[8]), buttonAimRow(localPlayer) == 4),
-        lobbyPos[4],
-        BUTTON_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(0, 224, 146)
-    )
-    # Opens the HUD page
-    lobbyHudText[9] = _("Customize HUD")
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
-        lobbyButton(_(lobbyHudText[9]), buttonAimRow(localPlayer) == 5),
-        lobbyPos[5],
-        BUTTON_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(0, 224, 146)
-    )
+    lobbyHudText[9] = _("Settings")
+    for index in range(1, 6):
+        createInWorldText(
+            getAllPlayers().filter(
+                lambda localPlayer: isButtonPageShown(localPlayer)
+                and (evalOnce(index) <= 3 or localPlayer.lobbyPage == 1)
+            ),
+            lobbyArrows[
+                (
+                    5
+                    if not canResumeRun(localPlayer)
+                    and evalOnce(index) == 2 - isLobbySubPage(localPlayer)
+                    else localPlayer.buttonAim == evalOnce(index)
+                )
+            ].replace("@", BUTTON_LABELS[evalOnce(index - 1)]),
+            lobbyPos[evalOnce(index)],
+            BUTTON_SIZE,
+            Clip.NONE,
+            WorldTextReeval.VISIBILITY_AND_STRING,
+            HUD_GREEN
+        )
     # The column of buttons is full, so the host's Lobby Stats is on the page's empty left
     # side, across from the languages' title
     if isLobbyStatsOn:
@@ -582,16 +615,56 @@ rule "Load Buttons":
                 lambda localPlayer: localPlayer.lobbyPage == 1
                 and "{}".format(localPlayer) == hostPlayerName
             ),
-            lobbyButton("Lobby Stats", isAimingAtLobbyStats(localPlayer)),
+            lobbyButton(
+                "Lobby Stats", isAimingAtLobbyStats(statsUp(localPlayer), LP_ACR)
+            ),
             columnAt(TITLE_ANGLE, -LANGUAGE_ACROSS),
             BUTTON_SIZE,
             Clip.NONE,
             WorldTextReeval.VISIBILITY_AND_STRING,
-            rgb(0, 224, 146)
+            HUD_GREEN
         )
 
 
+# Whether anyone's in the lobby (Lobby Eye)
+macro isLobbyInUse():
+    getAllPlayers().any(lambda p: p.isInLobby)
+
+
+# The lobby's eye, only while someone's in the lobby (onDemandFx): icons that show nothing
+# still take frames. Once the host is in, as effects made while they load never show.
+rule "Lobby Eye":
+    @Condition isLobbyInUse()
+
+    waitUntil(hostPlayer.hasSpawned(), Math.INFINITY)
+    wait()
+    # Not again when kept (below)
+    if not onDemandFx[2]:
+        # With an eye on the page's middle, which clings to the edge of their screen on the
+        # page's side, as close to the page as the screen goes
+        createIcon(
+            getAllPlayers().filter(lambda localPlayer: isPageLost(localPlayer)),
+            lobbyPos[0],
+            Icon.EYE,
+            IconReeval.VISIBILITY,
+            HUD_ORANGE,
+            true
+        )
+        onDemandFx[2] = getLastCreatedEntity()
+    # Kept while the rule's condition holds, checked every FX_KEEP s (its condition once,
+    # not again in a Wait Until)
+    wait(FX_KEEP)
+    if RULE_CONDITION:
+        loop()
+    destroyIcon(onDemandFx[2])
+    onDemandFx[2] = null
+    wait()
+    if RULE_CONDITION:
+        loop()
+
+
 rule "Load Leaderboard":
+    @Condition isEditorOn == false
     lobbyHudText[3] = _("Leaderboard")
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
@@ -600,7 +673,7 @@ rule "Load Leaderboard":
         TITLE_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     # lbPos[i]: [0] where the rows' arrows wait (below), [1] to [10] the rows, [11] the tabs
     lbPos = []
@@ -681,12 +754,15 @@ rule "Load Leaderboard":
             lbObj[1] = lbObj[1].replace(" ", "")
             lbObj[2] = lbObj[2].replace(" ", "")
             # The assisted one's scores are ground times, with a " _" instead of the ×. One row
-            # is laid out for either, so topRunRow is only spelled out once.
+            # is laid out for either, so topRunRow is only spelled out once, and the score is
+            # worked out before it, as topRunRow spells it out 4 times.
+            if index <= 10:
+                lbObj[2] = "{}×".format(lbObj[2])
             lbObj[5] = topRunRow(
                 "",
                 lbRank - 1,
                 lbObj[0],
-                (lbObj[2] if index > 10 else "{}×".format(lbObj[2])),
+                lbObj[2],
                 index > 10,
                 lbObj[1],
                 false,
@@ -705,7 +781,7 @@ rule "Load Leaderboard":
             ROW_SIZE,
             Clip.NONE,
             WorldTextReeval.VISIBILITY_AND_STRING,
-            rgb(230, 151, 0)
+            HUD_ORANGE
         )
     # The tabs that pick it (Select Input). The picked one is green, like the language a
     # player is reading, and the other orange, like the other languages, and either gets the
@@ -719,28 +795,32 @@ rule "Load Leaderboard":
         getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
         (
             # ballkour.com with the course's credit under it, one line each
-            [[hudLook(), _(creditHudText).replace("@0", COURSE_AUTHOR)]].map(
+            [
+                [
+                    hudBoxLines[0].index(localPlayer.hudAim),
+                    _(creditHudText).replace(atMark(0), COURSE_AUTHOR)
+                ]
+            ].map(
                 lambda v: (
                     "{}"
                     "\n{}"
                 ).format(
                     hudBoxLine(
-                        HUD_SITE,
-                        "ballkour.com",
-                        "ballkour.com",
-                        isLookAtBoxLine(v, 0, 0, 0)
+                        HUD_SITE, "ballkour.com", "ballkour.com", isLookAtBoxLine(v, 0)
                     ),
                     hudBoxLine(
                         HUD_CREDIT,
                         v[1],
                         "<fgB4B4B4FF>{}</fg>".format(v[1]),
-                        isLookAtBoxLine(v, 0, 1, 0)
+                        isLookAtBoxLine(v, 1)
                     )
                 )
-            )[0]
+            )[
+                0
+            ]
             if isHudPage(localPlayer)
             else "{}{}­".format(
-                lobbyButton(_(lobbyHudText[13]), isAimingAtTab(localPlayer, -1)),
+                lobbyButton(_(lobbyHudText[13]), isAimingAtTab(LP_UP, LP_ACR, -1)),
                 LB_TAB_PAD
             )
         ),
@@ -749,21 +829,22 @@ rule "Load Leaderboard":
         Clip.NONE,
         WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
         (
-            rgb(230, 151, 0)
+            HUD_ORANGE
             if localPlayer.lbBoard and not isHudPage(localPlayer)
-            else rgb(0, 224, 146)
+            else HUD_GREEN
         )
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
         "­{}{}".format(
-            LB_TAB_PAD, lobbyButton(_(lobbyHudText[14]), isAimingAtTab(localPlayer, 1))
+            LB_TAB_PAD,
+            lobbyButton(_(lobbyHudText[14]), isAimingAtTab(LP_UP, LP_ACR, 1))
         ),
         lbPos[11],
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_STRING_AND_COLOR,
-        rgb(0, 224, 146) if localPlayer.lbBoard else rgb(230, 151, 0)
+        HUD_GREEN if localPlayer.lbBoard else HUD_ORANGE
     )
     # Lobby Stats' way back to the buttons and leaderboard, only made where Lobby Stats is,
     # as every text counts toward the cap (Load Buttons). The HUD page's Back uses its label.
@@ -771,12 +852,12 @@ rule "Load Leaderboard":
     if isLobbyStatsOn:
         createInWorldText(
             getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
-            lobbyButton(_(lobbyHudText[4]), isAimingAtBack(localPlayer)),
+            lobbyButton(_(lobbyHudText[4]), isAimingAtBack(LP_UP, LP_ACR)),
             lobbyPos[6],
             BUTTON_SIZE,
             Clip.NONE,
             WorldTextReeval.VISIBILITY_AND_STRING,
-            rgb(0, 224, 146)
+            HUD_GREEN
         )
     # The rows are made, and lbRowText and lbRunText keep what they need
     lb = null
@@ -800,11 +881,11 @@ rule "Load Leaderboard":
             "{}                                           "
             "                                           {}"
         ).format(iconString(Icon.ARROW_RIGHT), iconString(Icon.ARROW_LEFT)),
-        lbPos[lbAimRow(localPlayer)],
+        lbPos[lbAimRow(localPlayer, LP_UP, LP_ACR)],
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_POSITION,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     # The blank lines around a run's info (lbRunInfo): [0] above its row and [1] below its
     # link, and [2] above the close line, which is its 14th of 21 lines, and [3] below the
@@ -833,7 +914,7 @@ rule "Load Leaderboard":
         HINT_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
 
 
@@ -848,109 +929,8 @@ macro hudPageText(text, hudLine):
     text.replace("<fgFFFFFFFF>", hudPageWhite(hudLine))
 
 
-# A value in white, like the HUD's numbers, gray while the line is off
-macro hudPageValue(hudLine, value):
-    "{}{}</fg>".format(hudPageWhite(hudLine), value)
-
-
-# Best and Avg, which the HUD stacks, side by side to fit a row
-macro hudPageStats(text, hudLine):
-    (
-        hudPageText(text, hudLine)
-        .replace("\n", "   ")
-        .replace("@0", "--")
-        .replace("@1", "--")
-    )
-
-
-# A language's row, which is also the HUD page's right column's row at the same place in
-# its column (hudRightPos), showing the HUD line it turns on and off. One text for both, as
-# texts are capped at 128 per server (Load Buttons). Each language is in its own language,
-# in the order of #!translations (ballkour.opy), and the one a player is reading is green.
-# The HUD line gets the buttons' arrows while it's looked at, as its width differs by
-# language, so no one gap clears it everywhere.
-# gaps is how many box gaps are above the row (Load HUD Page).
-macro languageRow(row, line, gaps, hudText):
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
-        (
-            lobbyButton(
-                hudText,
-                isAimingAtHudLine(
-                    localPlayer, ROW_ANGLE + HUD_LINE_GAP * (row - 1 + gaps), HUD_ACROSS
-                )
-            )
-            if isHudPage(localPlayer)
-            else (
-                "<fg00E092FF>{}</fg>".format(evalOnce(langNames[row - 1]))
-                if localPlayer.__languageIndex__ == row - 1
-                else evalOnce(langNames[row - 1])
-            )
-        ),
-        hudRightPos[row] if isHudPage(localPlayer) else langPos[row],
-        LANGUAGE_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
-        (
-            rgb(128, 128, 128)
-            if isHudPage(localPlayer) and localPlayer.hudHidden[line]
-            else rgb(230, 151, 0)
-        )
-    )
-
-
-# A right column row that lines up with the rows of its box at one left edge (HUD_RIGHT_PAD),
-# with the arrows' room kept on its line while it isn't looked at, like the left column's
-macro languageBoxRow(row, line, gaps, hudText):
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
-        (
-            # Whether it's looked at, worked out once for both arrows
-            [
-                isAimingAtHudLine(
-                    localPlayer, ROW_ANGLE + HUD_LINE_GAP * (row - 1 + gaps), HUD_ACROSS
-                )
-            ].map(
-                lambda a: (
-                    "{}"
-                    "\n{}{}{}"
-                ).format(
-                    HUD_RIGHT_PAD,
-                    (
-                        "{}  ".format(iconString(Icon.ARROW_RIGHT))
-                        if a
-                        else HUD_ARROW_ROOM_L
-                    ),
-                    hudText,
-                    (
-                        "  {}".format(iconString(Icon.ARROW_LEFT))
-                        if a
-                        else HUD_ARROW_ROOM_R
-                    )
-                )
-            )[
-                0
-            ]
-            if isHudPage(localPlayer)
-            else (
-                "<fg00E092FF>{}</fg>".format(evalOnce(langNames[row - 1]))
-                if localPlayer.__languageIndex__ == row - 1
-                else evalOnce(langNames[row - 1])
-            )
-        ),
-        hudRightPos[row] if isHudPage(localPlayer) else langPos[row],
-        LANGUAGE_SIZE,
-        Clip.NONE,
-        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
-        (
-            rgb(128, 128, 128)
-            if isHudPage(localPlayer) and localPlayer.hudHidden[line]
-            else rgb(230, 151, 0)
-        )
-    )
-
-
 rule "Load Languages":
+    @Condition isEditorOn == false
     lobbyHudText[6] = _("Language")
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
@@ -959,7 +939,7 @@ rule "Load Languages":
         LANGUAGE_TITLE_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     # Each in its own language, in the order of #!translations (ballkour.opy). The one a
     # player is reading is green.
@@ -985,101 +965,59 @@ rule "Load Languages":
     # Arrows around the language being looked at, like the leaderboard's, parked far below
     # the lobby at langPos[0] otherwise
     langPos[0] = langPos[1] + vect(0, -1000, 0)
-    # The languages are also the HUD page's right column, which has as many rows (see
-    # languageRow)
-    languageBoxRow(
-        1,
-        HUD_RUNS,
-        0,
-        _(counterHudText[0]).replace(
-            "@0", hudPageValue(HUD_RUNS, localPlayer.runCount)
-        )
-    )
-    languageBoxRow(
-        2,
-        HUD_ATTEMPTS,
-        0,
-        _(counterHudText[1]).replace(
-            "@0",
-            hudPageValue(
-                HUD_ATTEMPTS, localPlayer.cpAttempts[localPlayer.runCurrentCp]
+    # A language's row is also the HUD page's right column's row at the same place in its
+    # column (hudRightPos), showing the HUD line it turns on and off: one text for both, as
+    # texts are capped at 128 per server (Load Buttons). The one language a player is reading
+    # is green. A HUD row gets the buttons' arrows while it's looked at, as its width differs
+    # by language, so no one gap clears it everywhere. Rows 1 to 6 and the Top 3s line up
+    # with the rest of their box at one left edge (lobbyArrows[3] and [4]), with the arrows'
+    # room kept while they aren't looked at.
+    # All 14 are made in one loop, as each written out cost ~200 elements: what differs by row
+    # is looked up by its number, and only its value is read live. Its line's text is taken
+    # as it's made (evalOnce), so this waits a tick for the HUD's to be set (splits.opy comes
+    # later). The rows' gaps are how many box gaps are above each (Load HUD Page).
+    wait()
+    for index in range(1, LANGUAGES + 1):
+        createInWorldText(
+            getAllPlayers().filter(lambda localPlayer: isLobbyPageShown(localPlayer)),
+            (
+                lobbyArrows[
+                    (localPlayer.hudAim == evalOnce(HUD_RUNS - 1 + index))
+                    + evalOnce(3 * (index < 7 or index > 12))
+                ].replace(
+                    "@",
+                    localPlayer.hudRows[evalOnce(index)].replace(
+                        "<fgFFFFFFFF>", hudPageWhite(evalOnce(HUD_RUNS - 1 + index))
+                    )
+                )
+                if isHudPage(localPlayer)
+                else langNames[evalOnce(index - 1)]
+            ),
+            (
+                hudRightPos[evalOnce(index)]
+                if isHudPage(localPlayer)
+                else langPos[evalOnce(index)]
+            ),
+            LANGUAGE_SIZE,
+            Clip.NONE,
+            WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+            (
+                (
+                    rgb(128, 128, 128)
+                    if localPlayer.hudHidden[evalOnce(HUD_RUNS - 1 + index)]
+                    else HUD_ORANGE
+                )
+                if isHudPage(localPlayer)
+                else (
+                    HUD_GREEN
+                    if localPlayer.__languageIndex__ == evalOnce(index - 1)
+                    else HUD_ORANGE
+                )
             )
         )
-    )
-    languageBoxRow(
-        3,
-        HUD_CP_MISTAKES,
-        0,
-        _(counterHudText[6]).replace(
-            "@0",
-            hudPageValue(
-                HUD_CP_MISTAKES, localPlayer.cpMistakes[localPlayer.runCurrentCp]
-            )
-        )
-    )
-    languageBoxRow(
-        4,
-        HUD_CP,
-        1,
-        "{} {}/{}".format(iconString(Icon.FLAG), localPlayer.viewCp, lastCp)
-    )
-    languageBoxRow(
-        5,
-        HUD_TIME,
-        1,
-        "{} {}".format(iconString(Icon.BOLT), localPlayer.runTimeFormatted)
-    )
-    languageBoxRow(
-        6,
-        HUD_MISTAKES,
-        1,
-        (
-            "{} {}".format(
-                abilityIconString(Hero.WRECKING_BALL, Button.CROUCH),
-                localPlayer.runGroundTimeFormatted
-            )
-            if localPlayer.isInAssistMode
-            else "{} {}".format(iconString(Icon.SKULL), localPlayer.runMistakes)
-        )
-    )
-    languageRow(
-        7, HUD_SPLIT_CP, 2, "{} {}".format(iconString(Icon.FLAG), localPlayer.viewCp)
-    )
-    languageRow(
-        8,
-        HUD_ATTEMPT,
-        2,
-        _(splitsHudText[0]).replace(
-            "@0", hudPageValue(HUD_ATTEMPT, localPlayer.cpTimeFormatted)
-        )
-    )
-    languageRow(
-        9, HUD_ATTEMPT_STATS, 2, hudPageStats(_(splitsHudText[1]), HUD_ATTEMPT_STATS)
-    )
-    languageRow(
-        10,
-        HUD_SPLIT,
-        2,
-        _(splitsHudText[2]).replace(
-            "@0", hudPageValue(HUD_SPLIT, localPlayer.splitTimeFormatted)
-        )
-    )
-    languageRow(
-        11, HUD_SPLIT_STATS, 2, hudPageStats(_(splitsHudText[3]), HUD_SPLIT_STATS)
-    )
-    languageRow(
-        12,
-        HUD_PACE,
-        2,
-        _(splitsHudText[4])
-        .replace("\n", "")
-        .replace("@0", hudPageValue(HUD_PACE, localPlayer.paceEtaFormatted))
-    )
-    languageBoxRow(13, HUD_ALL_TIME_TOP, 4, _(allTimeRunsHudText))
-    languageBoxRow(14, HUD_LOBBY_TOP, 4, _(topRunsHudText))
     # The languages' arrows, one text that moves to the language looked at. The names are
     # short, so one width clears them all. The HUD page's rows are wider and differ by
-    # language, so they carry their own arrows, like the buttons (languageRow).
+    # language, so they carry their own arrows, like the buttons (Load Languages).
     createInWorldText(
         getAllPlayers().filter(
             lambda localPlayer: isLobbyPageShown(localPlayer)
@@ -1088,15 +1026,72 @@ rule "Load Languages":
         "{}                          {}".format(
             iconString(Icon.ARROW_RIGHT), iconString(Icon.ARROW_LEFT)
         ),
-        langPos[langAimRow(localPlayer)],
+        langPos[langAimRow(langUp(localPlayer), LP_ACR)],
         LANGUAGE_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_POSITION,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
 
 
+# The colors of the CP rings and end rings, and of fly-through CPs' light shafts, this player
+# sees, on the Settings page, each a row like the leaderboard's: its label, then the color's
+# name in that color, with the buttons' arrows while it's looked at. Either fire or Interact
+# picks the next color, Secondary Fire the one before (Select Input). Each player starts on
+# Course Default, the course's own colors and a gray light shaft (Player: Joins), and only
+# sees their own.
+rule "Load Ring Colors":
+    @Condition isEditorOn == false
+    lobbyHudText[15] = _("Colors")
+    createInWorldText(
+        getAllPlayers().filter(
+            lambda localPlayer: localPlayer.lobbyPage == SETTINGS_PAGE
+        ),
+        _(lobbyHudText[15]),
+        lobbyAt(TITLE_ANGLE),
+        TITLE_SIZE,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_AND_STRING,
+        HUD_ORANGE
+    )
+    # The editor's Defaults page's labels too
+    lobbyHudText[16] = _("CP Ring: @0")
+    lobbyHudText[17] = _("End Ring: @0")
+    # The light shaft on a fly-through CP's end ring (CP_FLY_THROUGH; user, 2026-11-26), past
+    # [18], the HUD page's
+    lobbyHudText[19] = _("Fly-Through Light Shaft: @0")
+    for index in range(3):
+        createInWorldText(
+            getAllPlayers().filter(
+                lambda localPlayer: localPlayer.lobbyPage == SETTINGS_PAGE
+            ),
+            lobbyButton(
+                _(lobbyHudText[evalOnce(16 + index + (index == 2))]).replace(
+                    atMark(0),
+                    "{}{}</fg>".format(
+                        ringColors[2][localPlayer.ringColor[evalOnce(index)]],
+                        _(
+                            ringColors[1][
+                                colorNameIndex(
+                                    localPlayer.ringColor[evalOnce(index)],
+                                    evalOnce(index)
+                                )
+                            ]
+                        )
+                    )
+                ),
+                ringAimRow(LP_UP, LP_ACR) == evalOnce(index) + 1
+            ),
+            lobbyAt(ROW_ANGLE + ROW_SPACING * index),
+            ROW_SIZE,
+            Clip.NONE,
+            WorldTextReeval.VISIBILITY_AND_STRING,
+            HUD_ORANGE
+        )
+
+
 rule "Load Stats Page":
+    @Condition isEditorOn == false
     @Condition isLobbyStatsOn == true
 
     # Only the host can open it. Its rows line up with the leaderboard's.
@@ -1107,7 +1102,7 @@ rule "Load Stats Page":
         TITLE_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1118,7 +1113,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1127,7 +1122,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1136,7 +1131,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1145,7 +1140,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1154,7 +1149,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1163,7 +1158,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1172,7 +1167,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 2),
@@ -1181,7 +1176,7 @@ rule "Load Stats Page":
         ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_AND_STRING,
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
 
 
@@ -1208,6 +1203,7 @@ macro hudBoxText(box, text, color):
 
 
 rule "Load HUD Page":
+    @Condition isEditorOn == false
     # hudBoxLines[i]: the HUD_ numbers of box i's lines. [0] ballkour.com and the credit,
     # [1] to [5] the left column's, [6] to [9] the right column's.
     hudBoxLines = [
@@ -1260,8 +1256,8 @@ rule "Load HUD Page":
         ROW_ANGLE + HUD_LINE_GAP * 16
     ]
     # Each box's text sits on its last line: ballkour.com's in the page's middle and the
-    # left column's at HUD_LEFT_ACROSS. The right column's rows are a text each
-    # (languageRow).
+    # left column's at HUD_LEFT_ACROSS. The right column's rows are a text each (Load
+    # Languages).
     hudBoxPos = [lobbyAt(TITLE_ANGLE + HUD_LINE_GAP)]
     for index in range(1, 6):
         hudBoxPos[index] = columnAt(
@@ -1270,14 +1266,14 @@ rule "Load HUD Page":
         )
     # The right column's rows, by language row: Speed is under the 12th, its own text (Show
     # HUD Page), so the Top 3s are a line lower. Its 3 boxes that are one text on the HUD sit
-    # at HUD_RIGHT_ACROSS, so they line up (languageBoxRow).
+    # at HUD_RIGHT_ACROSS, so they line up (Load Languages).
     hudRightPos = []
-    for index in range(1, 15):
+    for index in range(1, 16):
         hudRightPos[index] = columnAt(
             ROW_ANGLE
             + HUD_LINE_GAP
-            * (index - 1 + [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 4, 4][index]),
-            [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1][index]
+            * (index - 1 + [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 4, 4, 0][index]),
+            [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0][index]
             * (HUD_RIGHT_ACROSS - HUD_ACROSS)
             + HUD_ACROSS
         )
@@ -1318,6 +1314,7 @@ rule "Load HUD Page":
 
 
 rule "Show HUD Page":
+    @Condition isEditorOn == false
     @Condition getAllPlayers().any(lambda p: isHudPage(p)) == true
 
     # Its texts only exist while someone's on it, as every text's definition adds to the
@@ -1333,16 +1330,16 @@ rule "Show HUD Page":
         1,
         [
             [
-                hudLook(),
-                _(runHudText).replace("@0", inputBindingString(Button.ULTIMATE)),
+                hudBoxLines[1].index(localPlayer.hudAim),
+                _(runHudText).replace(atMark(0), inputBindingString(Button.ULTIMATE)),
                 _(faqHudText[0])
-                .replace("@0", inputBindingString(Button.ULTIMATE))
-                .replace("@1", inputBindingString(Button.MELEE)),
+                .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+                .replace(atMark(1), inputBindingString(Button.MELEE)),
                 _(hintsHudText[0])
-                .replace("@0", "")
-                .replace("@1", "<fgFFFFFFFF>")
-                .replace("@2", inputBindingString(Button.ULTIMATE))
-                .replace("@3", inputBindingString(Button.ABILITY_2))
+                .replace(atMark(0), "")
+                .replace(atMark(1), "<fgFFFFFFFF>")
+                .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+                .replace(atMark(3), inputBindingString(Button.ABILITY_2))
             ]
         ].map(
             lambda v: (
@@ -1352,59 +1349,56 @@ rule "Show HUD Page":
                 "\n{}"
             ).format(
                 HUD_LEFT_PAD,
-                hudBoxLine(
-                    HUD_CONTROLS, v[1], v[1], isLookAtBoxLine(v, 1, 0, HUD_LEFT_AIM)
-                ),
-                hudBoxLine(HUD_FAQ, v[2], v[2], isLookAtBoxLine(v, 1, 1, HUD_LEFT_AIM)),
-                hudBoxLine(
-                    HUD_HINTS, v[3], v[3], isLookAtBoxLine(v, 1, 2, HUD_LEFT_AIM)
-                )
+                hudBoxLine(HUD_CONTROLS, v[1], v[1], isLookAtBoxLine(v, 0)),
+                hudBoxLine(HUD_FAQ, v[2], v[2], isLookAtBoxLine(v, 1)),
+                hudBoxLine(HUD_HINTS, v[3], v[3], isLookAtBoxLine(v, 2))
             )
         )[
             0
         ],
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
-    # Disqualified can't be turned off (Run: isDisqualifiedLineShown), so it never grays out
-    # or gets arrows, and a second text strikes it through (below). The box's color is
-    # Freemode On's, so its arrows are too.
+    # Disqualified and Assisted Run can't be turned off (Run: isDisqualifiedLineShown,
+    # isAssistLineShown), so they share a line that never grays out or gets arrows, and a
+    # second text strikes it through (below). The box's color is Freemode On's, so its
+    # arrows are too.
     hudBoxText(
         2,
         [
             [
-                hudLook(),
+                hudBoxLines[2].index(localPlayer.hudAim),
                 _(counterHudText[4]).replace("\n", ""),
                 "{} / {}".format(_(freemodeHudText), _(practiceModeHudText))
             ]
         ].map(
             lambda v: (
                 "{}"
-                "\n{}<fgFF4646FF>{}</fg>{}"
+                "\n{}<fgFF4646FF>{} /</fg> <fgFF80C0FF>{}</fg>{}"
                 "\n{}"
                 "\n{}"
             ).format(
                 HUD_LEFT_PAD,
                 HUD_ARROW_ROOM_L,
                 _(counterHudText[3]).replace("\n", ""),
+                _(counterHudText[7]).replace("\n", ""),
                 HUD_ARROW_ROOM_R,
                 hudBoxLine(
                     HUD_ASSIST,
                     v[1],
                     "<fgFF80C0FF>{}</fg>".format(v[1]),
-                    isLookAtBoxLine(v, 2, 1, HUD_LEFT_AIM)
+                    isLookAtBoxLine(v, 1)
                 ),
-                hudBoxLine(
-                    HUD_FREEMODE, v[2], v[2], isLookAtBoxLine(v, 2, 2, HUD_LEFT_AIM)
-                )
+                hudBoxLine(HUD_FREEMODE, v[2], v[2], isLookAtBoxLine(v, 2))
             )
         )[
             0
         ],
         rgb(203, 135, 255)
     )
-    # The strike: the box's lines, so it lines up with it, Disqualified's an em dash line
-    # (strikeDashes) and the others soft hyphens, which show nothing. The dashes are counted per
-    # language to cover each translation (an em dash is about 12 px wide at 1080p).
+    # The strike: the box's lines, so it lines up with it, Disqualified / Assisted Run's an em
+    # dash line (strikeDashes) and the others soft hyphens, which show nothing. The dashes are
+    # counted per language to cover each translation (an em dash is about 12 px wide at 1080p),
+    # scaled from Disqualified's measured counts by length, so not measured yet (2026-11-28).
     hudBoxText(
         2,
         (
@@ -1415,18 +1409,18 @@ rule "Show HUD Page":
         ).format(
             HUD_LEFT_PAD,
             HUD_ARROW_ROOM_L,
-            strikeDashes([9, 11, 10, 8, 9, 3, 3, 15, 12, 15, 7, 8, 8, 8])
+            strikeDashes([19, 23, 23, 19, 22, 11, 12, 33, 25, 30, 17, 21, 16, 16])
         ),
-        rgb(255, 70, 70)
+        HUD_RED
     )
     hudBoxText(
         3,
         [
             [
-                hudLook(),
+                hudBoxLines[3].index(localPlayer.hudAim),
                 _(spectatorHudText[4])
                 .replace("\n", "")
-                .replace("@0", "<fgFFFFFFFF>{}</fg>".format(HUD_PAGE_SPECTATORS)),
+                .replace(atMark(0), "<fgFFFFFFFF>{}</fg>".format(HUD_PAGE_SPECTATORS)),
                 _(spectatorHudText[0]).replace("\n", "")
             ]
         ].map(
@@ -1436,12 +1430,8 @@ rule "Show HUD Page":
                 "\n{}"
             ).format(
                 HUD_LEFT_PAD,
-                hudBoxLine(
-                    HUD_SPECTATORS, v[1], v[1], isLookAtBoxLine(v, 3, 0, HUD_LEFT_AIM)
-                ),
-                hudBoxLine(
-                    HUD_SPECTATING, v[2], v[2], isLookAtBoxLine(v, 3, 1, HUD_LEFT_AIM)
-                )
+                hudBoxLine(HUD_SPECTATORS, v[1], v[1], isLookAtBoxLine(v, 0)),
+                hudBoxLine(HUD_SPECTATING, v[2], v[2], isLookAtBoxLine(v, 1))
             )
         )[
             0
@@ -1450,55 +1440,59 @@ rule "Show HUD Page":
     )
     hudBoxText(
         4,
-        [[hudLook(), _(spectatorHudText[2]), _(spectatorHudText[3])]].map(
+        [
+            [
+                hudBoxLines[4].index(localPlayer.hudAim),
+                _(spectatorHudText[2]),
+                _(spectatorHudText[3])
+            ]
+        ].map(
             lambda v: (
                 "{}"
                 "\n{}"
                 "\n{}"
             ).format(
                 HUD_LEFT_PAD,
-                hudBoxLine(
-                    HUD_FREECAM, v[1], v[1], isLookAtBoxLine(v, 4, 0, HUD_LEFT_AIM)
-                ),
+                hudBoxLine(HUD_FREECAM, v[1], v[1], isLookAtBoxLine(v, 0)),
                 hudBoxLine(
                     HUD_DISCONNECTED,
                     v[2],
                     "<fgFFFFFFFF>{}</fg>".format(v[2]),
-                    isLookAtBoxLine(v, 4, 1, HUD_LEFT_AIM)
+                    isLookAtBoxLine(v, 1)
                 )
             )
-        )[0],
-        rgb(230, 151, 0)
+        )[
+            0
+        ],
+        HUD_ORANGE
     )
     # The scorecard's rows are other players, so it gets a name
     lobbyHudText[10] = _("Scores")
     hudBoxText(
         5,
-        [[hudLook(), _(lobbyHudText[10])]].map(
+        [[hudBoxLines[5].index(localPlayer.hudAim), _(lobbyHudText[10])]].map(
             lambda v: (
                 "{}"
                 "\n{}"
             ).format(
                 HUD_LEFT_PAD,
-                hudBoxLine(
-                    HUD_SCORECARD, v[1], v[1], isLookAtBoxLine(v, 5, 0, HUD_LEFT_AIM)
-                )
+                hudBoxLine(HUD_SCORECARD, v[1], v[1], isLookAtBoxLine(v, 0))
             )
         )[0],
-        rgb(230, 151, 0)
+        HUD_ORANGE
     )
     # Speed, under Pace, the one right column row that isn't a language's
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: isHudPage(localPlayer)),
         lobbyButton(
-            hudPageText(_(splitsHudText[5]).replace("@0", "0.0"), HUD_SPEED),
-            isAimingAtHudLine(localPlayer, ROW_ANGLE + HUD_LINE_GAP * 14, HUD_ACROSS)
+            hudPageText(_(splitsHudText[5]).replace(atMark(0), "0.0"), HUD_SPEED),
+            localPlayer.hudAim == HUD_SPEED
         ),
-        columnAt(ROW_ANGLE + HUD_LINE_GAP * 14, HUD_ACROSS),
+        hudRightPos[15],
         HUD_ROW_SIZE,
         Clip.NONE,
         WorldTextReeval.VISIBILITY_STRING_AND_COLOR,
-        rgb(128, 128, 128) if localPlayer.hudHidden[HUD_SPEED] else rgb(230, 151, 0)
+        rgb(128, 128, 128) if localPlayer.hudHidden[HUD_SPEED] else HUD_ORANGE
     )
     hudPageTexts.append(getLastCreatedText())
     # The borrowed texts show in the same tick, so both sides show up together
@@ -1519,6 +1513,7 @@ rule "Show HUD Page":
 # their eyes are all at lobbyCam. The turn runs on the server, so it starts a round trip after
 # they look past PULL_ANGLE.
 rule "Pull Back":
+    @Condition isEditorOn == false
     @Condition getAllPlayers().any(lambda p: isPullStarting(p)) == true
 
     lobbyPulled = getAllPlayers().filter(lambda p: isPullStarting(p))
@@ -1534,6 +1529,7 @@ rule "Pull Back":
 
 
 rule "Release":
+    @Condition isEditorOn == false
     @Condition getAllPlayers().any(lambda p: isPullEnding(p)) == true
 
     lobbyPulled = getAllPlayers().filter(lambda p: isPullEnding(p))
@@ -1548,6 +1544,7 @@ rule "Release":
 # Melee closes an open run's info, like the FAQ.
 rule "Select Input":
     @Event eachPlayer
+    @Condition isEditorOn == false
     @Condition (
         eventPlayer.isHoldingButton(Button.INTERACT)
         or eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
@@ -1560,13 +1557,18 @@ rule "Select Input":
     # Either fire turns the FAQ's pages
     @Condition eventPlayer.faqPage == 0
 
+    # Where they're looking as they click, worked out once for every test below (EP_UP)
+    eventPlayer.lobbyLook = vect(
+        lookUp(eventPlayer), pageAcross(eventPlayer), langUp(eventPlayer)
+    )
+    # The button they're looking at, which every page but the stats page has
+    eventPlayer.lobbyAim = buttonAimRow(EP_UP, EP_ACR)
     if eventPlayer.isHoldingButton(Button.MELEE):
         # Wherever they're looking
         if eventPlayer.lbInfoRow != 0:
             eventPlayer.lbInfoRow = 0
             showRunInfo()
     elif eventPlayer.lobbyPage == 1:
-        eventPlayer.lobbyAim = buttonAimRow(eventPlayer)
         if eventPlayer.lobbyAim == 1:
             newRun()
         elif eventPlayer.lobbyAim == 2:
@@ -1583,23 +1585,23 @@ rule "Select Input":
             )
             eventPlayer.faqPage = 1
         elif eventPlayer.lobbyAim == 5:
-            eventPlayer.lobbyPage = HUD_PAGE
+            eventPlayer.lobbyPage = SETTINGS_PAGE
         elif (
             isLobbyStatsOn
-            and isAimingAtLobbyStats(eventPlayer)
+            and isAimingAtLobbyStats(statsUp(eventPlayer), EP_ACR)
             and "{}".format(eventPlayer) == hostPlayerName
         ):
             eventPlayer.lobbyPage = 2
         else:
-            eventPlayer.lobbyAim = langAimRow(eventPlayer)
+            eventPlayer.lobbyAim = langAimRow(EP_LANG_UP, EP_ACR)
             if eventPlayer.lobbyAim > 0:
                 eventPlayer.__languageIndex__ = eventPlayer.lobbyAim - 1
             else:
                 # A tab picks its leaderboard (lbBoard): 0 for the regular one's on the left,
                 # 10 for the assisted one's on the right. Picking the other closes its open run.
-                if isAimingAtTab(eventPlayer, -1):
+                if isAimingAtTab(EP_UP, EP_ACR, -1):
                     eventPlayer.lobbyAim = 0
-                elif isAimingAtTab(eventPlayer, 1):
+                elif isAimingAtTab(EP_UP, EP_ACR, 1):
                     eventPlayer.lobbyAim = 10
                 else:
                     eventPlayer.lobbyAim = -1
@@ -1612,7 +1614,7 @@ rule "Select Input":
                 elif lbRunCount > 0 or assistedRunCount > 0:
                     # A row's run, on the picked leaderboard: lbInfoRow 1 to 10 for the
                     # regular one's, 11 to 20 for the assisted one's (lbRunText)
-                    eventPlayer.lobbyAim = lbAimRow(eventPlayer)
+                    eventPlayer.lobbyAim = lbAimRow(eventPlayer, EP_UP, EP_ACR)
                     if eventPlayer.lobbyAim > 0:
                         eventPlayer.lobbyAim += eventPlayer.lbBoard
                     # Looking at the open run again hides it, like looking away from the runs
@@ -1622,7 +1624,6 @@ rule "Select Input":
                         eventPlayer.lbInfoRow = eventPlayer.lobbyAim
                         showRunInfo()
     elif isHudPage(eventPlayer):
-        eventPlayer.lobbyAim = buttonAimRow(eventPlayer)
         if eventPlayer.lobbyAim == 1:
             if canResumeRun(eventPlayer):
                 resumeRun()
@@ -1635,36 +1636,174 @@ rule "Select Input":
                     lambda line, i: i != HUD_DISQUALIFIED
                 )
         elif eventPlayer.lobbyAim == 3:
+            # Back to the Settings page, which opened it
+            eventPlayer.lobbyPage = SETTINGS_PAGE
+        else:
+            # The line the arrows are on (Lobby Aim). Disqualified can't be turned off (Run:
+            # isDisqualifiedLineShown), so it never gets them.
+            if eventPlayer.hudAim >= 0:
+                eventPlayer.hudHidden[eventPlayer.hudAim] = not eventPlayer.hudHidden[
+                    eventPlayer.hudAim
+                ]
+    elif eventPlayer.lobbyPage == SETTINGS_PAGE:
+        if eventPlayer.lobbyAim == 1:
+            if canResumeRun(eventPlayer):
+                resumeRun()
+        elif eventPlayer.lobbyAim == 2:
+            loadHudRows()
+            eventPlayer.lobbyPage = HUD_PAGE
+        elif eventPlayer.lobbyAim == 3:
             eventPlayer.lobbyPage = 1
         else:
-            # The line looked at, as its HUD_ number: the box line nearest the aim, if it's
-            # within half a line (Load HUD Page)
-            for eventPlayer.index in range(len(hudBoxLines)):
-                eventPlayer.lobbyAim = round(
-                    (pageAngle(eventPlayer) - hudBoxTop[eventPlayer.index])
-                    / HUD_LINE_GAP
-                )
-                if (
-                    eventPlayer.lobbyAim >= 0
-                    and eventPlayer.lobbyAim < len(hudBoxLines[eventPlayer.index])
-                    and abs(pageAcross(eventPlayer) - hudBoxAcross[eventPlayer.index])
-                    <= HUD_ROW_WIDTH
-                ):
-                    eventPlayer.lobbyAim = hudBoxLines[eventPlayer.index][
-                        eventPlayer.lobbyAim
-                    ]
-                    # Disqualified can't be turned off (Run: isDisqualifiedLineShown)
-                    if eventPlayer.lobbyAim != HUD_DISQUALIFIED:
-                        eventPlayer.hudHidden[eventPlayer.lobbyAim] = (
-                            not eventPlayer.hudHidden[eventPlayer.lobbyAim]
-                        )
-                    return
-    elif isAimingAtBack(eventPlayer):
+            # A color's row picks the next color, or with Secondary Fire the one before,
+            # Course Default (RING_COURSE) among them (Load Ring Colors)
+            eventPlayer.lobbyAim = ringAimRow(EP_UP, EP_ACR) - 1
+            if eventPlayer.lobbyAim >= 0:
+                eventPlayer.ringColor[eventPlayer.lobbyAim] = (
+                    eventPlayer.ringColor[eventPlayer.lobbyAim]
+                    + (
+                        RING_COLORS
+                        if eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
+                        else 1
+                    )
+                ) % (RING_COLORS + 1)
+                resolveCpColors()
+    elif isAimingAtBack(EP_UP, EP_ACR):
         eventPlayer.lobbyPage = 1
+
+
+# The HUD page's right column's rows (Load Languages), with their values, which don't change
+# in the lobby, built once when the page opens or its language changes (Controls: HUD Input)
+# rather than by every row every frame
+def loadHudRows():
+    @Name "Load HUD Rows"
+
+    # Only for the HUD page (the lobby, and Controls: HUD Input on it), which editor builds
+    # leave out
+    if not isEditorOn:
+        for eventPlayer.index in range(1, 16):
+            eventPlayer.hudRows[eventPlayer.index] = (
+                [
+                    0,
+                    counterHudText[0],
+                    counterHudText[1],
+                    counterHudText[6],
+                    ["{} @0/{}".format(iconString(Icon.FLAG), lastCp)],
+                    ["{} @0".format(iconString(Icon.BOLT))],
+                    [atMark(0)],
+                    ["{} @0".format(iconString(Icon.FLAG))],
+                    splitsHudText[0],
+                    splitsHudText[1],
+                    splitsHudText[2],
+                    # The split's Best/Avg, the same text as the attempt's (Splits: Load HUD)
+                    splitsHudText[1],
+                    splitsHudText[4],
+                    allTimeRunsHudText,
+                    topRunsHudText,
+                    splitsHudText[5]
+                ][eventPlayer.index][
+                    eventPlayer.__languageIndex__
+                    * (eventPlayer.index < 4 or eventPlayer.index > 7)
+                ]
+                .replace("\n", "   " if (eventPlayer.index - 10) ** 2 == 1 else "")
+                .replace(
+                    atMark(0),
+                    (
+                        "<fgFFFFFFFF>@0</fg>"
+                        if floor(5390 / 2**eventPlayer.index) % 2 == 1
+                        else atMark(0)
+                    )
+                )
+                .replace(
+                    atMark(0),
+                    [
+                        "",
+                        "{}".format(eventPlayer.runCount),
+                        "{}".format(eventPlayer.cpAttempts[eventPlayer.runCurrentCp]),
+                        "{}".format(eventPlayer.cpMistakes[eventPlayer.runCurrentCp]),
+                        "{}".format(eventPlayer.viewCp),
+                        eventPlayer.runTimeFormatted,
+                        (
+                            "{} {}".format(
+                                abilityIconString(Hero.WRECKING_BALL, Button.CROUCH),
+                                eventPlayer.runGroundTimeFormatted
+                            )
+                            if eventPlayer.isInAssistMode
+                            else "{} {}".format(
+                                iconString(Icon.SKULL), eventPlayer.runMistakes
+                            )
+                        ),
+                        "{}".format(eventPlayer.viewCp),
+                        eventPlayer.cpTimeFormatted,
+                        "--",
+                        eventPlayer.splitTimeFormatted,
+                        "--",
+                        eventPlayer.paceEtaFormatted,
+                        "",
+                        "",
+                        "0.0"
+                    ][eventPlayer.index]
+                )
+                .replace(atMark(1), "--")
+            )
+
+
+rule "Lobby Aim":
+    @Event eachPlayer
+    @Condition isEditorOn == false
+    @Condition isButtonPageShown(eventPlayer)
+    # The button a player is looking at (Load Buttons), worked out here each tick, so the
+    # buttons show their arrows from it instead of each working out the look every frame,
+    # which cost ~100 FPS on the HUD page
+    eventPlayer.hudAimNext = buttonAimRow(lookUp(eventPlayer), pageAcross(eventPlayer))
+    if eventPlayer.buttonAim != eventPlayer.hudAimNext:
+        eventPlayer.buttonAim = eventPlayer.hudAimNext
+    if isHudPage(eventPlayer):
+        # The HUD line a player on the HUD page is looking at (HUD_ number, -1 if none),
+        # worked out here each tick, so the page's texts show its arrows from this one value
+        # instead of each working out the look every frame. A box's line nearest the look if
+        # it's within half a line, or a right column row's.
+        eventPlayer.hudAimNext = -1
+        for eventPlayer.index in range(6):
+            eventPlayer.hudAimLine = (
+                len(hudBoxLines[eventPlayer.index])
+                - 1
+                + round(
+                    textAbove(eventPlayer, hudBoxPos[eventPlayer.index]) / HUD_LINE_GAP
+                )
+            )
+            if (
+                eventPlayer.hudAimLine >= 0
+                and eventPlayer.hudAimLine < len(hudBoxLines[eventPlayer.index])
+                and abs(pageAcross(eventPlayer) - hudBoxAcross[eventPlayer.index])
+                <= HUD_ROW_WIDTH
+            ):
+                eventPlayer.hudAimNext = hudBoxLines[eventPlayer.index][
+                    eventPlayer.hudAimLine
+                ]
+        if abs(pageAcross(eventPlayer) - HUD_ACROSS) <= HUD_ROW_WIDTH:
+            for eventPlayer.index in range(1, 16):
+                if (
+                    abs(textAbove(eventPlayer, hudRightPos[eventPlayer.index]))
+                    <= HUD_LINE_GAP / 2
+                ):
+                    eventPlayer.hudAimNext = (
+                        HUD_SPEED
+                        if eventPlayer.index == 15
+                        else HUD_RUNS - 1 + eventPlayer.index
+                    )
+        if eventPlayer.hudAimNext == HUD_DISQUALIFIED:
+            eventPlayer.hudAimNext = -1
+        if eventPlayer.hudAim != eventPlayer.hudAimNext:
+            eventPlayer.hudAim = eventPlayer.hudAimNext
+    wait()
+    if RULE_CONDITION:
+        loop()
 
 
 rule "Hide Run Info":
     @Event eachPlayer
+    @Condition isEditorOn == false
     # Opening Lobby Stats, or leaving the lobby
     @Condition eventPlayer.lobbyPage != 1
     @Condition eventPlayer.lbInfoRow != 0
@@ -1676,62 +1815,22 @@ rule "Hide Run Info":
 def showRunInfo():
     @Name "Show Run Info"
 
-    # The texts only exist while a run is open, 5 for everyone who has one open, and they're
-    # remade whenever that changes. These are the only progress bar texts, and they count
-    # toward the server's 128 texts (Load Buttons).
-    destroyAllProgressBarInWorldTexts()
-    if not getAllPlayers().any(lambda p: p.lbInfoRow != 0):
-        return
-    # The row and close line of every open run's info. They're the same kind of text with
-    # the same number of lines, with only their own line filled in, so they land above and
-    # below the date and link. Each viewer's row and key name need the text reevaluated, and
-    # so does who sees it: the row would show "0" for a frame on closing before going.
-    createProgressBarInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lbInfoRow != 0),
-        0,
-        "{}{}\n{}\n­{}".format(
-            lbRunPad[0], lbRunText[localPlayer.lbInfoRow], lbRunPad[4], lbRunPad[1]
-        ),
-        updateEveryFrame(
-            localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
-        ),
-        1,
-        Clip.NONE,
-        Color.WHITE,
-        rgb(230, 151, 0),
-        ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES
-    )
-    createProgressBarInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lbInfoRow != 0),
-        0,
-        "{}{}\n{}{}".format(
-            lbRunPad[2],
-            _(lobbyHudText[1]).replace("@0", inputBindingString(Button.MELEE)),
-            lbRunPad[4],
-            lbRunPad[3]
-        ),
-        updateEveryFrame(
-            localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
-        ),
-        1,
-        Clip.NONE,
-        Color.WHITE,
-        rgb(230, 151, 0),
-        ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES
-    )
-    # The open run's date and link, its 3 lowercased layers (lbRunInfo), which overlay each
-    # other, each viewer's from their open run
-    for index in range(3):
+    if not isEditorOn:
+        # The texts only exist while a run is open, 5 for everyone who has one open, and they're
+        # remade whenever that changes. These are the only progress bar texts, and they count
+        # toward the server's 128 texts (Load Buttons).
+        destroyAllProgressBarInWorldTexts()
+        if not getAllPlayers().any(lambda p: p.lbInfoRow != 0):
+            return
+        # The row and close line of every open run's info. They're the same kind of text with
+        # the same number of lines, with only their own line filled in, so they land above and
+        # below the date and link. Each viewer's row and key name need the text reevaluated, and
+        # so does who sees it: the row would show "0" for a frame on closing before going.
         createProgressBarInWorldText(
-            getAllPlayers().filter(
-                lambda localPlayer: len(lbRunInfoText[localPlayer.lbInfoRow]) > 0
-            ),
+            getAllPlayers().filter(lambda localPlayer: localPlayer.lbInfoRow != 0),
             0,
-            "{}{}{}{}­".format(
-                lbRunPad[0],
-                lbRunPad[4],
-                lbRunInfoText[localPlayer.lbInfoRow][evalOnce(index)],
-                lbRunPad[1]
+            "{}{}\n{}\n­{}".format(
+                lbRunPad[0], lbRunText[localPlayer.lbInfoRow], lbRunPad[4], lbRunPad[1]
             ),
             updateEveryFrame(
                 localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
@@ -1739,6 +1838,47 @@ def showRunInfo():
             1,
             Clip.NONE,
             Color.WHITE,
-            rgb(230, 151, 0),
+            HUD_ORANGE,
             ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES
         )
+        createProgressBarInWorldText(
+            getAllPlayers().filter(lambda localPlayer: localPlayer.lbInfoRow != 0),
+            0,
+            "{}{}\n{}{}".format(
+                lbRunPad[2],
+                _(lobbyHudText[1]).replace(atMark(0), inputBindingString(Button.MELEE)),
+                lbRunPad[4],
+                lbRunPad[3]
+            ),
+            updateEveryFrame(
+                localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
+            ),
+            1,
+            Clip.NONE,
+            Color.WHITE,
+            HUD_ORANGE,
+            ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES
+        )
+        # The open run's date and link, its 3 lowercased layers (lbRunInfo), which overlay each
+        # other, each viewer's from their open run
+        for index in range(3):
+            createProgressBarInWorldText(
+                getAllPlayers().filter(
+                    lambda localPlayer: len(lbRunInfoText[localPlayer.lbInfoRow]) > 0
+                ),
+                0,
+                "{}{}{}{}­".format(
+                    lbRunPad[0],
+                    lbRunPad[4],
+                    lbRunInfoText[localPlayer.lbInfoRow][evalOnce(index)],
+                    lbRunPad[1]
+                ),
+                updateEveryFrame(
+                    localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
+                ),
+                1,
+                Clip.NONE,
+                Color.WHITE,
+                HUD_ORANGE,
+                ProgressWorldTextReeval.VISIBILITY_POSITION_AND_VALUES
+            )

@@ -21,6 +21,7 @@ macro isTurningFaqPage(player):
 
 rule "Open":
     @Event eachPlayer
+    @Condition isEditorOn == false
     @Condition eventPlayer.faqPage > 0
 
     # Controls: Ultimate Input opens and closes it. Every eachPlayer rule adds to the
@@ -117,6 +118,8 @@ rule "Open":
             # (Controls: Ultimate Input)
             waitUntil(not eventPlayer.isHoldingButton(Button.MELEE), Math.INFINITY)
             eventPlayer.faqPage = 0
+            # The Controls list back on if Ultimate's still held (Controls: HUD Input)
+            eventPlayer.isViewingCtrlsHud = ctrlsListShowsNow(eventPlayer)
         elif isTurningFaqPage(eventPlayer):
             # Secondary Fire goes forward and Primary Fire back, both going around between
             # the last page and page 1
@@ -149,6 +152,7 @@ rule "Open":
 
 
 rule "Load HUD":
+    @Condition isEditorOn == false
     # Under Controls at the top left, and left out of the lobby like it, with the Hints line
     # under it. Turned off, Hints moves up and ends in a blank line in its place, like for
     # Controls (Run: Load HUD).
@@ -236,14 +240,14 @@ rule "Load HUD":
         "\non a checkpoint they skipped to <fgFF4646FF>»</fg>, which turns into <fgFF4646FF>×</fg> once they leave it."
     )
     faqHudText[13] = (
-        "\n\n<fg80D0FFFF>What is a </fg><fg00BEFFFF>shield bounce</fg><fg80D0FFFF>?</fg>"
+        "\n\n<fg80D0FFFF>What is a </fg><fg00EAEAFF>shield bounce</fg><fg80D0FFFF>?</fg>"
         "\nAdaptive Shield (Button: @0) bounces you up and forward. The faster you're going,"
         "\nthe less it lifts you. You get one each time you leave the checkpoint, on checkpoints"
         "\nthat allow it, and as many as you like in <fgCB87FFFF>Freemode</fg>."
     )
     faqHudText[14] = (
         "\n\n<fg80D0FFFF>What do the hint colors mean?</fg>"
-        "\n<fgCB87FFFF>Movement</fg>   <fgFFFFFFFF>Jump</fg>   <fgFFD200FF>Grapple</fg>   <fgFF4646FF>Piledrive</fg>   <fg00BEFFFF>Shield Bounce</fg>"
+        "\n<fgCB87FFFF>Movement</fg>   <fgFFFFFFFF>Jump</fg>   <fgFFD200FF>Grapple</fg>   <fgFF4646FF>Piledrive</fg>   <fg00EAEAFF>Shield Bounce</fg>"
         "\nHints turn on by themselves after 10 mistakes on one checkpoint,"
         "\nand off again when you move on to another, until you turn them off yourself."
     )
@@ -268,20 +272,17 @@ rule "Load HUD":
         "\nThey grow back as soon as they move."
     )
     faqHudText[18] = (
-        "\n\n<fg80D0FFFF>Does the server restart?</fg>"
-        "\nYes, about every 4 hours, with warnings from 30 minutes before."
-        "\n<fgE69700FF>Runs</fg>, <fgE69700FF>Attempts</fg>, <fgE69700FF>Mistakes</fg>, <fgE69700FF>Best</fg>, <fgE69700FF>Avg</fg>, the scorecard, and <fgE69700FF>Lobby Top 3</fg> reset, so nothing"
-        "\ncarries over into a new match (a Workshop limitation)."
-    )
-    faqHudText[19] = (
         "\n\n<fg80D0FFFF>Why does it take so long to load a Ballkour game?</fg>"
         "\nIts Workshop script is big, mostly from its translations into 13 languages,"
         "\nand Overwatch takes a while to load it before the match starts."
     )
-    faqHudText[20] = (
+    faqHudText[19] = (
         "\n\n<fg80D0FFFF>Is something wrong in my language?</fg>"
         "\nThe translations are drafts, so please report mistakes at ballkour.com/issues."
     )
+    # Page 4's last slot, empty since "Does the server restart?" went with the
+    # Auto-Restart (user, 2026-11-25): unset, the 0 Setting [21] fills it with showed
+    faqHudText[20] = ""
     faqHudText[25] = _("Next Page: <fgFFFFFFFF>@0</fg>")
     faqHudText[26] = _("Close: <fgFFFFFFFF>@0</fg>")
     # Instead of Next Page on the last page, as the same key goes back around
@@ -309,7 +310,7 @@ rule "Load HUD":
         "FAQ {}/{}".format(localPlayer.faqPage, FAQ_PAGES),
         HudPosition.TOP,
         3.1,
-        rgb(0, 224, 146),
+        HUD_GREEN,
         HudReeval.VISIBILITY_AND_STRING
     )
     # Its own HUD text too, so it centers under the title. Blank in English, where the
@@ -320,7 +321,7 @@ rule "Load HUD":
         _(faqHudText[21]).replace(faqHudText[21][0], ""),
         HudPosition.TOP,
         3.2,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     # A page is one HUD text, as separate HUD texts center against each other while the
@@ -333,7 +334,7 @@ rule "Load HUD":
             faqAnswer(1),
             faqAnswer(2),
             (
-                faqAnswer(3).replace("@0", inputBindingString(Button.ABILITY_2))
+                faqAnswer(3).replace(atMark(0), inputBindingString(Button.ABILITY_2))
                 if localPlayer.faqPage == 3
                 else faqAnswer(3)
             ),
@@ -352,16 +353,16 @@ rule "Load HUD":
         "\n{}\n{}\n{}".format(
             (
                 _(faqHudText[23]) if localPlayer.faqPage > 1 else _(faqHudText[24])
-            ).replace("@0", inputBindingString(Button.PRIMARY_FIRE)),
+            ).replace(atMark(0), inputBindingString(Button.PRIMARY_FIRE)),
             (
                 _(faqHudText[25])
                 if localPlayer.faqPage < FAQ_PAGES
                 else _(faqHudText[22])
-            ).replace("@0", inputBindingString(Button.SECONDARY_FIRE)),
-            _(faqHudText[26]).replace("@0", inputBindingString(Button.MELEE))
+            ).replace(atMark(0), inputBindingString(Button.SECONDARY_FIRE)),
+            _(faqHudText[26]).replace(atMark(0), inputBindingString(Button.MELEE))
         ),
         HudPosition.TOP,
         3.4,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )

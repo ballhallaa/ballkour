@@ -56,12 +56,15 @@ macro scorecardOrder(player):
     (player.runTime - player.viewCp * 100000)
 
 
-# Everything a player's scorecard row shows but the time, and its section, so a change to
-# them can refresh the scorecard at once, an assisted run's ground seconds included. The CP stays under 1000, and the flags fit below 1.
+# Everything a player's scorecard row shows but the times, and its section, so a change to
+# them can refresh the scorecard at once. The CP stays under 1000, and the flags fit below 1.
+# Not an assisted run's ground time: it's chased, which a rule condition can miss (OverPy
+# w_ow2_rule_condition_chase), and it only counts while the run does, when Update Run Format
+# rebuilds the scorecard each second and once more as the run pauses.
 macro scorecardKey(player):
     (
         player.viewCp
-        + (player.runMistakes + floor(player.runGroundTime)) * 1000
+        + player.runMistakes * 1000
         + player.isRunLegit * 0.5
         + scorecardSectionOf(player) * 0.0625
     )
@@ -130,34 +133,6 @@ macro isLobbyTopShown(player):
     ((len(topRuns) > 0 or isHudPage(player)) and isHudLineOn(player, HUD_LOBBY_TOP))
 
 
-# The blank lines above the CP, time and mistakes: 2 under the counters, or 5 standing in
-# for them in disconnected freecam, which hides them, so the CP barely moves. With the
-# counters all turned off there's nothing above, so none.
-macro runStatsGap(player):
-    (
-        ""
-        if areHudLinesOff(player, HUD_RUNS, 3)
-        else ("\n\n\n\n\n" if player.spectating[3] else "\n\n")
-    )
-
-
-# The same for Time and Mistakes, which take them over when the lines above them are turned
-# off, and don't show in disconnected freecam
-macro hudLinesGap(player):
-    ("" if areHudLinesOff(player, HUD_RUNS, 3) else "\n\n")
-
-
-# Whether the CP's part of the CP, time and mistakes text shows: while it's on, or as the
-# blank lines under the counters when Time and Mistakes are both off
-macro cpPart(player):
-    (
-        isHudLineOn(player, HUD_CP)
-        or areHudLinesOff(player, HUD_TIME, 2)
-        and not areHudLinesOff(player, HUD_RUNS, 3)
-        and not player.spectating[3]
-    )
-
-
 # Whether the viewed run is for the assisted leaderboard: in Assist Mode now, or left it
 # mid-run (Assisted Run instead of Assist Mode On, Load HUD)
 macro isViewedRunAssisted(player):
@@ -171,9 +146,9 @@ macro isDisqualifiedShown(player):
         isCourseHudShown(player)
         and not player.spectating[3]
         and (
-            not player.viewRunner.isRunLegit
+            isHudPage(player)
+            or not player.viewRunner.isRunLegit
             or isViewedRunAssisted(player)
-            or isHudPage(player)
         )
     )
 
@@ -183,9 +158,9 @@ macro isDisqualifiedShown(player):
 # Mode On under it then), and apart from on the HUD page, which shows both that way
 macro isAssistModeShown(player):
     (
-        isViewedRunAssisted(player)
+        not isHudPage(player)
+        and isViewedRunAssisted(player)
         and player.viewRunner.isRunLegit
-        and not isHudPage(player)
     )
 
 
@@ -197,11 +172,18 @@ macro isDisqualifiedLineShown(player):
 
 # Whether Assist Mode On's line shows: in Disqualified's place, or under it for a disqualified
 # run, unless it's turned off. It can be, as the ground time's icon on the right says so too.
+# Assisted Run, after leaving Assist Mode mid-run, can't be turned off, like Disqualified, as
+# nothing else says the run is for the assisted leaderboard then (user, 2026-11-28).
 macro isAssistLineShown(player):
     (
         isDisqualifiedShown(player)
-        and (isViewedRunAssisted(player) or isHudPage(player))
-        and isHudLineOn(player, HUD_ASSIST)
+        and (
+            isHudLineOn(player, HUD_ASSIST)
+            and (isHudPage(player) or player.viewRunner.isInAssistMode)
+            or not isHudPage(player)
+            and not player.viewRunner.isInAssistMode
+            and player.viewRunner.isRunAssisted
+        )
     )
 
 
@@ -254,7 +236,7 @@ rule "Load HUD":
         "ballkour.com",
         HudPosition.TOP,
         0,
-        rgb(0, 224, 146),
+        HUD_GREEN,
         HudReeval.VISIBILITY
     )
     # The course's credit under it, in the smallest text. Its own text: as one text's
@@ -266,7 +248,7 @@ rule "Load HUD":
             lambda localPlayer: localPlayer.faqPage == 0
             and isHudLineOn(localPlayer, HUD_CREDIT)
         ),
-        _(creditHudText).replace("@0", COURSE_AUTHOR),
+        _(creditHudText).replace(atMark(0), COURSE_AUTHOR),
         HudPosition.TOP,
         0.5,
         rgb(180, 180, 180),
@@ -280,7 +262,7 @@ rule "Load HUD":
         "ballkour.com",
         HudPosition.TOP,
         0,
-        rgb(0, 224, 146),
+        HUD_GREEN,
         HudReeval.VISIBILITY
     )
     # At the top left, with FAQ and Hints under it, in the smallest text. The lobby leaves it
@@ -296,7 +278,7 @@ rule "Load HUD":
     # Attempts and Mistakes follow the runner's own CP, not viewCp, which syncs a tick later: a
     # clear would show the cleared CP's new count for that tick.
     # The CP keeps 2 blank lines under them, like the 2 above the splits, so the 3 sections read
-    # apart. Hiding them gives it 5, about their height, so the CP barely moves (runStatsGap).
+    # apart. Hiding them gives it 5, about their height, so the CP barely moves.
     counterHudText[0] = _("Runs: @0")
     counterHudText[1] = _("Attempts: @0")
     # In Assist Mode, where landing isn't a mistake, they're Redos: the falls and resets. The
@@ -320,7 +302,7 @@ rule "Load HUD":
         "{}{}{}".format(
             (
                 _(counterHudText[0]).replace(
-                    "@0",
+                    atMark(0),
                     ("<fgFFFFFFFF>{}</fg>").format(localPlayer.viewRunner.runCount)
                 )
                 if isHudLineOn(localPlayer, HUD_RUNS)
@@ -330,7 +312,7 @@ rule "Load HUD":
                 "{}{}".format(
                     "\n" if isHudLineOn(localPlayer, HUD_RUNS) else "",
                     _(counterHudText[1]).replace(
-                        "@0",
+                        atMark(0),
                         ("<fgFFFFFFFF>{}</fg>").format(
                             localPlayer.viewRunner.cpAttempts[
                                 localPlayer.viewRunner.runCurrentCp
@@ -358,7 +340,7 @@ rule "Load HUD":
                             else _(counterHudText[2])
                         )
                     ).replace(
-                        "@0",
+                        atMark(0),
                         ("<fgFFFFFFFF>{}</fg>").format(
                             localPlayer.viewRunner.cpMistakes[
                                 localPlayer.viewRunner.runCurrentCp
@@ -372,7 +354,7 @@ rule "Load HUD":
         ),
         HudPosition.RIGHT,
         0,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     # Each of these 3 ends in a blank line, and Mistakes in 2, which keep the splits apart.
@@ -380,7 +362,10 @@ rule "Load HUD":
     # one below. With all 3 off under a counter, the CP stays as just its blank lines, so the
     # counters stay apart from the splits.
     # One text for the 3, as texts are capped at 128 per server (Lobby: Load Buttons). The
-    # CP's part shows as above (cpPart), and each part after the first starts on a new line.
+    # CP's part shows while it's on, or as the blank lines under the counters when Time and
+    # Mistakes are both off, and each part after the first starts on a new line. Above the CP
+    # (or Time and Mistakes, taking its place), 2 blank lines under the counters, 5 standing
+    # in for them in disconnected freecam, which hides them, or none with them all off.
     hudSubtext(
         getAllPlayers().filter(
             lambda localPlayer: isCourseHudShown(localPlayer)
@@ -402,80 +387,96 @@ rule "Load HUD":
                 )
             )
         ),
-        "{}{}{}".format(
-            (
-                "{}{}".format(
-                    runStatsGap(localPlayer),
-                    (
-                        ("{} {}/{}\n{}").format(
-                            iconString(Icon.FLAG),
-                            localPlayer.viewCp,
-                            lastCp,
-                            (
-                                "\n"
-                                if areHudLinesOff(localPlayer, HUD_TIME, 2)
-                                and not localPlayer.spectating[3]
-                                else ""
-                            )
-                        )
-                        if isHudLineOn(localPlayer, HUD_CP)
-                        else ""
-                    )
-                )
-                if cpPart(localPlayer)
-                else ""
-            ),
-            (
-                # Debug mode turns off Update Run Format, so it shows the raw time
-                ("{}{}{} {}\n{}").format(
-                    "\n" if cpPart(localPlayer) else "",
-                    hudLinesGap(localPlayer) if localPlayer.hudHidden[HUD_CP] else "",
-                    iconString(Icon.BOLT),
-                    (
-                        localPlayer.viewRunner.runTime
-                        if isDebugOn
-                        else localPlayer.viewRunner.runTimeFormatted
-                    ),
-                    "\n" if localPlayer.hudHidden[HUD_MISTAKES] else ""
-                )
-                if not localPlayer.spectating[3] and isHudLineOn(localPlayer, HUD_TIME)
-                else ""
-            ),
-            (
-                ("{}{}{} {}\n\n").format(
-                    (
-                        "\n"
-                        if cpPart(localPlayer) or isHudLineOn(localPlayer, HUD_TIME)
-                        else ""
-                    ),
-                    (
-                        hudLinesGap(localPlayer)
-                        if areHudLinesOff(localPlayer, HUD_CP, 2)
-                        else ""
-                    ),
-                    (
-                        abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
-                        if localPlayer.viewRunner.isInAssistMode
-                        else iconString(Icon.SKULL)
-                    ),
-                    (
+        # Its tests worked out once, as one item mapped (each copy cost ~45 elements,
+        # 2026-11-25 trim), with plain ands: all() inside the map would nest array lambdas
+        [
+            [
+                # The counters above all off (areHudLinesOff(HUD_RUNS, 3))
+                localPlayer.hudHidden[HUD_RUNS]
+                and localPlayer.hudHidden[HUD_ATTEMPTS]
+                and localPlayer.hudHidden[HUD_CP_MISTAKES],
+                # Time and Mistakes both off
+                localPlayer.hudHidden[HUD_TIME] and localPlayer.hudHidden[HUD_MISTAKES],
+                localPlayer.hudHidden[HUD_CP],
+                localPlayer.spectating[3]
+            ]
+        ].map(
+            lambda hud: "{}{}{}".format(
+                (
+                    "{}{}".format(
+                        "" if hud[0] else ("\n\n\n\n\n" if hud[3] else "\n\n"),
                         (
-                            localPlayer.viewRunner.runGroundTime
-                            if isDebugOn
-                            else localPlayer.viewRunner.runGroundTimeFormatted
+                            ("{} {}/{}\n{}").format(
+                                iconString(Icon.FLAG),
+                                localPlayer.viewCp,
+                                placedLastCp,
+                                "\n" if hud[1] and not hud[3] else ""
+                            )
+                            if not hud[2]
+                            else ""
                         )
-                        if localPlayer.viewRunner.isInAssistMode
-                        else localPlayer.viewRunner.runMistakes
                     )
+                    if (not hud[2] or hud[1] and not hud[0] and not hud[3])
+                    else ""
+                ),
+                (
+                    # Debug mode turns off Update Run Format, so it shows the raw time
+                    ("{}{}{} {}\n{}").format(
+                        (
+                            "\n"
+                            if (not hud[2] or hud[1] and not hud[0] and not hud[3])
+                            else ""
+                        ),
+                        ("" if hud[0] else "\n\n") if hud[2] else "",
+                        iconString(Icon.BOLT),
+                        (
+                            localPlayer.viewRunner.runTime
+                            if isDebugOn
+                            else localPlayer.viewRunner.runTimeFormatted
+                        ),
+                        "\n" if localPlayer.hudHidden[HUD_MISTAKES] else ""
+                    )
+                    if not hud[3] and isHudLineOn(localPlayer, HUD_TIME)
+                    else ""
+                ),
+                (
+                    ("{}{}{} {}\n\n").format(
+                        (
+                            "\n"
+                            if (not hud[2] or hud[1] and not hud[0] and not hud[3])
+                            or isHudLineOn(localPlayer, HUD_TIME)
+                            else ""
+                        ),
+                        (
+                            ("" if hud[0] else "\n\n")
+                            if hud[2] and localPlayer.hudHidden[HUD_TIME]
+                            else ""
+                        ),
+                        (
+                            abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
+                            if localPlayer.viewRunner.isInAssistMode
+                            else iconString(Icon.SKULL)
+                        ),
+                        (
+                            (
+                                localPlayer.viewRunner.runGroundTime
+                                if isDebugOn
+                                else localPlayer.viewRunner.runGroundTimeFormatted
+                            )
+                            if localPlayer.viewRunner.isInAssistMode
+                            else localPlayer.viewRunner.runMistakes
+                        )
+                    )
+                    if not hud[3] and isHudLineOn(localPlayer, HUD_MISTAKES)
+                    else ""
                 )
-                if not localPlayer.spectating[3]
-                and isHudLineOn(localPlayer, HUD_MISTAKES)
-                else ""
             )
-        ),
+        )[
+            0
+        ],
         HudPosition.RIGHT,
         1,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     # At the top left, under Hints and above Freemode On, with a blank line above it like
@@ -498,77 +499,80 @@ rule "Load HUD":
     # The All-Time Top 3 lists the leaderboard's runs, with (Unassisted) after its title, or
     # in Assist Mode the assisted one's, with a pink (Assisted). The Lobby Top 3 lists the
     # lobby's assisted runs with the rest, marked with a pink •.
-    allTimeRunsHudText = _("All-Time Top 3")
-    topRunsHudText = _("Lobby Top 3")
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: (
-                isAllTimeTopShown(localPlayer) or isLobbyTopShown(localPlayer)
-            )
-            and localPlayer.faqPage == 0
-        ),
-        "{}{}{}".format(
-            ("\n\n" if isCourseHudShown(localPlayer) else ""),
-            (
-                "{}{}{}".format(
-                    _(allTimeRunsHudText),
-                    (
-                        " <fgFF80C0FF>({})</fg>".format(_(lobbyHudText[14]))
-                        if isAssistModeShown(localPlayer)
-                        else " ({})".format(_(lobbyHudText[13]))
-                    ),
-                    (
-                        hudPageAllTimeText
-                        if isHudPage(localPlayer)
-                        else (
-                            allTimeAssistedText
+    # The editor has no Top 3s or scorecard
+    if not isEditorOn:
+        allTimeRunsHudText = _("All-Time Top 3")
+        topRunsHudText = _("Lobby Top 3")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: (
+                    isAllTimeTopShown(localPlayer) or isLobbyTopShown(localPlayer)
+                )
+                and localPlayer.faqPage == 0
+            ),
+            "{}{}{}".format(
+                ("\n\n" if isCourseHudShown(localPlayer) else ""),
+                (
+                    "{}{}{}".format(
+                        _(allTimeRunsHudText),
+                        (
+                            " <fgFF80C0FF>({})</fg>".format(_(lobbyHudText[14]))
                             if isAssistModeShown(localPlayer)
-                            else allTimeRunsText
+                            else " ({})".format(_(lobbyHudText[13]))
+                        ),
+                        (
+                            hudPageAllTimeText
+                            if isHudPage(localPlayer)
+                            else (
+                                allTimeAssistedText
+                                if isAssistModeShown(localPlayer)
+                                else allTimeRunsText
+                            )
                         )
                     )
+                    if isAllTimeTopShown(localPlayer)
+                    else ""
+                ),
+                # A blank line between it and the All-Time Top 3
+                (
+                    "{}{}{}".format(
+                        "\n\n" if isAllTimeTopShown(localPlayer) else "",
+                        _(topRunsHudText),
+                        (hudPageTopRunsText if isHudPage(localPlayer) else topRunsText)
+                    )
+                    if isLobbyTopShown(localPlayer)
+                    else ""
                 )
-                if isAllTimeTopShown(localPlayer)
-                else ""
             ),
-            # A blank line between it and the All-Time Top 3
-            (
-                "{}{}{}".format(
-                    "\n\n" if isAllTimeTopShown(localPlayer) else "",
-                    _(topRunsHudText),
-                    (hudPageTopRunsText if isHudPage(localPlayer) else topRunsText)
+            HudPosition.RIGHT,
+            3,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        # Under Hints, the scorecard, which only shows while someone other than the viewer is on
+        # it, as their own run is on the right. Its icons stand taller than a line, so two blank
+        # lines keep it off the player's name tag on the 4th line, and it starts on the 6th.
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    localPlayer.faqPage == 0 and isScorecardShown(localPlayer)
                 )
-                if isLobbyTopShown(localPlayer)
-                else ""
-            )
-        ),
-        HudPosition.RIGHT,
-        3,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # Under Hints, the scorecard, which only shows while someone other than the viewer is on
-    # it, as their own run is on the right. Its icons stand taller than a line, so two blank
-    # lines keep it off the player's name tag on the 4th line, and it starts on the 6th.
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(
-                localPlayer.faqPage == 0 and isScorecardShown(localPlayer)
-            )
-        ),
-        "{}\n\n{}".format(
-            # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them and
-            # it starts on the 6th line there too, without moving when the player leaves
-            ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
-            hudPageScorecard if isHudPage(localPlayer) else scorecard
-        ),
-        HudPosition.LEFT,
-        3,
-        rgb(230, 151, 0),
-        HudReeval.VISIBILITY_AND_STRING
-    )
+            ),
+            "{}\n\n{}".format(
+                # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them and
+                # it starts on the 6th line there too, without moving when the player leaves
+                ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
+                hudPageScorecard if isHudPage(localPlayer) else scorecard
+            ),
+            HudPosition.LEFT,
+            3,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
 
 
 rule "Update Scorecard":
+    @Condition isEditorOn == false
     scorecardDirty = false
     # One sort split into its sections in order, instead of a sort with an offset per section
     # that would cost the times' precision
@@ -696,7 +700,10 @@ rule "Update Scorecard":
 
 rule "Refresh Scorecard On Change":
     @Event eachPlayer
+    @Condition isEditorOn == false
     @Condition eventPlayer.scorecardKey != scorecardKey(eventPlayer)
+    # Not during a Prev./Next CP hold, which changes viewCp every tick (2026-11-27 lab R)
+    @Condition not eventPlayer.isLoading
 
     eventPlayer.scorecardKey = scorecardKey(eventPlayer)
     # Kept for Update Scorecard, so its rebuilds read each player's section instead of
@@ -737,10 +744,14 @@ def newRun():
 def resetRun():
     @Name "Reset"
 
+    leaveEditorFreecam()
     eventPlayer.isRunLoaded = false
     eventPlayer.isRunLoaded = true
     eventPlayer.isRunPaused = true
-    eventPlayer.isInFreemode = false
+    # A blank course stays in Freemode, as there's no course to run until its finish is
+    # placed: New Run there started a run on the placeholder CP, and rolling off it counted
+    # mistakes and landing back finished it (user, 2026-11-21)
+    eventPlayer.isInFreemode = blankCps > 0 if isEditorOn else false
     eventPlayer.isInPracticeMode = false
     eventPlayer.isRunFinished = false
     eventPlayer.isRunLegit = true

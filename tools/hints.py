@@ -1,35 +1,12 @@
 #!/usr/bin/env python3
 """Manage the hint routes compiled into each course (src/courses/<course>/hints.opy).
 
-Recording workflow:
-  1. Once: in Options > Gameplay > General, turn on "Enable Workshop Inspector Log
-     File". Overwatch then writes each match's Inspector log to
-     C:/Documents/Overwatch/Workshop on Windows, or ~/.steam/steam/steamapps/compatdata/2357570/pfx/drive_c/users/steamuser/Documents/Overwatch/Workshop/
-     on Linux.
-  2. Compile the course from develop with +hint-recorder on the end of src/VERSION
-     (e.g. 2026.11.13-beta.01+hint-recorder): builds without it leave the Hint
-     Recorder out. It's on from the start, so host the lobby.
-  3. Play checkpoints normally. Completing a checkpoint saves the path you took as
-     its hint, starting from where you were last at rest in the checkpoint ring (or from
-     arriving, if you carry momentum in), so setups like walljumps are included.
-     Go back a checkpoint to preview a route; complete the checkpoint
-     again to replace it. Press Next CP to skip checkpoints you're happy with.
-  4. Import the newest Inspector log:
-       python3 tools/hints.py import <map>
-     View all valid arguments for maps:
-       python3 tools/hints.py status
-     Then recompile the course (OverPy: Compile).
-     If routes are missing, leave the lobby first so Overwatch finishes the log.
-
-Alternatively, in the Workshop Inspector set the variable target to Global, click
-"Copy to clipboard current variables for current variable target as Workshop
-actions", and import that from a file (or - for stdin):
-       python3 tools/hints.py import <map> export.txt
-
-Routes already in the hints file are kept unless the import has a different route
-for that checkpoint, so a course can be recorded across several sessions. To record a
-course from scratch and only see the new routes in-game, clear it first:
-       python3 tools/hints.py clear <map>
+They're recorded with the course editor's Record Hints and come in with its Export Course
+(see tools/editor.py). This deletes a course's hints on some CPs or all of them, or shows
+which CPs have one:
+       python3 tools/hints.py remove <course> <cp>...
+       python3 tools/hints.py clear <course>
+       python3 tools/hints.py status [course]...
 Then recompile the course (OverPy: Compile).
 """
 
@@ -37,28 +14,22 @@ import argparse
 import math
 import re
 import sys
-from pathlib import Path
 
-from overpy import SRC, compile_files, courses, find_course, fold
+from overpy import compile_files, courses, find_course
 
 ELEMENT_LIMIT = 32768
 CPS_PER_RULE = 10
 # Stands in for the anchor of an action that isn't a grapple
 NO_ANCHOR = (0.0, 0.0, 0.0)
 
-DATA_RE = re.compile(r"^\s*hintData\[(\d+)\] = compress\(\[(.*)\]\)\s*$")
+# One block's routes: hintData[b] = hintPack([...]), on one line or spread over several
+DATA_RE = re.compile(r"hintData\[(\d+)\] = hintPack\(\s*\[(.*?)\]\s*\)", re.S)
+COMMENT_RE = re.compile(r"#[^\n]*|/\*.*?\*/")
 VECT_RE = re.compile(r"vect\(([^,]+),([^,]+),([^)]+)\)")
-RULE_RE = re.compile(r'^rule "(.*?)(?: \(CPs \d+-\d+\))?":\s*$')
+RULE_RE = re.compile(r'^rule "(.*?)(?: \(CPs \d+-\d+\))?":\s*$', re.M)
 CP_RE = re.compile(r"^\s*vect\(", re.M)
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
-WORD_RE = re.compile(r"[A-Za-z][A-Za-z ]*")
 LOG_LINE_RE = re.compile(r"\bhint (\d+) (start|point|action|end)\b(.*)")
-WELCOME_RE = re.compile(r"Welcome to Ballkour's (.+?) course")
-WORKSHOP_LOG_DIRS = [
-    "~/.local/share/Steam/steamapps/compatdata/2357570/pfx/drive_c/users/steamuser/Documents/Overwatch/Workshop",
-    "~/.steam/steam/steamapps/compatdata/2357570/pfx/drive_c/users/steamuser/Documents/Overwatch/Workshop",
-    "~/Documents/Overwatch/Workshop",
-]
 
 
 def hints_path(course):
@@ -74,31 +45,36 @@ def read_hints(path):
     anchors[j] is where actions[j] grappled to, or None."""
     name = "Hint Routes"
     hints = {}
-    lines = path.read_text().splitlines() if path.exists() else []
-    for line in lines:
-        if m := RULE_RE.match(line):
-            name = m[1]
-        elif m := DATA_RE.match(line):
-            cp, (header, *rest) = int(m[1]), parse_vects(m[2])
+    text = path.read_text() if path.exists() else ""
+    if m := RULE_RE.search(text):
+        name = m[1]
+    for m in DATA_RE.finditer(COMMENT_RE.sub("", text)):
+        block, rest = int(m[1]), parse_vects(m[2])
+        cp = block * CPS_PER_RULE
+        # Each CP in turn, its vect(keyframes, actions, anchors) saying how long it is
+        while rest:
+            header, rest = rest[0], rest[1:]
             keyframes, action_count, anchor_count = (int(c) for c in header)
             time_vects = math.ceil(keyframes / 3)
-            if len(rest) != keyframes + time_vects + action_count + anchor_count or (
-                anchor_count not in (0, action_count)
-            ):
+            size = keyframes + time_vects + action_count + anchor_count
+            if size > len(rest) or anchor_count not in (0, action_count):
                 sys.exit(
-                    f"{path}: hintData[{cp}] doesn't match its vect(keyframes, actions, anchors)"
+                    f"{path}: CP {cp} in hintData[{block}] doesn't match its"
+                    " vect(keyframes, actions, anchors)"
                 )
-            points = rest[:keyframes]
-            if not points:
-                continue
-            times = [t for v in rest[keyframes : keyframes + time_vects] for t in v][
-                :keyframes
-            ]
-            actions = rest[keyframes + time_vects :][:action_count]
-            anchors = [
-                None if a == NO_ANCHOR else a for a in rest[len(rest) - anchor_count :]
-            ]
-            hints[cp] = points, times, actions, anchors or [None] * action_count
+            route, rest = rest[:size], rest[size:]
+            points = route[:keyframes]
+            if points:
+                times = [
+                    t for v in route[keyframes : keyframes + time_vects] for t in v
+                ][:keyframes]
+                actions = route[keyframes + time_vects :][:action_count]
+                anchors = [
+                    None if a == NO_ANCHOR else a
+                    for a in route[len(route) - anchor_count :]
+                ]
+                hints[cp] = points, times, actions, anchors or [None] * action_count
+            cp += 1
     return name, hints
 
 
@@ -127,13 +103,17 @@ def pack(points, times, actions, anchors):
 
 def write_hints(path, name, hints):
     comments = [
-        "    # Generated by tools/hints.py: record routes in-game and import them instead of editing by hand.",
-        "    # hintData[i]: the route from cps[i] to cps[i + 1] as one compressed vector array, which",
-        "    # Hints: Decompress Routes unpacks: vect(keyframe count, action count, anchor count), then",
-        "    # hintRoutes[i]: keyframe positions, interpolated in time during playback",
-        "    # hintTimes[i]: seconds into the route of each keyframe, three to a vector",
-        "    # hintActions[i]: vect(startTime, endTime, action) in seconds into the route; action indexes hintColors",
-        "    # hintAnchors[i][j]: where hintActions[i][j] grappled to, or vect(0, 0, 0) if it isn't a grapple (none if nothing grapples)",
+        "    # Written by tools/editor.py import: record routes with the course editor instead of editing by hand.",
+        "    # hintData[b]: the routes from cps[10b] to cps[10b + 10] as one vector array, which",
+        "    # hintPack (src/hint-pack.js) packs into one string, 2 symbols a number, and Hints:",
+        "    # Decompress Routes unpacks. One line per CP, its number in a /* */ comment, as",
+        "    # the script reads what's inside hintPack's brackets as JavaScript, which a # comment",
+        "    # breaks. Per CP, the route to the next one: vect(keyframe count,",
+        "    # action count, anchor count), then its keyframe positions, interpolated in time during",
+        "    # playback; seconds into the route of each keyframe, three to a vector; vect(startTime,",
+        "    # endTime, action) in seconds into the route, action indexing hintColors; and where each",
+        "    # action grappled to, or vect(0, 0, 0) if it isn't a grapple (none if nothing grapples).",
+        "    # A CP without a hint is vect(0, 0, 0).",
     ]
     lines = []
     for first in range(0, max(hints, default=0) + 1, CPS_PER_RULE):
@@ -145,78 +125,18 @@ def write_hints(path, name, hints):
         lines.append(f'rule "{name} (CPs {first}-{first + CPS_PER_RULE - 1})":')
         if len(lines) == 1:
             lines += comments
-        for cp in chunk:
-            lines.append(f"    hintData[{cp}] = compress([{vects(pack(*hints[cp]))}])")
+        lines += [f"    hintData[{first // CPS_PER_RULE}] = hintPack(", "        ["]
+        # Up to the block's last hint: Decompress Routes reads the rest as having none. The
+        # CP's number as a /* */ comment: hintPack's script reads the brackets as JavaScript.
+        for cp in range(first, chunk[-1] + 1):
+            route = vects(pack(*hints[cp])) if cp in hints else "vect(0, 0, 0)"
+            comma = "," if cp < chunk[-1] else ""
+            lines.append(f"            {route}{comma}  /* CP {cp} */")
+        lines += ["        ]", "    )"]
     if not lines:
         lines = [f'rule "{name}":', *comments, "    hintData = []"]
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
-
-
-class ExportParser:
-    """Reads values from the Inspector's "copy as Workshop actions" text."""
-
-    def __init__(self, text):
-        self.text = text
-
-    def array(self, name, required=True):
-        m = re.search(rf"\b{name}\b\s*[=,]\s*", self.text, re.I)
-        if not m:
-            if not required:
-                return []
-            sys.exit(
-                f"No '{name}' in the export. In the Workshop Inspector, set the variable"
-                " target to Global and copy the current variables as Workshop actions."
-            )
-        self.pos = m.end()
-        value = self.value()
-        return value if isinstance(value, list) else []
-
-    def value(self):
-        self.skip_space()
-        if self.take("Empty Array"):
-            return []
-        if self.take("Array("):
-            return self.arguments()
-        if self.take("Vector("):
-            vector = tuple(self.arguments())
-            if len(vector) != 3 or None in vector:
-                self.fail("a vector of three numbers")
-            return vector
-        if m := NUMBER_RE.match(self.text, self.pos):
-            self.pos = m.end()
-            return float(m[0])
-        if m := WORD_RE.match(self.text, self.pos):
-            self.pos = m.end()
-            return None
-        self.fail("a value")
-
-    def arguments(self):
-        items = []
-        self.skip_space()
-        if self.take(")"):
-            return items
-        while True:
-            items.append(self.value())
-            self.skip_space()
-            if self.take(")"):
-                return items
-            if not self.take(","):
-                self.fail("',' or ')'")
-
-    def skip_space(self):
-        while self.pos < len(self.text) and self.text[self.pos].isspace():
-            self.pos += 1
-
-    def take(self, token):
-        if self.text.startswith(token, self.pos):
-            self.pos += len(token)
-            return True
-        return False
-
-    def fail(self, expected):
-        snippet = self.text[self.pos : self.pos + 40]
-        sys.exit(f"Couldn't read the export: expected {expected} at '{snippet}'")
 
 
 def spline_point(points, times, i, t):
@@ -307,7 +227,7 @@ def same_route(a, b):
 def cp_count(course):
     """Counts the lines of the cps array, which hold one checkpoint each."""
     checkpoints = course.with_name("checkpoints.opy").read_text()
-    cps = checkpoints[checkpoints.index("cps = compress(") :]
+    cps = checkpoints[checkpoints.index("cps = hintPack(") :]
     return len(CP_RE.findall(cps[: cps.index("\n    )")]))
 
 
@@ -353,42 +273,6 @@ def print_status(course):
         print(f"  workshop elements: {elements}/{ELEMENT_LIMIT}{warning}")
 
 
-def is_other_course(text, course):
-    welcome = WELCOME_RE.search(text)
-    return welcome and not all(
-        word in fold(welcome[1]) for word in fold(course.stem).split("-")[1:]
-    )
-
-
-def newest_log(course):
-    """The newest Inspector log with recorded routes for the course."""
-    logs = sorted(
-        (
-            log
-            for folder in WORKSHOP_LOG_DIRS
-            for log in Path(folder).expanduser().glob("*.txt")
-        ),
-        key=lambda log: log.stat().st_mtime,
-        reverse=True,
-    )
-    for log in logs:
-        text = read_text(log)
-        if not is_other_course(text, course) and re.search(r"\bhint \d+ end\b", text):
-            return log, text
-    sys.exit(
-        f"No Workshop Inspector log has recorded routes for {course.stem}. Turn on Options >"
-        ' Gameplay > General > "Enable Workshop Inspector Log File", record, then leave'
-        " the lobby."
-    )
-
-
-def read_text(path):
-    data = path.read_bytes()
-    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return data.decode("utf-16")
-    return data.decode("utf-8-sig", errors="replace")
-
-
 def recordings_from_log(text):
     """Yields (cp, points, times, actions, anchors) for the last complete recording of
     each CP in an Inspector log file."""
@@ -417,65 +301,6 @@ def recordings_from_log(text):
                 recordings[cp] = points, times, actions, anchors
     for cp, recording in sorted(recordings.items()):
         yield cp, *recording
-
-
-def recordings_from_export(text):
-    """Yields (cp, points, times, actions, anchors) from an Inspector "copy as Workshop
-    actions" export."""
-    parser = ExportParser(text)
-    routes = parser.array("hintRoutes")
-    all_times = parser.array("hintTimes")
-    all_actions = parser.array("hintActions", required=False)
-    all_anchors = parser.array("hintAnchors", required=False)
-    for cp, route in enumerate(routes):
-        if not isinstance(route, list) or len(route) < 2:
-            continue
-        times = cp_entry(all_times, cp)
-        if len(times) != len(route):
-            continue
-        actions = cp_entry(all_actions, cp)
-        anchors = cp_entry(all_anchors, cp)
-        anchors = [
-            anchors[j] if j < len(anchors) and isinstance(anchors[j], tuple) else None
-            for j in range(len(actions))
-        ]
-        yield cp, route, times, actions, anchors
-
-
-def import_recordings(args):
-    course = find_course(args.course)
-    if args.file == "-":
-        source, text = "stdin", sys.stdin.read()
-    elif args.file:
-        source, text = args.file, read_text(Path(args.file))
-    else:
-        log, text = newest_log(course)
-        source = log.name
-    if is_other_course(text, course):
-        sys.exit(f"{source} is a {WELCOME_RE.search(text)[1]} log, not {course.stem}")
-    is_log = WELCOME_RE.search(text) or LOG_LINE_RE.search(text)
-    recordings = list((recordings_from_log if is_log else recordings_from_export)(text))
-    print(f"Importing {len(recordings)} recorded routes from {source}")
-    path = hints_path(course)
-    name, hints = read_hints(path)
-    needed = cp_count(course) - 1
-    for cp, route, times, actions, anchors in recordings:
-        if cp >= needed:
-            print(f"CP {cp}: skipped, {course.stem} only has CPs 0-{needed - 1}")
-            continue
-        if not is_log and cp in hints and same_route(hints[cp][0], route):
-            continue
-        points, times = simplify(route, times, args.tolerance, args.max_gap)
-        hint = points, times, round_vects(actions), round_vects(anchors)
-        if hints.get(cp) == hint:
-            continue
-        hints[cp] = hint
-        print(
-            f"CP {cp}: {len(route)} -> {len(points)} keyframes over {times[-1]}s,"
-            f" {len(actions)} actions"
-        )
-    write_hints(path, name, hints)
-    print_status(course)
 
 
 def remove(args):
@@ -507,30 +332,6 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(required=True)
-
-    import_parser = commands.add_parser(
-        "import", help="merge routes from a Workshop Inspector log or export"
-    )
-    import_parser.add_argument("course", help="course file or part of its name")
-    import_parser.add_argument(
-        "file",
-        nargs="?",
-        help="Inspector log file or clipboard export, or - for stdin (default: the"
-        " newest Inspector log file)",
-    )
-    import_parser.add_argument(
-        "--tolerance",
-        type=float,
-        default=0.5,
-        help="max distance in meters a simplified route may stray (default: 0.5)",
-    )
-    import_parser.add_argument(
-        "--max-gap",
-        type=float,
-        default=1.0,
-        help="max seconds between keyframes (default: 1.0)",
-    )
-    import_parser.set_defaults(run=import_recordings)
 
     remove_parser = commands.add_parser("remove", help="delete hints for CPs")
     remove_parser.add_argument("course", help="course file or part of its name")

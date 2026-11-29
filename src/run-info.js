@@ -105,9 +105,11 @@ function generateCasedLine(text, nbTexts) {
 // createCasedProgressBarIwt(3, …) would draw for "\n<fgFFFFFFFF>date</fg>\n<fgFFFFFFFF>link</fg>",
 // each without the blank lines around it (lbRunPad), which Show Run Info adds.
 // assistedLbRunInfo(assistedRank, date, link) runs this too: its rows are 11 to 20.
+// Not in editor builds, which have no lobby to show it: each line's if leaves it out there,
+// and with every line left out, Leaderboard Run Info goes too (~280 elements).
 var row = typeof assistedRank !== "undefined" ? assistedRank + 10 : rank;
 var dateLayers = generateCasedLine("  <fgFFFFFFFF>" + date + "</fg>  ", 3);
 var linkLayers = generateCasedLine("  <fgFFFFFFFF>" + link + "</fg>", 3);
-"lbRunInfoText[" + row + "] = [" +
+"if not isEditorOn: lbRunInfoText[" + row + "] = [" +
     [0, 1, 2].map((k) => JSON.stringify("  \xAD\n" + dateLayers[k] + "\xAD\n" + linkLayers[k])).join(", ") +
     "]";

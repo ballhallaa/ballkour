@@ -1,13 +1,22 @@
 #!include "../../VERSION"
 #!include "../../game-settings.opy"
+# Shrinks the compiled script, so it pastes faster (see minify.js)
+#!postCompileHook "../../minify.js"
 
-settings courseSettings(1, Watchpoint: Gibraltar, 9GTJH, "skirmish": {"enabledMaps": [{"watchpointGibraltar": ["972777519512068292"]}]})
+# The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
+#!define GRAPPLE_COOLDOWN 0
+#!define COURSE_ID 1
+#!define COURSE_NAME "Watchpoint: Gibraltar"
+settings courseSettings(9GTJH, "skirmish": {"enabledMaps": [{"watchpointGibraltar": ["972777519512068292"]}], "enablePerks": false})
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz"
 
 #!include "../../declarations.opy"
 
 #!optimizeStrict
+# Fewer elements for a little more server work, e.g. wait(0) for wait() (OverPy: Workshop
+# still waits a tick). Measured 2026-11-22: about -1,000 on an editor build.
+#!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/1-watchpoint-gibraltar.opy"
 #!include "checkpoints.opy"

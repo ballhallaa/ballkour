@@ -1,6 +1,9 @@
 #!mainFile "../src/courses/1-watchpoint-gibraltar/1-watchpoint-gibraltar.opy"
 
 rule "Leaderboard":
+    # Not in editor builds, which have no lobby or run end to show it
+    @Condition isEditorOn == false
+
     # lb[i]: [0]name [1]time [2]mistakes [3]alignmentSeparator, then a # discord: ID comment to link the player
     lb = []
     lb[1] = "BALLMYBLOVED, 3:54.23, 5, '           '"  # discord: 175372497720573953

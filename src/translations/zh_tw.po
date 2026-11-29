@@ -4,6 +4,90 @@ msgstr ""
 "Language: zh_tw\n"
 "X-Generator: OverPy\n"
 
+#. file checkpoints.opy, rule "Load Objects"
+msgid "White"
+msgstr "白色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Yellow"
+msgstr "黃色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Lime Green"
+msgstr "黃綠色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Green"
+msgstr "綠色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Turquoise"
+msgstr "青綠色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Aqua"
+msgstr "水綠色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Sky Blue"
+msgstr "天藍色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Blue"
+msgstr "藍色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Violet"
+msgstr "紫羅蘭色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Purple"
+msgstr "紫色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rose"
+msgstr "玫紅色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Red"
+msgstr "紅色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Orange"
+msgstr "橙色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Gray"
+msgstr "灰色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Black"
+msgstr "黑色"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rainbow"
+msgstr "彩虹"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Color Cycle"
+msgstr "顏色循環"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Course Default"
+msgstr "關卡預設"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "None"
+msgstr "無"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Collect orange orbs"
+msgstr "收集橙色光球"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Boop the bot"
+msgstr "撞擊機器人"
+
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "恭喜，@0！"
@@ -75,16 +159,32 @@ msgid "No Hint For This CP"
 msgstr "此CP沒有提示"
 
 #. file controls.opy, rule "Load HUD"
+msgid "Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "編輯器：            <fgFFFFFFFF>@0 (長按) + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "自由視角：                          <fgFFFFFFFF>@0 + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
 msgid "@0Prev. CP:                                  @1@2 + @3</fg>"
-msgstr "@0上一個CP：                                   @1@2 + @3</fg>"
+msgstr "@0上一個CP：                                    @1@2 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Next CP:                                   @1@2 + @3</fg>"
-msgstr "@0下一個CP：                                  @1@2 + @3</fg>"
+msgstr "@0下一個CP：                                   @1@2 + @3</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid ""
+"@0Prev. Step:                        @1@2 + @3 + @4</fg>\n"
+"@5Next Step:                        @6@2 + @3 + @7</fg>"
+msgstr ""
+"@0上一步：                                  @1@2 + @3 + @4</fg>\n"
+"@5下一步：                                  @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0重置CP：                                   @1@2 (長按)</fg>"
+msgstr "@0重置CP：                                    @1@2 (長按)</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
@@ -123,8 +223,8 @@ msgid "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
 msgstr "常見問題：                                 <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "自訂介面：                   <fgFFFFFFFF>@0 + @1</fg>"
+msgid "Settings:                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "設定：                          <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -192,6 +292,606 @@ msgstr "最後一頁：<fgFFFFFFFF>@0</fg>"
 msgid "FAQ in English: <fgFFFFFFFF>ballkour.com/faq</fg>"
 msgstr "中文常見問題：<fgFFFFFFFF>ballkour.com/faq</fg>"
 
+#. file labels.opy, rule "Label Sources"
+msgid "Checkpoints"
+msgstr "檢查點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: Off"
+msgstr "錄製提示：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: On"
+msgstr "錄製提示：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copy"
+msgstr "複製"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Paste"
+msgstr "貼上"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option | Reset: @1"
+msgstr "選擇：@0 | 返回：中間選項 | 重設：@1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Abilities"
+msgstr "技能"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: Off"
+msgstr "重力墜擊：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: On"
+msgstr "重力墜擊：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Goal Orb"
+msgstr "新增目標光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hints: @0/@1 (Recorder: @2)"
+msgstr "提示：@0/@1（錄製：@2）"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option"
+msgstr "選擇：@0 | 返回：中間選項"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Off"
+msgstr "關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ready"
+msgstr "就緒"
+
+#. file labels.opy, rule "Label Sources"
+msgid "<fgFF4646FF>Active</fg>"
+msgstr "<fgFF4646FF>進行中</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
+msgstr "@2 + @0 / @1：近一些 / 遠一些 (重設：@3 + @0)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal orb limit reached"
+msgstr "目標光球已達上限"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Select"
+msgstr "選擇"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo"
+msgstr "復原"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo"
+msgstr "重做"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hint Saved"
+msgstr "已儲存提示"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3, Reset: @5 + @4)"
+msgstr "@2 + @4 + @0 / @1：縮小 / 放大 (@3，重設：@5 + @4)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Canceled"
+msgstr "已取消"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo: @0"
+msgstr "復原：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo: @0"
+msgstr "重做：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to undo"
+msgstr "沒有可復原的操作"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to redo"
+msgstr "沒有可重做的操作"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor | CP @0"
+msgstr "編輯器 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 of @1"
+msgstr "CP @0 / @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Abilities"
+msgstr "CP @0 技能"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Objects"
+msgstr "CP @0 物件"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0"
+msgstr "選擇：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Object"
+msgstr "已複製 @0 個物件"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Objects"
+msgstr "已複製 @0 個物件"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Refresh Orb"
+msgstr "刷新光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "關卡已匯出"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "更多"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2：@3 / @4"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "編輯器：<fgFFFFFFFF>@0 (長按) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "自由行走：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "自由行走：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1：近一些 / 遠一些"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "物件"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "新增反光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Refresh Orb"
+msgstr "新增刷新光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Jump Cloud"
+msgstr "新增跳躍雲"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "新增彈跳板"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "移除物件"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "空中通過：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "空中通過：開"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Place"
+msgstr "放置"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Grapple/Fireball"
+msgstr "自由行走：抓鉤/火球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Fireball"
+msgstr "自由行走：火球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This CP has no objects"
+msgstr "此CP沒有物件"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Object limit reached"
+msgstr "物件已達上限"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick an ability first"
+msgstr "請先選擇一個技能"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
+msgstr "@2 + @7 + @0 / @1：減弱 / 增強 (@8)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults"
+msgstr "預設值"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb Size: @0"
+msgstr "目標光球大小：@0"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Strength: @0"
+msgstr "強度：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults for New Ones"
+msgstr "新建預設值"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course?"
+msgstr "匯出關卡？"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Orb Size: @0"
+msgstr "光球大小：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb Size: @0"
+msgstr "反光球大小：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb Size: @0"
+msgstr "反抓鉤光球大小：@0"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Size: @0"
+msgstr "大小：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course"
+msgstr "匯出關卡"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Confirm"
+msgstr "確認"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cancel"
+msgstr "取消"
+
+#. file labels.opy, rule "Label Sources"
+msgid "A course can have up to 250 CPs"
+msgstr "關卡最多可有250個CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring Color: @0"
+msgstr "CP圈顏色：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring Color: @0"
+msgstr "終點圈顏色：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Lock Location"
+msgstr "鎖定位置"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlock Location"
+msgstr "解鎖位置"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Done"
+msgstr "完成"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Discard"
+msgstr "放棄"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0: Place | @0 + @1: @2"
+msgstr "@0：放置 | @0 + @1：@2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3)"
+msgstr "@2 + @4 + @0 / @1：縮小 / 放大 (@3)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1: @2"
+msgstr "@0 + @1：@2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This Ring Only"
+msgstr "僅此圈"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Both Rings"
+msgstr "兩個圈"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Colors"
+msgstr "預設值：顏色"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Colors"
+msgstr "CP @0 顏色"
+
+# TODO: check if all occurrences have the same translation
+#. file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Move @0"
+msgstr "移動@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place Start"
+msgstr "放置起點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place End"
+msgstr "放置落點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: Off"
+msgstr "放置目標光球：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: On"
+msgstr "放置目標光球：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "刪除CP"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move Endpoint"
+msgstr "移動落點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete Endpoint"
+msgstr "刪除落點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Previous"
+msgstr "上一個"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Next"
+msgstr "下一個"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Resize @0"
+msgstr "調整@0大小"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Change @0 Strength"
+msgstr "調整@0強度"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move & Resize @0"
+msgstr "移動並調整@0大小"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place your start first (Place Start)"
+msgstr "請先放置起點（放置起點）"
+
+#. file labels.opy, rule "Label Sources"
+msgid "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
+msgstr "新關卡：<fgFFFFFFFF>檢查點 > 放置起點</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Then <fgFFFFFFFF>Place End</fg>"
+msgstr "然後 <fgFFFFFFFF>放置落點</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place a start and finish first"
+msgstr "請先放置起點和終點"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Transfer Control"
+msgstr "轉交控制權"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete"
+msgstr "刪除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "其他"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Grapple"
+msgstr "抓鉤"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Shield Bounce"
+msgstr "護盾彈跳"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Spawn Bot"
+msgstr "生成機器人"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Bot"
+msgstr "移除機器人"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: Off"
+msgstr "錄製目標光球：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: On"
+msgstr "錄製目標光球：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orbs Recorded"
+msgstr "已錄製目標光球"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "目標光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Grapple Orb"
+msgstr "新增反抓鉤光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Freewalk Cloud"
+msgstr "新增自由行走雲"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "其他 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Grapple"
+msgstr "CP @0 抓鉤"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Shield Bounce"
+msgstr "CP @0 護盾彈跳"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Objects"
+msgstr "預設值：物件"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Checkpoints"
+msgstr "預設值：檢查點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "No other players here"
+msgstr "這裡沒有其他玩家"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cannot place end ring on last CP"
+msgstr "無法在最後一個CP上放置終點環"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: Off"
+msgstr "顯示附近CP：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: On"
+msgstr "顯示附近CP：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is now editing"
+msgstr "@0 現在正在編輯"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops: @0"
+msgstr "連跳：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops"
+msgstr "連跳"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapples: @0"
+msgstr "抓鉤：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Shield Bounces: @0"
+msgstr "護盾彈跳：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cooldown: @0s"
+msgstr "冷卻：@0秒"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlimited"
+msgstr "無限"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is editing"
+msgstr "@0 正在編輯"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs"
+msgstr "錄製目標光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring"
+msgstr "CP圈"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring"
+msgstr "終點圈"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bot"
+msgstr "機器人"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb"
+msgstr "反光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Jump Cloud"
+msgstr "跳躍雲"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bounce Pad"
+msgstr "彈跳板"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb"
+msgstr "反抓鉤光球"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud"
+msgstr "自由行走雲"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ring Size"
+msgstr "圈大小"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Elapsed Time: @0"
+msgstr "經過時間：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "REMEMBER TO EXPORT!"
+msgstr "記得匯出！"
+
+#. file labels.opy, rule "Label Sources"
+msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
+msgstr "OW伺服器會在一段時間後自動關閉"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Close: @0"
+msgstr "關閉：@0"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "重新開始"
@@ -209,6 +909,10 @@ msgid "Show All"
 msgstr "全部顯示"
 
 #. file lobby.opy, rule "Load Buttons"
+msgid "Customize HUD"
+msgstr "自訂介面"
+
+#. file lobby.opy, rule "Load Buttons"
 msgid "Spectate"
 msgstr "觀戰"
 
@@ -217,8 +921,8 @@ msgid "FAQ"
 msgstr "常見問題"
 
 #. file lobby.opy, rule "Load Buttons"
-msgid "Customize HUD"
-msgstr "自訂介面"
+msgid "Settings"
+msgstr "設定"
 
 #. file lobby.opy, rule "Load Languages"
 msgid "Language"
@@ -250,6 +954,28 @@ msgstr "返回"
 msgid "Click on a Run to View More Info"
 msgstr "點擊紀錄查看詳情"
 
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Colors"
+msgstr "顏色"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "CP Ring: @0"
+msgstr "CP圈：@0"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "End Ring: @0"
+msgstr "終點圈：@0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Fly-Through Light Shaft: @0"
+msgstr "空中通過光柱：@0"
+
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
 msgstr "成績"
@@ -264,37 +990,25 @@ msgstr "成績"
 msgid "{0}"
 msgstr "{0}"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"30min"
-msgstr ""
-"伺服器即將重新啟動：\n"
-"30分鐘"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe at 15+ m/s"
+msgstr "自由行走：速度達到15 m/s時可以觸地"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"15min"
-msgstr ""
-"伺服器即將重新啟動：\n"
-"15分鐘"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
+msgstr "自由行走：使用抓鉤時或速度達到15 m/s時可以觸地"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"5min"
-msgstr ""
-"伺服器即將重新啟動：\n"
-"5分鐘"
+#. file mistakes.opy, rule "Subroutine mistakeTips"
+msgid "Jump after collecting white orb"
+msgstr "收集白色光球後跳躍"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"1min"
-msgstr ""
-"伺服器即將重新啟動：\n"
-"1分鐘"
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: On"
+msgstr "慢速自由視角：開"
+
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: Off"
+msgstr "慢速自由視角：關"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -397,9 +1111,7 @@ msgid "Attempt: @0"
 msgstr "本次：@0"
 
 # TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file splits.opy, rule "Load HUD"
-#.  - file splits.opy, rule "Load HUD"
+#. file splits.opy, rule "Load HUD"
 #, hasMultipleOccurrencesNotification
 msgid ""
 "Best: <fgFFFFFFFF>@0</fg>\n"

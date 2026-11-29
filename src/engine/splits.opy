@@ -7,7 +7,8 @@ macro NO_SPLIT_STATS = ["--", "--", "--", "--"]
 
 
 # Keeps showing the cleared CP's old stats during its delta, so the deltas can be read against
-# them. Any clear has an attempt, so attemptClears covers the splits' too.
+# them. Any clear has an attempt, so attemptClears covers the splits' too. Read once a text
+# (each Best/Avg text maps it as one item: twice cost ~60 elements more, 2026-11-25 trim).
 macro viewedSplitStats(player):
     (
         player.viewRunner.splitDelta[3]
@@ -20,14 +21,28 @@ macro viewedSplitStats(player):
     )
 
 
+# Whether a player sees the splits' lines at all, which Splits Seen keeps in splitsSeen, so
+# the six lines read it rather than each working it out (2026-11-26 trim)
+macro isSplitsShown(player):
+    (
+        isCourseHudShown(player)
+        and not player.spectating[3]
+        and (player.viewCp < lastCp or player.viewRunner.isShowingSplitDelta)
+        and player.faqPage == 0
+    )
+
+
+# Every player variable is taken, so it borrows one each build never uses (as atMark):
+# the lobby's hudAimLine in editor builds (no lobby), the hint recorder's hintRecordStart in
+# the others
+macro splitsSeen(player):
+    (player.hudAimLine if isEditorOn else player.hintRecordStart)
+
+
 # Who sees one of the splits' lines, by its HUD_ number
 macro splitsHudVisibility(line):
     getAllPlayers().filter(
-        lambda localPlayer: isCourseHudShown(localPlayer)
-        and not localPlayer.spectating[3]
-        and (localPlayer.viewCp < lastCp or localPlayer.viewRunner.isShowingSplitDelta)
-        and localPlayer.faqPage == 0
-        and isHudLineOn(localPlayer, line)
+        lambda localPlayer: splitsSeen(localPlayer) and isHudLineOn(localPlayer, line)
     )
 
 
@@ -45,6 +60,21 @@ macro speedTenths(player):
     )
 
 
+# splitsSeen flipped whenever isSplitsShown changes. Rechecked a tick later, as a change in
+# the same tick as the flip doesn't retrigger the rule (Checkpoint's sync).
+rule "Splits Seen":
+    @Event eachPlayer
+    @Condition splitsSeen(eventPlayer) != isSplitsShown(eventPlayer)
+
+    if isEditorOn:
+        eventPlayer.hudAimLine = not eventPlayer.hudAimLine
+    else:
+        eventPlayer.hintRecordStart = not eventPlayer.hintRecordStart
+    wait()
+    if RULE_CONDITION:
+        loop()
+
+
 rule "Load HUD":
     # A header, the biggest HUD text, so the CP stands above the times under it.
     # A flag icon instead of a word, so it needs no translation and stays narrow in every language.
@@ -60,7 +90,7 @@ rule "Load HUD":
         ),
         HudPosition.RIGHT,
         2,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     # Best and Avg are subheaders, which Overwatch draws smaller than text, so the times stand out.
@@ -71,7 +101,7 @@ rule "Load HUD":
     hudSubtext(
         splitsHudVisibility(HUD_ATTEMPT),
         _(splitsHudText[0]).replace(
-            "@0",
+            atMark(0),
             (
                 localPlayer.viewRunner.splitDelta[1]
                 if localPlayer.viewRunner.isShowingSplitDelta
@@ -92,7 +122,7 @@ rule "Load HUD":
         ),
         HudPosition.RIGHT,
         2.1,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     splitsHudText[1] = _(
@@ -101,19 +131,21 @@ rule "Load HUD":
     )
     hudSubheader(
         splitsHudVisibility(HUD_ATTEMPT_STATS),
-        _(splitsHudText[1])
-        .replace("@0", viewedSplitStats(localPlayer)[0])
-        .replace("@1", viewedSplitStats(localPlayer)[1]),
+        [viewedSplitStats(localPlayer)].map(
+            lambda stats: _(splitsHudText[1])
+            .replace(atMark(0), stats[0])
+            .replace(atMark(1), stats[1])
+        )[0],
         HudPosition.RIGHT,
         2.2,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     splitsHudText[2] = _("Split: @0")
     hudSubtext(
         splitsHudVisibility(HUD_SPLIT),
         _(splitsHudText[2]).replace(
-            "@0",
+            atMark(0),
             (
                 localPlayer.viewRunner.splitDelta[2]
                 if localPlayer.viewRunner.isShowingSplitDelta
@@ -136,21 +168,20 @@ rule "Load HUD":
         ),
         HudPosition.RIGHT,
         2.3,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    splitsHudText[3] = _(
-        "Best: <fgFFFFFFFF>@0</fg>"
-        "\nAvg: <fgFFFFFFFF>@1</fg>"
-    )
+    # The same text as the attempt's Best/Avg ([1]): one copy, one translation each
     hudSubheader(
         splitsHudVisibility(HUD_SPLIT_STATS),
-        _(splitsHudText[3])
-        .replace("@0", viewedSplitStats(localPlayer)[2])
-        .replace("@1", viewedSplitStats(localPlayer)[3]),
+        [viewedSplitStats(localPlayer)].map(
+            lambda stats: _(splitsHudText[1])
+            .replace(atMark(0), stats[2])
+            .replace(atMark(1), stats[3])
+        )[0],
         HudPosition.RIGHT,
         2.4,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
     # Pace turns red while it's rising: the current split has run past the average split
@@ -158,7 +189,7 @@ rule "Load HUD":
     hudSubtext(
         splitsHudVisibility(HUD_PACE),
         _(splitsHudText[4]).replace(
-            "@0",
+            atMark(0),
             ("{}{}</fg>").format(
                 (
                     "<fgFF4646FF>"
@@ -182,7 +213,7 @@ rule "Load HUD":
         ),
         HudPosition.RIGHT,
         2.5,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
 
@@ -201,7 +232,7 @@ rule "Load HUD":
         "{}{}".format(
             "\n" if localPlayer.spectating[3] else "",
             _(splitsHudText[5]).replace(
-                "@0",
+                atMark(0),
                 "{}.{}".format(
                     floor(speedTenths(localPlayer) / 10), speedTenths(localPlayer) % 10
                 )
@@ -209,7 +240,7 @@ rule "Load HUD":
         ),
         HudPosition.RIGHT,
         2.6,
-        rgb(230, 151, 0),
+        HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
 

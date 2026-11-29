@@ -4,6 +4,90 @@ msgstr ""
 "Language: ja\n"
 "X-Generator: OverPy\n"
 
+#. file checkpoints.opy, rule "Load Objects"
+msgid "White"
+msgstr "ホワイト"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Yellow"
+msgstr "イエロー"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Lime Green"
+msgstr "ライムグリーン"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Green"
+msgstr "グリーン"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Turquoise"
+msgstr "ターコイズ"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Aqua"
+msgstr "アクア"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Sky Blue"
+msgstr "スカイブルー"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Blue"
+msgstr "ブルー"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Violet"
+msgstr "バイオレット"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Purple"
+msgstr "パープル"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rose"
+msgstr "ローズ"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Red"
+msgstr "レッド"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Orange"
+msgstr "オレンジ"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Gray"
+msgstr "グレー"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Black"
+msgstr "ブラック"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Rainbow"
+msgstr "レインボー"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Color Cycle"
+msgstr "カラーサイクル"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "Course Default"
+msgstr "コースの初期値"
+
+#. file checkpoints.opy, rule "Load Objects"
+msgid "None"
+msgstr "なし"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Collect orange orbs"
+msgstr "オレンジのオーブを集めよう"
+
+#. file completion.opy, rule "Checkpoint (No Skipping)"
+msgid "Boop the bot"
+msgstr "ボットを押し出そう"
+
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "おめでとう、@0！"
@@ -75,12 +159,28 @@ msgid "No Hint For This CP"
 msgstr "このCPにはヒントがありません"
 
 #. file controls.opy, rule "Load HUD"
+msgid "Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "エディター：         <fgFFFFFFFF>@0 (長押し) + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "フリーカメラ：                           <fgFFFFFFFF>@0 + @1</fg>"
+
+#. file controls.opy, rule "Load HUD"
 msgid "@0Prev. CP:                                  @1@2 + @3</fg>"
 msgstr "@0前のCP：                                                @1@2 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Next CP:                                   @1@2 + @3</fg>"
 msgstr "@0次のCP：                                               @1@2 + @3</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid ""
+"@0Prev. Step:                        @1@2 + @3 + @4</fg>\n"
+"@5Next Step:                        @6@2 + @3 + @7</fg>"
+msgstr ""
+"@0前のステップ：                              @1@2 + @3 + @4</fg>\n"
+"@5次のステップ：                              @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
@@ -123,8 +223,8 @@ msgid "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
 msgstr "FAQ：                                               <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Customize HUD:      <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "HUDをカスタマイズ：       <fgFFFFFFFF>@0 + @1</fg>"
+msgid "Settings:                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "設定：                                  <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -132,7 +232,7 @@ msgid ""
 "Next Language:   <fgFFFFFFFF>@0 + @1 + @3</fg>"
 msgstr ""
 "前の言語：                           <fgFFFFFFFF>@0 + @1 + @2</fg>\n"
-"次の言語：                          <fgFFFFFFFF>@0 + @1 + @3</fg>"
+"次の言語：                           <fgFFFFFFFF>@0 + @1 + @3</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
@@ -192,6 +292,606 @@ msgstr "最後のページ：<fgFFFFFFFF>@0</fg>"
 msgid "FAQ in English: <fgFFFFFFFF>ballkour.com/faq</fg>"
 msgstr "日本語のFAQ：<fgFFFFFFFF>ballkour.com/faq</fg>"
 
+#. file labels.opy, rule "Label Sources"
+msgid "Checkpoints"
+msgstr "チェックポイント"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: Off"
+msgstr "ヒント記録：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Hints: On"
+msgstr "ヒント記録：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copy"
+msgstr "コピー"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Paste"
+msgstr "貼り付け"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option | Reset: @1"
+msgstr "選択：@0 | 戻る：中央の項目 | リセット：@1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Abilities"
+msgstr "アビリティ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: Off"
+msgstr "パイルドライバー：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Piledriver: On"
+msgstr "パイルドライバー：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Goal Orb"
+msgstr "ゴールオーブを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hints: @0/@1 (Recorder: @2)"
+msgstr "ヒント：@0/@1（記録：@2）"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0 | Back: Middle Option"
+msgstr "選択：@0 | 戻る：中央の項目"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Off"
+msgstr "OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ready"
+msgstr "準備完了"
+
+#. file labels.opy, rule "Label Sources"
+msgid "<fgFF4646FF>Active</fg>"
+msgstr "<fgFF4646FF>進行中</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
+msgstr "@2 + @0 / @1：近く / 遠く (リセット：@3 + @0)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal orb limit reached"
+msgstr "ゴールオーブの上限です"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Select"
+msgstr "選択"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo"
+msgstr "元に戻す"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo"
+msgstr "やり直す"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Hint Saved"
+msgstr "ヒントを保存しました"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3, Reset: @5 + @4)"
+msgstr "@2 + @4 + @0 / @1：小さく / 大きく (@3、リセット：@5 + @4)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Canceled"
+msgstr "キャンセルしました"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Undo: @0"
+msgstr "元に戻す：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Redo: @0"
+msgstr "やり直す：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to undo"
+msgstr "元に戻す操作はありません"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Nothing to redo"
+msgstr "やり直す操作はありません"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor | CP @0"
+msgstr "エディター | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 of @1"
+msgstr "CP @0 / @1"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Abilities"
+msgstr "CP @0 アビリティ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Objects"
+msgstr "CP @0 オブジェクト"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick: @0"
+msgstr "選択：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Object"
+msgstr "@0 個のオブジェクトをコピーしました"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Copied @0 Objects"
+msgstr "@0 個のオブジェクトをコピーしました"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Refresh Orb"
+msgstr "リフレッシュオーブ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "コースをエクスポートしました"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "その他"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2：@3 / @4"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "エディター：<fgFFFFFFFF>@0 (長押し) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "フリーウォーク：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "フリーウォーク：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1：近く / 遠く"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "オブジェクト"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "アンチオーブを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Refresh Orb"
+msgstr "リフレッシュオーブを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Jump Cloud"
+msgstr "ジャンプクラウドを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "バウンスパッドを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "オブジェクトを削除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "空中通過：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "空中通過：ON"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Place"
+msgstr "置く"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Grapple/Fireball"
+msgstr "フリーウォーク：グラップリング/ファイアボール"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Fireball"
+msgstr "フリーウォーク：ファイアボール"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This CP has no objects"
+msgstr "このCPにはオブジェクトがありません"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Object limit reached"
+msgstr "オブジェクトの上限です"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Pick an ability first"
+msgstr "先にアビリティを選んでください"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
+msgstr "@2 + @7 + @0 / @1：弱く / 強く (@8)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults"
+msgstr "初期値"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb Size: @0"
+msgstr "ゴールオーブのサイズ：@0"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Strength: @0"
+msgstr "強さ：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults for New Ones"
+msgstr "新規の初期値"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course?"
+msgstr "コースをエクスポートしますか？"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Orb Size: @0"
+msgstr "オーブのサイズ：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb Size: @0"
+msgstr "アンチオーブのサイズ：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb Size: @0"
+msgstr "アンチグラップルオーブのサイズ：@0"
+
+#. 3 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Size: @0"
+msgstr "サイズ：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Export Course"
+msgstr "コースをエクスポート"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Confirm"
+msgstr "確定"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#. file labels.opy, rule "Label Sources"
+msgid "A course can have up to 250 CPs"
+msgstr "コースのCPは250個までです"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring Color: @0"
+msgstr "CPリングの色：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring Color: @0"
+msgstr "終点リングの色：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Lock Location"
+msgstr "位置を固定"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlock Location"
+msgstr "位置の固定を解除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Done"
+msgstr "終了"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Discard"
+msgstr "破棄"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0: Place | @0 + @1: @2"
+msgstr "@0：置く | @0 + @1：@2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @4 + @0 / @1: Smaller / Bigger (@3)"
+msgstr "@2 + @4 + @0 / @1：小さく / 大きく (@3)"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1: @2"
+msgstr "@0 + @1：@2"
+
+#. file labels.opy, rule "Label Sources"
+msgid "This Ring Only"
+msgstr "このリングのみ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Both Rings"
+msgstr "両方のリング"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Colors"
+msgstr "初期値：色"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Colors"
+msgstr "CP @0 色"
+
+# TODO: check if all occurrences have the same translation
+#. file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Move @0"
+msgstr "@0を移動"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place Start"
+msgstr "スタートを置く"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place End"
+msgstr "着地点を置く"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: Off"
+msgstr "ゴールオーブ配置：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Placing Goal Orbs: On"
+msgstr "ゴールオーブ配置：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "CPを削除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move Endpoint"
+msgstr "着地点を移動"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete Endpoint"
+msgstr "着地点を削除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Previous"
+msgstr "前へ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Next"
+msgstr "次へ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Resize @0"
+msgstr "@0のサイズ変更"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Change @0 Strength"
+msgstr "@0の強さを変更"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Move & Resize @0"
+msgstr "@0の移動とサイズ変更"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place your start first (Place Start)"
+msgstr "先にスタートを置いてください（スタートを置く）"
+
+#. file labels.opy, rule "Label Sources"
+msgid "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
+msgstr "新しいコース：<fgFFFFFFFF>チェックポイント > スタートを置く</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Then <fgFFFFFFFF>Place End</fg>"
+msgstr "次は <fgFFFFFFFF>着地点を置く</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Place a start and finish first"
+msgstr "先にスタートとゴールを置いてください"
+
+# TODO: check if all occurrences have the same translation
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+#, hasMultipleOccurrencesNotification
+msgid "Transfer Control"
+msgstr "操作権を渡す"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Delete"
+msgstr "削除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "その他"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Grapple"
+msgstr "グラップリング・クロー"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Shield Bounce"
+msgstr "シールドバウンス"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Spawn Bot"
+msgstr "ボットを出す"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Bot"
+msgstr "ボットを削除"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: Off"
+msgstr "ゴールオーブ記録：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs: On"
+msgstr "ゴールオーブ記録：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orbs Recorded"
+msgstr "ゴールオーブを記録しました"
+
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "ゴールオーブ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Grapple Orb"
+msgstr "アンチグラップルオーブを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Freewalk Cloud"
+msgstr "フリーウォーククラウドを追加"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "その他 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Grapple"
+msgstr "CP @0 グラップリング・クロー"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP @0 Shield Bounce"
+msgstr "CP @0 シールドバウンス"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Objects"
+msgstr "初期値：オブジェクト"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Defaults: Checkpoints"
+msgstr "初期値：チェックポイント"
+
+#. file labels.opy, rule "Label Sources"
+msgid "No other players here"
+msgstr "他のプレイヤーがいません"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cannot place end ring on last CP"
+msgstr "最後のCPには終点リングを配置できません"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: Off"
+msgstr "近くのCPを表示：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Show Nearby CPs: On"
+msgstr "近くのCPを表示：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is now editing"
+msgstr "@0が編集を引き継ぎました"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops: @0"
+msgstr "バニーホップ：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bhops"
+msgstr "バニーホップ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapples: @0"
+msgstr "グラップリング・クロー：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Shield Bounces: @0"
+msgstr "シールドバウンス：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Cooldown: @0s"
+msgstr "クールダウン：@0秒"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Unlimited"
+msgstr "無制限"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 is editing"
+msgstr "@0が編集中です"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Record Goal Orbs"
+msgstr "ゴールオーブ記録"
+
+#. file labels.opy, rule "Label Sources"
+msgid "CP Ring"
+msgstr "CPリング"
+
+#. file labels.opy, rule "Label Sources"
+msgid "End Ring"
+msgstr "終点リング"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bot"
+msgstr "ボット"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Orb"
+msgstr "アンチオーブ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Jump Cloud"
+msgstr "ジャンプクラウド"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Bounce Pad"
+msgstr "バウンスパッド"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Anti-Grapple Orb"
+msgstr "アンチグラップルオーブ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud"
+msgstr "フリーウォーククラウド"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Ring Size"
+msgstr "リングのサイズ"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Elapsed Time: @0"
+msgstr "経過時間：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "REMEMBER TO EXPORT!"
+msgstr "エクスポートを忘れずに！"
+
+#. file labels.opy, rule "Label Sources"
+msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
+msgstr "OWのサーバーはしばらくすると自動で閉じます"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Close: @0"
+msgstr "閉じる：@0"
+
 #. file lobby.opy, rule "Load Buttons"
 msgid "New Run"
 msgstr "最初から"
@@ -209,6 +909,10 @@ msgid "Show All"
 msgstr "すべて表示"
 
 #. file lobby.opy, rule "Load Buttons"
+msgid "Customize HUD"
+msgstr "HUDをカスタマイズ"
+
+#. file lobby.opy, rule "Load Buttons"
 msgid "Spectate"
 msgstr "観戦"
 
@@ -217,8 +921,8 @@ msgid "FAQ"
 msgstr "FAQ"
 
 #. file lobby.opy, rule "Load Buttons"
-msgid "Customize HUD"
-msgstr "HUDをカスタマイズ"
+msgid "Settings"
+msgstr "設定"
 
 #. file lobby.opy, rule "Load Languages"
 msgid "Language"
@@ -250,6 +954,28 @@ msgstr "戻る"
 msgid "Click on a Run to View More Info"
 msgstr "記録をクリックで詳細を表示"
 
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Colors"
+msgstr "色"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "CP Ring: @0"
+msgstr "CPリング：@0"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "End Ring: @0"
+msgstr "終点リング：@0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Fly-Through Light Shaft: @0"
+msgstr "空中通過の光の柱：@0"
+
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
 msgstr "スコア"
@@ -264,37 +990,25 @@ msgstr "スコア"
 msgid "{0}"
 msgstr "{0}"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"30min"
-msgstr ""
-"サーバー再起動まで：\n"
-"30分"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe at 15+ m/s"
+msgstr "フリーウォーク：15 m/s以上なら地面に触れてもOK"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"15min"
-msgstr ""
-"サーバー再起動まで：\n"
-"15分"
+#. file mistakes.opy, rule "Missed Checkpoint"
+msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
+msgstr "フリーウォーク：グラップリング中か15 m/s以上なら地面に触れてもOK"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"5min"
-msgstr ""
-"サーバー再起動まで：\n"
-"5分"
+#. file mistakes.opy, rule "Subroutine mistakeTips"
+msgid "Jump after collecting white orb"
+msgstr "白いオーブを取ったらジャンプしよう"
 
-#. file match.opy, rule "Auto-Restart Server"
-msgid ""
-"Server restart:\n"
-"1min"
-msgstr ""
-"サーバー再起動まで：\n"
-"1分"
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: On"
+msgstr "低速フリーカメラ：ON"
+
+#. file movement.opy, rule "Freecam Speed"
+msgid "Slow Freecam: Off"
+msgstr "低速フリーカメラ：OFF"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -397,9 +1111,7 @@ msgid "Attempt: @0"
 msgstr "今回：@0"
 
 # TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file splits.opy, rule "Load HUD"
-#.  - file splits.opy, rule "Load HUD"
+#. file splits.opy, rule "Load HUD"
 #, hasMultipleOccurrencesNotification
 msgid ""
 "Best: <fgFFFFFFFF>@0</fg>\n"
