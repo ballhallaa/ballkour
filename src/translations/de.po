@@ -352,6 +352,10 @@ msgstr "Disqualifiziert"
 msgid "Assist Mode On"
 msgstr "Assistenzmodus an"
 
+#. file run.opy, rule "Load HUD"
+msgid "Assisted Run"
+msgstr "Assistierter Lauf"
+
 #. file spectator.opy, rule "Load HUD"
 msgid "Freecam On"
 msgstr "Freie Kamera an"
