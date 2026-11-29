@@ -62,9 +62,14 @@
         } \
     } \
 }
-# Ballkour's courses: their number and name, who made them, then their Beta code, the only
-# one the remakes list for now (#954). COURSE_AUTHOR has to come before it in the course file.
-#!define courseSettings(BETA_CODE, GAMEMODE) gameSettings( \
+# Ballkour's courses: their number and name, and who made them. Courses 1–5 also list their
+# Beta code, the only one they list for now (#954). The rest have none, as ballkour.com's
+# Get code makes it. COURSE_AUTHOR has to come before either in the course file.
+#!define courseSettings(GAMEMODE) gameSettings( \
+    f"Course {COURSE_ID} ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION}", \
+    GAMEMODE \
+)
+#!define betaCourseSettings(BETA_CODE, GAMEMODE) gameSettings( \
     f"Course {COURSE_ID} ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION} \n\nBeta Code: BETA_CODE", \
     GAMEMODE \
 )

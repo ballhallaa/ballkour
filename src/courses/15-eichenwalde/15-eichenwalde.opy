@@ -10,7 +10,7 @@
 #!define COURSE_NAME "Eichenwalde"
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
-settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"eichenwalde": ["972777519512095572"]}], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"eichenwalde": ["972777519512095572"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 

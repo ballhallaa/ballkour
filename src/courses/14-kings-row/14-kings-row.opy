@@ -7,10 +7,10 @@
 # less without one). Resets clear it (Checkpoint: Reset Player).
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 14
-#!define COURSE_NAME "King’s Row"
+#!define COURSE_NAME "King’s Row (Winter)"
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
-settings courseSettings(N/A, "skirmish": {"enabledMaps": [{"kingsRowWinter": ["972777519512063901"]}], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"kingsRowWinter": ["972777519512063901"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 

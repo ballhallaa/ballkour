@@ -88,85 +88,43 @@ S7QD6
 <td align="right">9</td>
 <td>🇪🇬 Temple of Anubis</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-18ZZK
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/9">Get code</a></td>
 </tr>
 <tr>
 <td align="right">10</td>
 <td>🌙 Horizon Lunar Colony</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-JEFA9
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/10">Get code</a></td>
 </tr>
 <tr>
 <td align="right">11</td>
-<td>🇺🇸 Blizzard World</td>
+<td>🇺🇸 Blizzard World (Winter)</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-D6WC7
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/11">Get code</a></td>
 </tr>
 <tr>
 <td align="right">12</td>
 <td>🇲🇨 Circuit Royal</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-71GPZ
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/12">Get code</a></td>
 </tr>
 <tr>
 <td align="right">13</td>
 <td>🇯🇵 Neon Junction</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-0XRE9
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/13">Get code</a></td>
 </tr>
 <tr>
 <td align="right">14</td>
-<td>🇬🇧 King's Row</td>
+<td>🇬🇧 King's Row (Winter)</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-PQZDY
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/14">Get code</a></td>
 </tr>
 <tr>
 <td align="right">15</td>
 <td>🇩🇪 Eichenwalde</td>
 <td></td>
-<td align="right"><sub>Code</sub>
-
-```
-PCFYS
-```
-
-</td>
+<td align="right"><a href="https://ballkour.com/leaderboards/15">Get code</a></td>
 </tr>
 </table>
 
