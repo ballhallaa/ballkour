@@ -1,4 +1,4 @@
-// What forum-tags.mjs and course-forums.mjs share: courses.json's forumTags, by category, and how a forum's tags
+// What forum-tags.mjs and course-discord.mjs share: courses.json's forumTags, by category, and how a forum's tags
 // should be.
 import { readFileSync } from "node:fs";
 
