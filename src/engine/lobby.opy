@@ -162,9 +162,20 @@ macro angleFromPage(player):
 
 
 # Whether a player in the lobby has looked far enough from the page to be shown the way
-# back to it (Load Buttons)
+# back to it (Load Buttons). In the lobby finder, only while Preview shows the page: its
+# players are always in the lobby, the cat and a hidden page included, so the way back showed
+# for wherever the page last was (user, 2026-11-29).
 macro isPageLost(player):
-    (isOnPage(player) and angleFromPage(player) > MARKER_ANGLE)
+    (
+        (
+            isOnPage(player)
+            and player.lobbyPage == 1
+            and player.getHero() == Hero.WRECKING_BALL
+            and angleFromPage(player) > MARKER_ANGLE
+        )
+        if isLobbyFinderOn
+        else (isOnPage(player) and angleFromPage(player) > MARKER_ANGLE)
+    )
 
 
 # Whether a player is being turned back toward the page, or should start or stop being
