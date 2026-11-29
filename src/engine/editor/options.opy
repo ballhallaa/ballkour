@@ -293,8 +293,8 @@ def resetDefault():
     # Colors.
     if isEditorOn:
         editorChoice = editorItems[editorPick]
-        # Not the options that only open their pages: Defaults: Objects' Refresh Orb, Jump
-        # Cloud and Bounce Pad, Checkpoints' Grapple, Shield Bounce, Ring Size and Freewalk
+        # Not the options that only open their pages: Defaults: Objects' Bounce Pad,
+        # Checkpoints' Grapple, Shield Bounce, Ring Size and Freewalk
         if editorChoice >= L_SET_OPENERS:
             return
         if editorPage == EDITOR_CP_COLORS:
@@ -304,11 +304,6 @@ def resetDefault():
             setCpSlot(CP_COLOR_SLOT + editorChoice - L_SET_COLOR, 0)
             loadCpData()
             resyncCpColors()
-        elif editorPage == EDITOR_SET_REFRESH and editorChoice != L_SET_ANTI_ORB + 2:
-            # The refresh orb's grapples, shield bounces or piledriver: all it gives back,
-            # as it started (REFRESH_START)
-            editorSettings[SET_REFRESH] = REFRESH_START
-            editorItems = refreshItems(L_SET_ANTI_ORB + 2)
         elif editorChoice >= L_GRAPPLES:
             cpOrbScratch = SET_GRAPPLE + isShieldItem(editorChoice)
             editorSettings[cpOrbScratch] = (
@@ -509,7 +504,7 @@ def cpOption():
 def objectOption():
     @Name "Object Option"
 
-    # The Objects page's adds, the Refresh Orb page's Add, and Remove Object (Select's and
+    # The Objects page's adds, the Goal Orb page's Place, and Remove Object (Select's and
     # adding's Melee + Ability 2, Grab Mode). Every add starts where orbAtAim puts it,
     # then Grab holds it (startAddGrab).
     # The last CP too, for its next CP's jump before that CP exists (user, 2026-11-23)
@@ -533,10 +528,6 @@ def objectOption():
                 smallMessage(eventPlayer, editorLabel(L_TOO_MANY_OBJECTS))
                 refusedSound()
                 return
-            if editorChoice == L_REFRESH_ADD and not editorSettings[SET_REFRESH]:
-                smallMessage(eventPlayer, editorLabel(L_NO_REFRESH))
-                refusedSound()
-                return
             # [location, size, kind, strength] (Checkpoint: Expand Data), where below. Its
             # size is Grab's to give, by its kind (grabDefaultSize, Grab Mode).
             editorScratch = [
@@ -552,32 +543,15 @@ def objectOption():
                             OBJECT_ANTI_GRAPPLE
                             if editorChoice == L_ANTI_GRAPPLE
                             else (
-                                OBJECT_JUMP_CLOUD
-                                if editorChoice == L_CLOUD
-                                else (
-                                    OBJECT_BOUNCE_PAD
-                                    if editorChoice == L_PAD
-                                    else (
-                                        OBJECT_FREEWALK_CLOUD
-                                        if editorChoice == L_WALK_CLOUD
-                                        else refreshKind()
-                                    )
-                                )
+                                OBJECT_BOUNCE_PAD
+                                if editorChoice == L_PAD
+                                else OBJECT_FREEWALK_CLOUD
                             )
                         )
                     )
                 ),
-                # A refresh orb's strength is the grapples and shield bounces it gives back,
-                # and both bounce pads start at the Defaults page's pad strength
-                (
-                    editorSettings[SET_CLOUD]
-                    if editorChoice == L_CLOUD
-                    else (
-                        editorSettings[SET_REFRESH] % REFRESH_PILEDRIVER_ON
-                        if editorChoice == L_REFRESH_ADD
-                        else editorSettings[SET_PAD]
-                    )
-                )
+                # A bounce pad starts at the Defaults page's strength (the others have none)
+                editorSettings[SET_PAD]
             ]
         # Either add, one call, as startAddGrab is a macro (its copies cost elements). A
         # freewalk cloud's cloud effects come with the first (Add Effect Slots).
@@ -585,11 +559,7 @@ def objectOption():
             effectSlots[2] = true
         if editorChoice != L_OBJECT_REMOVE:
             editorScratch[0] = editorOrbAt
-            startAddGrab(
-                GRAB_OBJECT,
-                editorScratch,
-                (L_REFRESH if editorChoice == L_REFRESH_ADD else editorChoice)
-            )
+            startAddGrab(GRAB_OBJECT, editorScratch, editorChoice)
         # The host plays the CP as it is now
         loadCpData()
         setCpAbilities()

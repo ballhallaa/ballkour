@@ -124,7 +124,7 @@ rule "Load HUD":
         EDITOR_VIOLET,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # Then while it's a jump cloud or bounce pad: its strength (user, 2026-11-19: Jump goes
+    # Then while it's a bounce pad: its strength (user, 2026-11-19: Jump goes
     # with how high)
     hudSubtext(
         editorSees(editorPage == EDITOR_GRABBING and editorPlayer.editorHud[5]),

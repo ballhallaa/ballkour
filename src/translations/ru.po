@@ -428,14 +428,6 @@ msgstr "Скопировано объектов: @0"
 msgid "Copied @0 Objects"
 msgstr "Скопировано объектов: @0"
 
-# TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#, hasMultipleOccurrencesNotification
-msgid "Refresh Orb"
-msgstr "Сфера восстановления"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Course exported"
 msgstr "Трасса экспортирована"
@@ -471,14 +463,6 @@ msgstr "Объекты"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Orb"
 msgstr "Добавить антисферу"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Refresh Orb"
-msgstr "Добавить сферу восстановления"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Jump Cloud"
-msgstr "Добавить облако прыжка"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Bounce Pad"
@@ -520,10 +504,6 @@ msgid "Object limit reached"
 msgstr "Достигнут предел объектов"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Pick an ability first"
-msgstr "Сначала выберите способность"
-
-#. file labels.opy, rule "Label Sources"
 msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
 msgstr "@2 + @7 + @0 / @1: Слабее / Сильнее (@8)"
 
@@ -535,9 +515,7 @@ msgstr "По умолчанию"
 msgid "Goal Orb Size: @0"
 msgstr "Размер целевой сферы: @0"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Strength: @0"
 msgstr "Сила: @0"
 
@@ -561,10 +539,7 @@ msgstr "Размер антисферы: @0"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "Размер антикрюковой сферы: @0"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "Размер: @0"
 
@@ -857,10 +832,6 @@ msgid "Anti-Orb"
 msgstr "Антисфера"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Jump Cloud"
-msgstr "Облако прыжка"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Bounce Pad"
 msgstr "Батут"
 
@@ -997,10 +968,6 @@ msgstr "Свободный ход: от 15 м/с земля безопасна"
 #. file mistakes.opy, rule "Missed Checkpoint"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Свободный ход: на крюке или от 15 м/с земля безопасна"
-
-#. file mistakes.opy, rule "Subroutine mistakeTips"
-msgid "Jump after collecting white orb"
-msgstr "Прыгните после сбора белой сферы"
 
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"

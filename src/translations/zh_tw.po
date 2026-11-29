@@ -428,14 +428,6 @@ msgstr "已複製 @0 個物件"
 msgid "Copied @0 Objects"
 msgstr "已複製 @0 個物件"
 
-# TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#, hasMultipleOccurrencesNotification
-msgid "Refresh Orb"
-msgstr "刷新光球"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Course exported"
 msgstr "關卡已匯出"
@@ -471,14 +463,6 @@ msgstr "物件"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Orb"
 msgstr "新增反光球"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Refresh Orb"
-msgstr "新增刷新光球"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Jump Cloud"
-msgstr "新增跳躍雲"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Bounce Pad"
@@ -520,10 +504,6 @@ msgid "Object limit reached"
 msgstr "物件已達上限"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Pick an ability first"
-msgstr "請先選擇一個技能"
-
-#. file labels.opy, rule "Label Sources"
 msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
 msgstr "@2 + @7 + @0 / @1：減弱 / 增強 (@8)"
 
@@ -535,9 +515,7 @@ msgstr "預設值"
 msgid "Goal Orb Size: @0"
 msgstr "目標光球大小：@0"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Strength: @0"
 msgstr "強度：@0"
 
@@ -561,10 +539,7 @@ msgstr "反光球大小：@0"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "反抓鉤光球大小：@0"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "大小：@0"
 
@@ -857,10 +832,6 @@ msgid "Anti-Orb"
 msgstr "反光球"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Jump Cloud"
-msgstr "跳躍雲"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Bounce Pad"
 msgstr "彈跳板"
 
@@ -997,10 +968,6 @@ msgstr "自由行走：速度達到15 m/s時可以觸地"
 #. file mistakes.opy, rule "Missed Checkpoint"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "自由行走：使用抓鉤時或速度達到15 m/s時可以觸地"
-
-#. file mistakes.opy, rule "Subroutine mistakeTips"
-msgid "Jump after collecting white orb"
-msgstr "收集白色光球後跳躍"
 
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"

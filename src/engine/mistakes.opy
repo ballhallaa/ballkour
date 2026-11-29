@@ -2,26 +2,6 @@
 #!rulePrefix "Mistake"
 
 
-# A tip every 3rd mistake on a checkpoint (Add Mistake; user, 2026-11-26: was every 4th): a
-# jump cloud's jump isn't used on touching it, so after one was touched this attempt, it
-# says to jump. Before the reset clears the clouds used (Checkpoint: Reset Player). Here
-# rather than in declarations.opy, as the macros it reads are defined later. Freewalk's
-# tip is Missed Checkpoint's own.
-def mistakeTips():
-    @Name "Mistake Tips"
-
-    # Jump clouds used are only ever in cpData[22] (hasUsedObject)
-    if (
-        HAS_OBJECTS
-        and eventPlayer.cpMistakes[eventPlayer.runCurrentCp] % 3 == 0
-        and eventPlayer.cpData[5].any(
-            lambda thing, i: thing[2] == OBJECT_JUMP_CLOUD
-            and floor(eventPlayer.cpData[22] / 2**i) % 2
-        )
-    ):
-        smallMessage(eventPlayer, _("Jump after collecting white orb"))
-
-
 rule "Missed Checkpoint":
     @Event eachPlayer
     @Condition isFreePlay(eventPlayer) == false

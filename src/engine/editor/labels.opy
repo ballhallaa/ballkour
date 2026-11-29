@@ -36,7 +36,7 @@ macro L_MORE = 17
 macro L_GRAPPLE = 18
 macro L_SHIELD_BOUNCE = 20
 macro L_PILEDRIVER_OFF = 22
-# How many grapples and shield bounces a CP or the next refresh orb has, and a CP's cooldown
+# How many grapples and shield bounces a CP has, and its cooldown
 # for them, each with its value as @0 (Load Wheel), and the value for any number. Load Wheel
 # takes every label from L_GRAPPLES up for one of these.
 macro L_GRAPPLES = 144
@@ -79,18 +79,17 @@ macro L_NOTHING_REDO = 56
 macro L_COPY = 4
 macro L_PASTE = 5
 macro L_COPIED = 149
-# The Objects page, and the Refresh Orb page's Add (its toggles are the Abilities page's)
+# The Objects page
 macro L_OBJECTS = 62
 macro L_ANTI_ORB = 63
 # Below L_SET_COLOR, as a wheel option's label from there up shows a value (Load Wheel)
 macro L_ANTI_GRAPPLE = 6
-macro L_REFRESH = 64
-macro L_CLOUD = 65
 macro L_PAD = 66
 # The freewalk cloud's (OBJECT_FREEWALK_CLOUD), the same way
 macro L_WALK_CLOUD = 19
 macro L_OBJECT_REMOVE = 67
-macro L_REFRESH_ADD = 68
+# The Goal Orb page's add
+macro L_PLACE = 68
 macro L_NO_OBJECTS = 69
 # Freewalk's four (user, 2026-11-26), in freewalkOf's order: Off, Grapple/Fireball, On,
 # Fireball, so a CP's is L_WALK_OFF + its freewalk
@@ -113,21 +112,20 @@ macro L_ORBS_RECORDED = 61
 macro L_ORB_PLACE_OFF = 30
 # Its page's Orb Size, the recorded goal orbs' own (SET_REC_ORB, user, 2026-11-24)
 macro L_REC_ORB_SIZE = 92
-macro L_NO_REFRESH = 73
 macro L_HUD_GRAB_STRENGTH = 74
 # The Settings page and its options, in editorSettings order from SET_ORB
 macro L_SETTINGS = 75
 macro L_SET_ORB = 76
-# Defaults: Objects' anti-orb, anti-grapple orb and refresh orb sizes (user, 2026-11-26), past
-# the titles as the slots after L_SET_ORB were taken: setOf puts each at its editorSettings
-# slot (SET_ANTI_ORB_SIZE on), and as it's past L_TITLES it steps as Orb Size does (setKind).
-# The refresh orb's is on its own page (EDITOR_SET_REFRESH), as are the jump cloud's and
-# bounce pad's, right after (SET_CLOUD_SIZE, SET_PAD_SIZE), beside their strengths
-# (L_SET_ORB + 3 and + 4).
+# Defaults: Objects' anti-orb and anti-grapple orb sizes (user, 2026-11-26), past the titles
+# as the slots after L_SET_ORB were taken: setOf puts each at its editorSettings slot
+# (SET_ANTI_ORB_SIZE on), and as it's past L_TITLES it steps as Orb Size does (setKind). The
+# bounce pad's is on its own page (EDITOR_SET_PAD), where setOf puts it at SET_PAD_SIZE,
+# beside its strength (L_SET_ORB + 4).
 macro L_SET_ANTI_ORB = 98
-macro L_SET_CLOUD_SIZE = 101
-# Defaults: Objects' Refresh Orb, Jump Cloud and Bounce Pad, which open their pages: their
-# nouns (L_NOUNS + 5 to + 7), whose titles are the same labels
+macro L_SET_PAD_SIZE = 102
+# Defaults: Objects' Bounce Pad (L_SET_OPENERS + 2), which opens its page: its noun
+# (L_NOUNS + 7), whose title is the same label. The two before it were the refresh orb's and
+# jump cloud's (user, 2026-11-29).
 macro L_SET_OPENERS = 164
 # Defaults: Checkpoints' Grapple, Shield Bounce and Ring Size, which open their pages
 # (EDITOR_SET_GRAPPLE on), whose titles are the same labels
@@ -301,27 +299,24 @@ rule "Label Sources":
         _("Goal Orbs Recorded"),  # 61 L_ORBS_RECORDED
         _("Objects"),  # 62 L_OBJECTS
         _("Add Anti-Orb"),  # 63 L_ANTI_ORB
-        # The Objects page's option opens the Refresh Orb page, but reads like its siblings, and
-        # it's the add's label (Undo, messages); on its page, the option that adds is Place
-        # (user, 2026-11-20)
-        _("Add Refresh Orb"),  # 64 L_REFRESH
-        _("Add Jump Cloud"),  # 65 L_CLOUD
+        null,  # 64 unused
+        null,  # 65 unused
         _("Add Bounce Pad"),  # 66 L_PAD
         _("Remove Object"),  # 67 L_OBJECT_REMOVE
-        _("Place"),  # 68 L_REFRESH_ADD
+        _("Place"),  # 68 L_PLACE
         _("This CP has no objects"),  # 69 L_NO_OBJECTS
         _("Fly-Through: Off"),  # 70 L_FLY_OFF
         _("Fly-Through: On"),  # 71 L_FLY_OFF + 1
         _("Object limit reached"),  # 72 L_TOO_MANY_OBJECTS
-        _("Pick an ability first"),  # 73 L_NO_REFRESH
+        null,  # 73 unused
         _("@2 + @7 + @0 / @1: Weaker / Stronger (@8)"),  # 74 L_HUD_GRAB_STRENGTH
         _("Defaults"),  # 75 L_SETTINGS
         # The goal orbs' (user, 2026-11-26: was Orb Size, for every orb; + Size, 2026-11-27)
         _("Goal Orb Size: @0"),  # 76 L_SET_ORB
         _("CP Ring: @0"),  # 77 L_SET_ORB + 1
         _("End Ring: @0"),  # 78 L_SET_ORB + 2
-        # On the jump cloud's and bounce pad's pages, whose titles say which
-        _("Strength: @0"),  # 79 L_SET_ORB + 3
+        null,  # 79 unused
+        # On the bounce pad's page, whose title says which
         _("Strength: @0"),  # 80 L_SET_ORB + 4
         _("Editor | CP @0"),  # 81 L_TITLES + EDITOR_ROOT
         _("Goal Orb"),  # 82 L_TITLES + EDITOR_GOAL_ORBS
@@ -329,7 +324,7 @@ rule "Label Sources":
         null,  # 84 unused
         _("CP @0 Abilities"),  # 85 L_TITLES + EDITOR_ABILITIES
         _("CP @0 Objects"),  # 86 L_TITLES + EDITOR_OBJECTS
-        _("Refresh Orb"),  # 87 L_TITLES + EDITOR_REFRESH
+        null,  # 87 unused
         null,  # 88 unused
         _("Defaults for New Ones"),  # 89 L_TITLES + EDITOR_SETTINGS
         null,  # 90 unused
@@ -342,10 +337,10 @@ rule "Label Sources":
         _("Defaults: Checkpoints"),  # 97 L_TITLES + EDITOR_SET_CPS
         _("Anti-Orb Size: @0"),  # 98 L_SET_ANTI_ORB
         _("Anti-Grapple Orb Size: @0"),  # 99 L_SET_ANTI_ORB + 1
-        # The refresh orb's, jump cloud's and bounce pad's, on their own pages
-        _("Size: @0"),  # 100 L_SET_ANTI_ORB + 2
-        _("Size: @0"),  # 101 L_SET_CLOUD_SIZE
-        _("Size: @0"),  # 102 L_SET_CLOUD_SIZE + 1
+        null,  # 100 unused
+        null,  # 101 unused
+        # The bounce pad's, on its own page
+        _("Size: @0"),  # 102 L_SET_PAD_SIZE
         null,  # 103 unused
         null,  # 104 unused
         _("Export Course"),  # 105 L_EXPORT
@@ -393,7 +388,7 @@ rule "Label Sources":
         # Place first, then Discard, Done or Cancel (user, 2026-11-22)
         _("@0: Place | @0 + @1: @2"),  # 142 L_HUD_GRAB_PLACE
         _("@2 + @4 + @0 / @1: Smaller / Bigger (@3)"),  # 143 L_HUD_GRAB_SIZE
-        # The Abilities pages' and Refresh Orb page's values (Load Wheel), and any number's
+        # The Abilities pages' values (Load Wheel), and any number's
         _("Grapples: @0"),  # 144 L_GRAPPLES
         _("Shield Bounces: @0"),  # 145 L_SHIELD_BOUNCES
         _("Cooldown: @0s"),  # 146 L_COOLDOWN
@@ -423,8 +418,8 @@ rule "Label Sources":
         _("Bot"),  # 161 L_NOUNS + 2
         _("Goal Orb"),  # 162 L_NOUNS + 3
         _("Anti-Orb"),  # 163 L_NOUNS + 4
-        _("Refresh Orb"),  # 164 L_NOUNS + 5
-        _("Jump Cloud"),  # 165 L_NOUNS + 6
+        null,  # 164 unused
+        null,  # 165 unused
         _("Bounce Pad"),  # 166 L_NOUNS + 7
         null,  # 167 unused
         _("Anti-Grapple Orb"),  # 168 L_NOUNS + 9

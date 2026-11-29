@@ -1081,10 +1081,9 @@ def freemodeInput():
     else:
         eventPlayer.isLoading = true
         leaveEditorFreecam()
-        # A jump cloud's jump or a freewalk cloud's safe ground from Freemode (Orb
-        # Checkpoint: Touch Object) doesn't carry into the attempt
+        # A freewalk cloud's safe ground from Freemode (Orb Checkpoint: Touch Object)
+        # doesn't carry into the attempt
         if HAS_OBJECTS:
-            eventPlayer.cpData[23] = 0
             eventPlayer.cpData[26] = 0
         # Freemode can't clear CPs, and turning it off away from the CP puts the player back
         # on it, so it doesn't disqualify the run

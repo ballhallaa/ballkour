@@ -118,7 +118,7 @@ rule "Grapple Use":
             return
     # Each attempt gets the CP's grapples (abilityCount of cpData[2]), counted in cpData[19]
     # until the next attempt (Checkpoint: Reset Player), or until back on the checkpoint's
-    # ground. A refresh orb gives some back, past the CP's own too (Refresh Abilities).
+    # ground.
     if not isFreePlay(eventPlayer):
         eventPlayer.cpData[19]++
     waitUntil(not eventPlayer.isFiringSecondaryFire(), Math.INFINITY)
@@ -136,8 +136,8 @@ rule "Grapple Use":
         eventPlayer.cpData[2], eventPlayer.cpData[19]
     ):
         # Back on the next attempt: a reset or another checkpoint (Checkpoint: Enable Grapple
-        # Later), being on the checkpoint's ground (Reset Useless Jump/Grapple/Shield
-        # Bounce/Bhop), or a refresh orb
+        # Later) or being on the checkpoint's ground (Reset Useless Jump/Grapple/Shield
+        # Bounce/Bhop)
         eventPlayer.setSecondaryFireEnabled(false)
 
 
@@ -152,7 +152,7 @@ rule "Shield Bounce Use":
     @Condition isEditorChord(eventPlayer) == false
     # Nor as the editor's Freecam cat, whose Ability 2 boosts (Editor: Freecam Speed)
     @Condition (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT) == false
-    # One of the attempt's shield bounces left, refresh orbs' included, off the CP's cooldown
+    # One of the attempt's shield bounces left, off the CP's cooldown
     # (cpData[13], when it ends)
     @Condition (
         isFreePlay(eventPlayer)
@@ -227,19 +227,6 @@ rule "Piledriving":
     @Condition eventPlayer.spectating[0] == false
 
     eventPlayer.cpData[15] = true
-    # A piledriver a refresh orb gave back on a checkpoint without it is used up in the air,
-    # and goes once the ball lands, unless another one gives it back meanwhile
-    if HAS_OBJECTS:
-        if (
-            not eventPlayer.cpData[4]
-            and hasRefreshed(eventPlayer, REFRESH_PILEDRIVER)
-            and not eventPlayer.isOnGround()
-            and not isFreePlay(eventPlayer)
-        ):
-            eventPlayer.cpData[24] -= REFRESH_PILEDRIVER
-            waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
-            if not hasRefreshed(eventPlayer, REFRESH_PILEDRIVER):
-                eventPlayer.disallowButton(Button.CROUCH)
     waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
     eventPlayer.cpData[15] = false
 
@@ -251,14 +238,14 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    # Grapples and shield bounces used (not refresh orbs' past the CP's own, below 0, which
-    # stay until the reset). Not grabbed orbs, which only come back at rest in the start ring
-    # (Timer: Restart Checkpoint Timer), as a route can pass back through it (user, 2026-11-26).
+    # Grapples and shield bounces used. Not grabbed orbs, which only come back at rest in the
+    # start ring (Timer: Restart Checkpoint Timer), as a route can pass back through it (user,
+    # 2026-11-26).
     @Condition (
         eventPlayer.cpData[10]
         or eventPlayer.cpData[11]
-        or eventPlayer.cpData[14] > 0
-        or eventPlayer.cpData[19] > 0
+        or eventPlayer.cpData[14]
+        or eventPlayer.cpData[19]
     ) == true
     @Condition eventPlayer.isInLobby == false
     @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
@@ -270,14 +257,14 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
 
     # The grapples come back on the checkpoint, one fired from it included (the user's pick for
     # Senimar's courses, 2026-11-17). Cooldowns keep running.
-    eventPlayer.cpData[19] = min(eventPlayer.cpData[19], 0)
+    eventPlayer.cpData[19] = 0
     if abilityCount(eventPlayer.cpData[2]):
         eventPlayer.setSecondaryFireEnabled(true)
     eventPlayer.cpData[10] = false
     eventPlayer.cpData[11] = false
     wait()
     if abilityCount(eventPlayer.cpData[3]):
-        eventPlayer.cpData[14] = min(eventPlayer.cpData[14], 0)
+        eventPlayer.cpData[14] = 0
         if not eventPlayer.isHoldingButton(Button.ABILITY_2):
             eventPlayer.setAbility2Enabled(true)
         # What's left of the CP's cooldown (cpData[13]), as the shield's own put the button on

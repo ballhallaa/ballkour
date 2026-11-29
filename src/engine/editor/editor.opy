@@ -46,10 +46,9 @@ macro EDITOR_ROOT = 0
 macro EDITOR_GOAL_ORBS = 1
 macro EDITOR_CPS = 2
 macro EDITOR_ABILITIES = 4
-# Goal orbs, anti-orbs, refresh orbs, jump clouds and bounce pads (user, 2026-11-20: goal
-# orbs were on the Checkpoints page)
+# Goal orbs, anti-orbs, bounce pads and the rest (user, 2026-11-20: goal orbs were on the
+# Checkpoints page). 6 was the Refresh Orb page's, gone (user, 2026-11-29).
 macro EDITOR_OBJECTS = 5
-macro EDITOR_REFRESH = 6
 macro EDITOR_SETTINGS = 8
 # Place Start's and Place End's edits (Checkpoint Option), pages no more (user,
 # 2026-11-21: they go straight to placing, Select does the rest), but what their edits run
@@ -87,13 +86,12 @@ macro EDITOR_CP_COLORS = 18
 # goal orbs get (SET_REC_ORB). Past EDITOR_SET_COLORS, so its size steps and resets as the
 # Defaults pages' do, and its title is L_COLOR_TITLES + 2.
 macro EDITOR_ORB_REC = 19
-# Defaults: Objects' Refresh Orb, Jump Cloud and Bounce Pad (user, 2026-11-26): the refresh
-# orb's abilities and size, the jump cloud's and bounce pad's size and strength. Numbered so
-# their titles are their openers' labels, the nouns (L_TITLES + page past
-# EDITOR_SET_COLORS is L_SET_OPENERS + page - EDITOR_SET_REFRESH), and the refresh orb's
-# page is EDITOR_REFRESH's % 20, which reads the same settings (wheelAbilityValue)
-macro EDITOR_SET_REFRESH = 26
-macro EDITOR_SET_CLOUD = 27
+# Defaults: Objects' openers' pages from here, each L_SET_OPENERS + (page - EDITOR_SET_OPENED),
+# so their titles are their openers' labels, the nouns (L_TITLES + page past
+# EDITOR_SET_COLORS). Only Bounce Pad's is left (EDITOR_SET_PAD, user, 2026-11-26: its size
+# and strength): the Refresh Orb and Jump Cloud pages before it went (user, 2026-11-29).
+macro EDITOR_SET_OPENED = 26
+macro EDITOR_SET_PAD = 28
 # Defaults: Checkpoints' Grapple, Shield Bounce and Ring Size (user, 2026-11-26): each pair
 # on its own page. Numbered the same way, twelve past those (L_SET_CP_OPENERS is
 # L_SET_OPENERS + 12), so their titles are their openers' labels too, and the last pages,
@@ -187,7 +185,7 @@ macro PLACE_TAP = 0.3
 
 # What Grab holds, as editorGrab[0]. editorGrab: [0]kind [1]index [2]distance [3]size
 # [4]position [5]objectKind [6]addLabel, after an add (startAddGrab) [7]ticks held (grabMoveStep)
-# [8]strength, a jump cloud's or bounce pad's [9]when Melee went down, to place it if
+# [8]strength, a bounce pad's [9]when Melee went down, to place it if
 # tapped (PLACE_TAP), false once disarmed [10]isLocked (Melee + Secondary Fire, where it is while you look around) [11]what Remove
 # Object takes (findRemovePick) [12]step, each fire's this tick (Wheel) [13]Freecam's cat
 # held in place while editing [14]Jump held while editing, off until let go of [15]when the
@@ -208,14 +206,14 @@ macro GRAB_NEARBY_CP = 4
 
 
 # What Grab holds, by its noun (L_NOUNS + it): CP ring, end ring or goal orb by its
-# kind, then an anti-orb, refresh orb (kinds 1 to 7), jump cloud, bounce pad, (bot goal
-# orb, gone) or anti-grapple orb, 11 for a freewalk cloud (kind 13). Only a drop's label
+# kind, then an anti-orb, (refresh orbs and jump cloud, gone) bounce pad, (bot goal orb,
+# gone) or anti-grapple orb, 11 for a freewalk cloud (kind 13). Only a drop's label
 # (L_CP_MOVE...) says it, so for any other edit it's whatever was held last.
 macro grabNoun():
     (
         editorGrab[0]
         + (editorGrab[0] == GRAB_OBJECT and editorGrab[5] != OBJECT_ORB)
-        * (1 + min(editorGrab[5], 1) + max(editorGrab[5] - (OBJECT_JUMP_CLOUD - 1), 0))
+        * (1 + min(editorGrab[5], 1) + max(editorGrab[5] - 7, 0))
     )
 
 
@@ -354,9 +352,8 @@ macro GRAB_TAP = 0.05
 # step is GRAB_MOVE_START (was 18 ticks of wait, counted, until 2026-11-28)
 macro GRAB_HOLD = 18
 macro GRAB_FINE_SCALE = 0.4
-# A new jump cloud's and bounce pad's strength, the speed up they give the ball, until the
-# Settings page changes it, from the weakest to the strongest
-macro CLOUD_STRENGTH = 10
+# A new bounce pad's strength, the speed up it gives the ball, until the Settings page
+# changes it, from the weakest to the strongest
 macro PAD_STRENGTH = 15
 # Settings' held steps speed up, times 1 + every SET_SPEED_UP repeats, whole so strengths
 # stay whole (editorGrab[7] counts Grab's ticks and these).
@@ -371,17 +368,12 @@ macro grabMoveStep():
 macro SET_SPEED_UP = 3
 macro STRENGTH_MIN = 1
 macro STRENGTH_MAX = 40
-# editorSettings: [0]what the next refresh orb gives back, then what the next of each gets
-# (the Settings page): [1]orb size [2]CP ring size [3]end ring size [4]jump cloud strength
-# [5]bounce pad strength
-# [0] is the refresh orb's strength, its grapples + ABILITY_COOLDOWN times its shield
-# bounces, + REFRESH_PILEDRIVER_ON with the piledriver (refreshKind)
-macro SET_REFRESH = 0
-macro REFRESH_PILEDRIVER_ON = 64
+# editorSettings: what the next of each gets (the Settings page): [1]orb size [2]CP ring
+# size [3]end ring size [5]bounce pad strength ([0] and [4] were the refresh orb's and jump
+# cloud's, gone, user, 2026-11-29)
 macro SET_ORB = 1
 macro SET_RING = 2
 macro SET_END = 3
-macro SET_CLOUD = 4
 macro SET_PAD = 5
 # Where editorSettings keeps what each starts at, from Orb Size's (Load Wheel)
 macro SET_DEFAULTS = 6
@@ -398,18 +390,15 @@ macro SET_REC_ORB = 17
 # New CPs' rules (cpRules; Defaults: Checkpoints), none to start,
 # in one of the slots before SET_REC_ORB's start
 macro SET_RULES = 18
-# Then the sizes new anti-orbs, anti-grapple orbs and refresh orbs get (Defaults: Objects;
-# user, 2026-11-26: SET_ORB was every orb's), where their labels' setOf puts them, and
+# Then the sizes new anti-orbs and anti-grapple orbs get (Defaults: Objects; user,
+# 2026-11-26: SET_ORB was every orb's), where their labels' setOf puts them, and
 # SET_DEFAULTS - 1 on what they start at (Load Wheel)
 macro SET_ANTI_ORB_SIZE = 23
 macro SET_ANTI_GRAPPLE_SIZE = 24
-macro SET_REFRESH_SIZE = 25
-# And the jump cloud's and bounce pad's sizes (their pages), where the filler was
-macro SET_CLOUD_SIZE = 26
+# The freewalk cloud's size, CLOUD_SIZE, which no page changes (it was the jump cloud's,
+# gone, user, 2026-11-29), and the bounce pad's (its page)
+macro SET_WALK_CLOUD_SIZE = 26
 macro SET_PAD_SIZE = 27
-# What a refresh orb gives back to start: a grapple, a shield bounce and the piledriver
-# (Load Wheel, and its page's reset)
-macro REFRESH_START = 1 + ABILITY_COOLDOWN + REFRESH_PILEDRIVER_ON
 
 
 # Which of the 5 a Defaults label is, from Orb Size (0), in the order above less one
@@ -446,7 +435,7 @@ def throttleCpEdit():
 
 # cps[editorCp][SLOT] = VALUE for a slot past [8]: OverPy writes into a nested array by
 # slicing around the slot, so on a CP that stops at [8] (no rules or objects yet) the value
-# landed at [9] instead (bounce pads and jump clouds never showed, 2026-11-19). A plain
+# landed at [9] instead (bounce pads never showed, 2026-11-19). A plain
 # variable's index write fills the gap with zeros, as Expand Data's does.
 # Cheaper than the nested write, too: half its ~30 elements, so every slot write uses it.
 macro setCpSlotAt(WHICH, SLOT, VALUE):
@@ -639,32 +628,6 @@ macro abilityItems():
     ]
 
 
-# The Refresh Orb page's options, clockwise from the top: how many shield bounces the next
-# refresh orb gives back, its piledriver On or Off, Add Refresh Orb, and how many grapples
-# (user, 2026-11-19). Picks go by label, not by place. Defaults: Objects' Refresh Orb page
-# has its size (PLACE) where Add Refresh Orb is (user, 2026-11-26).
-macro refreshItems(PLACE):
-    [
-        L_SHIELD_BOUNCES,
-        L_PILEDRIVER_OFF + floor(editorSettings[SET_REFRESH] / REFRESH_PILEDRIVER_ON),
-        PLACE,
-        L_GRAPPLES
-    ]
-
-
-# The next refresh orb's kind, from what it gives back (SET_REFRESH): REFRESH_GRAPPLE with any
-# grapples, REFRESH_SHIELD_BOUNCE with any shield bounces, REFRESH_PILEDRIVER with the
-# piledriver
-macro refreshKind():
-    (
-        (editorSettings[SET_REFRESH] % ABILITY_COOLDOWN > 0)
-        + REFRESH_SHIELD_BOUNCE
-        * (floor(editorSettings[SET_REFRESH] / ABILITY_COOLDOWN) % ABILITY_COOLDOWN > 0)
-        + REFRESH_PILEDRIVER
-        * floor(editorSettings[SET_REFRESH] / REFRESH_PILEDRIVER_ON)
-    )
-
-
 # Which pick Show Pick last marked: where it is, and its size a thousand times over, as a CP's
 # start and the end ring before it can share a spot. A lobby variable editor builds never use.
 #!define pickShown eventPlayer.buttonAim
@@ -703,15 +666,11 @@ macro withWalkStep(RULES):
     )
 
 
-# The pages where Secondary Fire picks too, as a step up (Wheel): the Refresh Orb page, the
-# Abilities page (its Bhops), its Grapples and Shield Bounces pages, and the Defaults page's
+# The pages where Secondary Fire picks too, as a step up (Wheel): the Abilities page (its
+# Bhops), its Grapples and Shield Bounces pages, and the Defaults page's
 # Objects and Checkpoints
 macro isStepPage():
-    (
-        editorPage == EDITOR_REFRESH
-        or editorPage == EDITOR_ABILITIES
-        or editorPage >= EDITOR_GRAPPLE
-    )
+    (editorPage == EDITOR_ABILITIES or editorPage >= EDITOR_GRAPPLE)
 
 
 # The label of what Grab dropped, or of the option picked, on the Abilities page what it
@@ -933,9 +892,9 @@ macro startAddGrab(KIND, THING, LABEL):
 
 # What Grab's Reset (Melee + Jump) puts back, and what Grab gives something just added: the
 # size and strength a new one of what it holds gets (Defaults). An object's by its kind
-# (Defaults: Objects): an anti-orb (0), a refresh orb (1 to 7), a jump cloud, a bounce pad
-# an anti-grapple orb its own, goal orbs SET_ORB,
-# and a freewalk cloud a jump cloud's (kind 10 was the bot goal orb's).
+# (Defaults: Objects): an anti-orb (0), a bounce pad and an anti-grapple orb their own, goal
+# orbs SET_ORB, and a freewalk cloud CLOUD_SIZE (1 to 8 were refresh orbs and the jump
+# cloud's, 10 the bot goal orb's).
 macro grabDefaultSize():
     [
         editorSettings[SET_RING],
@@ -944,30 +903,27 @@ macro grabDefaultSize():
         editorSettings[
             [
                 SET_ANTI_ORB_SIZE,
-                SET_REFRESH_SIZE,
-                SET_REFRESH_SIZE,
-                SET_REFRESH_SIZE,
-                SET_REFRESH_SIZE,
-                SET_REFRESH_SIZE,
-                SET_REFRESH_SIZE,
-                SET_REFRESH_SIZE,
-                SET_CLOUD_SIZE,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
                 SET_PAD_SIZE,
                 0,
                 SET_ANTI_GRAPPLE_SIZE,
                 SET_ORB,
-                SET_CLOUD_SIZE
+                SET_WALK_CLOUD_SIZE
             ][editorGrab[5]]
         ]
     ][editorGrab[0]]
 
 
+# A bounce pad's, the only kind with a strength
 macro grabDefaultStrength():
-    (
-        editorSettings[SET_CLOUD]
-        if editorGrab[5] == OBJECT_JUMP_CLOUD
-        else editorSettings[SET_PAD]
-    )
+    (editorSettings[SET_PAD])
 
 
 # Whether Reset would change what Grab holds, by at least the step shown (half of
@@ -1045,7 +1001,7 @@ macro editorSaysOnCp(LABEL, NUMBER):
     "{} (CP {})".format(editorSays(LABEL), NUMBER)
 
 
-# The same with NOUN (L_NOUNS + NOUN) in a drop's label: "Move Jump Cloud (CP 5)"
+# The same with NOUN (L_NOUNS + NOUN) in a drop's label: "Move Bounce Pad (CP 5)"
 macro editorSaysNounOnCp(LABEL, NOUN, NUMBER):
     "{} (CP {})".format(
         editorSays(LABEL).replace(atMark(0), editorSays(L_NOUNS + (NOUN))), NUMBER
@@ -1184,8 +1140,8 @@ macro handEditor(FROM, TO):
 
 
 # The setting a wheel slot's label stands for (Settings page), and what the editor starts
-# it at (Load Wheel): the course's cpDefaults, and the jump cloud's and bounce pad's
-# strengths, kept after the settings (SET_DEFAULTS)
+# it at (Load Wheel): the course's cpDefaults, and the bounce pad's strength, kept after
+# the settings (SET_DEFAULTS)
 macro slotSetting(ITEM):
     editorSettings[setOf(ITEM) + 1]
 

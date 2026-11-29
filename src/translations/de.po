@@ -428,14 +428,6 @@ msgstr "@0 Objekt kopiert"
 msgid "Copied @0 Objects"
 msgstr "@0 Objekte kopiert"
 
-# TODO: check if all occurrences have the same translation
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#, hasMultipleOccurrencesNotification
-msgid "Refresh Orb"
-msgstr "Aufladekugel"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Course exported"
 msgstr "Kurs exportiert"
@@ -471,14 +463,6 @@ msgstr "Objekte"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Orb"
 msgstr "Anti-Kugel hinzufügen"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Refresh Orb"
-msgstr "Aufladekugel hinzufügen"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Jump Cloud"
-msgstr "Sprungwolke hinzufügen"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Bounce Pad"
@@ -520,10 +504,6 @@ msgid "Object limit reached"
 msgstr "Objekt-Limit erreicht"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Pick an ability first"
-msgstr "Wähle zuerst eine Fähigkeit"
-
-#. file labels.opy, rule "Label Sources"
 msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
 msgstr "@2 + @7 + @0 / @1: Schwächer / Stärker (@8)"
 
@@ -535,9 +515,7 @@ msgstr "Standardwerte"
 msgid "Goal Orb Size: @0"
 msgstr "Zielkugelgröße: @0"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Strength: @0"
 msgstr "Stärke: @0"
 
@@ -561,10 +539,7 @@ msgstr "Anti-Kugel-Größe: @0"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "Anti-Greifhaken-Kugel-Größe: @0"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
+#. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "Größe: @0"
 
@@ -857,10 +832,6 @@ msgid "Anti-Orb"
 msgstr "Anti-Kugel"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Jump Cloud"
-msgstr "Sprungwolke"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Bounce Pad"
 msgstr "Sprungfeld"
 
@@ -997,10 +968,6 @@ msgstr "Freilauf: Der Boden ist ab 15 m/s sicher"
 #. file mistakes.opy, rule "Missed Checkpoint"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Freilauf: Der Boden ist mit dem Greifhaken oder ab 15 m/s sicher"
-
-#. file mistakes.opy, rule "Subroutine mistakeTips"
-msgid "Jump after collecting white orb"
-msgstr "Springe nach dem Einsammeln der weißen Kugel"
 
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
