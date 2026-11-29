@@ -321,6 +321,14 @@ msgid "Abilities"
 msgstr "기술"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "코스를 내보냈습니다"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "더 보기"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Piledriver: Off"
 msgstr "파일 드라이버: 끔"
 
@@ -331,6 +339,10 @@ msgstr "파일 드라이버: 켬"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Goal Orb"
 msgstr "목표 오브 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Hints: @0/@1 (Recorder: @2)"
@@ -353,6 +365,18 @@ msgid "<fgFF4646FF>Active</fg>"
 msgstr "<fgFF4646FF>진행 중</fg>"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "에디터: <fgFFFFFFFF>@0 (길게 누르기) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "자유 이동: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "자유 이동: 켬"
+
+#. file labels.opy, rule "Label Sources"
 msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
 msgstr "@2 + @0 / @1: 가까이 / 멀리 (초기화: @3 + @0)"
 
@@ -363,6 +387,10 @@ msgstr "목표 오브 한도 도달"
 #. file labels.opy, rule "Label Sources"
 msgid "Select"
 msgstr "선택"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: 가까이 / 멀리"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Undo"
@@ -401,6 +429,30 @@ msgid "Nothing to redo"
 msgstr "다시 실행할 항목 없음"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "오브젝트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "안티 오브 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "점프대 추가"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "오브젝트 제거"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "공중 통과: 끔"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "공중 통과: 켬"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
 msgstr "에디터 | CP @0"
 
@@ -427,58 +479,6 @@ msgstr "오브젝트 @0개 복사됨"
 #. file labels.opy, rule "Label Sources"
 msgid "Copied @0 Objects"
 msgstr "오브젝트 @0개 복사됨"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "코스를 내보냈습니다"
-
-#. file labels.opy, rule "Label Sources"
-msgid "More"
-msgstr "더 보기"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@0 + @1 / @2: @3 / @4"
-msgstr "@0 + @1 / @2: @3 / @4"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "에디터: <fgFFFFFFFF>@0 (길게 누르기) + @1</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: Off"
-msgstr "자유 이동: 끔"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: On"
-msgstr "자유 이동: 켬"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@2 + @0 / @1: Closer / Farther"
-msgstr "@2 + @0 / @1: 가까이 / 멀리"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Objects"
-msgstr "오브젝트"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Anti-Orb"
-msgstr "안티 오브 추가"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "점프대 추가"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Object"
-msgstr "오브젝트 제거"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "공중 통과: 끔"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "공중 통과: 켬"
 
 #. 3 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -934,8 +934,8 @@ msgid "Leaderboard"
 msgstr "순위표"
 
 #. file lobby.opy, rule "Load Leaderboard"
-msgid "Open Spot                              @1"
-msgstr "빈자리                                @1"
+msgid "Open Spot"
+msgstr "빈자리"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Unassisted"

@@ -321,6 +321,14 @@ msgid "Abilities"
 msgstr "Yetenekler"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "Parkur dışa aktarıldı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "Daha fazla"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Piledriver: Off"
 msgstr "Kazık Çakma: kapalı"
 
@@ -331,6 +339,10 @@ msgstr "Kazık Çakma: açık"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Goal Orb"
 msgstr "Hedef küre ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Hints: @0/@1 (Recorder: @2)"
@@ -353,6 +365,18 @@ msgid "<fgFF4646FF>Active</fg>"
 msgstr "<fgFF4646FF>Sürüyor</fg>"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Editör: <fgFFFFFFFF>@0 (basılı tut) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "Serbest yürüyüş: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "Serbest yürüyüş: açık"
+
+#. file labels.opy, rule "Label Sources"
 msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
 msgstr "@2 + @0 / @1: Yaklaştır / Uzaklaştır (Sıfırla: @3 + @0)"
 
@@ -363,6 +387,10 @@ msgstr "Hedef küre sınırına ulaşıldı"
 #. file labels.opy, rule "Label Sources"
 msgid "Select"
 msgstr "Seç"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: Yaklaştır / Uzaklaştır"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Undo"
@@ -401,6 +429,30 @@ msgid "Nothing to redo"
 msgstr "Yinelenecek bir şey yok"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "Nesneler"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "Anti-küre ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "Zıplama pedi ekle"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "Nesne kaldır"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "Uçarak geçiş: kapalı"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "Uçarak geçiş: açık"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
 msgstr "Editör | CP @0"
 
@@ -427,58 +479,6 @@ msgstr "@0 nesne kopyalandı"
 #. file labels.opy, rule "Label Sources"
 msgid "Copied @0 Objects"
 msgstr "@0 nesne kopyalandı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Parkur dışa aktarıldı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "More"
-msgstr "Daha fazla"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@0 + @1 / @2: @3 / @4"
-msgstr "@0 + @1 / @2: @3 / @4"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Editör: <fgFFFFFFFF>@0 (basılı tut) + @1</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: Off"
-msgstr "Serbest yürüyüş: kapalı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: On"
-msgstr "Serbest yürüyüş: açık"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@2 + @0 / @1: Closer / Farther"
-msgstr "@2 + @0 / @1: Yaklaştır / Uzaklaştır"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Objects"
-msgstr "Nesneler"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Anti-Orb"
-msgstr "Anti-küre ekle"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Zıplama pedi ekle"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Object"
-msgstr "Nesne kaldır"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "Uçarak geçiş: kapalı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "Uçarak geçiş: açık"
 
 #. 3 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -934,8 +934,8 @@ msgid "Leaderboard"
 msgstr "Liderlik tablosu"
 
 #. file lobby.opy, rule "Load Leaderboard"
-msgid "Open Spot                              @1"
-msgstr "Boş sıra                                  @1"
+msgid "Open Spot"
+msgstr "Boş sıra"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Unassisted"

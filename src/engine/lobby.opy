@@ -44,6 +44,22 @@ macro LOOK_ANGLE = ROW_ANGLE + ROW_SPACING * 4
 # The soft hyphen at the pad's far end keeps its spaces from being dropped.
 macro TAB_ANGLE = ROW_ANGLE
 macro LB_ANGLE = ROW_ANGLE + ROW_SPACING
+# A row's columns come before its name, which can be any width and in any font, so nothing has
+# to line up after it. Every row starts with the same invisible line, wider than any row, as a
+# text's lines start at its widest one's left edge (HUD_LEFT_PAD). It's 10 of these 11 parts on
+# the regular board, and all of them on the assisted one, whose scores are wider.
+# A name in Chinese, Japanese, Korean or Thai switches its whole row to another font, where a
+# space is wider and the icons are narrower, so the pads are made of spaces whose widths there
+# make up for it, all measured in game at 1080p (normal font / other font): space 4.9 / 5.4,
+# U+2004 6.9 / 6.6, U+2005 5.2 / 4.9, U+2007 11.8 / 5.5, U+2009 4.1 / 0, U+200A 1.3 / 0 and
+# U+205F 4.6 / 20.4, next to a digit's 11.8 / 11.2 and an icon's 31 / 24.9.
+macro LB_ROW_PAD = "\u00ad        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009"
+# As wide as a digit, for a rank, time or score that has fewer of them
+macro LB_DIGIT_PAD = "\u2004\u2005"
+# Before an icon: 6.4 wider in the other font, which makes up for its narrower icon
+macro LB_ICON_GAP = "\u205f\u2009\u2009\u200a"
+# What a -:--.-- placeholder is narrower than a time
+macro LB_TIME_PAD = "\u2007\u2007\u200a\u2004\u2005"
 macro LB_TAB_PAD = "                                          "
 # The languages, in a column this many degrees to the right of the leaderboard as seen
 # from LOOK_ANGLE, a row every LANGUAGE_SPACING from ROW_ANGLE down
@@ -764,73 +780,88 @@ rule "Load Leaderboard":
     for index in range(1, 21):
         # The row's place on its own leaderboard
         lbRank = (index - 1) % 10 + 1
-        # Rows without a run say Open Spot (@0, as it's translated), as wide as a run's, a
-        # space narrower for the 10th's 2-digit rank
+        # Rows without a run say Open Spot (@0, as it's translated)
         if lb[index] == null:
-            if lbRank <= 9:
-                lbObj = "@0, -:--.--, -, ' '"
-            else:
-                lbObj = "@0, -:--.--, -, ''"
+            lbObj = "@0, -:--.--, -"
         else:
             lbObj = lb[index]
-        # lbObj[i]: [0]name [1]time [2]mistakes, or an assisted run's ground time
-        # [3]alignmentSeparator [4]rankColor [5]Top 3 row
+        # lbObj[i]: [0]name [1]time [2]mistakes, or an assisted run's ground time [3]rankColor
+        # [4]Top 3 row
         lbObj = lbObj.split(",")
-        lbObj[3] = lbObj[3].replace("'", "")
         # The assisted board's empty rows get a ground time placeholder like the time's
         if index > 10 and lb[index] == null:
-            lbObj[2] = " -:--.--"
+            lbObj[2] = "-:--.--"
+        lbObj[1] = lbObj[1].replace(" ", "")
+        lbObj[2] = lbObj[2].replace(" ", "")
         # Gold, silver and bronze, then the rest, and gray without a run
-        lbObj[4] = (
+        lbObj[3] = (
             "<fg808080FF>"
             if lb[index] == null
             else ["<fgFFFF00FF>", "<fgB0C4DEFF>", "<fgC46A30FF>", "<fgFFFFFFFF>"][
                 min(lbRank, 4) - 1
             ]
         )
-        lbRowText[index] = "{}. {}{}</fg>{}{}{}{}   {}{}</fg>".format(
+        # The columns are padded to the same width: the rank's to 2 digits, the time's to 8
+        # characters, and the score's to 3 digits, or to a ground time (1:05.20), whose pad is
+        # 3 spaces, a 4th for its colon, and then 2 characters per missing digit
+        lbRowText[index] = "{}\u00ad\n\u00ad{}{}.{}{}{} {}{}{}{} {}{}{}</fg>".format(
+            LB_ROW_PAD.substring(0, 100 if index > 10 else 91),
+            LB_DIGIT_PAD if lbRank <= 9 else "",
             lbRank,
-            lbObj[4],
-            lbObj[0],
-            lbObj[3],
+            LB_ICON_GAP,
             iconString(Icon.BOLT),
-            lbObj[4],
+            lbObj[3],
             lbObj[1],
+            (
+                LB_TIME_PAD
+                if lb[index] == null
+                else (LB_DIGIT_PAD if strLen(lbObj[1]) < 8 else "")
+            ),
+            LB_ICON_GAP,
             (
                 abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
                 if index > 10
                 else iconString(Icon.SKULL)
             ),
-            lbObj[2]
+            lbObj[2],
+            (
+                (
+                    "   \u2007\u2007\u200a\u2004\u2005"
+                    if index > 10
+                    else "    \u2005\u200a\u200a\u2004\u2005\u2004\u2005"
+                )
+                if lb[index] == null
+                else "    \u2004\u2005\u2004\u2005\u2004\u2005".substring(
+                    0, max(3, (16 if index > 10 else 10) - 2 * strLen(lbObj[2]))
+                )
+            ),
+            lbObj[0]
         )
         # The row without its alignment, for the run info (lbRunInfo)
-        lbRunText[index] = "{}. {}{}</fg>   {}{}{}   {}{}</fg>".format(
+        lbRunText[index] = "{}.   {}{} {}   {} {}   {}</fg>".format(
             lbRank,
-            lbObj[4],
-            lbObj[0],
             iconString(Icon.BOLT),
-            lbObj[4],
+            lbObj[3],
             lbObj[1],
             (
                 abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
                 if index > 10
                 else iconString(Icon.SKULL)
             ),
-            lbObj[2]
+            lbObj[2],
+            lbObj[0]
         )
         # Each leaderboard's first 3 rows, placeholders and all, are its All-Time Top 3 on
         # the HUD (Run: Load HUD), laid out like the Lobby Top 3 (Completion: Record Top Run)
         if lbRank <= 3:
             if lb[index] == null:
                 lbObj[0] = "---"
-            lbObj[1] = lbObj[1].replace(" ", "")
-            lbObj[2] = lbObj[2].replace(" ", "")
             # The assisted one's scores are ground times, with a " _" instead of the ×. One row
             # is laid out for either, so topRunRow is only spelled out once, and the score is
             # worked out before it, as topRunRow spells it out 4 times.
             if index <= 10:
                 lbObj[2] = "{}×".format(lbObj[2])
-            lbObj[5] = topRunRow(
+            lbObj[4] = topRunRow(
                 "",
                 lbRank - 1,
                 lbObj[0],
@@ -841,19 +872,17 @@ rule "Load Leaderboard":
                 index > 10
             )
             if index <= 10:
-                allTimeRunsText = "{}{}".format(allTimeRunsText, lbObj[5])
+                allTimeRunsText = "{}{}".format(allTimeRunsText, lbObj[4])
             else:
-                allTimeAssistedText = "{}{}".format(allTimeAssistedText, lbObj[5])
-    # Padded up to the times like a run's name, in each language, with an @1 (left out as it's
-    # shown) that keeps the padding part of the translation
-    lobbyHudText[20] = _("Open Spot                              @1")
+                allTimeAssistedText = "{}{}".format(allTimeAssistedText, lbObj[4])
+    lobbyHudText[20] = _("Open Spot")
     # The rows, which show the runs of the leaderboard each player picked (lbBoard)
     for index in range(1, 11):
         createInWorldText(
             getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
-            lbRowText[evalOnce(index) + localPlayer.lbBoard]
-            .replace(atMark(0), _(lobbyHudText[20]))
-            .replace(atMark(1), ""),
+            lbRowText[evalOnce(index) + localPlayer.lbBoard].replace(
+                atMark(0), _(lobbyHudText[20])
+            ),
             # Its own row's, as the position is reevaluated (REEVAL_STRING)
             lbPos[evalOnce(index)],
             ROW_SIZE,
@@ -949,15 +978,15 @@ rule "Load Leaderboard":
     lbRunInfoText = []
     loadRunInfo()
     # Arrows on either side of the row the player is looking at, so they can see which run
-    # Interact opens. The 86 spaces between them clear the widest row. Only its position
+    # Interact opens. The 102 spaces between them clear the widest row. Only its position
     # changes (changing its text too flickered): looking at no run moves it to lbPos[0],
     # far below the lobby.
     lbPos[0] = lbPos[1] + vect(0, -1000, 0)
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
         (
-            "{}                                           "
-            "                                           {}"
+            "{}                                                   "
+            "                                                   {}"
         ).format(iconString(Icon.ARROW_RIGHT), iconString(Icon.ARROW_LEFT)),
         lbPos[lbAimRow(localPlayer, LP_UP, LP_ACR)],
         ROW_SIZE,

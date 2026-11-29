@@ -321,6 +321,14 @@ msgid "Abilities"
 msgstr "Habilidades"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Course exported"
+msgstr "Recorrido exportado"
+
+#. file labels.opy, rule "Label Sources"
+msgid "More"
+msgstr "Más"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Piledriver: Off"
 msgstr "Martinete: no"
 
@@ -331,6 +339,10 @@ msgstr "Martinete: sí"
 #. file labels.opy, rule "Label Sources"
 msgid "Add Goal Orb"
 msgstr "Añadir orbe objetivo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@0 + @1 / @2: @3 / @4"
+msgstr "@0 + @1 / @2: @3 / @4"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Hints: @0/@1 (Recorder: @2)"
@@ -353,6 +365,18 @@ msgid "<fgFF4646FF>Active</fg>"
 msgstr "<fgFF4646FF>Activa</fg>"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Editor: <fgFFFFFFFF>@0 (mantener) + @1</fg>"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: Off"
+msgstr "Paso libre: no"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk: On"
+msgstr "Paso libre: sí"
+
+#. file labels.opy, rule "Label Sources"
 msgid "@2 + @0 / @1: Closer / Farther (Reset: @3 + @0)"
 msgstr "@2 + @0 / @1: Más cerca / Más lejos (Restablecer: @3 + @0)"
 
@@ -363,6 +387,10 @@ msgstr "Límite de orbes objetivo alcanzado"
 #. file labels.opy, rule "Label Sources"
 msgid "Select"
 msgstr "Seleccionar"
+
+#. file labels.opy, rule "Label Sources"
+msgid "@2 + @0 / @1: Closer / Farther"
+msgstr "@2 + @0 / @1: Más cerca / Más lejos"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Undo"
@@ -401,6 +429,30 @@ msgid "Nothing to redo"
 msgstr "Nada que rehacer"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Objects"
+msgstr "Objetos"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Anti-Orb"
+msgstr "Añadir antiorbe"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Add Bounce Pad"
+msgstr "Añadir plataforma de rebote"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Remove Object"
+msgstr "Quitar objeto"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: Off"
+msgstr "Paso aéreo: no"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Fly-Through: On"
+msgstr "Paso aéreo: sí"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
 msgstr "Editor | CP @0"
 
@@ -427,58 +479,6 @@ msgstr "@0 objeto copiado"
 #. file labels.opy, rule "Label Sources"
 msgid "Copied @0 Objects"
 msgstr "@0 objetos copiados"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Recorrido exportado"
-
-#. file labels.opy, rule "Label Sources"
-msgid "More"
-msgstr "Más"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@0 + @1 / @2: @3 / @4"
-msgstr "@0 + @1 / @2: @3 / @4"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Editor: <fgFFFFFFFF>@0 (mantener) + @1</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: Off"
-msgstr "Paso libre: no"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Freewalk: On"
-msgstr "Paso libre: sí"
-
-#. file labels.opy, rule "Label Sources"
-msgid "@2 + @0 / @1: Closer / Farther"
-msgstr "@2 + @0 / @1: Más cerca / Más lejos"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Objects"
-msgstr "Objetos"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Anti-Orb"
-msgstr "Añadir antiorbe"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Añadir plataforma de rebote"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Object"
-msgstr "Quitar objeto"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "Paso aéreo: no"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "Paso aéreo: sí"
 
 #. 3 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -934,8 +934,8 @@ msgid "Leaderboard"
 msgstr "Clasificación"
 
 #. file lobby.opy, rule "Load Leaderboard"
-msgid "Open Spot                              @1"
-msgstr "Puesto libre                           @1"
+msgid "Open Spot"
+msgstr "Puesto libre"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Unassisted"
