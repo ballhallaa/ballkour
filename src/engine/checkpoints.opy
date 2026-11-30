@@ -529,6 +529,34 @@ def resolveCpColors():
             ]
         )
     )
+    # In the editor, gray where the ring Grab holds stood (Sync Grab HUD's editorHud[7]: 1
+    # the CP's ring, 2 its end ring), so the held one stands apart from it (user,
+    # 2026-11-22). Here, in the editor's own colors, rather than in the rings' color:
+    # reading editorPlayer there drew a phantom ring sliding to each new CP (user,
+    # 2026-11-29). Then which ring it grayed, so Sync Grab HUD resolves again only when that
+    # changes, and both colors as they were, for Grab's preview of the held ring (grabColor).
+    if isEditorOn:
+        eventPlayer.ringColor = (
+            eventPlayer.ringColor.slice(0, CP_SHOWN_AT)
+            .concat(
+                [0, 1].map(
+                    lambda part: (
+                        RING_SHAFT
+                        if eventPlayer == editorPlayer
+                        and eventPlayer.editorHud[7] == part + 1
+                        else eventPlayer.ringColor[CP_SHOWN_AT + part]
+                    )
+                )
+            )
+            .concat(
+                [
+                    eventPlayer.ringColor[CP_SHOWN_AT + 2],
+                    eventPlayer.editorHud[7],
+                    eventPlayer.ringColor[CP_SHOWN_AT],
+                    eventPlayer.ringColor[CP_SHOWN_AT + 1]
+                ]
+            )
+        )
 
 
 # Color Cycle: a bold color a second, around the color wheel (user, 2026-11-23). On purpose,
@@ -590,18 +618,6 @@ macro cpColorOf(player, PART):
             lambda shown: ringCycle if shown == RING_CYCLE else shown
         )[0]
     ]
-
-
-# A CP's ring's color (END 0) or its end ring's (END 1), but gray in the editor where the ring
-# Grab holds stood (Sync Grab HUD's editorHud[7]: 1 the CP's ring, 2 its end ring)
-macro ringColorOf(player, END):
-    (
-        Color.GRAY
-        if isEditorOn
-        and player == editorPlayer
-        and editorPlayer.editorHud[7] == END + 1
-        else cpColorOf(player, END)
-    )
 
 
 # Whether a CP's end ring clears in the air too (CP_FLY_THROUGH), from its cpData or
@@ -825,7 +841,7 @@ rule "Load Objects":
     createEffect(
         getAllPlayers().filter(lambda localPlayer: isViewingStart(localPlayer)),
         Effect.RING,
-        ringColorOf(localPlayer, 0),
+        cpColorOf(localPlayer, 0),
         localPlayer.viewCpData[0],
         localPlayer.viewCpData[1],
         EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
@@ -833,7 +849,7 @@ rule "Load Objects":
     createEffect(
         getAllPlayers().filter(lambda localPlayer: isViewingCp(localPlayer)),
         Effect.RING,
-        ringColorOf(localPlayer, 1),
+        cpColorOf(localPlayer, 1),
         localPlayer.viewCpData[7],
         localPlayer.viewCpData[8],
         EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
@@ -857,12 +873,7 @@ rule "Load Objects":
         (
             flagColor
             if ringColorIndex(localPlayer, 1) == RING_CYCLE
-            and not (
-                isEditorOn
-                and localPlayer == editorPlayer
-                and editorPlayer.editorHud[7] == 2
-            )
-            else ringColorOf(localPlayer, 1)
+            else cpColorOf(localPlayer, 1)
         )
     )
     # Once Expand Data has built every CP, which takes a few ticks on a long course

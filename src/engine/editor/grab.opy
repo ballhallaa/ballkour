@@ -72,7 +72,7 @@ def syncGrabHud():
             + 3 * (grabFloats() and not editorGrab[6])
             # The CP's bot spot (4), for Remove Bot
             + 4 * (editorGrab[0] == GRAB_BOT and not editorGrab[6]),
-            # Which of the CP's own rings goes gray where it stood (ringColorOf), so the
+            # Which of the CP's own rings goes gray where it stood (Resolve Colors), so the
             # held one stands apart from it (user, 2026-11-22): its ring (1) or end ring
             # (2) as Select holds it, and the end ring while placing, as Place End moves
             # it and Place Start's new CP takes its spot. 0 once Grab ends (Grab Mode),
@@ -86,6 +86,9 @@ def syncGrabHud():
             # only (2), for Melee + Interact's line
             (1 + (not editorGrab[25])) * editorGrab[26]
         ]
+        # That ring gray, or back in its color (Resolve Colors)
+        if eventPlayer.ringColor[CP_SHOWN_AT + 3] != eventPlayer.editorHud[7]:
+            resolveCpColors()
 
 
 # Where Find Grab's list has Show Nearby CPs' rings, after everything on the CP
@@ -744,6 +747,8 @@ def grabMode():
             wait()
         # The CP's rings back in their colors, in the tick it ends
         eventPlayer.editorHud[7] = 0
+        if eventPlayer.ringColor[CP_SHOWN_AT + 3]:
+            resolveCpColors()
         if editorGrab[13]:
             eventPlayer.stopForcingPosition()
             editorGrab[13] = false
