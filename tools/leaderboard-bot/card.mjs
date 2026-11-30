@@ -6,6 +6,8 @@ import { groundText } from "./boards.mjs";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const BOLT = '<svg class="i" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+// Lucide's map, by a course rating, as on the website's boards
+const MAP = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.65-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.65 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9L8.1 3.45a2 2 0 0 1 1.8 0z"/><path d="M15 5.76v15"/><path d="M9 3.24v15"/></g></svg>';
 const STAR = '<svg class="i" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M11.53 2.3a.53.53 0 0 1 .94 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.75a.53.53 0 0 1 .3.91l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></svg>';
 // A run played in Assist Mode has its ground time instead of mistakes, beside an arrow down onto the ground, as on the
 // website
@@ -32,7 +34,8 @@ function fontFaces(fonts) {
  * runs: [{ name, time, mistakes, date }] (up to 10, an assisted board's with ground instead of mistakes: see
  * groundText in boards.mjs), fresh: Set of the runs that are new,
  * people: Map of run → { name, avatar } from Discord, ratings: Map of run → its player's rating over every course
- * ({ rating, share, tier }: the rating, their actual Top % in it, and their tier, see topShare in ratings.mjs),
+ * ({ rating, points, share, tier }: the rating, their course ratings (course number → points), their actual Top % in
+ * it, and their tier, see topShare in ratings.mjs),
  * logo: data URI or "",
  * legacy: true for the board from before May 2026, whose times have no hundredths ("4:30.--"),
  * assisted: true for a course's assisted board (runs played in Assist Mode), whose ratings are the assisted rating
@@ -53,6 +56,7 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
     const who = people.get(r);
     const pfp = who && who.avatar ? `<img class="pfp" src="${who.avatar}" alt="">` : "";
     const q = ratings.get(r);
+    const pts = q && q.points ? q.points[course.n] : undefined;
     return `<li class="run${i < 3 ? " p" + (i + 1) : ""}${isNew ? " fresh" : ""}">` +
       `<span class="rank">${i + 1}</span>` +
       // After the name: their Top % in the rating beside the date, gold when their tier (and role) is the Top 5% or
@@ -63,9 +67,10 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
       `<span class="time">${BOLT}${timeHtml(r.time)}</span>` +
       `<span class="miss">${Number.isInteger(r.ground) ? GROUND + groundText(r.ground) : SKULL + r.mistakes}</span>` +
       (who ? `<span class="dc">${pfp}<span>${esc(who.name)}</span></span>` : "") +
-      // Beside the date: the player's rating over every course, as on the website's Player ratings (no thousands
-      // separator, like there: a rating only reaches 1000)
-      `<span class="date">${q ? `<span class="pts">${STAR}${Math.round(q.rating)}</span>` : ""}${esc(r.date || "")}</span>` +
+      // Over the date: the player's course rating (by the map), then their rating over every course (by the star), as
+      // on the website's boards (no thousands separator, like there: a rating only reaches 1000)
+      `<span class="date">${q ? `<span class="rates">${pts !== undefined ? `<span class="pts course">${MAP}${Math.round(pts)}</span>` : ""}<span class="pts">${STAR}${Math.round(q.rating)}</span></span>` : ""}` +
+        `${r.date ? `<span>${esc(r.date)}</span>` : ""}</span>` +
       `</li>`;
   };
   const slots = Array.from({ length: 10 }, (_, i) => runs[i] || null);
@@ -116,13 +121,17 @@ body { margin: 0; background: var(--void); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .run { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto calc(20px + var(--miss-chars) * 9.6px); grid-template-areas: "rank name time miss" "rank dc date date"; align-items: center; align-content: center; gap: 7px 12px;
-  height: 74px; padding: 0 16px; border-radius: 11px; background: rgba(9,15,13,.93); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  height: 88px; padding: 0 16px; border-radius: 11px; background: rgba(9,15,13,.93); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .rank { grid-area: rank; font: 700 22px/1 var(--mono); color: var(--ink-3); }
 .line { grid-area: name; min-width: 0; display: flex; align-items: center; gap: 7px; }
 .name { min-width: 0; white-space: nowrap; overflow: hidden; font: 700 24px/1.1 var(--body), var(--cjk); letter-spacing: .03em; text-transform: uppercase; color: var(--ink); }
-.date { grid-area: date; justify-self: end; display: inline-flex; align-items: center; gap: 14px; font: 400 13.5px/1 var(--mono); color: var(--ink-3); }
+/* Under the time and mistakes: the ratings, with the date on a line of its own under them (the row is tall enough for
+   it), and the Discord name level with the ratings */
+.date { grid-area: date; justify-self: end; align-self: start; display: inline-flex; flex-direction: column; align-items: flex-end; gap: 5px; font: 400 13.5px/1 var(--mono); color: var(--ink-3); }
+.rates { display: inline-flex; align-items: center; gap: 14px; min-height: 22px; }
 .pts { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); }
 .pts .i { width: 15px; height: 15px; color: var(--gold); }
+.pts.course .i { color: var(--ink-3); }
 .time { grid-area: time; }
 .miss { grid-area: miss; }
 /* A little smaller than the run pictures' numbers, so the name has room for its Top % tag */
@@ -131,7 +140,7 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .i { width: 17px; height: 17px; flex: none; }
 .time .i { color: var(--volt); }
 .miss .i { width: 15px; height: 15px; color: var(--coral); }
-.dc { grid-area: dc; min-width: 0; display: flex; align-items: center; gap: 7px; font: 600 16px/1.1 var(--body), var(--cjk); color: var(--discord); }
+.dc { grid-area: dc; align-self: start; min-height: 22px; min-width: 0; display: flex; align-items: center; gap: 7px; font: 600 16px/1.1 var(--body), var(--cjk); color: var(--discord); }
 .dc > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pfp { width: 22px; height: 22px; flex: none; border-radius: 50%; object-fit: cover; }
 .run.p1, .run.p2, .run.p3 { --tier: var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 17%, rgba(9,15,13,.95)), rgba(9,15,13,.93) 70%); border-color: color-mix(in srgb, var(--tier) 30%, transparent); }
