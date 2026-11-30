@@ -10,7 +10,7 @@ name: Community course
 # first, so the course is playable within minutes, with no release. The bot lists it from its line in
 # community/courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the other courses:
 # its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's "Which Ball
-# parkour maps do you play?", giving both. If that fails, the course is added all the same, and it can be run again by
+# parkour maps do you play?", giving the role. If that fails, the course is added all the same, and it can be run again by
 # hand.
 # GitHub only starts a workflow_dispatch workflow that's on the default branch (main). Run it by hand (Actions →
 # Community course → Run workflow) to add one again after fixing what stopped it:
