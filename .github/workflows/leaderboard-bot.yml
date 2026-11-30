@@ -38,7 +38,7 @@
 # With delete_categories (their ids), it only deletes those categories on the server, with every channel in them
 # (delete-categories.mjs), and posts no boards. A dry run lists them and their channels by name:
 #   gh workflow run leaderboard-bot.yml --ref main -f delete_categories="1498160150333096126 …" -f dry_run=false
-# With check_onboarding, it only checks that each course's answer in Onboarding gives its two forums and its role, and
+# With check_onboarding, it only checks that each course's answer in Onboarding gives its role and no course forum, and
 # credits who made it, and fixes the ones that don't (check-onboarding.mjs), and posts no boards. A dry run lists them:
 #   gh workflow run leaderboard-bot.yml --ref main -f check_onboarding=true -f dry_run=false
 name: Leaderboard bot
@@ -91,7 +91,7 @@ on:
         type: string
         required: false
       check_onboarding:
-        description: "Only check that each course's Onboarding answer gives its forums and role and credits its maker, and fix them; no boards"
+        description: "Only check that each course's Onboarding answer gives its role and no course forum and credits its maker, and fix them; no boards"
         type: boolean
         default: false
 

@@ -1,6 +1,6 @@
 // Checks every course answer in Onboarding ("Which Ball parkour maps do you play?"): each one should give its course's
-// two forums (under Leaderboards and Courses, found by their number) and its role ("16 🇬🇮 …"), and no other course's,
-// and credit who made it, as the game does: "Course by " and its credit in courses.json, or else its by ("Course by
+// role ("16 🇬🇮 …") and no other course's, no course forum (under Leaderboards and Courses, found by their number), and
+// credit who made it, as the game does: "Course by " and its credit in courses.json, or else its by ("Course by
 // Spiz & ballhallaa", "Course by Senimar"; a community course's author).
 // A course answer is one giving a course's role or titled "… (Course 16)". Anything else an answer gives (a channel
 // that isn't a course forum, a role that isn't a course role) stays, but a channel that's been deleted goes. Lists each
@@ -55,19 +55,16 @@ const prompts = onboarding.prompts.map((p) => ({
     const n = courseOf(o);
     if (!n) return sent;
     answered.add(n);
-    const forums = forumsOf.get(n) || [];
     const role = roleOf.get(n);
     const course = COURSES.find((c) => c.n === n);
     const description = course ? `Course by ${creditOf(course)}`.slice(0, 100) : o.description;
-    const channelIds = [...forums, ...(o.channel_ids || []).filter((id) => byId.has(id) && !courseForumIds.has(id) && !forums.includes(id))];
+    const channelIds = (o.channel_ids || []).filter((id) => byId.has(id) && !courseForumIds.has(id));
     const roleIds = [...(role ? [role.id] : []), ...(o.role_ids || []).filter((id) => !courseRoleIds.has(id))];
     const problems = [
-      ...forums.filter((id) => !(o.channel_ids || []).includes(id)).map((id) => `doesn't give ${label(id)}`),
       ...(o.channel_ids || []).filter((id) => !channelIds.includes(id)).map((id) => `gives ${label(id)}`),
       ...(role && !(o.role_ids || []).includes(role.id) ? [`doesn't give ${roleLabel(role.id)}`] : []),
       ...(o.role_ids || []).filter((id) => !roleIds.includes(id)).map((id) => `gives ${roleLabel(id)}`),
       ...(description !== (o.description || "") ? [`says ${JSON.stringify(o.description || "")}, not ${JSON.stringify(description)}`] : []),
-      ...(!forums.length ? [`course ${n} has no forums`] : []),
       ...(!role ? [`course ${n} has no role`] : []),
     ];
     if (!problems.length) return sent;
@@ -78,7 +75,7 @@ const prompts = onboarding.prompts.map((p) => ({
 }));
 const missing = [...new Set([...roleOf.keys(), ...forumsOf.keys()])].filter((n) => !answered.has(n)).sort((a, b) => a - b);
 if (missing.length) console.log(`No answer for course${missing.length === 1 ? "" : "s"} ${missing.join(", ")} (course-discord.mjs <n> adds one)`);
-console.log(off ? `${off} answer${off === 1 ? " is" : "s are"} off${DRY_RUN ? " (dry run: nothing changes)" : ", fixed"}` : `Every course answer gives its forums and role, and credits who made it (${answered.size} courses)`);
+console.log(off ? `${off} answer${off === 1 ? " is" : "s are"} off${DRY_RUN ? " (dry run: nothing changes)" : ", fixed"}` : `Every course answer gives its role and no course forum, and credits who made it (${answered.size} courses)`);
 if (off && !DRY_RUN) {
   await api("PUT", `/guilds/${guild}/onboarding`, {
     prompts,
