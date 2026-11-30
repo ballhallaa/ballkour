@@ -232,7 +232,8 @@ const kinds = LEGACY ? [] : [
 for (const kind of kinds) {
   // Each player's rating, and their actual Top % (share) and tier in it, for the tag after their name
   const { players } = rate(kind.courses);
-  kind.ratingOf = new Map(players.map((p) => [p.key, { rating: p.rating, share: topShare(p.rank, players.length), tier: p.tier }]));
+  // With each player's course ratings (points: course number → points), for the course rating on each board
+  kind.ratingOf = new Map(players.map((p) => [p.key, { rating: p.rating, points: p.points, share: topShare(p.rank, players.length), tier: p.tier }]));
   const boards = new Map(kind.courses.map((c) => [c.n, c]));
   for (const course of COURSES) {
     const archived = (history[course.n] && Array.isArray(history[course.n][kind.key])) ? history[course.n][kind.key] : [];
