@@ -82,7 +82,7 @@ globalvar ringColors
 macro RING_COLORS = 17
 # Past the Workshop colors: Rainbow, the ring red with RAINBOW_BANDS more inside it in the
 # rainbow's colors (Rainbow Rings), and Color Cycle, one ring going around the color wheel
-# (ringColorOf). Both are a course's default or a lobby pick (user, 2026-11-23).
+# (cpColorOf). Both are a course's default or a lobby pick (user, 2026-11-23).
 macro RING_RAINBOW = 15
 macro RING_CYCLE = 16
 # A light shaft has no Rainbow: its index is None there, no light shaft (user, 2026-11-23),
@@ -100,7 +100,8 @@ macro RING_SHAFT = 13
 # shafts', unused since 2026-11-26.
 macro CP_COLOR_SLOT = 27
 # Where ringColor has the colors a player sees for the CP they view, after their picks
-# (Resolve Colors, ringColorIndex)
+# (Resolve Colors, ringColorIndex). In the editor, then which of them it grays (editorHud[7])
+# and both as they were (grabColor).
 macro CP_SHOWN_AT = 3
 macro RAINBOW_BANDS = 6
 # Rainbow Rings' effects, only while someone sees a Rainbow ring (effects that show nothing
@@ -636,7 +637,7 @@ playervar botSpawn
 playervar editorWasBall
 # What Grab's HUD lines show, the host's (Editor: Sync Grab HUD): [0]size [1]strength, to
 # the step shown [2]isLocked [3]addLabel [4]needsReset [5]hasStrength [6]Select's held kind
-# [7]the CP ring that goes gray while held (ringColorOf). Their own copy, as
+# [7]the CP ring that goes gray while held (Resolve Colors). Their own copy, as
 # reading editorGrab, whose held position changes every tick, rebuilt their strings every
 # tick and took the host from ~340 FPS to ~130 (user's video, 2026-11-20).
 playervar editorHud

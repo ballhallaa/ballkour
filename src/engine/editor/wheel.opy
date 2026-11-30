@@ -222,7 +222,8 @@ rule "Load Wheel":
 # Rainbow shows red (user, 2026-11-23).
 macro grabColor():
     (
-        cpColorOf(editorPlayer, editorGrab[0] == GRAB_END)
+        # Its color as it was, not grayed where it stood (Resolve Colors)
+        cpColorOf(editorPlayer, 4 + (editorGrab[0] == GRAB_END))
         if editorGrab[0] <= GRAB_END
         else Color.TURQUOISE
     )
