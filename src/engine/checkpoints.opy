@@ -201,6 +201,61 @@ rule "Expand Data":
         cpDefaults[7] = 0
 
 
+# A CP's start and end ring for cpRings, and its CP + 1, so an unset slot holds none
+macro ringsOf(DATA, RING_CP):
+    [DATA].map(lambda cp: [cp[0], cp[1], cp[7], cp[8], (RING_CP) + 1])[0]
+
+
+# A moved ring showed at its new place with its old size for ~5 frames, as its radius reaches
+# clients after its position (user's video, Eichenwalde CP 0 to 1, 2026-11-30). So a ring is
+# only moved while hidden: the hidden pair goes to a CP it isn't at yet, and is switched to
+# 0.1 s later, then moves on to the next CP, so a cleared CP's switch is instant. Run with
+# startRule (NOOP), and it starts over while the view keeps changing (a Prev./Next CP hold).
+def stageCpRings():
+    @Name "Stage CP Rings"
+
+    eventPlayer.cpRings[3] = eventPlayer.viewCp
+    wait(0.1)
+    if eventPlayer.cpRings[3] != eventPlayer.viewCp:
+        loop()
+    if eventPlayer.cpRings[1 - eventPlayer.cpRings[2]][4] == eventPlayer.viewCp + 1:
+        eventPlayer.cpRings[2] = 1 - eventPlayer.cpRings[2]
+    wait(0.15)
+    if eventPlayer.cpRings[3] != eventPlayer.viewCp:
+        loop()
+    if (
+        eventPlayer.viewCp >= 0
+        and eventPlayer.viewCp < lastCp
+        and eventPlayer.cpRings[eventPlayer.cpRings[2]][4] == eventPlayer.viewCp + 1
+    ):
+        eventPlayer.cpRings[1 - eventPlayer.cpRings[2]] = ringsOf(
+            cps[eventPlayer.viewCp + 1], eventPlayer.viewCp + 1
+        )
+
+
+# Whenever viewCpData changes (Load Data, Sync Viewed Checkpoint), for CP cpRings[4]: the
+# shown pair updates in place if it's that CP's (an editor edit), the hidden pair is switched
+# to if it's already there (a cleared CP), else the hidden pair moves there and Stage CP Rings
+# switches to it, the old CP's rings staying up meanwhile (user's pick over none, lab B,
+# 2026-11-30)
+def showCpRings():
+    @Name "Show CP Rings"
+
+    if eventPlayer.cpRings[eventPlayer.cpRings[2]][4] == eventPlayer.cpRings[4] + 1:
+        eventPlayer.cpRings[eventPlayer.cpRings[2]] = ringsOf(
+            eventPlayer.viewCpData, eventPlayer.cpRings[4]
+        )
+    elif (
+        eventPlayer.cpRings[1 - eventPlayer.cpRings[2]][4] == eventPlayer.cpRings[4] + 1
+    ):
+        eventPlayer.cpRings[2] = 1 - eventPlayer.cpRings[2]
+    else:
+        eventPlayer.cpRings[1 - eventPlayer.cpRings[2]] = ringsOf(
+            eventPlayer.viewCpData, eventPlayer.cpRings[4]
+        )
+    startRule(stageCpRings, AsyncBehavior.NOOP)
+
+
 def loadCpData():
     @Name "Load Data"
 
@@ -228,6 +283,8 @@ def loadCpData():
     # viewCp. A spectator's view is another CP's, which Sync Viewed Checkpoint keeps.
     if not eventPlayer.spectating[0]:
         eventPlayer.viewCpData = eventPlayer.cpData
+        eventPlayer.cpRings[4] = eventPlayer.runCurrentCp
+        showCpRings()
         resolveCpColors()
         eventPlayer.viewHasHint = len(hintRoutes[hintCp(eventPlayer.runCurrentCp)]) > 1
     eventPlayer.cpData[16] = 0
@@ -357,6 +414,8 @@ rule "Sync Viewed Checkpoint":
     else:
         eventPlayer.viewCp = viewedCp(eventPlayer)
         eventPlayer.viewCpData = cps[eventPlayer.viewCp]
+        eventPlayer.cpRings[4] = eventPlayer.viewCp
+        showCpRings()
         resolveCpColors()
         eventPlayer.viewHasHint = len(hintRoutes[hintCp(eventPlayer.viewCp)]) > 1
     # A change in the same tick as the sync (a restart right as a CP clears) doesn't retrigger
@@ -828,32 +887,38 @@ rule "Load Objects":
             vect(255, 50, 145)
         ]
     ]
-    # One start ring, end ring and light shaft each, whose radius follows the checkpoint, so it
-    # grows or shrinks into place over about a second as the size changes (the user prefers it
-    # to instant per-size rings, lab S, 2026-11-27). Per-size rings closed Rialto's normal
-    # builds (36 sizes): 72 made at the hero pick and re-sent at each Ring Cycle step, and made
-    # on demand they cost a 255% load block each while scrolling CPs (labs J-P). Created at
-    # match start, as they need no CP data: the editor has no lobby, so the host spawns onto
-    # the course, and created with the rest below, they showed a second late (user,
-    # 2026-11-21). Tick 0 isn't the few ticks in that lost them (ring labs).
+    # Two start rings and two end rings that follow the checkpoint, shown in turn so neither
+    # moves while shown (Show CP Rings), and one light shaft. Per-size rings closed Rialto's
+    # normal builds (36 sizes): 72 made at the hero pick and re-sent at each Ring Cycle
+    # step, and made on demand they cost a 255% load block each while scrolling CPs (labs
+    # J-P). Created at match start, as they need no CP data: the editor has no lobby, so the
+    # host spawns onto the course, and created with the rest below, they showed a second
+    # late (user, 2026-11-21). Tick 0 isn't the few ticks in that lost them (ring labs).
     # The editor shows the last CP's too, which a run never lands on but the editor
     # moves and resizes (user, 2026-11-19: it disappeared there)
-    createEffect(
-        getAllPlayers().filter(lambda localPlayer: isViewingStart(localPlayer)),
-        Effect.RING,
-        cpColorOf(localPlayer, 0),
-        localPlayer.viewCpData[0],
-        localPlayer.viewCpData[1],
-        EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
-    )
-    createEffect(
-        getAllPlayers().filter(lambda localPlayer: isViewingCp(localPlayer)),
-        Effect.RING,
-        cpColorOf(localPlayer, 1),
-        localPlayer.viewCpData[7],
-        localPlayer.viewCpData[8],
-        EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
-    )
+    for index in range(2):
+        createEffect(
+            getAllPlayers().filter(
+                lambda localPlayer: isViewingStart(localPlayer)
+                and localPlayer.cpRings[2] == evalOnce(index)
+            ),
+            Effect.RING,
+            cpColorOf(localPlayer, 0),
+            localPlayer.cpRings[evalOnce(index)][0],
+            localPlayer.cpRings[evalOnce(index)][1],
+            EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
+        )
+        createEffect(
+            getAllPlayers().filter(
+                lambda localPlayer: isViewingCp(localPlayer)
+                and localPlayer.cpRings[2] == evalOnce(index)
+            ),
+            Effect.RING,
+            cpColorOf(localPlayer, 1),
+            localPlayer.cpRings[evalOnce(index)][2],
+            localPlayer.cpRings[evalOnce(index)][3],
+            EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
+        )
     # A fly-through CP's light shaft on its end ring (user, 2026-11-26), only there
     createEffect(
         getAllPlayers().filter(lambda localPlayer: isViewingShaft(localPlayer)),
