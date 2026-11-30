@@ -88,6 +88,11 @@ rule "Checkpoint (No Skipping)":
     showCpNameplate()
     loadCpData()
     setCpAbilities()
+    # The new CP starts with its grapple and shield bounce off cooldown, as a reset does
+    # (Reset Player): loading it cleared their counts and cpData[13], but not the buttons'
+    # own cooldowns (user, 2026-11-30)
+    eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
+    eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
     # Onto the finish too, whose ring an editor course can put away from the last jump's
     # end ring (user, 2026-11-24)
     if (
