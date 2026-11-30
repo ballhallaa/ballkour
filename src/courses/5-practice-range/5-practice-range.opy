@@ -19,6 +19,8 @@ settings courseSettings("practiceRange": {"enabledMaps": ["practiceRange"], "spa
 #!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/5-practice-range.opy"
+# The legacy leaderboard, from before May 2026
+#!include "legacy.opy"
 #!include "checkpoints.opy"
 
 

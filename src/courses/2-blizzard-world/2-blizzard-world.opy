@@ -19,6 +19,8 @@ settings courseSettings("skirmish": {"enabledMaps": ["blizzWorldWinter"], "enabl
 #!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/2-blizzard-world.opy"
+# The legacy leaderboard, from before May 2026
+#!include "legacy.opy"
 #!include "checkpoints.opy"
 
 

@@ -953,6 +953,10 @@ msgstr "돌아가기"
 msgid "Click on a Run to View More Info"
 msgstr "기록을 클릭해 자세히 보기"
 
+#. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "이전 기록"
+
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
 #.  - file labels.opy, rule "Label Sources"
