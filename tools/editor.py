@@ -93,15 +93,13 @@ Making a course:
                      for "Course exported". Export again after more edits: only the
                      newest export counts, and Undo doesn't change one already made.
   4. Import the newest export:
-       python3 tools/editor.py import --code ABC12
+       python3 tools/editor.py import
      It needs nothing else, so it works on any computer: the export is the whole course
      (CPs, orbs, objects, hints), the map, mode and team it was made on, and its name.
      It writes the course's OverPy files (one of Ballkour's goes back into src/courses/,
      any other into my-courses/<name>/), then compiles <name>.txt to play (copied to the
      clipboard), <name> (editor).txt to keep editing and <name> (lobby finder).txt to find its
      lobby (below), beside a course of the editor's and in builds/ for one of Ballkour's.
-       --code      the course's share code, shown in its description (Workshop > Summary
-                   > Import Code, once you've uploaded it)
        --name, --author   rename it or credit someone else
        --map, --mode      the map's or mode's settings key, if the export's isn't found
        --team      1 or 2: the team players start on, in place of the
@@ -371,9 +369,6 @@ def main():
         help="Inspector log file (default: the newest one with an Export Course)",
     )
     course_options(import_parser)
-    import_parser.add_argument(
-        "--code", help="the course's share code (Workshop > Summary > Import Code)"
-    )
     import_parser.add_argument(
         "--map",
         help="the map's settings key, e.g. watchpointGibraltar (default: the export's)",
