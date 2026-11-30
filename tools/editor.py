@@ -9,7 +9,7 @@ Making a course:
      Log File". The import reads what the editor logs there.
   2. A new course: python3 tools/editor.py new --name "My Course" --author You --map paraiso
      makes my-courses/my-course/ and its editor build, my-course (editor).txt there (copied
-     to the clipboard). Add --team 2 to start on the map's other spawn. Paste it in Workshop > Workshop Settings > Paste Settings, and
+     to the clipboard). Add --team 2 to start on the map's other spawn, or --point 2 for a Control map's second point. Paste it in Workshop > Workshop Settings > Paste Settings, and
      host. A new course starts blank, in Freemode: Checkpoints > Place Start
      places your start where you aim, then Place End your finish. One of Ballkour's courses:
      compile it with +editor on the end of src/VERSION (e.g. 2026.11.17-beta.00+editor).
@@ -104,6 +104,8 @@ Making a course:
        --map, --mode      the map's or mode's settings key, if the export's isn't found
        --team      1 or 2: the team players start on, in place of the
                    export's. Team 2 starts at the map's other spawn.
+       --point     1, 2 or 3: on a Control map (Ilios, Nepal, ...), the control point
+                   the course is on, in place of the export's
        --cp-color, --end-color   the course's CP ring and end ring colors, in place of
                    the export's (Defaults): white, yellow, lime-green, green, turquoise,
                    aqua, sky-blue, blue, violet, purple, rose, red, orange, gray, black,
@@ -352,6 +354,13 @@ def main():
             choices=(1, 2),
             help="the team players start on, 2 for the map's other spawn (default: the"
             " export's, or what the course has; team 1 for a new one)",
+        )
+        command.add_argument(
+            "--point",
+            type=int,
+            choices=(1, 2, 3),
+            help="on a Control map, the control point the course is on (default: the"
+            " export's, or what the course has; any for a new one)",
         )
         command.add_argument(
             "--opy",

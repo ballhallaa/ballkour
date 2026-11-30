@@ -46,6 +46,7 @@ from course_import import (
     opy_string,
     parse_export,
     set_bots,
+    set_point,
     write_course,
 )
 from overpy import SRC, compile_files
@@ -140,16 +141,24 @@ rule "Leaderboard":
     assistedLb = []
 """
 # Each map's flag on the boards, the same as the website's (MAP_FLAGS in index.html and
-# cloudflare/worker.js)
+# cloudflare/worker.js): Skirmish's maps, the deathmatch maps (played in Team Deathmatch),
+# and the Practice Range
 MAP_FLAGS = {
     "aatlis": "🇲🇦",
     "antarcticPeninsula": "🇦🇶",
+    "blackForest": "🇩🇪",
+    "blackForestWinter": "🇩🇪",
     "blizzWorld": "🇺🇸",
     "blizzWorldWinter": "🇺🇸",
     "busan": "🇰🇷",
+    "castillo": "🇲🇽",
+    "chateauGuillard": "🇫🇷",
+    "chateauGuillardHalloween": "🇫🇷",
     "circuitRoyal": "🇲🇨",
     "colosseo": "🇮🇹",
     "dorado": "🇲🇽",
+    "ecopointAntarctica": "🇦🇶",
+    "ecopointAntarcticaWinter": "🇦🇶",
     "eichenwalde": "🇩🇪",
     "eichenwaldeHalloween": "🇩🇪",
     "esperanca": "🇵🇹",
@@ -162,19 +171,38 @@ MAP_FLAGS = {
     "hollywoodHalloween": "🇺🇸",
     "horizonLunarColony": "🌙",
     "ilios": "🇬🇷",
+    "iliosLighthouse": "🇬🇷",
+    "iliosRuins": "🇬🇷",
+    "iliosWell": "🇬🇷",
     "junkertown": "🇦🇺",
+    "kanezaka": "🇯🇵",
     "kingsRow": "🇬🇧",
     "kingsRowWinter": "🇬🇧",
+    "lijiangControlCenter": "🇨🇳",
+    "lijiangControlCenterLny": "🇨🇳",
+    "lijiangGarden": "🇨🇳",
+    "lijiangGardenLny": "🇨🇳",
+    "lijiangNightMarket": "🇨🇳",
+    "lijiangNightMarketLny": "🇨🇳",
     "lijiangTower": "🇨🇳",
     "lijiangTowerLny": "🇨🇳",
+    "malevento": "🇮🇹",
+    "necropolis": "🇪🇬",
     "neonJunction": "🇯🇵",
     "nepal": "🇳🇵",
+    "nepalSanctum": "🇳🇵",
+    "nepalShrine": "🇳🇵",
+    "nepalVillage": "🇳🇵",
     "newJunkCity": "🇦🇺",
     "newQueenStreet": "🇨🇦",
     "numbani": "🇳🇬",
     "oasis": "🇮🇶",
+    "oasisCityCenter": "🇮🇶",
+    "oasisGardens": "🇮🇶",
+    "oasisUniversity": "🇮🇶",
     "paraiso": "🇧🇷",
     "paris": "🇫🇷",
+    "petra": "🇯🇴",
     "practiceRange": "🎯",
     "rialto": "🇮🇹",
     "route66": "🇺🇸",
@@ -226,8 +254,9 @@ def submission(data, sub_id):
 
 
 def write_main(main, entry, export):
+    point = getattr(export, "point", 0)
     mode = gamemode_setting(
-        export, SimpleNamespace(map=entry["map"], mode=None), current=None
+        export, SimpleNamespace(map=entry["map"], mode=None), current=None, point=point
     )
     text = MAIN_TEMPLATE.format(
         n=entry["n"],
@@ -238,6 +267,7 @@ def write_main(main, entry, export):
     )
     if getattr(export, "team", 0) == 2:
         text = text.replace(GAME_SETTINGS_INCLUDE, GAME_SETTINGS_INCLUDE + TEAM_2, 1)
+    text = set_point(text, point)
     main.write_text(text, "utf-8")
 
 

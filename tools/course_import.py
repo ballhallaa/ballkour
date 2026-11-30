@@ -105,6 +105,7 @@ def parse_export(lines):
         map="",
         mode="",
         team=0,
+        point=0,
         lobby=None,
     )
     cp_lines, orbs, objects, bots, hint_text, last = {}, {}, {}, {}, [], None
@@ -123,6 +124,8 @@ def parse_export(lines):
             setattr(export, kind, rest.strip())
         elif kind == "team":
             export.team = int(float(rest))
+        elif kind == "point":
+            export.point = int(float(rest))
         elif kind == "lobby":
             # Its spot (a vector, or 0 for the usual one above CP 0), its angle and its tilt
             values = numbers(rest)
@@ -336,7 +339,8 @@ def copy_translations(main):
 
 def overpy_names():
     """{map or game mode name in any language, lowercase: (kind, settings key)}, from
-    OverPy's own tables, which list each map's and game mode's name in every language."""
+    OverPy's own tables, which list each map's and game mode's name in every language,
+    and {("modes", map key): [its game modes' settings keys]}."""
     path = find_overpy()
     if not path:
         return {}
@@ -346,6 +350,8 @@ def overpy_names():
         body = m[2]
         if '"gamemodes"' in body:
             kind = "map"
+            modes = re.search(r'"gamemodes": \[([^\]]*)\]', body)
+            names[("modes", m[1])] = re.findall(r'"(\w+)"', modes[1]) if modes else []
         elif "defaultTeam1Players" in body or "defaultFfaPlayers" in body:
             kind = "mode"
         else:
@@ -360,10 +366,11 @@ def overpy_names():
     return names
 
 
-def gamemode_setting(export, args, current):
+def gamemode_setting(export, args, current, point=0):
     """The course's game mode entry for courseSettings: the map and mode it was exported
-    on (or --map/--mode, as settings keys), else what the course file already has. Perks
-    are off in every mode (a per-mode setting, so it's here, not in gameSettings)."""
+    on (or --map/--mode, as settings keys), else what the course file already has, and
+    the control point it's on (CONTROL_POINTS[point]), if any. Perks are off in every mode
+    (a per-mode setting, so it's here, not in gameSettings)."""
     names = overpy_names()
     map_key = args.map or names.get(("map", export.map.lower()))
     mode_key = args.mode or names.get(("mode", export.mode.lower()))
@@ -377,13 +384,54 @@ def gamemode_setting(export, args, current):
     # The Practice Range is only in its own mode: course 5's settings, whatever the mode
     if map_key == "practiceRange":
         mode_key = "practiceRange"
+    # No mode: Skirmish, which the courses use, or Team Deathmatch on a map Skirmish
+    # doesn't have (Kanezaka, Petra, and the other deathmatch maps), as its two teams keep
+    # each course's spawn and team slots (ballkour.com's editor/import.js defaultMode)
+    modes = names.get(("modes", map_key), [])
+    if not mode_key and "skirmish" not in modes and "tdm" in modes:
+        mode_key = "tdm"
     mode_key = mode_key or "skirmish"
     if mode_key == "practiceRange":
         return (
             f'"practiceRange": {{"enabledMaps": ["{map_key}"], "spawnTrainingBots":'
             ' false, "enableTrainingPartner": false, "enablePerks": false}'
         )
-    return f'"{mode_key}": {{"enabledMaps": ["{map_key}"], "enablePerks": false}}'
+    points = (
+        f', "setValidControlPoints": "{CONTROL_POINTS[point]}"'
+        if 0 < point < len(CONTROL_POINTS)
+        else ""
+    )
+    return (
+        f'"{mode_key}": {{"enabledMaps": ["{map_key}"]{points}, "enablePerks": false}}'
+    )
+
+
+# Limit Valid Control Points' settings keys, by CONTROL_POINT: a Control map's three
+CONTROL_POINTS = ("all", "first", "second", "third")
+# A course on a Control map's point (--point, or the export's): CONTROL_POINT defined again,
+# right after game-settings.opy's 0. Courses on other maps leave it out.
+POINT_LINES = """# On the map's control point {point} (tools/editor.py --point)
+#!allowMacroRedeclaration
+#!define CONTROL_POINT {point}
+"""
+POINT_RE = re.compile(
+    r"# On the map's control point \d.*?#!define CONTROL_POINT \d+\n", re.S
+)
+
+
+def course_point(text):
+    """The control point a course file's on (its CONTROL_POINT), 0 for none."""
+    found = re.search(r"^#!define CONTROL_POINT (\d+)$", text, re.M)
+    return int(found[1]) if found else 0
+
+
+def set_point(text, point):
+    """The course file's text, on control point `point` (0 for none)."""
+    text = POINT_RE.sub("", text)
+    if 0 < point < len(CONTROL_POINTS):
+        lines = POINT_LINES.format(point=point)
+        text = text.replace(GAME_SETTINGS_INCLUDE, GAME_SETTINGS_INCLUDE + lines, 1)
+    return text
 
 
 SETTINGS_RE = re.compile(r"^settings editorCourseSettings\((.*)\)$", re.M)
@@ -464,8 +512,16 @@ def update_main(main, export, args):
     team = args.team or getattr(export, "team", 0)
     if team:
         text = set_team(text, team)
+    # --point, else the export's, else what the course has (an export made before it
+    # logged it has none)
+    point = (
+        getattr(args, "point", None)
+        or getattr(export, "point", 0)
+        or course_point(text)
+    )
+    text = set_point(text, point)
     settings = SETTINGS_RE.search(text)
-    mode = gamemode_setting(export, args, settings[1])
+    mode = gamemode_setting(export, args, settings[1], point)
     text = (
         text[: settings.start()]
         + f"settings editorCourseSettings({mode})"
@@ -696,7 +752,7 @@ def import_export(args):
     print(f"Importing the export in {log.name}: {export.name or 'a new course'}")
     main, official = destination(export, args)
     if official and (
-        args.name or args.author or args.map or args.mode or args.team
+        args.name or args.author or args.map or args.mode or args.team or args.point
     ):
         print(
             f"{main.stem} is one of Ballkour's courses: its name, author, team and"
@@ -738,7 +794,7 @@ def new_course(args):
                 flags=re.M,
             )
         )
-    if args.map or args.mode or args.team:
+    if args.map or args.mode or args.team or args.point:
         update_main(main, SimpleNamespace(name="", author="", map="", mode=""), args)
     print(f"New course: {folder.relative_to(ROOT)}")
     if args.opy:
