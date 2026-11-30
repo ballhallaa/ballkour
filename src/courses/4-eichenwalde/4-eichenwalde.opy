@@ -9,7 +9,7 @@
 #!define COURSE_NAME "Eichenwalde"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz & ballhallaa"
-settings betaCourseSettings(S7QD6, "skirmish": {"enabledMaps": [{"eichenwalde": ["972777519512095572"]}], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"eichenwalde": ["972777519512095572"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 

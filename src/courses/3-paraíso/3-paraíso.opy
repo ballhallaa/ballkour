@@ -9,7 +9,7 @@
 #!define COURSE_NAME "Paraíso"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz & ballhallaa"
-settings betaCourseSettings(MXJ0W, "skirmish": {"enabledMaps": ["paraiso"], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": ["paraiso"], "enablePerks": false})
 
 #!include "../../declarations.opy"
 
