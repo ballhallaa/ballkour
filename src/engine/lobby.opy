@@ -44,6 +44,9 @@ macro START_ANGLE = LOOK_ANGLE - ROW_SPACING / 2
 # stay lined up wherever a player looks (texts at other spots shift against them), pushed to
 # its side by LB_TAB_PAD's spaces, which put its label about 115 px from the middle at 1080p.
 # The soft hyphen at the pad's far end keeps its spaces from being dropped.
+# A course with a legacy leaderboard (legacyLb) has a third tab for it on the right, and the
+# assisted one's moves to the middle. Each tab gets a third of the spot instead of a half, so
+# the side ones' middles are a third further out, and so are their labels (LB_TAB_LEGACY_PAD).
 macro TAB_ANGLE = ROW_ANGLE
 macro LB_ANGLE = ROW_ANGLE + ROW_SPACING
 # A row's columns come before its name, which can be any width and in any font, so nothing has
@@ -63,6 +66,9 @@ macro LB_ICON_GAP = "\u205f\u2009\u2009\u200a"
 # What a -:--.-- placeholder is narrower than a time
 macro LB_TIME_PAD = "\u2007\u2007\u200a\u2004\u2005"
 macro LB_TAB_PAD = "                                          "
+macro LB_TAB_LEGACY_PAD = "              "
+# What a legacy time's -- (they were only to the second) is narrower than 2 digits
+macro LB_DASH_PAD = "\u2005\u2009\u2005"
 # The languages, in a column this many degrees to the right of the leaderboard as seen
 # from LOOK_ANGLE, a row every LANGUAGE_SPACING from ROW_ANGLE down
 macro LANGUAGE_ACROSS = 30
@@ -453,26 +459,37 @@ macro isAimingAtBack(up, acr):
     )
 
 
-# The leaderboard's row a player is looking at, on the leaderboard they picked (lbBoard),
-# which has no rows to pick without runs
-macro lbAimRow(player, up, acr):
-    lobbyAimRow(
-        up,
-        acr,
-        LB_ANGLE,
-        ROW_SPACING,
-        max(0, assistedRunCount if player.lbBoard else lbRunCount),
-        0,
-        ROW_WIDTH
+# How many runs the leaderboard a player picked (lbBoard) has to click on. The legacy one's
+# have no date or link to show (lbRunInfo), so it has none.
+macro lbClickableRuns(player):
+    (
+        (assistedRunCount if player.lbBoard == 10 else 0)
+        if player.lbBoard
+        else lbRunCount
     )
 
 
-# Whether a player is looking at the leaderboard's tab on a side (-1 left, 1 right): the half
-# of its first row's spot on that side
-macro isAimingAtTab(up, acr, side):
+# The leaderboard's row a player is looking at, on the leaderboard they picked (lbBoard),
+# which has no rows to pick without runs to click on
+macro lbAimRow(player, up, acr):
+    lobbyAimRow(
+        up, acr, LB_ANGLE, ROW_SPACING, max(0, lbClickableRuns(player)), 0, ROW_WIDTH
+    )
+
+
+# The leaderboard's tabs: the regular one's and the assisted one's, and the legacy one's in
+# courses with one
+macro lbTabCount = 2 + (legacyLb > 0)
+
+
+# The leaderboard tab a player is looking at, from 0 on the left, while they look at the
+# tabs' row: its spot is split into one part per tab. Anything else (-1, or past the last
+# tab) isn't a tab.
+macro lbAimTab(up, acr):
     (
-        abs(LOOK_ANGLE - TAB_ANGLE - (up)) <= ROW_SPACING / 2
-        and abs((acr) - side * ROW_WIDTH / 2) <= ROW_WIDTH / 2
+        floor(((acr) + ROW_WIDTH) * lbTabCount / (ROW_WIDTH * 2))
+        if abs(LOOK_ANGLE - TAB_ANGLE - (up)) <= ROW_SPACING / 2
+        else -1
     )
 
 
@@ -774,15 +791,19 @@ rule "Load Leaderboard":
     # lb[0] and assistedLb[0] are unused, so these are -1 without runs
     lbRunCount = len(lb) - 1
     assistedRunCount = len(assistedLb) - 1
-    # The assisted leaderboard's runs follow the regular one's, from lb[11], so both are laid
-    # out in one go, and lbRowText and lbRunText keep them the same way
+    # The assisted leaderboard's runs follow the regular one's, from lb[11], and the legacy
+    # one's follow those, from lb[21], so they're all laid out in one go, and lbRowText and
+    # lbRunText keep them the same way
     for index in range(1, 11):
         lb[10 + index] = assistedLb[index]
+        lb[20 + index] = legacyLb[index]
+    # From here on, legacyLb is its run count: -1 or 0 in a course without one, as it's unset
+    legacyLb = len(legacyLb) - 1
     lbRowText = []
     lbRunText = []
     allTimeRunsText = ""
     allTimeAssistedText = ""
-    for index in range(1, 21):
+    for index in range(1, 31 if legacyLb > 0 else 21):
         # The row's place on its own leaderboard
         lbRank = (index - 1) % 10 + 1
         # Rows without a run say Open Spot (@0, as it's translated)
@@ -791,10 +812,11 @@ rule "Load Leaderboard":
         else:
             lbObj = lb[index]
         # lbObj[i]: [0]name [1]time [2]mistakes, or an assisted run's ground time [3]rankColor
-        # [4]Top 3 row
+        # [4]Top 3 row [5]isAssisted
         lbObj = lbObj.split(",")
+        lbObj[5] = index > 10 and index <= 20
         # The assisted board's empty rows get a ground time placeholder like the time's
-        if index > 10 and lb[index] == null:
+        if lbObj[5] and lb[index] == null:
             lbObj[2] = "-:--.--"
         lbObj[1] = lbObj[1].replace(" ", "")
         lbObj[2] = lbObj[2].replace(" ", "")
@@ -807,10 +829,11 @@ rule "Load Leaderboard":
             ]
         )
         # The columns are padded to the same width: the rank's to 2 digits, the time's to 8
-        # characters, and the score's to 3 digits, or to a ground time (1:05.20), whose pad is
-        # 3 spaces, a 4th for its colon, and then 2 characters per missing digit
+        # characters (a legacy time's -- to 2 digits too), and the score's to 3 digits, or to a
+        # ground time (1:05.20), whose pad is 3 spaces, a 4th for its colon, and then 2
+        # characters per missing digit
         lbRowText[index] = "{}\u00ad\n\u00ad{}{}.{}{}{} {}{}{}{} {}{}{}</fg>".format(
-            LB_ROW_PAD.substring(0, 100 if index > 10 else 91),
+            LB_ROW_PAD.substring(0, 100 if lbObj[5] else 91),
             LB_DIGIT_PAD if lbRank <= 9 else "",
             lbRank,
             LB_ICON_GAP,
@@ -820,24 +843,27 @@ rule "Load Leaderboard":
             (
                 LB_TIME_PAD
                 if lb[index] == null
-                else (LB_DIGIT_PAD if strLen(lbObj[1]) < 8 else "")
+                else "{}{}".format(
+                    LB_DIGIT_PAD if strLen(lbObj[1]) < 8 else "",
+                    LB_DASH_PAD if index > 20 else ""
+                )
             ),
             LB_ICON_GAP,
             (
                 abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
-                if index > 10
+                if lbObj[5]
                 else iconString(Icon.SKULL)
             ),
             lbObj[2],
             (
                 (
                     "   \u2007\u2007\u200a\u2004\u2005"
-                    if index > 10
+                    if lbObj[5]
                     else "    \u2005\u200a\u200a\u2004\u2005\u2004\u2005"
                 )
                 if lb[index] == null
                 else "    \u2004\u2005\u2004\u2005\u2004\u2005".substring(
-                    0, max(3, (16 if index > 10 else 10) - 2 * strLen(lbObj[2]))
+                    0, max(3, (16 if lbObj[5] else 10) - 2 * strLen(lbObj[2]))
                 )
             ),
             lbObj[0]
@@ -850,15 +876,16 @@ rule "Load Leaderboard":
             lbObj[1],
             (
                 abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
-                if index > 10
+                if lbObj[5]
                 else iconString(Icon.SKULL)
             ),
             lbObj[2],
             lbObj[0]
         )
-        # Each leaderboard's first 3 rows, placeholders and all, are its All-Time Top 3 on
-        # the HUD (Run: Load HUD), laid out like the Lobby Top 3 (Completion: Record Top Run)
-        if lbRank <= 3:
+        # The regular and assisted leaderboards' first 3 rows, placeholders and all, are their
+        # All-Time Top 3 on the HUD (Run: Load HUD), laid out like the Lobby Top 3
+        # (Completion: Record Top Run). The legacy one has none.
+        if lbRank <= 3 and index <= 20:
             if lb[index] == null:
                 lbObj[0] = "---"
             # The assisted one's scores are ground times, with a " _" instead of the ×. One row
@@ -901,6 +928,8 @@ rule "Load Leaderboard":
     # both sides of it, inside its pad.
     # On the HUD page, the first is its ballkour.com row, at the top like on the HUD: texts are
     # capped at 128 per server (Load Buttons).
+    # With a legacy tab (lbTabCount), the side tabs' labels are further out, and the assisted
+    # one's is in the middle, with no pad.
     lobbyHudText[13] = _("Unassisted")
     lobbyHudText[14] = _("Assisted")
     createInWorldText(
@@ -931,9 +960,10 @@ rule "Load Leaderboard":
                 0
             ]
             if isHudPage(localPlayer)
-            else "{}{}­".format(
-                lobbyButton(_(lobbyHudText[13]), isAimingAtTab(LP_UP, LP_ACR, -1)),
-                LB_TAB_PAD
+            else "{}{}{}­".format(
+                lobbyButton(_(lobbyHudText[13]), lbAimTab(LP_UP, LP_ACR) == 0),
+                LB_TAB_PAD,
+                evalOnce(LB_TAB_LEGACY_PAD if legacyLb > 0 else "")
             )
         ),
         hudBoxPos[0] if isHudPage(localPlayer) else lbPos[11],
@@ -946,18 +976,31 @@ rule "Load Leaderboard":
             else HUD_GREEN
         )
     )
-    createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
-        "­{}{}".format(
-            LB_TAB_PAD,
-            lobbyButton(_(lobbyHudText[14]), isAimingAtTab(LP_UP, LP_ACR, 1))
-        ),
-        lbPos[11],
-        ROW_SIZE,
-        Clip.NONE,
-        REEVAL_STRING_AND_COLOR,
-        HUD_GREEN if localPlayer.lbBoard else HUD_ORANGE
-    )
+    # The assisted tab (1) and, in a course with a legacy leaderboard, the legacy one (2)
+    # share a definition, as every text costs elements, and a legacy tab is only made where
+    # there's one, as every text counts toward the cap (Load Buttons). Their labels are
+    # lobbyHudText[14] and [21].
+    lobbyHudText[21] = _("Legacy")
+    for index in range(1, lbTabCount):
+        createInWorldText(
+            getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
+            "­{}{}".format(
+                evalOnce(
+                    "{}{}".format(LB_TAB_PAD, LB_TAB_LEGACY_PAD)
+                    if index == 2
+                    else ("" if legacyLb > 0 else LB_TAB_PAD)
+                ),
+                lobbyButton(
+                    _(lobbyHudText[evalOnce(7 + 7 * index)]),
+                    lbAimTab(LP_UP, LP_ACR) == evalOnce(index)
+                )
+            ),
+            lbPos[11],
+            ROW_SIZE,
+            Clip.NONE,
+            REEVAL_STRING_AND_COLOR,
+            HUD_GREEN if localPlayer.lbBoard == evalOnce(10 * index) else HUD_ORANGE
+        )
     # Lobby Stats' way back to the buttons and leaderboard, only made where Lobby Stats is,
     # as every text counts toward the cap (Load Buttons). The HUD page's Back uses its label.
     lobbyHudText[4] = _("Back")
@@ -1019,7 +1062,7 @@ rule "Load Leaderboard":
     createInWorldText(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.lobbyPage == 1
-            and (assistedRunCount if localPlayer.lbBoard else lbRunCount) > 0
+            and lbClickableRuns(localPlayer) > 0
         ),
         _(lobbyHudText[5]),
         lobbyAt(LB_ANGLE + ROW_SPACING * 10),
@@ -1717,13 +1760,13 @@ rule "Select Input":
                 eventPlayer.__languageIndex__ = eventPlayer.lobbyAim - 1
             else:
                 # A tab picks its leaderboard (lbBoard): 0 for the regular one's on the left,
-                # 10 for the assisted one's on the right. Picking the other closes its open run.
-                if isAimingAtTab(EP_UP, EP_ACR, -1):
-                    eventPlayer.lobbyAim = 0
-                elif isAimingAtTab(EP_UP, EP_ACR, 1):
-                    eventPlayer.lobbyAim = 10
-                else:
+                # 10 for the assisted one's next to it, and 20 for the legacy one's on the
+                # right, in courses with one. Picking another closes its open run.
+                eventPlayer.lobbyAim = lbAimTab(EP_UP, EP_ACR)
+                if eventPlayer.lobbyAim < 0 or eventPlayer.lobbyAim >= lbTabCount:
                     eventPlayer.lobbyAim = -1
+                else:
+                    eventPlayer.lobbyAim *= 10
                 if eventPlayer.lobbyAim >= 0:
                     if eventPlayer.lobbyAim != eventPlayer.lbBoard:
                         eventPlayer.lbBoard = eventPlayer.lobbyAim
@@ -1732,7 +1775,8 @@ rule "Select Input":
                             showRunInfo()
                 elif lbRunCount > 0 or assistedRunCount > 0:
                     # A row's run, on the picked leaderboard: lbInfoRow 1 to 10 for the
-                    # regular one's, 11 to 20 for the assisted one's (lbRunText)
+                    # regular one's, 11 to 20 for the assisted one's (lbRunText). The legacy
+                    # one's can't be picked (lbClickableRuns).
                     eventPlayer.lobbyAim = lbAimRow(eventPlayer, EP_UP, EP_ACR)
                     if eventPlayer.lobbyAim > 0:
                         eventPlayer.lobbyAim += eventPlayer.lbBoard
