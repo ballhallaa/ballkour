@@ -231,6 +231,10 @@ rule "Piledriving":
     eventPlayer.cpData[15] = false
 
 
+# The 3D speed (m/s) below which the start ring gives back used grapples and shield bounces
+macro ABILITY_REFUND_SPEED = 2
+
+
 rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
     @Event eachPlayer
     @Condition (
@@ -238,14 +242,17 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    # Grapples and shield bounces used. Not grabbed orbs, which only come back at rest in the
-    # start ring (Timer: Restart Checkpoint Timer), as a route can pass back through it (user,
-    # 2026-11-26).
+    # Grapples and shield bounces used, once below ABILITY_REFUND_SPEED, so one used in the
+    # start ring doesn't come straight back while the ball still has its speed (user,
+    # 2026-11-30). Not grabbed orbs, which only come back at rest in the start ring (Timer:
+    # Restart Checkpoint Timer), as a route can pass back through it (user, 2026-11-26).
     @Condition (
         eventPlayer.cpData[10]
         or eventPlayer.cpData[11]
-        or eventPlayer.cpData[14]
-        or eventPlayer.cpData[19]
+        or (
+            (eventPlayer.cpData[14] or eventPlayer.cpData[19])
+            and eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
+        )
     ) == true
     @Condition eventPlayer.isInLobby == false
     @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
@@ -255,23 +262,29 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
         <= eventPlayer.cpData[1]
     )
 
-    # The grapples come back on the checkpoint, one fired from it included (the user's pick for
-    # Senimar's courses, 2026-11-17). Cooldowns keep running.
-    eventPlayer.cpData[19] = 0
-    if abilityCount(eventPlayer.cpData[2]):
-        eventPlayer.setSecondaryFireEnabled(true)
     eventPlayer.cpData[10] = false
     eventPlayer.cpData[11] = false
+    # The grapples come back on the checkpoint, one fired from it included (the user's pick for
+    # Senimar's courses, 2026-11-17), once slow enough. Cooldowns keep running.
+    if eventPlayer.getSpeed() < ABILITY_REFUND_SPEED:
+        eventPlayer.cpData[19] = 0
+        if abilityCount(eventPlayer.cpData[2]):
+            eventPlayer.setSecondaryFireEnabled(true)
+        wait()
+        if abilityCount(eventPlayer.cpData[3]):
+            eventPlayer.cpData[14] = 0
+            if not eventPlayer.isHoldingButton(Button.ABILITY_2):
+                eventPlayer.setAbility2Enabled(true)
+            # What's left of the CP's cooldown (cpData[13]), as the shield's own put the
+            # button on one
+            eventPlayer.setAbilityCooldown(
+                Button.ABILITY_2, max(0, eventPlayer.cpData[13] - getTotalTimeElapsed())
+            )
+    # Too fast for the abilities above, but slow enough by now: the condition never read
+    # false, so it wouldn't retrigger the rule (workshop-edge-triggered-sync)
     wait()
-    if abilityCount(eventPlayer.cpData[3]):
-        eventPlayer.cpData[14] = 0
-        if not eventPlayer.isHoldingButton(Button.ABILITY_2):
-            eventPlayer.setAbility2Enabled(true)
-        # What's left of the CP's cooldown (cpData[13]), as the shield's own put the button on
-        # one
-        eventPlayer.setAbilityCooldown(
-            Button.ABILITY_2, max(0, eventPlayer.cpData[13] - getTotalTimeElapsed())
-        )
+    if RULE_CONDITION:
+        loop()
 
 
 # Both Freecams' speed (Editor: Freecam, Spectator: Enable Freecam): again each time a key
