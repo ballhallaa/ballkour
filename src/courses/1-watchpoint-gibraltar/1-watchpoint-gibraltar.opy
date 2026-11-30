@@ -19,6 +19,8 @@ settings courseSettings("skirmish": {"enabledMaps": [{"watchpointGibraltar": ["9
 #!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/1-watchpoint-gibraltar.opy"
+# The legacy leaderboard, from before May 2026
+#!include "legacy.opy"
 #!include "checkpoints.opy"
 #!include "hints.opy"
 #!include "../../ballkour.opy"

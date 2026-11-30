@@ -47,13 +47,16 @@ macro ALL_CONTROLS = strContains(VERSION, "+all-ctrls")
 globalvar lb
 # The assisted leaderboard, for runs played in Assist Mode, laid out like lb
 globalvar assistedLb
+# The legacy leaderboard, from before May 2026, laid out like lb, in the courses that have
+# one (legacy.opy). Load Leaderboard swaps it for its run count, -1 or 0 without one.
+globalvar legacyLb
 globalvar lbPos
 globalvar lbObj
 globalvar lbRank
 globalvar lbRunCount
 globalvar assistedRunCount
-# Each row's text, the regular leaderboard's at 1 to 10 and the assisted one's at 11 to 20,
-# with and without its alignment (Lobby: Load Leaderboard)
+# Each row's text, the regular leaderboard's at 1 to 10, the assisted one's at 11 to 20, and
+# the legacy one's at 21 to 30, with and without its alignment (Lobby: Load Leaderboard)
 globalvar lbRowText
 globalvar lbRunText
 globalvar lbRunPad
@@ -433,8 +436,9 @@ playervar hudRows
 
 # Leaderboard
 playervar lbInfoRow
-# The leaderboard a player picked in the lobby: 0 for the regular one, or 10 for the assisted
-# one, which is how far along lbRowText and lbRunText its rows are (Lobby: Select Input)
+# The leaderboard a player picked in the lobby: 0 for the regular one, 10 for the assisted
+# one, or 20 for the legacy one, which is how far along lbRowText and lbRunText its rows are
+# (Lobby: Select Input)
 playervar lbBoard
 
 # Run

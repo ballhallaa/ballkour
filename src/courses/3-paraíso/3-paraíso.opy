@@ -19,6 +19,8 @@ settings courseSettings("skirmish": {"enabledMaps": ["paraiso"], "enablePerks": 
 #!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/3-paraíso.opy"
+# The legacy leaderboard, from before May 2026
+#!include "legacy.opy"
 # Its lobby faces away from the sun, which is behind the usual direction here
 # (cpDefaults[6] in checkpoints.opy)
 #!include "checkpoints.opy"

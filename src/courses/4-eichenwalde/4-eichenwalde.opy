@@ -19,6 +19,8 @@ settings courseSettings("skirmish": {"enabledMaps": [{"eichenwalde": ["972777519
 #!optimizeForSize
 #!rulePrefix "Course"
 #!include "../../../leaderboards/4-eichenwalde.opy"
+# The legacy leaderboard, from before May 2026
+#!include "legacy.opy"
 #!include "checkpoints.opy"
 
 

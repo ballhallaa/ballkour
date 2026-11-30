@@ -953,6 +953,10 @@ msgstr "Indietro"
 msgid "Click on a Run to View More Info"
 msgstr "Clicca su una partita per altre info"
 
+#. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "Precedente"
+
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
 #.  - file labels.opy, rule "Label Sources"
