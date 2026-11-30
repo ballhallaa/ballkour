@@ -5,8 +5,8 @@
 //      theirs ("16-🇬🇮-gibby-test": number, flag, the name from its folder), with the same settings, permissions, tags,
 //      and default reaction as the newest course's forum there. A permission the newest course's role has on its forum
 //      is given to this course's role instead. The bot finds them by their number, like the others' (bot.mjs boardForums).
-//   3. Its answer in Onboarding: "Gibby Test (Course 16)", "Course by <author>" (creditOf), its flag, giving both forums and the
-//      role. It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
+//   3. Its answer in Onboarding: "Gibby Test (Course 16)", "Course by <author>" (creditOf), its flag, giving the role (and
+//      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16-…", an answer giving the role or
 // saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course approved on
@@ -130,7 +130,7 @@ else {
     title: `${course.name} (Course ${n})`.slice(0, 50),
     description: `Course by ${creditOf(course)}`.slice(0, 100),
     emoji_id: null, emoji_name: course.flag, emoji_animated: false,
-    channel_ids: forums,
+    channel_ids: [],
     role_ids: role ? [role.id] : [],
   };
   const last = coursePrompts[coursePrompts.length - 1];
