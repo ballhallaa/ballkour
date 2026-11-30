@@ -39,6 +39,8 @@ def exportCourse():
         logToInspector("editor export mode {}".format(getCurrentGamemode()))
         # The team players start on (PLAYER_TEAM), which the import keeps
         logToInspector("editor export team {}".format(TEAM_NUMBER))
+        # The control point it's on (CONTROL_POINT, 0 for none), which the import keeps
+        logToInspector("editor export point {}".format(CONTROL_POINT))
         # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
         # eyes, 0 for the usual spot above CP 0, the horizontal angle they face and how far
         # down it's tilted (cpDefaults[5], [6] and [8]), so an import keeps it

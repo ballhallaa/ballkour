@@ -5,6 +5,10 @@
 #!define PLAYER_TEAM Team.1
 #!define TEAM_NUMBER 1
 #!define TEAM_SLOTS "team1Slots": 12, "team2Slots": 0
+# The control point a course on a Control map is on (its game mode entry's Limit Valid
+# Control Points: 1 first, 2 second, 3 third), which Export Course logs so an import keeps
+# it. 0 on every other map. A course on one defines it again (tools/editor.py --point).
+#!define CONTROL_POINT 0
 # 1 in builds with boop-practice bots (src/engine/bots.opy): every editor build, and a course
 # with a bot spot, which tools/editor.py import marks (BOTS_LINES). They take the Spawn More
 # Dummy Bots extension, whose 2 extension points the lobby only has with a player slot less:
