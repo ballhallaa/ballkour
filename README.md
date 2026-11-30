@@ -140,6 +140,10 @@ Submit runs for the leaderboard, get notified on updates, and meet fellow baller
 
 This repo is the game itself. Its release notes are under [Releases](https://github.com/ballhallaa/ballkour/releases), and the website lives at [ballhallaa/ballkour.com](https://github.com/ballhallaa/ballkour.com).
 
+## Contributing
+
+Pull requests are welcome, including ones written with AI tools. Whoever opens one is responsible for it, so read the changes yourself, test the build in-game, and say in the pull request what you tested. [AGENTS.md](AGENTS.md) has notes on building, the Workshop's limits, and its gotchas, for people and coding agents alike.
+
 ## Translations
 
 Ballkour and its [website](https://ballkour.com) are translated into 13 languages: Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Русский, ไทย, 日本語, 한국어, 简体中文, and 繁體中文.  
