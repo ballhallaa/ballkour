@@ -9,7 +9,7 @@
 #!define COURSE_NAME "Practice Range"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz & ballhallaa"
-settings betaCourseSettings(7RR2Z, "practiceRange": {"enabledMaps": ["practiceRange"], "spawnTrainingBots": false, "enableTrainingPartner": false, "enablePerks": false})
+settings courseSettings("practiceRange": {"enabledMaps": ["practiceRange"], "spawnTrainingBots": false, "enableTrainingPartner": false, "enablePerks": false})
 
 #!include "../../declarations.opy"
 

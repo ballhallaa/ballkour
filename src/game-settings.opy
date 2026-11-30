@@ -62,20 +62,15 @@
         } \
     } \
 }
-# Ballkour's courses: their number and name, and who made them. Courses 1–5 also list their
-# Beta code, the only one they list for now (#954). The rest have none, as ballkour.com's
-# Get code makes it. COURSE_AUTHOR has to come before either in the course file.
+# Ballkour's courses: their number and name, and who made them. No Workshop code, as
+# ballkour.com's Get code makes it. COURSE_AUTHOR has to come before it in the course file.
 #!define courseSettings(GAMEMODE) gameSettings( \
     f"Course {COURSE_ID} ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION}", \
     GAMEMODE \
 )
-#!define betaCourseSettings(BETA_CODE, GAMEMODE) gameSettings( \
-    f"Course {COURSE_ID} ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION} \n\nBeta Code: BETA_CODE", \
-    GAMEMODE \
-)
-# Courses made with the editor (tools/editor.py import): their name, who made them, and
-# their code. COURSE_AUTHOR has to come before it in the course file.
-#!define editorCourseSettings(CODE, GAMEMODE) gameSettings( \
-    f"{COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION} \n\nCode: CODE", \
+# Courses made with the editor (tools/editor.py import): their name and who made them.
+# COURSE_AUTHOR has to come before it in the course file.
+#!define editorCourseSettings(GAMEMODE) gameSettings( \
+    f"{COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION}", \
     GAMEMODE \
 )

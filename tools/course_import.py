@@ -254,8 +254,8 @@ MAIN_TEMPLATE = """#!include "../../src/VERSION"
 #!define COURSE_NAME "New Course"
 # Who made the course, credited under BALLKOUR.COM and in the description
 #!define COURSE_AUTHOR "Unknown"
-# Its share code (Workshop > Summary > Import Code), and its game mode and map
-settings editorCourseSettings(N/A, "skirmish": {"enablePerks": false})
+# Its game mode and map
+settings editorCourseSettings("skirmish": {"enablePerks": false})
 
 #!include "../../src/declarations.opy"
 
@@ -386,7 +386,7 @@ def gamemode_setting(export, args, current):
     return f'"{mode_key}": {{"enabledMaps": ["{map_key}"], "enablePerks": false}}'
 
 
-SETTINGS_RE = re.compile(r"^settings editorCourseSettings\(([^,]*), (.*)\)$", re.M)
+SETTINGS_RE = re.compile(r"^settings editorCourseSettings\((.*)\)$", re.M)
 # A course on team 2 (--team 2): PLAYER_TEAM, TEAM_NUMBER and the slots defined again, right after
 # game-settings.opy's team 1. Team 1 courses leave it out.
 TEAM_2 = """# Players start on team 2, the map's other spawn (tools/editor.py --team)
@@ -465,11 +465,10 @@ def update_main(main, export, args):
     if team:
         text = set_team(text, team)
     settings = SETTINGS_RE.search(text)
-    code = getattr(args, "code", None) or settings[1]
-    mode = gamemode_setting(export, args, settings[2])
+    mode = gamemode_setting(export, args, settings[1])
     text = (
         text[: settings.start()]
-        + f"settings editorCourseSettings({code}, {mode})"
+        + f"settings editorCourseSettings({mode})"
         + text[settings.end() :]
     )
     main.write_text(text)
@@ -697,10 +696,10 @@ def import_export(args):
     print(f"Importing the export in {log.name}: {export.name or 'a new course'}")
     main, official = destination(export, args)
     if official and (
-        args.name or args.author or args.code or args.map or args.mode or args.team
+        args.name or args.author or args.map or args.mode or args.team
     ):
         print(
-            f"{main.stem} is one of Ballkour's courses: its name, author, code, team and"
+            f"{main.stem} is one of Ballkour's courses: its name, author, team and"
             " settings stay as its file has them"
         )
     if not official:

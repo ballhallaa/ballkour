@@ -9,7 +9,7 @@
 #!define COURSE_NAME "Watchpoint: Gibraltar"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz & ballhallaa"
-settings betaCourseSettings(9GTJH, "skirmish": {"enabledMaps": [{"watchpointGibraltar": ["972777519512068292"]}], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"watchpointGibraltar": ["972777519512068292"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 
