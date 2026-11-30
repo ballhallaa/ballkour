@@ -26,17 +26,19 @@ macro LOBBY_TILT_MAX = 115
 macro REEVAL_STRING = WorldTextReeval.VISIBILITY_POSITION_AND_STRING
 macro REEVAL_STRING_AND_COLOR = WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR
 macro LOBBY_DISTANCE = 10
-# The buttons, with the leaderboard under them. Players arrive looking at LOOK_ANGLE, the
-# 5th row, from where all of it fits on screen between BALLKOUR.COM and their guns. The top
-# button sits about a button's gap under BALLKOUR.COM, high enough that looking straight up
-# from anywhere shows some of it (players can't look up past 89°), and the 5th is a
-# button's spacing above the leaderboard's title.
+# The buttons, with the leaderboard under them. The page is laid out as seen from LOOK_ANGLE,
+# the 5th row (the board's 4th), and players arrive looking at START_ANGLE, half a row higher,
+# between the board's 3rd and 4th (user, 2026-11-29), from where all of it fits on screen
+# between BALLKOUR.COM and their guns. The top button sits about a button's gap under
+# BALLKOUR.COM, high enough that looking straight up from anywhere shows some of it (players
+# can't look up past 89°), and the 5th is a button's spacing above the leaderboard's title.
 macro BUTTON_ANGLE = -84.5
 macro BUTTON_SPACING = 2.6
 macro TITLE_ANGLE = -71.5
 macro ROW_ANGLE = -67.3
 macro ROW_SPACING = 3
 macro LOOK_ANGLE = ROW_ANGLE + ROW_SPACING * 4
+macro START_ANGLE = LOOK_ANGLE - ROW_SPACING / 2
 # The leaderboard's tabs, for its regular and assisted runs, take its first row's spot, and
 # its rows start a row lower. Each tab is a text at the page's middle like the rows, so they
 # stay lined up wherever a player looks (texts at other spots shift against them), pushed to
@@ -111,9 +113,12 @@ macro HUD_ROW_WIDTH = 12
 # their guns.
 macro MARKER_ANGLE = 55
 macro MARKER_OFFSET = 15
-# Past PULL_ANGLE from LOOK_ANGLE, a player is turned back toward the page at PULL_RATE
+# Past PULL_ANGLE from LOOK_ANGLE, a player is turned back toward START_ANGLE at PULL_RATE
 # degrees a second until they're within RELEASE_ANGLE, where they can look around again
 # (Pull Back). It's just past MARKER_ANGLE, so the page's edge is still on their screen.
+# START_ANGLE rather than LOOK_ANGLE, as a pull can start just as they arrive, before their
+# turn to START_ANGLE (Load) reaches the server, and it turned them back to the board's 4th
+# row (user, 2026-11-29).
 macro PULL_ANGLE = 60
 macro RELEASE_ANGLE = 45
 macro PULL_RATE = 180
@@ -578,8 +583,8 @@ def placeLobby():
         lobbyForward = directionFromAngles(lobbyAngle, LOOK_ANGLE + lobbyTilt)
         lobbyUp = directionFromAngles(lobbyAngle, LOOK_ANGLE + lobbyTilt - 90)
         lobbyRight = directionFromAngles(lobbyAngle - 90, 0)
-        # lobbyPos[i]: [0]lookAt [1]newRun [2]resumeRun [3]spectate [4]faq [5]hud [6]back
-        lobbyPos = [lobbyAt(LOOK_ANGLE)]
+        # lobbyPos[i]: [0]startAt [1]newRun [2]resumeRun [3]spectate [4]faq [5]hud [6]back
+        lobbyPos = [lobbyAt(START_ANGLE)]
         for index in range(1, 6):
             lobbyPos[index] = lobbyAt(BUTTON_ANGLE + BUTTON_SPACING * (index - 1))
         # Lobby Stats' Back, where the 10th row is
@@ -1629,7 +1634,7 @@ rule "Pull Back":
 
     lobbyPulled = getAllPlayers().filter(lambda p: isPulled(p))
     lobbyPulled.startFacing(
-        lobbyForward, PULL_RATE, Relativity.TO_WORLD, FacingReeval.NONE
+        pageDir(START_ANGLE), PULL_RATE, Relativity.TO_WORLD, FacingReeval.NONE
     )
     lobbyPulled.isPulledToPage = true
     # Rechecks a tick later, like the sync rules, in case someone else looked away in the
