@@ -478,6 +478,11 @@ playervar viewCp
 playervar viewCpData
 # Whether viewCp has a hint, which the hints line reads instead of the hint arrays
 playervar viewHasHint
+# Two pairs of start and end rings (Load Objects), so a ring never moves and resizes while
+# shown: [0] and [1] each [start position, start size, end position, end size, its CP + 1],
+# [2] the pair shown, [3] the viewCp Stage CP Rings waits on, [4] the CP viewCpData holds
+# (Show CP Rings)
+playervar cpRings
 
 # Splits
 playervar splitStart
