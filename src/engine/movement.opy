@@ -269,12 +269,15 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
     # start ring doesn't come straight back while the ball still has its speed (user,
     # 2026-11-30). Not grabbed orbs, which only come back at rest in the start ring (Timer:
     # Restart Checkpoint Timer), as a route can pass back through it (user, 2026-11-26).
+    # Nor while the grapple is out: one fired at rest in the ring came back in its own tick,
+    # so its release got no cooldown (Grapple Use) and it could fire again at any speed.
     @Condition (
         eventPlayer.cpData[10]
         or eventPlayer.cpData[11]
         or (
             (eventPlayer.cpData[14] or eventPlayer.cpData[19])
             and eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
+            and not eventPlayer.isFiringSecondaryFire()
         )
     ) == true
     @Condition eventPlayer.isInLobby == false
@@ -288,8 +291,11 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
     eventPlayer.cpData[10] = false
     eventPlayer.cpData[11] = false
     # The grapples come back on the checkpoint, one fired from it included (the user's pick for
-    # Senimar's courses, 2026-11-17), once slow enough. Cooldowns keep running.
-    if eventPlayer.getSpeed() < ABILITY_REFUND_SPEED:
+    # Senimar's courses, 2026-11-17), once slow enough and let go of. Cooldowns keep running.
+    if (
+        eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
+        and not eventPlayer.isFiringSecondaryFire()
+    ):
         eventPlayer.cpData[19] = 0
         if abilityCount(eventPlayer.cpData[2]):
             eventPlayer.setSecondaryFireEnabled(true)
