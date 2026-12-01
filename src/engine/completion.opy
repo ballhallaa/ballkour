@@ -2,12 +2,32 @@
 #!rulePrefix "Completion"
 
 
-# Landing on the end ring with the CP's task not done: a mistake and back to its start
-macro missCheckpoint():
-    eventPlayer.isLoading = true
-    addMistake()
-    cpResetPlayer()
-    eventPlayer.isLoading = false
+# The CP's goal orbs not all grabbed this attempt (hasAllOrbs holds for a CP without any),
+# except for the editor recording them, as the route's own replace them (user, 2026-11-24)
+macro missingOrbs(player):
+    (
+        not hasAllOrbs(player)
+        and not (isEditorOn and isRecordingOrbs and player == editorPlayer)
+    )
+
+
+# The CP's bot not booped by its owner this attempt (Bot: Knockback)
+macro missingBoop(player):
+    (isBotsOn and player.cpData[BOT_SPOT] and not player.cpData[BOT_BOOPED])
+
+
+# What a mistake left to do, after the freewalk tip, as goal orbs often go with
+# Grapple/Fireball freewalk: the tip, then the orbs, then the bot (user, 2026-12-01). On
+# every mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the
+# end ring. Before the reset, which clears what it checks.
+def missMessages():
+    @Name "Miss Messages"
+
+    freewalkTip()
+    if missingOrbs(eventPlayer):
+        smallMessage(eventPlayer, _("Collect orange orbs"))
+    if missingBoop(eventPlayer):
+        smallMessage(eventPlayer, _("Boop the bot"))
 
 
 rule "Checkpoint (No Skipping)":
@@ -23,14 +43,9 @@ rule "Checkpoint (No Skipping)":
     # Practice Mode's run stays paused, but its CP still clears
     @Condition (not eventPlayer.isRunPaused or eventPlayer.isInPracticeMode) == true
     # Only on the ground, or jumping off it this tick (cpData[9]): just above it no longer
-    # counts (user, 2026-11-27: was within 0.02 m, unless piledriving). A fly-through CP's
-    # end ring clears in the air too (CP_FLY_THROUGH), on courses whose rules are read
-    # (Expand Data). The constant part first, so OverPy folds it (overpy-element-budget).
-    @Condition (
-        (isFlyThrough(eventPlayer.cpData) if HAS_FREEWALK else false)
-        or eventPlayer.isOnGround()
-        or eventPlayer.cpData[9]
-    ) == true
+    # counts (user, 2026-11-27: was within 0.02 m, unless piledriving). Fly-through CPs, whose
+    # end ring cleared in the air too, are gone (user, 2026-11-30).
+    @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
     @Condition eventPlayer.spectating[0] == false
     # Not during a landing's bhop grace (Mistake: Missed Checkpoint), or rolling in clears it
     @Condition (eventPlayer.cpData[17] if HAS_FREEWALK else false) == false
@@ -49,17 +64,13 @@ rule "Checkpoint (No Skipping)":
     # An orb checkpoint only clears with all its orbs, so landing here without them is a
     # mistake, but not for the editor recording goal orbs, as the route's own replace them
     # (user, 2026-11-24). So is a CP with a bot its owner hasn't booped this attempt (Bot:
-    # Knockback; user, 2026-11-26: a hit counts, it needn't go off the map). Each says what's missing (user, 2026-11-26).
-    # (hasAllOrbs holds for a CP without any)
-    if not hasAllOrbs(eventPlayer) and not (
-        isEditorOn and isRecordingOrbs and eventPlayer == editorPlayer
-    ):
-        smallMessage(eventPlayer, _("Collect orange orbs"))
-        missCheckpoint()
-        return
-    if isBotsOn and eventPlayer.cpData[BOT_SPOT] and not eventPlayer.cpData[BOT_BOOPED]:
-        smallMessage(eventPlayer, _("Boop the bot"))
-        missCheckpoint()
+    # Knockback; user, 2026-11-26: a hit counts, it needn't go off the map).
+    if missingOrbs(eventPlayer) or missingBoop(eventPlayer):
+        eventPlayer.isLoading = true
+        addMistake()
+        missMessages()
+        cpResetPlayer()
+        eventPlayer.isLoading = false
         return
     stopChasingVariable(eventPlayer.cpTime)
     recordSplit()
@@ -87,6 +98,8 @@ rule "Checkpoint (No Skipping)":
     syncSpectatorCps()
     showCpNameplate()
     loadCpData()
+    # The new CP's freewalk tip, as on every other way onto a CP (#1029 left this one out)
+    freewalkTip()
     setCpAbilities()
     # The new CP starts with its grapple and shield bounce off cooldown, as a reset does
     # (Reset Player): loading it cleared their counts and cpData[13], but not the buttons'

@@ -94,9 +94,6 @@ macro L_NO_OBJECTS = 69
 # Freewalk's four (user, 2026-11-26), in freewalkOf's order: Off, Grapple/Fireball, On,
 # Fireball, so a CP's is L_WALK_OFF + its freewalk
 macro L_WALK_OFF = 40
-# Fly-through's Off, then On (CP_FLY_THROUGH; user, 2026-11-26), an even number like the
-# piledriver's (Checkpoint Option takes the Off one as the label less its last bit)
-macro L_FLY_OFF = 70
 # Bhops: @0, even so its edits say L_BHOPS + 1, Bhops (grabOrOptionLabel)
 macro L_BHOPS = 138
 macro L_TOO_MANY_OBJECTS = 72
@@ -142,11 +139,14 @@ macro L_CANCEL = 107
 # Add CP past MAX_CPS
 macro L_TOO_MANY_CPS = 108
 # The Colors pages' colors (PART as ringColorIndex): L_SET_COLOR for the CP ring, + 1 the
-# end ring. Defaults: Colors sets the course's
+# end ring, + 2 its light shaft. Defaults: Colors sets the course's
 # (cpDefaults[3 + PART]), CP Colors the CP's own (CP_COLOR_SLOT + PART). The wheel's texts
 # take any label from L_SET_COLOR up for a color (Load Wheel), so only labels without @0, or
 # never on the wheel, follow.
 macro L_SET_COLOR = 109
+# A blank slot, which picks nothing (Choose, Reset Default): the Colors pages' upper left, so
+# the light shaft sits right above the end ring (user, 2026-11-30)
+macro L_WHEEL_GAP = 112
 # A blank course's HUD line, for its start and for its finish, and Export Course before
 # they're placed (Blank Course)
 macro L_BLANK_START = 172
@@ -305,8 +305,9 @@ rule "Label Sources":
         _("Remove Object"),  # 67 L_OBJECT_REMOVE
         _("Place"),  # 68 L_PLACE
         _("This CP has no objects"),  # 69 L_NO_OBJECTS
-        _("Fly-Through: Off"),  # 70 L_FLY_OFF
-        _("Fly-Through: On"),  # 71 L_FLY_OFF + 1
+        # Fly-through's Off and On were here, gone with it (2026-11-30)
+        null,  # 70 unused
+        null,  # 71 unused
         _("Object limit reached"),  # 72 L_TOO_MANY_OBJECTS
         null,  # 73 unused
         _("@2 + @7 + @0 / @1: Weaker / Stronger (@8)"),  # 74 L_HUD_GRAB_STRENGTH
@@ -349,9 +350,8 @@ rule "Label Sources":
         _("A course can have up to 250 CPs"),  # 108 L_TOO_MANY_CPS
         _("CP Ring Color: @0"),  # 109 L_SET_COLOR
         _("End Ring Color: @0"),  # 110 L_SET_COLOR + 1
-        # The light shafts' were here, gone with them (2026-11-26)
-        null,  # 111 unused
-        null,  # 112 unused
+        _("Light Shaft Color: @0"),  # 111 L_SET_COLOR + 2
+        null,  # 112 L_WHEEL_GAP
         # Place needs no more, as there's one (user, 2026-11-21)
         _("Place"),  # 113 L_CP_ADD_NAME
         _("Pick: @0"),  # 114 L_HUD_WHEEL_ROOT

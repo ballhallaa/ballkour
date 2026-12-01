@@ -1,6 +1,6 @@
 #!mainFile "15-eichenwalde.opy"
 # 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
-# fly-through, freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK); tools/editor.py
+# freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK); tools/editor.py
 # sets them
 #!define CP_OBJECTS 0
 #!define FREEWALK 1
@@ -9,14 +9,16 @@
 rule "Checkpoints":
     # Ported from Senimar's course, made in the Giga parkour editor (rev 7). Any number of bhops on
     # every checkpoint (cpRules), as in the editor.
-    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors
-    # as indexes of ringColors (0 white, 15 Rainbow, 16 Color Cycle; Checkpoint: Load Objects)
+    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
+    # ring's light shaft's color, the colors as indexes of ringColors (0 white, 13 gray, 15
+    # Rainbow, None for the light shaft, 16 Color Cycle; Checkpoint: Load Objects)
     cpDefaults = []
     cpDefaults[0] = 2.4
     cpDefaults[1] = 1
     cpDefaults[2] = 2.4
     cpDefaults[3] = 0
     cpDefaults[4] = 16
+    cpDefaults[5] = 13
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, isShieldBounceAllowed, isPiledriverAllowed), and its orb
     # location, or vect(0, 0, 0) without an orb. grapples is how many grapples each attempt
@@ -82,9 +84,9 @@ rule "Checkpoints":
             vect(36, 2.85, 3.5), vect(37, 3.5, 3.6), vect(38, 3.6, 3.88), vect(39, 3.88, 0)
         ]
     )
-    # Checkpoint rules: vect(checkpoint, rules, 0), rules adding up 1 for fly-through, the
-    # freewalk (2 Grapple/Fireball, 4 On, 6 Fireball) and 8 * ((bhops + 7) % 8) (0 to 5 bhops,
-    # 7 for any number)
+    # Checkpoint rules: vect(checkpoint, rules, 0), rules adding up the freewalk (2
+    # Grapple/Fireball, 4 On, 6 Fireball) and 8 * ((bhops + 7) % 8) (0 to 5 bhops, 7 for any
+    # number)
     cpRules = hintPack(
         [
             vect(0, 48, 0),

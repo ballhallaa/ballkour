@@ -113,9 +113,10 @@ def parse_export(lines):
         kind, rest = m[1], m[2]
         if kind == "start":
             values = numbers(rest)
-            # The sizes (cpDefaults[0] to [2]), then the ring colors ([3] and [4])
+            # The sizes (cpDefaults[0] to [2]), then the ring colors ([3] and [4]) and the
+            # end ring's light shaft's ([5])
             export.defaults = {i: round(v, 2) for i, v in enumerate(values[1:4])}
-            export.defaults |= {3 + i: int(v) for i, v in enumerate(values[4:6])}
+            export.defaults |= {3 + i: int(v) for i, v in enumerate(values[4:7])}
         elif kind == "course":
             course_id, _, name = rest.partition(" ")
             export.course_id = int(float(course_id)) if course_id else -1
@@ -195,11 +196,11 @@ def parse_export(lines):
                 "objects": objects.get(i, []),
                 # Its boop-practice bot spot's location, or None
                 "bot": bots.get(i),
-                # Its own ring and end ring colors (CP_COLOR_SLOT), each a ringColors
-                # index + 1, 0 for the course's
-                "colors": tuple(int(round(v)) for v in values[12:14])
-                if len(values) > 13
-                else (0, 0),
+                # Its own ring, end ring and light shaft colors (CP_COLOR_SLOT), each a
+                # ringColors index + 1, 0 for the course's
+                "colors": tuple(int(round(v)) for v in values[12:15])
+                if len(values) > 14
+                else (0, 0, 0),
             }
         )
     last_size = round(last[3], 2)
@@ -285,19 +286,21 @@ rule "Leaderboard":
 CHECKPOINTS_TEMPLATE = """#!mainFile "{main}"
 # Written by tools/editor.py import from the editor's Export Course.
 # 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
-# fly-through, freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
+# freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
 #!define CP_OBJECTS 0
 #!define FREEWALK 0
 
 rule "Checkpoints":
-    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors
-    # as indexes of ringColors (0 white, 15 Rainbow, 16 Color Cycle; Checkpoint: Load Objects)
+    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
+    # ring's light shaft's color, the colors as indexes of ringColors (0 white, 13 gray, 15
+    # Rainbow, None for the light shaft, 16 Color Cycle; Checkpoint: Load Objects)
     cpDefaults = []
     cpDefaults[0] = 2.5
     cpDefaults[1] = 1
     cpDefaults[2] = 2.5
     cpDefaults[3] = 0
     cpDefaults[4] = 16
+    cpDefaults[5] = 13
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, shield bounces, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. The final checkpoint only has its location,
@@ -532,25 +535,35 @@ def update_main(main, export, args):
 
 def write_defaults(path, defaults):
     text = path.read_text()
-    for i, value in defaults.items():
-        text = re.sub(
+    for i, value in sorted(defaults.items()):
+        text, found = re.subn(
             rf"^(\s*cpDefaults\[{i}\] = )[-\d.]+\s*$",
             lambda m: f"{m[1]}{value:g}",
             text,
             flags=re.M,
         )
+        # One a course made before it doesn't have yet (the light shaft's, [5]), after the
+        # one before it
+        if not found:
+            text = re.sub(
+                rf"^(\s*)cpDefaults\[{i - 1}\] = .*\n",
+                lambda m: f"{m[0]}{m[1]}cpDefaults[{i}] = {value:g}\n",
+                text,
+                count=1,
+                flags=re.M,
+            )
     path.write_text(text)
 
 
-# The lobby's lines in checkpoints.opy, right after cpDefaults[4]: the comment, then
-# cpDefaults[5] (its spot), [6] (its angle) and [8] (its tilt), each only when set. From the
+# The lobby's lines in checkpoints.opy, right after cpDefaults[5]: the comment, then
+# cpDefaults[9] (its spot), [6] (its angle) and [8] (its tilt), each only when set. From the
 # lobby finder (set_lobby), and kept by an import (parse_export).
 LOBBY_COMMENT = (
-    "    # The lobby (tools/editor.py lobby): [5] where it holds players' eyes, 0 for\n"
+    "    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for\n"
     "    # 100 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
     "    # lower than usual they look\n"
 )
-LOBBY_LINE_RE = re.compile(r"^\s*cpDefaults\[[568]\] = .*\n", re.M)
+LOBBY_LINE_RE = re.compile(r"^\s*cpDefaults\[[689]\] = .*\n", re.M)
 
 
 def write_lobby(path, lobby):
@@ -562,14 +575,14 @@ def write_lobby(path, lobby):
     if spot:
         import editor
 
-        lines += f"    cpDefaults[5] = {editor.vect(spot)}\n"
+        lines += f"    cpDefaults[9] = {editor.vect(spot)}\n"
     if angle:
         lines += f"    cpDefaults[6] = {angle:g}\n"
     if tilt:
         lines += f"    cpDefaults[8] = {tilt:g}\n"
     if lines:
         text = re.sub(
-            r"^\s*cpDefaults\[4\] = .*\n",
+            r"^\s*cpDefaults\[5\] = .*\n",
             lambda m: m[0] + LOBBY_COMMENT + lines,
             text,
             count=1,
@@ -714,8 +727,8 @@ def destination(export, args):
 
 
 # The ring colors, in the game's order (ringColors, Checkpoint: Load Objects), by the names
-# --cp-color and --end-color take; a course's are cpDefaults[3] and [4], white and Color Cycle
-# unless changed
+# --cp-color, --end-color and --shaft-color take; a course's are cpDefaults[3] to [5], white,
+# Color Cycle and gray unless changed. A light shaft's rainbow is none (SHAFT_COLORS).
 RING_COLORS = [
     "white",
     "yellow",
@@ -735,20 +748,28 @@ RING_COLORS = [
     "rainbow",
     "color-cycle",
 ]
-# cpDefaults[3] and [4]: a white ring and a Color Cycle end ring (user, 2026-11-23)
-DEFAULT_COLORS = (0, 16)
+SHAFT_COLORS = ["none" if c == "rainbow" else c for c in RING_COLORS]
+# cpDefaults[3] to [5]: a white ring and a Color Cycle end ring (user, 2026-11-23) with a gray
+# light shaft
+DEFAULT_COLORS = (0, 16, 13)
 
 
 def import_export(args):
     lines, log = latest_export(args.file)
     export = parse_export(lines)
-    # The colors: the export's (DEFAULT_COLORS from one made before them), or the rings' asked
+    # The colors: the export's (DEFAULT_COLORS from one made before them), or the ones asked
     # for
     for i, default in enumerate(DEFAULT_COLORS):
         export.defaults.setdefault(3 + i, default)
-    for i, color in enumerate((args.cp_color, args.end_color)):
+    for i, (color, names) in enumerate(
+        (
+            (args.cp_color, RING_COLORS),
+            (args.end_color, RING_COLORS),
+            (args.shaft_color, SHAFT_COLORS),
+        )
+    ):
         if color:
-            export.defaults[3 + i] = RING_COLORS.index(color)
+            export.defaults[3 + i] = names.index(color)
     print(f"Importing the export in {log.name}: {export.name or 'a new course'}")
     main, official = destination(export, args)
     if official and (

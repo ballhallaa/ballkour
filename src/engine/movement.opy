@@ -226,6 +226,29 @@ rule "Piledriving":
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
     @Condition eventPlayer.spectating[0] == false
 
+    # A CP without the piledriver says so each time Crouch goes down in the air, where Set
+    # Abilities turned it off, to the player and everyone spectating them (user,
+    # 2026-12-01). The rule ends there, without the piledrive Record Piledrive waits for, so
+    # the next press runs it again. Not the editor's Interact Crouch (Wheel) or its keys
+    # while a page is open, nor Freecam's cat.
+    if (
+        not eventPlayer.cpData[4]
+        and not eventPlayer.isOnGround()
+        and not eventPlayer.isInLobby
+        and (isEditorOn or eventPlayer.runCurrentCp < lastCp)
+        and not isFreePlay(eventPlayer)
+        and eventPlayer.getHero() == Hero.WRECKING_BALL
+        and not eventPlayer.isHoldingButton(Button.INTERACT)
+        and not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1)
+    ):
+        smallMessage(
+            getAllPlayers().filter(
+                lambda p: p == eventPlayer
+                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+            ),
+            _("Piledriver Disabled")
+        )
+        return
     eventPlayer.cpData[15] = true
     waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
     eventPlayer.cpData[15] = false
@@ -246,12 +269,15 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
     # start ring doesn't come straight back while the ball still has its speed (user,
     # 2026-11-30). Not grabbed orbs, which only come back at rest in the start ring (Timer:
     # Restart Checkpoint Timer), as a route can pass back through it (user, 2026-11-26).
+    # Nor while the grapple is out: one fired at rest in the ring came back in its own tick,
+    # so its release got no cooldown (Grapple Use) and it could fire again at any speed.
     @Condition (
         eventPlayer.cpData[10]
         or eventPlayer.cpData[11]
         or (
             (eventPlayer.cpData[14] or eventPlayer.cpData[19])
             and eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
+            and not eventPlayer.isFiringSecondaryFire()
         )
     ) == true
     @Condition eventPlayer.isInLobby == false
@@ -265,8 +291,11 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
     eventPlayer.cpData[10] = false
     eventPlayer.cpData[11] = false
     # The grapples come back on the checkpoint, one fired from it included (the user's pick for
-    # Senimar's courses, 2026-11-17), once slow enough. Cooldowns keep running.
-    if eventPlayer.getSpeed() < ABILITY_REFUND_SPEED:
+    # Senimar's courses, 2026-11-17), once slow enough and let go of. Cooldowns keep running.
+    if (
+        eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
+        and not eventPlayer.isFiringSecondaryFire()
+    ):
         eventPlayer.cpData[19] = 0
         if abilityCount(eventPlayer.cpData[2]):
             eventPlayer.setSecondaryFireEnabled(true)

@@ -2,7 +2,7 @@
 #!rulePrefix "Checkpoint"
 
 # Whether checkpoints can have objects past goal orbs (cpObjects) and rules (cpRules:
-# fly-through, freewalk, bhops): in the editor, and on courses whose
+# freewalk, bhops): in the editor, and on courses whose
 # checkpoints.opy sets CP_OBJECTS or FREEWALK, which tools/editor.py does once a checkpoint
 # has them, so other courses leave them out. Here rather than in declarations.opy, as a macro's names have to exist where it's
 # defined.
@@ -462,9 +462,36 @@ macro hasAllOrbs(player):
     (player.cpData[16] == player.cpData[6])
 
 
-# The checkpoint's rules (cpRules: CP_FLY_THROUGH, CP_FREEWALK, CP_WALK, CP_BHOPS)
+# The checkpoint's rules (cpRules: CP_FREEWALK, CP_WALK, CP_BHOPS)
 macro hasCpRule(player, rule):
     (floor(player.cpData[18] / rule) % 2 == 1)
+
+
+# Nothing else says what a Grapple/Fireball or Fireball freewalk CP's ground allows (its
+# sparkles only show it has one), so each says it, to the player and everyone spectating
+# them: when they get to it (after Load Data) and on each of its mistakes (Completion:
+# Miss Messages) (user, 2026-12-01: was every 3rd landing, to the player only). Not On,
+# whose ground is all safe.
+def freewalkTip():
+    @Name "Freewalk Tip"
+
+    if (
+        HAS_FREEWALK
+        and hasCpRule(eventPlayer, CP_FREEWALK)
+        and not eventPlayer.isInFreemode
+        and not eventPlayer.spectating[0]
+    ):
+        smallMessage(
+            getAllPlayers().filter(
+                lambda p: p == eventPlayer
+                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+            ),
+            (
+                _("The ground is safe at 15+ m/s speed")
+                if hasCpRule(eventPlayer, CP_WALK)
+                else _("The ground is safe while grappling or at 15+ m/s speed")
+            )
+        )
 
 
 # A thing used this attempt: a goal orb grabbed (its bit in cpData[16]), a freewalk cloud
@@ -547,7 +574,7 @@ macro isViewingKind(player, SLOT, KIND):
 
 
 # The color (ringColors' index) a player sees for the CP they view: PART 0 its ring, 1 its
-# end ring, 2 a fly-through end ring's light shaft. Worked out once, after their lobby
+# end ring, 2 its end ring's light shaft. Worked out once, after their lobby
 # picks (Resolve Colors), as working it out in every effect cost ~1,000 elements.
 macro ringColorIndex(player, PART):
     player.ringColor[CP_SHOWN_AT + (PART)]
@@ -557,35 +584,22 @@ macro ringColorIndex(player, PART):
 # Viewed Checkpoint, Lobby: Select Input, the editor's Colors pages). Each is their lobby
 # pick, unless it's Course Default (RING_COURSE), which they start on: their pick wins over a
 # CP's own color (user, 2026-11-23). Then the CP's own (CP_COLOR_SLOT, the editor's CP Colors
-# page), else the course's (cpDefaults, its Defaults: Colors page). The editor has no lobby,
-# so there it's the course's. The fly-through light shaft is gray, unless picked in the lobby
-# (user, 2026-11-26: courses don't set it).
+# page), else the course's (cpDefaults, its Defaults: Colors page), the light shaft's too
+# (user, 2026-11-30). The editor has no lobby, so there it's the course's.
 def resolveCpColors():
     @Name "Resolve Colors"
 
-    eventPlayer.ringColor = (
-        eventPlayer.ringColor.slice(0, CP_SHOWN_AT)
-        .concat(
-            [0, 1].map(
-                lambda part: (
-                    (
-                        eventPlayer.viewCpData[CP_COLOR_SLOT + part] - 1
-                        if eventPlayer.viewCpData[CP_COLOR_SLOT + part]
-                        else cpDefaults[3 + part]
-                    )
-                    if isEditorOn or eventPlayer.ringColor[part] == RING_COURSE
-                    else eventPlayer.ringColor[part]
-                )
-            )
-        )
-        .concat(
-            [
+    eventPlayer.ringColor = eventPlayer.ringColor.slice(0, CP_SHOWN_AT).concat(
+        [0, 1, 2].map(
+            lambda part: (
                 (
-                    RING_SHAFT
-                    if isEditorOn or eventPlayer.ringColor[2] == RING_COURSE
-                    else eventPlayer.ringColor[2]
+                    eventPlayer.viewCpData[CP_COLOR_SLOT + part] - 1
+                    if eventPlayer.viewCpData[CP_COLOR_SLOT + part]
+                    else cpDefaults[3 + part]
                 )
-            ]
+                if isEditorOn or eventPlayer.ringColor[part] == RING_COURSE
+                else eventPlayer.ringColor[part]
+            )
         )
     )
     # In the editor, gray where the ring Grab holds stood (Sync Grab HUD's editorHud[7]: 1
@@ -600,7 +614,7 @@ def resolveCpColors():
             .concat(
                 [0, 1].map(
                     lambda part: (
-                        RING_SHAFT
+                        RING_GRAY
                         if eventPlayer == editorPlayer
                         and eventPlayer.editorHud[7] == part + 1
                         else eventPlayer.ringColor[CP_SHOWN_AT + part]
@@ -677,22 +691,6 @@ macro cpColorOf(player, PART):
             lambda shown: ringCycle if shown == RING_CYCLE else shown
         )[0]
     ]
-
-
-# Whether a CP's end ring clears in the air too (CP_FLY_THROUGH), from its cpData or
-# viewCpData: its rules' first bit
-macro isFlyThrough(DATA):
-    ((DATA)[18] % 2 == 1)
-
-
-# Whether a player sees a fly-through end ring's light shaft: on a fly-through CP they view,
-# unless they picked None in the lobby
-macro isViewingShaft(player):
-    (
-        isViewingCp(player)
-        and isFlyThrough(player.viewCpData)
-        and ringColorIndex(player, 2) != RING_NONE
-    )
 
 
 # A color's name (ringColors[1]) for index COLOR as PART shows it: the light shaft's (PART
@@ -798,9 +796,9 @@ def addEffectSlots():
 # than from cps: a write to cps made all of them update for everyone, and the editor's edits
 # held the server load at 255% (2026-11-19 labs: Move CP ~170% before, ~30% after).
 rule "Load Objects":
-    # Around the color wheel, then gray and black. A course's are cpDefaults[3] and [4]: a
-    # white (0) ring and a Color Cycle (16) end ring (user, 2026-11-23), unless it changes
-    # them. A fly-through CP's end ring has a gray (13) light shaft.
+    # Around the color wheel, then gray and black. A course's are cpDefaults[3] to [5]: a
+    # white (0) ring and a Color Cycle (16) end ring (user, 2026-11-23) with a gray (13)
+    # light shaft, unless it changes them.
     ringColors = [
         [
             Color.WHITE,
@@ -888,10 +886,10 @@ rule "Load Objects":
         ]
     ]
     # Two start rings and two end rings that follow the checkpoint, shown in turn so neither
-    # moves while shown (Show CP Rings), and one light shaft. Per-size rings closed Rialto's
-    # normal builds (36 sizes): 72 made at the hero pick and re-sent at each Ring Cycle
-    # step, and made on demand they cost a 255% load block each while scrolling CPs (labs
-    # J-P). Created at match start, as they need no CP data: the editor has no lobby, so the
+    # moves while shown (Show CP Rings), each end ring with its light shaft. Per-size rings
+    # closed Rialto's normal builds (36 sizes): 72 made at the hero pick and re-sent at each
+    # Ring Cycle step, and made on demand they cost a 255% load block each while scrolling
+    # CPs (labs J-P). Created at match start, as they need no CP data: the editor has no lobby, so the
     # host spawns onto the course, and created with the rest below, they showed a second
     # late (user, 2026-11-21). Tick 0 isn't the few ticks in that lost them (ring labs).
     # The editor shows the last CP's too, which a run never lands on but the editor
@@ -919,15 +917,20 @@ rule "Load Objects":
             localPlayer.cpRings[evalOnce(index)][3],
             EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
         )
-    # A fly-through CP's light shaft on its end ring (user, 2026-11-26), only there
-    createEffect(
-        getAllPlayers().filter(lambda localPlayer: isViewingShaft(localPlayer)),
-        Effect.LIGHT_SHAFT,
-        cpColorOf(localPlayer, 2),
-        localPlayer.viewCpData[7],
-        localPlayer.viewCpData[8],
-        EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
-    )
+        # The end ring's light shaft, on every end ring (user, 2026-11-30: fly-through CPs,
+        # which had the only ones, are gone), unless its color is None
+        createEffect(
+            getAllPlayers().filter(
+                lambda localPlayer: isViewingCp(localPlayer)
+                and localPlayer.cpRings[2] == evalOnce(index)
+                and ringColorIndex(localPlayer, 2) != RING_NONE
+            ),
+            Effect.LIGHT_SHAFT,
+            cpColorOf(localPlayer, 2),
+            localPlayer.cpRings[evalOnce(index)][2],
+            localPlayer.cpRings[evalOnce(index)][3],
+            EffectReeval.VISIBILITY_POSITION_RADIUS_AND_COLOR
+        )
     # The flag too, which reads no CP data either
     createIcon(
         getAllPlayers().filter(lambda localPlayer: isViewingCp(localPlayer)),

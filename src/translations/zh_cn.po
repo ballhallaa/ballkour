@@ -80,13 +80,13 @@ msgstr "关卡默认"
 msgid "None"
 msgstr "无"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Collect orange orbs"
-msgstr "收集橙色光球"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "速度达到15 m/s时可以触地"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Boop the bot"
-msgstr "撞击机器人"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "使用抓钩时或速度达到15 m/s时可以触地"
 
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
@@ -141,6 +141,14 @@ msgstr "<fgFF80C0FF>辅助</fg><fgFFD200FF>前10名成绩！</fg>"
 #. file completion.opy, rule "Run Text"
 msgid "Ground Time: @0"
 msgstr "触地时间：@0"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Collect orange orbs"
+msgstr "收集橙色光球"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Boop the bot"
+msgstr "撞击机器人"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -443,14 +451,6 @@ msgstr "添加弹跳板"
 #. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "移除物体"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "空中通过：关"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "空中通过：开"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
@@ -764,6 +764,10 @@ msgid "Defaults: Checkpoints"
 msgstr "默认值：检查点"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Light Shaft Color: @0"
+msgstr "光柱颜色：@0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "No other players here"
 msgstr "这里没有其他玩家"
 
@@ -976,8 +980,8 @@ msgid "End Ring: @0"
 msgstr "终点圈：@0"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Fly-Through Light Shaft: @0"
-msgstr "空中通过光柱：@0"
+msgid "Light Shaft: @0"
+msgstr "光柱：@0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
@@ -993,14 +997,6 @@ msgstr "成绩"
 msgid "{0}"
 msgstr "{0}"
 
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe at 15+ m/s"
-msgstr "自由行走：速度达到15 m/s时可以触地"
-
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
-msgstr "自由行走：使用抓钩时或速度达到15 m/s时可以触地"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "慢速自由视角：开"
@@ -1008,6 +1004,10 @@ msgstr "慢速自由视角：开"
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: Off"
 msgstr "慢速自由视角：关"
+
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "重力坠击已禁用"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"

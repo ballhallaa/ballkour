@@ -1,19 +1,21 @@
 #!mainFile "1-watchpoint-gibraltar.opy"
 # 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
-# fly-through, freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK); tools/editor.py
+# freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK); tools/editor.py
 # sets them
 #!define CP_OBJECTS 0
 #!define FREEWALK 1
 
 rule "Checkpoints":
-    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors
-    # as indexes of ringColors (0 white, 15 Rainbow, 16 Color Cycle; Checkpoint: Load Objects)
+    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
+    # ring's light shaft's color, the colors as indexes of ringColors (0 white, 13 gray, 15
+    # Rainbow, None for the light shaft, 16 Color Cycle; Checkpoint: Load Objects)
     cpDefaults = []
     cpDefaults[0] = 2.5
     cpDefaults[1] = 1
     cpDefaults[2] = 2.5
     cpDefaults[3] = 0
     cpDefaults[4] = 16
+    cpDefaults[5] = 13
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, shield bounces, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. Put it where the jump takes the player. The

@@ -80,13 +80,13 @@ msgstr "Padrão do percurso"
 msgid "None"
 msgstr "Nenhum"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Collect orange orbs"
-msgstr "Colete os orbes laranja"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "O chão é seguro a partir de 15 m/s de velocidade"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Boop the bot"
-msgstr "Empurre o bot"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "O chão é seguro com o gancho ou a partir de 15 m/s de velocidade"
 
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
@@ -141,6 +141,14 @@ msgstr "<fgFFD200FF>    Tempo </fg><fgFF80C0FF>assistido</fg><fgFFD200FF> de top
 #. file completion.opy, rule "Run Text"
 msgid "Ground Time: @0"
 msgstr "Tempo no chão: @0"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Collect orange orbs"
+msgstr "Colete os orbes laranja"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Boop the bot"
+msgstr "Empurre o bot"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -443,14 +451,6 @@ msgstr "Adicionar plataforma de impulso"
 #. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Remover objeto"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "Passagem aérea: não"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "Passagem aérea: sim"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
@@ -764,6 +764,10 @@ msgid "Defaults: Checkpoints"
 msgstr "Padrões: Pontos de controle"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Light Shaft Color: @0"
+msgstr "Cor do feixe de luz: @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "No other players here"
 msgstr "Nenhum outro jogador aqui"
 
@@ -976,8 +980,8 @@ msgid "End Ring: @0"
 msgstr "Anel de chegada: @0"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Fly-Through Light Shaft: @0"
-msgstr "Feixe de luz da passagem aérea: @0"
+msgid "Light Shaft: @0"
+msgstr "Feixe de luz: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
@@ -993,14 +997,6 @@ msgstr "Placar"
 msgid "{0}"
 msgstr "{0}"
 
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe at 15+ m/s"
-msgstr "Caminho livre: o chão é seguro a partir de 15 m/s"
-
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
-msgstr "Caminho livre: o chão é seguro com o gancho ou a partir de 15 m/s"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Câmera livre lenta: sim"
@@ -1008,6 +1004,10 @@ msgstr "Câmera livre lenta: sim"
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: Off"
 msgstr "Câmera livre lenta: não"
+
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Bate-estaca desativado"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"

@@ -80,13 +80,13 @@ msgstr "Как в трассе"
 msgid "None"
 msgstr "Нет"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Collect orange orbs"
-msgstr "Соберите оранжевые сферы"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "От скорости 15 м/с земля безопасна"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Boop the bot"
-msgstr "Оттолкните бота"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "На крюке или от скорости 15 м/с земля безопасна"
 
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
@@ -141,6 +141,14 @@ msgstr "<fgFFD200FF> Время из топ-10 </fg><fgFF80C0FF>с помощь�
 #. file completion.opy, rule "Run Text"
 msgid "Ground Time: @0"
 msgstr "Время на земле: @0"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Collect orange orbs"
+msgstr "Соберите оранжевые сферы"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Boop the bot"
+msgstr "Оттолкните бота"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -443,14 +451,6 @@ msgstr "Добавить батут"
 #. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Убрать объект"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "Пролёт: выкл."
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "Пролёт: вкл."
 
 #. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
@@ -764,6 +764,10 @@ msgid "Defaults: Checkpoints"
 msgstr "По умолчанию: Чекпоинты"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Light Shaft Color: @0"
+msgstr "Цвет светового столба: @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "No other players here"
 msgstr "Здесь нет других игроков"
 
@@ -976,8 +980,8 @@ msgid "End Ring: @0"
 msgstr "Финишное кольцо: @0"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Fly-Through Light Shaft: @0"
-msgstr "Световой столб пролёта: @0"
+msgid "Light Shaft: @0"
+msgstr "Световой столб: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
@@ -993,14 +997,6 @@ msgstr "Результаты"
 msgid "{0}"
 msgstr "{0}"
 
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe at 15+ m/s"
-msgstr "Свободный ход: от 15 м/с земля безопасна"
-
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
-msgstr "Свободный ход: на крюке или от 15 м/с земля безопасна"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Медленная свободная камера: вкл."
@@ -1008,6 +1004,10 @@ msgstr "Медленная свободная камера: вкл."
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: Off"
 msgstr "Медленная свободная камера: выкл."
+
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Копёр отключён"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
