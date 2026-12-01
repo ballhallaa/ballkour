@@ -48,15 +48,15 @@ Making a course:
                      select it first: a CP's ring deletes the CP, its end ring goes
                      back onto the next CP's start, a goal orb or object is removed.
        Checkpoints   Place Start (a new CP after this one, which you go onto),
-                     Place End (where this CP's jump lands), Colors (this CP's own ring
-                     and end ring colors, stepped like the Defaults' below, Course Default
-                     among them for the course's; Melee puts one back to it) and
+                     Place End (where this CP's jump lands), Colors (this CP's own ring,
+                     end ring and end ring light shaft colors, stepped like the Defaults'
+                     below, Course Default among them for the course's; Melee puts one
+                     back to it) and
                      Abilities: Grapples and Shield Bounces each
                      open a page of how many each attempt gets (0 to 5, then
                      Unlimited) and the cooldown between them (0 to 5 s), Primary
                      Fire a step less, Secondary Fire a step more, wrapping around
-                     at either end; Piledriver and Fly-Through (the end ring clears
-                     in the air too, and gets a gray light shaft) turn on and off.
+                     at either end; Piledriver turns on and off.
                      Bhops steps 0 to 5, then Unlimited, and Freewalk steps Off, On
                      (the ground is always safe), Grapple/Fireball (safe at 15+ m/s
                      or grappling; it gives the grapple Unlimited if it had none) and
@@ -85,10 +85,10 @@ Making a course:
                      which Place Start gives the CP it adds). Primary Fire a step
                      less, Secondary Fire a step more, past the most back to the
                      least and the other way round. A third page, Colors, has the
-                     course's CP Ring and End Ring colors, every CP's without its
-                     own at once: Primary Fire the color before, Secondary Fire the
-                     next. Players start on these and can pick their own in the
-                     lobby, along with the fly-through light shaft's (gray).
+                     course's CP Ring, End Ring and Light Shaft (on the end ring;
+                     Rainbow is None there) colors, every CP's without its own at
+                     once: Primary Fire the color before, Secondary Fire the next.
+                     Players start on these and can pick their own in the lobby.
        Export Course Logs the whole course as it is now, for the import below. Wait
                      for "Course exported". Export again after more edits: only the
                      newest export counts, and Undo doesn't change one already made.
@@ -110,6 +110,7 @@ Making a course:
                    the export's (Defaults): white, yellow, lime-green, green, turquoise,
                    aqua, sky-blue, blue, violet, purple, rose, red, orange, gray, black,
                    rainbow, color-cycle
+       --shaft-color   the end ring's light shaft's, the same but none for rainbow
        --opy       only write the OverPy files, to compile in VS Code yourself
        file        an Inspector log to read, instead of the newest with an export
   5. Where the lobby goes: host <name> (lobby finder).txt (or compile one of Ballkour's courses with
@@ -161,9 +162,9 @@ BLOCKS = {
         "# it lands. Clearing it there teleports the player to the checkpoint.",
     ),
     "cpRules": (
-        "# Checkpoint rules: vect(checkpoint, rules, 0), rules adding up 1 for fly-through, the",
-        "# freewalk (2 Grapple/Fireball, 4 On, 6 Fireball) and 8 * ((bhops + 7) % 8) (0 to 5 bhops,",
-        "# 7 for any number)",
+        "# Checkpoint rules: vect(checkpoint, rules, 0), rules adding up the freewalk (2",
+        "# Grapple/Fireball, 4 On, 6 Fireball) and 8 * ((bhops + 7) % 8) (0 to 5 bhops, 7 for any",
+        "# number)",
     ),
     "cpObjects": (
         "# Other objects, as pairs: vect(checkpoint, value, code), then where it is. The code is",
@@ -173,7 +174,7 @@ BLOCKS = {
     ),
     "cpDefaults[7]": (
         "# Checkpoints' own colors: vect(checkpoint, which, color), which 0 its ring, 1 its end ring,",
-        "# and color the color's index in cpDefaults' + 1.",
+        "# 2 its end ring's light shaft, and color the color's index in cpDefaults' + 1.",
     ),
 }
 
@@ -324,7 +325,7 @@ def write_cps(path, cps, defaults):
             body = [f"{indent}{c}" for c in comment] + body
             lines[after:after] = body
             after += len(body)
-    # Expand Data only reads objects and rules (fly-through, freewalk, bhops) when the
+    # Expand Data only reads objects and rules (freewalk, bhops) when the
     # course has them (HAS_OBJECTS, HAS_FREEWALK)
     switches = {
         "CP_OBJECTS": any(cp.get("objects") for cp in cps[:-1]),
@@ -386,10 +387,14 @@ def main():
         "--mode",
         help="the game mode's settings key (default: the export's, or skirmish)",
     )
-    for flag, ring in (("--cp-color", "CP ring"), ("--end-color", "end ring")):
+    for flag, ring, names in (
+        ("--cp-color", "CP ring", course_import.RING_COLORS),
+        ("--end-color", "end ring", course_import.RING_COLORS),
+        ("--shaft-color", "end ring's light shaft", course_import.SHAFT_COLORS),
+    ):
         import_parser.add_argument(
             flag,
-            choices=course_import.RING_COLORS,
+            choices=names,
             help=f"the course's {ring} color (default: the export's)",
         )
     hint_options = (

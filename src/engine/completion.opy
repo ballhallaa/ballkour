@@ -43,14 +43,9 @@ rule "Checkpoint (No Skipping)":
     # Practice Mode's run stays paused, but its CP still clears
     @Condition (not eventPlayer.isRunPaused or eventPlayer.isInPracticeMode) == true
     # Only on the ground, or jumping off it this tick (cpData[9]): just above it no longer
-    # counts (user, 2026-11-27: was within 0.02 m, unless piledriving). A fly-through CP's
-    # end ring clears in the air too (CP_FLY_THROUGH), on courses whose rules are read
-    # (Expand Data). The constant part first, so OverPy folds it (overpy-element-budget).
-    @Condition (
-        (isFlyThrough(eventPlayer.cpData) if HAS_FREEWALK else false)
-        or eventPlayer.isOnGround()
-        or eventPlayer.cpData[9]
-    ) == true
+    # counts (user, 2026-11-27: was within 0.02 m, unless piledriving). Fly-through CPs, whose
+    # end ring cleared in the air too, are gone (user, 2026-11-30).
+    @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
     @Condition eventPlayer.spectating[0] == false
     # Not during a landing's bhop grace (Mistake: Missed Checkpoint), or rolling in clears it
     @Condition (eventPlayer.cpData[17] if HAS_FREEWALK else false) == false

@@ -80,13 +80,13 @@ msgstr "Parkur varsayılanı"
 msgid "None"
 msgstr "Yok"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Collect orange orbs"
-msgstr "Turuncu küreleri topla"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "15 m/s ve üzeri hızda zemin güvenli"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Boop the bot"
-msgstr "Botu it"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
 
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
@@ -141,6 +141,14 @@ msgstr "<fgFFD200FF>       </fg><fgFF80C0FF>Yardımlı</fg><fgFFD200FF> ilk 10'l
 #. file completion.opy, rule "Run Text"
 msgid "Ground Time: @0"
 msgstr "Yerde geçen süre: @0"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Collect orange orbs"
+msgstr "Turuncu küreleri topla"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Boop the bot"
+msgstr "Botu it"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -443,14 +451,6 @@ msgstr "Zıplama pedi ekle"
 #. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Nesne kaldır"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "Uçarak geçiş: kapalı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "Uçarak geçiş: açık"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
@@ -764,6 +764,10 @@ msgid "Defaults: Checkpoints"
 msgstr "Varsayılanlar: Kontrol noktaları"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Light Shaft Color: @0"
+msgstr "Işık huzmesi rengi: @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "No other players here"
 msgstr "Burada başka oyuncu yok"
 
@@ -976,8 +980,8 @@ msgid "End Ring: @0"
 msgstr "Bitiş halkası: @0"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Fly-Through Light Shaft: @0"
-msgstr "Uçarak geçiş ışık huzmesi: @0"
+msgid "Light Shaft: @0"
+msgstr "Işık huzmesi: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
@@ -993,18 +997,6 @@ msgstr "Skorlar"
 msgid "{0}"
 msgstr "{0}"
 
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "15 m/s ve üzeri hızda zemin güvenli"
-
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
-
-#. file movement.opy, rule "Piledriving"
-msgid "Piledriver Disabled"
-msgstr "Kazık Çakma devre dışı"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Yavaş serbest kamera: açık"
@@ -1012,6 +1004,10 @@ msgstr "Yavaş serbest kamera: açık"
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: Off"
 msgstr "Yavaş serbest kamera: kapalı"
+
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Kazık Çakma devre dışı"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"

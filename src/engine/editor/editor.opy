@@ -520,9 +520,9 @@ macro WHEEL_PAIR_CHARS = 21
 
 
 # How far the page's slots turn counterclockwise: half a slot on Export Course's page, so
-# Cancel and Confirm sit side by side, and on the Abilities page, so its 7 have Bhops at the
-# bottom. The Colors pages'
-# two rings sit side by side, the CP's on the left and the end's on the right. Any other
+# Cancel and Confirm sit side by side, and on the Abilities and Defaults: Checkpoints pages,
+# so their 5 have Bhops at the bottom, and on the Colors pages, so their 4 sit in the
+# corners, the light shaft above the end ring (Load Wheel Page). Any other
 # page of two sits them side by side too, the first on the left (user, 2026-11-24), unless
 # either label is longer than WHEEL_PAIR_CHARS in the editor's language, which could run
 # into the title or Undo and Redo: then one over the other. The first page's 8 options need
@@ -534,12 +534,13 @@ macro wheelTurnFor():
         * (
             editorPage == EDITOR_EXPORT
             or editorPage == EDITOR_ABILITIES
+            or editorPage == EDITOR_SET_CPS
+            # The Colors pages' four corners (the last CP's one ring sits on top)
+            or len(editorItems) == 4
+            and (editorPage == EDITOR_SET_COLORS or editorPage == EDITOR_CP_COLORS)
             or len(editorItems) == 2
             and (
                 editorPage == EDITOR_SWITCH
-                # The Colors pages' two rings side by side (the last CP's one sits on top)
-                or editorPage == EDITOR_SET_COLORS
-                or editorPage == EDITOR_CP_COLORS
                 or strLen(editorLabel(editorItems[0])) <= WHEEL_PAIR_CHARS
                 and strLen(editorLabel(editorItems[1])) <= WHEEL_PAIR_CHARS
             )
@@ -613,17 +614,16 @@ macro wheelLookedAt():
 
 # The Abilities page's options, clockwise from the top left (turned half a slot, wheelTurn):
 # Shield Bounces and Grapples, each with how many the CP gives (which open their own page),
-# then Piledriver's and fly-through's On or Off, and Bhops and Freewalk, stepped like
-# Grapples' pages (isStepPage): Shield Bounces upper left, Piledriver upper right,
-# Fly-Through right, Bhops lower right, Freewalk lower left and Grapples left (user,
-# 2026-11-26: Freewalk and Fastball Freewalk were two). Picks go by label, not by place.
+# then Piledriver's On or Off, and Freewalk and Bhops, stepped like Grapples' pages
+# (isStepPage): Shield Bounces upper left, Piledriver upper right, Freewalk right, Bhops at
+# the bottom and Grapples left (user, 2026-11-26: Freewalk and Fastball Freewalk were two;
+# 2026-11-30: Fly-Through, right, gone). Picks go by label, not by place.
 macro abilityItems():
     [
         L_SHIELD_BOUNCES,
         L_PILEDRIVER_OFF + (cps[editorCp][4] != 0),
-        L_FLY_OFF + cps[editorCp][18] % 2,
-        L_BHOPS,
         L_WALK_OFF + freewalkOf(cps[editorCp][18]),
+        L_BHOPS,
         L_GRAPPLES
     ]
 

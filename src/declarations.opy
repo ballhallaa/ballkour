@@ -68,16 +68,15 @@ globalvar timeToBeatFormatted
 globalvar cps
 # -1 until Checkpoint: Expand Data sets it, so nobody counts as being on the final checkpoint
 globalvar lastCp = -1
-# cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor, the colors as
-# indexes of ringColors (colorIndex). [5]lobbyCam [6]lobbyAngle [8]lobbyTilt: where the
-# course's lobby holds players' eyes, 0 for LOBBY_HEIGHT above CP 0, the horizontal angle
-# they face, and how many degrees lower than usual they look, each 0 unless set (Lobby: Load
-# Buttons; from the lobby finder, user, 2026-11-29).
-# They were the light shafts' colors, gone since only a fly-through CP's end ring has one,
-# gray (CP_FLY_THROUGH, user, 2026-11-26). [7] is the course's own CP colors, compressed,
-# until Expand Data unpacks them into the CPs (CP_COLOR_SLOT).
+# cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
+# ring's light shaft's color, the colors as indexes of ringColors (cpDefaults[3 + PART],
+# PART as ringColorIndex). [9]lobbyCam [6]lobbyAngle [8]lobbyTilt: where the course's lobby
+# holds players' eyes, 0 for LOBBY_HEIGHT above CP 0, the horizontal angle they face, and how
+# many degrees lower than usual they look, each 0 unless set (Lobby: Load Buttons; from the
+# lobby finder, user, 2026-11-29). [7] is the course's own CP colors, compressed, until
+# Expand Data unpacks them into the CPs (CP_COLOR_SLOT).
 globalvar cpDefaults
-# The colors a CP's ring and end ring, and a fly-through CP's light shaft, can be (Checkpoint:
+# The colors a CP's ring and end ring, and its end ring's light shaft, can be (Checkpoint:
 # Load Objects): [0]the Workshop colors [1]their names [2]their <fg> tags, at the same indexes,
 # [3]Rainbow Rings' effects. Every Workshop color but Team 1 and Team 2, which change with the
 # viewer's team.
@@ -89,18 +88,19 @@ macro RING_COLORS = 17
 macro RING_RAINBOW = 15
 macro RING_CYCLE = 16
 # A light shaft has no Rainbow: its index is None there, no light shaft (user, 2026-11-23),
-# named at RING_NONE_NAME. Only a player's lobby pick can be None (Fly-Through Light Shaft).
+# named at RING_NONE_NAME. A course, a CP or a player's lobby pick can be None.
 macro RING_NONE = 15
 macro RING_NONE_NAME = 18
 # The lobby's Course Default: the course's color for the CP (its own, else cpDefaults), which
-# players start on (user, 2026-11-23: a lobby pick wins over a CP's own color), and gray
-# (RING_SHAFT) for the fly-through light shaft
+# players start on (user, 2026-11-23: a lobby pick wins over a CP's own color)
 macro RING_COURSE = 17
-macro RING_SHAFT = 13
+# Gray: the light shaft a course has unless it changes it (user, 2026-11-23), and where the
+# editor's held ring stood (Resolve Colors)
+macro RING_GRAY = 13
 # A CP's own colors, past its cpData's slots (Expand Data, the editor's CP Colors page):
-# [CP_COLOR_SLOT + PART] for PART 0 its ring, 1 its end ring, each a ringColors index + 1,
-# or 0 (unset) for the course's (cpDefaults[3 + PART]). The 2 slots after were the light
-# shafts', unused since 2026-11-26.
+# [CP_COLOR_SLOT + PART] for PART 0 its ring, 1 its end ring, 2 its end ring's light shaft,
+# each a ringColors index + 1, or 0 (unset) for the course's (cpDefaults[3 + PART]). The
+# slot after is unused.
 macro CP_COLOR_SLOT = 27
 # Where ringColor has the colors a player sees for the CP they view, after their picks
 # (Resolve Colors, ringColorIndex). In the editor, then which of them it grays (editorHud[7])
@@ -133,8 +133,8 @@ globalvar cpRingSizes
 # thing the CP with the most of them has, [1] how many of them have a freewalk cloud's cloud,
 # [2] true once a CP has a freewalk cloud (Expand Data, the editor's Object Option)
 globalvar effectSlots = [0, 0, false]
-# Checkpoint rules: one vect(checkpoint, rules, 0) each, rules adding up CP_FLY_THROUGH,
-# CP_FREEWALK and CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
+# Checkpoint rules: one vect(checkpoint, rules, 0) each, rules adding up CP_FREEWALK and
+# CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
 globalvar cpRules
 # Each checkpoint's other objects, as pairs: vect(checkpoint, value, kind), then where it is.
 # Kinds (OBJECT_*): an anti-orb, a bounce pad, an anti-grapple orb or a freewalk cloud. The
@@ -422,7 +422,7 @@ playervar hudAimLine
 # Whether they're being turned back toward the page (Lobby: Pull Back)
 playervar isPulledToPage
 # The colors they picked in the lobby (Lobby: Select Input), [0]CP ring [1]end ring
-# [2]fly-through light shaft, as indexes of ringColors: RING_COURSE, the course's, until
+# [2]end ring's light shaft, as indexes of ringColors: RING_COURSE, the course's, until
 # then, from the start, as Resolve Colors reads them before Player: Joins is done. Then
 # [CP_SHOWN_AT] on, the colors they see for the CP they view, in the same order.
 playervar ringColor = [RING_COURSE, RING_COURSE, RING_COURSE]
@@ -906,10 +906,8 @@ macro ABILITY_COOLDOWN = 8
 macro ABILITY_MAX = 5
 
 
-# Checkpoint rules (cpRules), adding up. Fly-through: the CP's end ring clears in the air
-# too, flying through it (user, 2026-11-26: the editor's Abilities page). Its end ring has a
-# gray light shaft (Checkpoint: Load Objects).
-macro CP_FLY_THROUGH = 1
+# Checkpoint rules (cpRules), adding up. Their first bit (1) was fly-through, an end ring
+# that cleared in the air too, removed (user, 2026-11-30).
 # Freewalk, one option of four (user, 2026-11-26: was Freewalk and Fastball Freewalk), in
 # CP_FREEWALK and CP_WALK (freewalkOf): where the ground isn't a Missed Checkpoint (Mistake:
 # Missed Checkpoint). A landing still uses up the bhop (Movement: Bhopping).
