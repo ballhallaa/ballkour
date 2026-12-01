@@ -1001,6 +1001,10 @@ msgstr "Passaggio libero: il terreno è sicuro da 15 m/s"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Passaggio libero: il terreno è sicuro col rampino o da 15 m/s"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Battipalo disattivato"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Telecamera libera lenta: sì"

@@ -1001,6 +1001,10 @@ msgstr "자유 이동: 15 m/s 이상이면 땅에 닿아도 안전합니다"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "자유 이동: 갈고리 발사 중이거나 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "파일 드라이버 비활성화"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "느린 자유 카메라: 켬"

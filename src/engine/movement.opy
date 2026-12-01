@@ -226,6 +226,29 @@ rule "Piledriving":
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
     @Condition eventPlayer.spectating[0] == false
 
+    # A CP without the piledriver says so each time Crouch goes down in the air, where Set
+    # Abilities turned it off, to the player and everyone spectating them (user,
+    # 2026-12-01). The rule ends there, without the piledrive Record Piledrive waits for, so
+    # the next press runs it again. Not the editor's Interact Crouch (Wheel) or its keys
+    # while a page is open, nor Freecam's cat.
+    if (
+        not eventPlayer.cpData[4]
+        and not eventPlayer.isOnGround()
+        and not eventPlayer.isInLobby
+        and (isEditorOn or eventPlayer.runCurrentCp < lastCp)
+        and not isFreePlay(eventPlayer)
+        and eventPlayer.getHero() == Hero.WRECKING_BALL
+        and not eventPlayer.isHoldingButton(Button.INTERACT)
+        and not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1)
+    ):
+        smallMessage(
+            getAllPlayers().filter(
+                lambda p: p == eventPlayer
+                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+            ),
+            _("Piledriver Disabled")
+        )
+        return
     eventPlayer.cpData[15] = true
     waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
     eventPlayer.cpData[15] = false

@@ -1001,6 +1001,10 @@ msgstr "自由行走：速度達到15 m/s時可以觸地"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "自由行走：使用抓鉤時或速度達到15 m/s時可以觸地"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "重力墜擊已停用"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "慢速自由視角：開"

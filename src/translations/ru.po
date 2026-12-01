@@ -1001,6 +1001,10 @@ msgstr "Свободный ход: от 15 м/с земля безопасна"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Свободный ход: на крюке или от 15 м/с земля безопасна"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Копёр отключён"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Медленная свободная камера: вкл."

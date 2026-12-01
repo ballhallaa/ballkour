@@ -1001,6 +1001,10 @@ msgstr "Serbest yürüyüş: 15 m/s ve üzerinde zemin güvenli"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Serbest yürüyüş: kanca takılıyken veya 15 m/s ve üzerinde zemin güvenli"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Kazık Çakma devre dışı"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Yavaş serbest kamera: açık"
