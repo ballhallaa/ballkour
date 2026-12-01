@@ -32,8 +32,8 @@ def startLobbyFinder():
                 if cps[0][0] == vect(0, 0, 0)
                 else cps[0][0]
             ) + vect(0, LOBBY_HEIGHT, 0)
-            lobbyFinderAngle = 0 if cpDefaults[5] else cpDefaults[6]
-            if not cpDefaults[5]:
+            lobbyFinderAngle = 0 if cpDefaults[9] else cpDefaults[6]
+            if not cpDefaults[9]:
                 lobbyCam = lobbyFinderSpot
             # The course's own lobby is the one set until Set or Reset, its page there (Load
             # Buttons placed it before a blank course's spot was known)

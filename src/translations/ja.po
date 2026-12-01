@@ -80,13 +80,13 @@ msgstr "コースの初期値"
 msgid "None"
 msgstr "なし"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Collect orange orbs"
-msgstr "オレンジのオーブを集めよう"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "速度15 m/s以上なら地面に触れてもOK"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Boop the bot"
-msgstr "ボットを押し出そう"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "グラップリング中か速度15 m/s以上なら地面に触れてもOK"
 
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
@@ -141,6 +141,14 @@ msgstr "<fgFF80C0FF>アシスト</fg><fgFFD200FF>でトップ10入り！</fg>"
 #. file completion.opy, rule "Run Text"
 msgid "Ground Time: @0"
 msgstr "接地時間：@0"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Collect orange orbs"
+msgstr "オレンジのオーブを集めよう"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Boop the bot"
+msgstr "ボットを押し出そう"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -443,14 +451,6 @@ msgstr "バウンスパッドを追加"
 #. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "オブジェクトを削除"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "空中通過：OFF"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "空中通過：ON"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
@@ -764,6 +764,10 @@ msgid "Defaults: Checkpoints"
 msgstr "初期値：チェックポイント"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Light Shaft Color: @0"
+msgstr "光の柱の色：@0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "No other players here"
 msgstr "他のプレイヤーがいません"
 
@@ -976,8 +980,8 @@ msgid "End Ring: @0"
 msgstr "終点リング：@0"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Fly-Through Light Shaft: @0"
-msgstr "空中通過の光の柱：@0"
+msgid "Light Shaft: @0"
+msgstr "光の柱：@0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
@@ -993,18 +997,6 @@ msgstr "スコア"
 msgid "{0}"
 msgstr "{0}"
 
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "速度15 m/s以上なら地面に触れてもOK"
-
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "グラップリング中か速度15 m/s以上なら地面に触れてもOK"
-
-#. file movement.opy, rule "Piledriving"
-msgid "Piledriver Disabled"
-msgstr "パイルドライバー無効"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "低速フリーカメラ：ON"
@@ -1012,6 +1004,10 @@ msgstr "低速フリーカメラ：ON"
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: Off"
 msgstr "低速フリーカメラ：OFF"
+
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "パイルドライバー無効"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"

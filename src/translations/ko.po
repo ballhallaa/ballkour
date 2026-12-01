@@ -80,13 +80,13 @@ msgstr "코스 기본값"
 msgid "None"
 msgstr "없음"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Collect orange orbs"
-msgstr "주황색 오브를 모으세요"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "속도 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
-#. file completion.opy, rule "Checkpoint (No Skipping)"
-msgid "Boop the bot"
-msgstr "봇을 밀어내세요"
+#. file checkpoints.opy, rule "Subroutine freewalkTip"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "갈고리 발사 중이거나 속도 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
@@ -141,6 +141,14 @@ msgstr "<fgFFD200FF>     </fg><fgFF80C0FF>어시스트</fg><fgFFD200FF> TOP 10 �
 #. file completion.opy, rule "Run Text"
 msgid "Ground Time: @0"
 msgstr "지면 시간: @0"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Collect orange orbs"
+msgstr "주황색 오브를 모으세요"
+
+#. file completion.opy, rule "Subroutine missMessages"
+msgid "Boop the bot"
+msgstr "봇을 밀어내세요"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -443,14 +451,6 @@ msgstr "점프대 추가"
 #. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "오브젝트 제거"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: Off"
-msgstr "공중 통과: 끔"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Fly-Through: On"
-msgstr "공중 통과: 켬"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Editor | CP @0"
@@ -764,6 +764,10 @@ msgid "Defaults: Checkpoints"
 msgstr "기본값: 체크포인트"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Light Shaft Color: @0"
+msgstr "빛기둥 색상: @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "No other players here"
 msgstr "다른 플레이어가 없습니다"
 
@@ -976,8 +980,8 @@ msgid "End Ring: @0"
 msgstr "도착 링: @0"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Fly-Through Light Shaft: @0"
-msgstr "공중 통과 빛기둥: @0"
+msgid "Light Shaft: @0"
+msgstr "빛기둥: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
@@ -993,18 +997,6 @@ msgstr "점수"
 msgid "{0}"
 msgstr "{0}"
 
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "속도 15 m/s 이상이면 땅에 닿아도 안전합니다"
-
-#. file mistakes.opy, rule "Missed Checkpoint"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "갈고리 발사 중이거나 속도 15 m/s 이상이면 땅에 닿아도 안전합니다"
-
-#. file movement.opy, rule "Piledriving"
-msgid "Piledriver Disabled"
-msgstr "파일 드라이버 비활성화"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "느린 자유 카메라: 켬"
@@ -1012,6 +1004,10 @@ msgstr "느린 자유 카메라: 켬"
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: Off"
 msgstr "느린 자유 카메라: 끔"
+
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "파일 드라이버 비활성화"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"

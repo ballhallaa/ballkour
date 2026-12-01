@@ -3,7 +3,7 @@
 
 
 # The lobby floats in the sky this far above CP 0, unless the course sets its own spot
-# (cpDefaults[5], from the lobby finder). Its players are held there in first
+# (cpDefaults[9], from the lobby finder). Its players are held there in first
 # person (Load), so they look around as usual and their crosshair picks a button. Its texts
 # are LOBBY_DISTANCE from their eyes, toward the horizontal angle lobbyAngle (0 unless the
 # course turns it, cpDefaults[6]), each at its own vertical angle (negative is up). In-world
@@ -75,8 +75,7 @@ macro LANGUAGE_ACROSS = 30
 macro LANGUAGE_SPACING = 2.3
 # The Settings page (SETTINGS_PAGE) has the main page's first 3 buttons too (Resume Run,
 # Customize HUD, Back), with the ring colors where the leaderboard is: their title where its
-# title is, then a row each, CP ring, end ring and fly-through light shaft (Load Ring
-# Colors). The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the
+# title is, then a row each, CP ring, end ring and its light shaft (Load Ring Colors). The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the
 # main page's first 3 are, and ballkour.com's row where the leaderboard's title is, with the
 # course's credit under it. Under them, the HUD's lines are in boxes like the HUD's own, a
 # box's lines HUD_LINE_GAP apart (an in-world text's own line height) and a line's gap
@@ -500,8 +499,8 @@ macro langAimRow(up, acr):
     )
 
 
-# The Settings page's ring colors: 1 for the CP ring, 2 for the end ring, 3 for the
-# fly-through light shaft
+# The Settings page's ring colors: 1 for the CP ring, 2 for the end ring, 3 for its light
+# shaft
 macro ringAimRow(up, acr):
     lobbyAimRow(up, acr, ROW_ANGLE, ROW_SPACING, 3, 0, ROW_WIDTH)
 
@@ -622,10 +621,10 @@ def placeLobby():
 
 rule "Load Buttons":
     @Condition isEditorOn == false
-    # The course's own lobby spot and angle (cpDefaults[5] and [6], from the lobby
+    # The course's own lobby spot and angle (cpDefaults[9] and [6], from the lobby
     # finder), else LOBBY_HEIGHT above CP 0, facing angle 0, tilted by lobbyTilt. Checkpoint: Expand Data has
     # unpacked cps by now, as its file is included first.
-    lobbyCam = cpDefaults[5] if cpDefaults[5] else cps[0][0] + vect(0, LOBBY_HEIGHT, 0)
+    lobbyCam = cpDefaults[9] if cpDefaults[9] else cps[0][0] + vect(0, LOBBY_HEIGHT, 0)
     lobbyAngle = cpDefaults[6]
     lobbyTilt = cpDefaults[8]
     # lobbyArrows[i]: [0]notAimedAt [1]aimedAt, for lobbyButton
@@ -1183,12 +1182,11 @@ rule "Load Languages":
     )
 
 
-# The colors of the CP rings and end rings, and of fly-through CPs' light shafts, this player
+# The colors of the CP rings and end rings, and of the end rings' light shafts, this player
 # sees, on the Settings page, each a row like the leaderboard's: its label, then the color's
 # name in that color, with the buttons' arrows while it's looked at. Either fire or Interact
 # picks the next color, Secondary Fire the one before (Select Input). Each player starts on
-# Course Default, the course's own colors and a gray light shaft (Player: Joins), and only
-# sees their own.
+# Course Default, the course's own colors (Player: Joins), and only sees their own.
 rule "Load Ring Colors":
     @Condition isEditorOn == false
     lobbyHudText[15] = _("Colors")
@@ -1206,9 +1204,9 @@ rule "Load Ring Colors":
     # The editor's Defaults page's labels too
     lobbyHudText[16] = _("CP Ring: @0")
     lobbyHudText[17] = _("End Ring: @0")
-    # The light shaft on a fly-through CP's end ring (CP_FLY_THROUGH; user, 2026-11-26), past
-    # [18], the HUD page's
-    lobbyHudText[19] = _("Fly-Through Light Shaft: @0")
+    # The end ring's light shaft (user, 2026-11-30: was only on fly-through CPs), past [18],
+    # the HUD page's
+    lobbyHudText[19] = _("Light Shaft: @0")
     for index in range(3):
         createInWorldText(
             getAllPlayers().filter(

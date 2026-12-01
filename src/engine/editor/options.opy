@@ -294,8 +294,8 @@ def resetDefault():
     if isEditorOn:
         editorChoice = editorItems[editorPick]
         # Not the options that only open their pages: Defaults: Objects' Bounce Pad,
-        # Checkpoints' Grapple, Shield Bounce, Ring Size and Freewalk
-        if editorChoice >= L_SET_OPENERS:
+        # Checkpoints' Grapple, Shield Bounce, Ring Size and Freewalk, nor a blank slot
+        if editorChoice >= L_SET_OPENERS or editorChoice == L_WHEEL_GAP:
             return
         if editorPage == EDITOR_CP_COLORS:
             # A CP's own color back to the course's (Course Default), which is an edit
@@ -434,22 +434,17 @@ def cpOption():
             cpOrbScratch[18] = withBhops(cpOrbScratch[18])
             writeCpRow()
         elif editorChoice >= L_WALK_OFF and editorPage == EDITOR_ABILITIES:
-            # Freewalk, a step on its cycle (withWalkStep), or fly-through's On or Off, a
-            # rule (cpRules) rather than an ability. Its new label first, which Save Undo
-            # says (grabOrOptionLabel), then the rules by how far the label moved, from the
-            # CP's (Save Undo uses cpOrbScratch). One write of the CP, as each is a big one.
-            editorItems[editorPick] = (
-                L_FLY_OFF + (cps[editorCp][18] % 2 == 0)
-                if editorChoice >= L_FLY_OFF
-                else L_WALK_OFF + freewalkOf(withWalkStep(cps[editorCp][18]))
+            # Freewalk, a step on its cycle (withWalkStep), a rule (cpRules) rather than an
+            # ability. Its new label first, which Save Undo says (grabOrOptionLabel), then
+            # the rules by how far the label moved, from the CP's (Save Undo uses
+            # cpOrbScratch). One write of the CP, as each is a big one.
+            editorItems[editorPick] = L_WALK_OFF + freewalkOf(
+                withWalkStep(cps[editorCp][18])
             )
             saveUndo()
             readCpRow()
-            cpOrbScratch[18] += (
-                editorItems[editorPick] - L_FLY_OFF - cpOrbScratch[18] % 2
-                if editorChoice >= L_FLY_OFF
-                else CP_FREEWALK
-                * (editorItems[editorPick] - L_WALK_OFF - freewalkOf(cpOrbScratch[18]))
+            cpOrbScratch[18] += CP_FREEWALK * (
+                editorItems[editorPick] - L_WALK_OFF - freewalkOf(cpOrbScratch[18])
             )
             # Grapple/Fireball gives the grapple any number of uses too, if it had none, the
             # usual way to reach its speed, in the same edit (one Undo). It can still be

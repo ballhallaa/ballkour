@@ -3,7 +3,7 @@
 # set as they join (Player: Joins); everyone else starts as usual. HOST_SETTINGS 0 leaves all
 # of it out of the build, as these defaults change nothing.
 #!define HOST_SETTINGS 0
-# [0]CP ring [1]end ring [2]fly-through light shaft, as ringColors indexes (0 White ... 16
+# [0]CP ring [1]end ring [2]end ring's light shaft, as ringColors indexes (0 White ... 16
 # Color Cycle, Checkpoint: Load Objects), RING_COURSE (17) for the course's, like the lobby's
 # Settings page
 #!define HOST_RING_COLORS [17, 17, 17]

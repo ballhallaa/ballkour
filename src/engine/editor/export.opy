@@ -7,17 +7,18 @@ macro EXPORT_LINES = 10
 
 # Export Course: the whole course to the Inspector log, which is all tools/editor.py import
 # needs, on any computer (user, 2026-11-20). Its lines, each "editor export ...":
-#   start <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors, 0)>, course <id>
+#   start <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors and light shaft's)>,
+#   course <id>
 #   <name>, author <name>, map <name>, mode <name>, team <1 or 2>, lobby <its spot, 0 for
 #   the usual one> <its angle> <its tilt>, then per CP: cp <cp> <location>
-#   <vect(abilities)> <ring> <end ring> <where its jump lands> <rules> <vect(its own ring
-#   and end ring colors, 0)> (CP_COLOR_SLOT), orb <cp> <location> <size>, object <cp>
+#   <vect(abilities)> <ring> <end ring> <where its jump lands> <rules> <vect(its own ring,
+#   end ring and light shaft colors)> (CP_COLOR_SLOT), orb <cp> <location> <size>, object <cp>
 #   <kind> <size> <strength> <location>, bot <cp> <location> (its bot spot), and hint <cp>
 #   start/point/action/end (read by tools/hints.py's recordings_from_log); last <location>
 #   <ring> <vect(its own ring color, 0, 0)> <vect(abilities)> <rules> (its abilities and
 #   rules, for its next CP's jump), then the last CP's orbs and objects as orb and object
-#   lines, and end. The zeroes were the light shafts' colors (gone 2026-11-26), kept so
-#   every number stays where the import reads it.
+#   lines, and end. The last line's zeroes were the light shafts' colors, kept so every
+#   number stays where the import reads it.
 # From the Wheel rule once the wheel is shut, so it can wait between lines and nothing's
 # edited meanwhile.
 def exportCourse():
@@ -30,7 +31,7 @@ def exportCourse():
             "editor export start {} {} {}".format(
                 lastCp,
                 vect(cpDefaults[0], cpDefaults[1], cpDefaults[2]),
-                vect(cpDefaults[3], cpDefaults[4], 0)
+                vect(cpDefaults[3], cpDefaults[4], cpDefaults[5])
             )
         )
         logToInspector("editor export course {} {}".format(COURSE_ID, COURSE_NAME))
@@ -43,10 +44,10 @@ def exportCourse():
         logToInspector("editor export point {}".format(CONTROL_POINT))
         # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
         # eyes, 0 for the usual spot above CP 0, the horizontal angle they face and how far
-        # down it's tilted (cpDefaults[5], [6] and [8]), so an import keeps it
+        # down it's tilted (cpDefaults[9], [6] and [8]), so an import keeps it
         logToInspector(
             "editor export lobby {} {} {}".format(
-                cpDefaults[5], cpDefaults[6], cpDefaults[8]
+                cpDefaults[9], cpDefaults[6], cpDefaults[8]
             )
         )
         # Each CP copied into editorScratch, an object into cpOrbScratch, and its hint's place
@@ -73,7 +74,7 @@ def exportCourse():
                                     vect(
                                         editorScratch[CP_COLOR_SLOT],
                                         editorScratch[CP_COLOR_SLOT + 1],
-                                        0
+                                        editorScratch[CP_COLOR_SLOT + 2]
                                     )
                                 )
                             )

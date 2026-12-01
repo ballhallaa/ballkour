@@ -126,7 +126,14 @@ rule "Load Wheel":
                             if item[0] >= L_BHOPS
                             else (
                                 "{}{}</fg>".format(
-                                    ringColors[2][item[1]], _(ringColors[1][item[1]])
+                                    ringColors[2][item[1]],
+                                    _(
+                                        ringColors[1][
+                                            colorNameIndex(
+                                                item[1], item[0] - L_SET_COLOR
+                                            )
+                                        ]
+                                    )
                                 )
                                 if item[0] >= L_SET_COLOR
                                 else "{}".format(
@@ -516,25 +523,27 @@ def loadWheelPage():
             # right (wheelTurn; user, 2026-11-26)
             editorItems = [L_SET_PAD_SIZE, L_SET_ORB + 4]
         elif editorPage == EDITOR_SET_CPS:
-            # Shield Bounce on top and Bhops at the bottom, Grapple upper left and Fly-Through
-            # upper right, Ring Size lower right (L_SET_CP_OPENERS) and Freewalk lower left,
-            # stepped there (user, 2026-11-26: was its own page, with Fastball Freewalk).
-            # Clockwise from the top.
+            # Where the Abilities page has them, clockwise from the top left (turned half a
+            # slot, wheelTurn): Shield Bounce upper left, Ring Size (L_SET_CP_OPENERS) upper
+            # right, Freewalk right, stepped there, Bhops at the bottom and Grapple left
+            # (user, 2026-11-26: was its own page, with Fastball Freewalk; 2026-11-30:
+            # Fly-Through gone)
             editorItems = [
                 L_SET_CP_OPENERS + 1,
-                L_FLY_OFF + editorSettings[SET_RULES] % 2,
                 L_SET_CP_OPENERS + 2,
-                L_BHOPS,
                 L_WALK_OFF + freewalkOf(editorSettings[SET_RULES]),
+                L_BHOPS,
                 L_SET_CP_OPENERS
             ]
         elif editorPage >= EDITOR_SET_COLORS:
-            # The CP's ring on the left, the end ring on the right (wheelTurn; user,
-            # 2026-11-23). The last CP has no end, so only its own, on top.
+            # Clockwise from the top left (turned half a slot, wheelTurn): a blank slot
+            # (L_WHEEL_GAP), the light shaft upper right, right above the end ring lower
+            # right, and the CP's ring lower left, across from it (user, 2026-11-23, light
+            # shaft 2026-11-30). The last CP has no end, so only its own, on top.
             editorItems = (
                 [L_SET_COLOR]
                 if editorPage == EDITOR_CP_COLORS and editorCp >= lastCp
-                else [L_SET_COLOR, L_SET_COLOR + 1]
+                else [L_WHEEL_GAP, L_SET_COLOR + 2, L_SET_COLOR + 1, L_SET_COLOR]
             )
         elif editorPage >= EDITOR_GRAPPLE:
             # How many the CP gives on the left, and the cooldown between them on the right
@@ -563,10 +572,12 @@ def loadWheelPage():
 def chooseOption():
     @Name "Choose"
 
-    # The option looked at as either fire was let go
+    # The option looked at as either fire was let go, but not a blank slot
     if isEditorOn:
         editorCp = eventPlayer.runCurrentCp
         editorChoice = editorItems[editorPick]
+        if editorChoice == L_WHEEL_GAP:
+            return
         eventPlayer.lobbyAim = WHEEL_STEP_NOW
         if editorPick == PICK_COPY:
             # Copy: a clipboard of its own, then Select's pick, whose Interact + Primary
@@ -829,16 +840,10 @@ def chooseOption():
                 or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
             )
         ):
-            # New CPs' fly-through On or Off, or their freewalk a step on its cycle
-            # (withWalkStep), as a CP's own (Checkpoint Option), not an edit
-            if editorChoice >= L_FLY_OFF:
-                editorSettings[SET_RULES] += 1 - (editorSettings[SET_RULES] % 2) * 2
-                editorItems[editorPick] = L_FLY_OFF + editorSettings[SET_RULES] % 2
-            else:
-                editorSettings[SET_RULES] = withWalkStep(editorSettings[SET_RULES])
-                editorItems[editorPick] = L_WALK_OFF + freewalkOf(
-                    editorSettings[SET_RULES]
-                )
+            # New CPs' freewalk, a step on its cycle (withWalkStep), as a CP's own
+            # (Checkpoint Option), not an edit
+            editorSettings[SET_RULES] = withWalkStep(editorSettings[SET_RULES])
+            editorItems[editorPick] = L_WALK_OFF + freewalkOf(editorSettings[SET_RULES])
             doneSound()
         elif editorPage == EDITOR_SET_CPS and editorChoice == L_BHOPS:
             # New CPs' bhops, a step like a CP's own (Checkpoint Option), not an edit
