@@ -2,12 +2,32 @@
 #!rulePrefix "Completion"
 
 
-# Landing on the end ring with the CP's task not done: a mistake and back to its start
-macro missCheckpoint():
-    eventPlayer.isLoading = true
-    addMistake()
-    cpResetPlayer()
-    eventPlayer.isLoading = false
+# The CP's goal orbs not all grabbed this attempt (hasAllOrbs holds for a CP without any),
+# except for the editor recording them, as the route's own replace them (user, 2026-11-24)
+macro missingOrbs(player):
+    (
+        not hasAllOrbs(player)
+        and not (isEditorOn and isRecordingOrbs and player == editorPlayer)
+    )
+
+
+# The CP's bot not booped by its owner this attempt (Bot: Knockback)
+macro missingBoop(player):
+    (isBotsOn and player.cpData[BOT_SPOT] and not player.cpData[BOT_BOOPED])
+
+
+# What a mistake left to do, after the freewalk tip, as goal orbs often go with
+# Grapple/Fireball freewalk: the tip, then the orbs, then the bot (user, 2026-12-01). On
+# every mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the
+# end ring. Before the reset, which clears what it checks.
+def missMessages():
+    @Name "Miss Messages"
+
+    freewalkTip()
+    if missingOrbs(eventPlayer):
+        smallMessage(eventPlayer, _("Collect orange orbs"))
+    if missingBoop(eventPlayer):
+        smallMessage(eventPlayer, _("Boop the bot"))
 
 
 rule "Checkpoint (No Skipping)":
@@ -49,17 +69,13 @@ rule "Checkpoint (No Skipping)":
     # An orb checkpoint only clears with all its orbs, so landing here without them is a
     # mistake, but not for the editor recording goal orbs, as the route's own replace them
     # (user, 2026-11-24). So is a CP with a bot its owner hasn't booped this attempt (Bot:
-    # Knockback; user, 2026-11-26: a hit counts, it needn't go off the map). Each says what's missing (user, 2026-11-26).
-    # (hasAllOrbs holds for a CP without any)
-    if not hasAllOrbs(eventPlayer) and not (
-        isEditorOn and isRecordingOrbs and eventPlayer == editorPlayer
-    ):
-        smallMessage(eventPlayer, _("Collect orange orbs"))
-        missCheckpoint()
-        return
-    if isBotsOn and eventPlayer.cpData[BOT_SPOT] and not eventPlayer.cpData[BOT_BOOPED]:
-        smallMessage(eventPlayer, _("Boop the bot"))
-        missCheckpoint()
+    # Knockback; user, 2026-11-26: a hit counts, it needn't go off the map).
+    if missingOrbs(eventPlayer) or missingBoop(eventPlayer):
+        eventPlayer.isLoading = true
+        addMistake()
+        missMessages()
+        cpResetPlayer()
+        eventPlayer.isLoading = false
         return
     stopChasingVariable(eventPlayer.cpTime)
     recordSplit()
