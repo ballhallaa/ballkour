@@ -98,6 +98,8 @@ rule "Checkpoint (No Skipping)":
     syncSpectatorCps()
     showCpNameplate()
     loadCpData()
+    # The new CP's freewalk tip, as on every other way onto a CP (#1029 left this one out)
+    freewalkTip()
     setCpAbilities()
     # The new CP starts with its grapple and shield bounce off cooldown, as a reset does
     # (Reset Player): loading it cleared their counts and cpData[13], but not the buttons'
