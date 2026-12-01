@@ -65,24 +65,7 @@ rule "Missed Checkpoint":
         eventPlayer.cpData[17] = false
     eventPlayer.isLoading = true
     addMistake()
-    # Nothing says what a checkpoint's Grapple/Fireball or Fireball freewalk allows (its
-    # sparkles only show it has one), so every 3rd mistake on one says so, but only a
-    # landing, not a second bhop or an anti-orb in the air, nor a mistake of another rule,
-    # like landing on the end ring without the goal orbs (user, 2026-11-26)
-    if (
-        HAS_FREEWALK
-        and hasCpRule(eventPlayer, CP_FREEWALK)
-        and eventPlayer.cpMistakes[eventPlayer.runCurrentCp] % 3 == 0
-        and eventPlayer.isOnGround()
-    ):
-        smallMessage(
-            eventPlayer,
-            (
-                _("Freewalk: the ground is safe at 15+ m/s")
-                if hasCpRule(eventPlayer, CP_WALK)
-                else _("Freewalk: the ground is safe while grappling or at 15+ m/s")
-            )
-        )
+    missMessages()
     # The editor's last CP has no end ring to clear, so Record Goal Orbs places the goal orbs
     # its jump recorded as it ends on the ground, for the CP that comes next, again on each
     # landing until the editor leaves it (user, 2026-11-24)

@@ -734,6 +734,7 @@ def newRun():
     resetRun()
     syncSpectatorCps()
     loadCpData()
+    freewalkTip()
     setCpAbilities()
     cpResetPlayer()
     faceNextCp()

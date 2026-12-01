@@ -282,6 +282,7 @@ def disableSpectator():
         if not eventPlayer.isInFreemode:
             setCpAbilities()
             cpResetPlayer()
+            freewalkTip()
         showCpNameplate()
         eventPlayer.isLoading = false
 

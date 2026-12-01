@@ -994,12 +994,12 @@ msgid "{0}"
 msgstr "{0}"
 
 #. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe at 15+ m/s"
-msgstr "Свободный ход: от 15 м/с земля безопасна"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "От скорости 15 м/с земля безопасна"
 
 #. file mistakes.opy, rule "Missed Checkpoint"
-msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
-msgstr "Свободный ход: на крюке или от 15 м/с земля безопасна"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "На крюке или от скорости 15 м/с земля безопасна"
 
 #. file movement.opy, rule "Piledriving"
 msgid "Piledriver Disabled"
