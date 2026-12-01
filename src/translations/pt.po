@@ -1001,6 +1001,10 @@ msgstr "Caminho livre: o chão é seguro a partir de 15 m/s"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Caminho livre: o chão é seguro com o gancho ou a partir de 15 m/s"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Bate-estaca desativado"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Câmera livre lenta: sim"

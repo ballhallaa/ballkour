@@ -1001,6 +1001,10 @@ msgstr "フリーウォーク：15 m/s以上なら地面に触れてもOK"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "フリーウォーク：グラップリング中か15 m/s以上なら地面に触れてもOK"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "パイルドライバー無効"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "低速フリーカメラ：ON"

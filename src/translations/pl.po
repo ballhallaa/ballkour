@@ -1001,6 +1001,10 @@ msgstr "Swobodny bieg: od 15 m/s ziemia jest bezpieczna"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Swobodny bieg: na haku lub od 15 m/s ziemia jest bezpieczna"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Kafar wyłączony"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Wolna kamera – spowolnienie: wł."

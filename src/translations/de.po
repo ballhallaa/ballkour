@@ -1001,6 +1001,10 @@ msgstr "Freilauf: Der Boden ist ab 15 m/s sicher"
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "Freilauf: Der Boden ist mit dem Greifhaken oder ab 15 m/s sicher"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "Dampframme deaktiviert"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Langsame freie Kamera: an"

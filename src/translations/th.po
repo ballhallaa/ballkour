@@ -1001,6 +1001,10 @@ msgstr "เดินอิสระ: แตะพื้นได้เมื่�
 msgid "Freewalk: the ground is safe while grappling or at 15+ m/s"
 msgstr "เดินอิสระ: แตะพื้นได้ขณะใช้ตะขอเกี่ยวหรือเมื่อเร็ว 15 m/s ขึ้นไป"
 
+#. file movement.opy, rule "Piledriving"
+msgid "Piledriver Disabled"
+msgstr "ไพล์ไดรเวอร์ถูกปิดใช้งาน"
+
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "กล้องอิสระแบบช้า: เปิด"
