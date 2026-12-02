@@ -1313,7 +1313,7 @@ def goToLobby():
 def hudInput():
     @Name "Settings"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # Opens the Settings page, pausing the run to go to the lobby like Lobby/Pause. In the
         # lobby it turns to it from the other pages, and on it goes back the way its buttons do:
         # to the course if the run can be resumed, otherwise to the main page.

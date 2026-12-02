@@ -812,16 +812,23 @@ macro SETTINGS_PAGE = 4
 macro HUD_PAGE_SPECTATORS = 2
 
 
-# Never in editor builds, which have no lobby, so the HUD texts' HUD page checks fold away
-# there (~250 elements)
+# Whether the build has the lobby's Settings page, and the HUD page it opens: not editor
+# builds, which have no lobby, nor the lobby finder, whose page is only to look at (it only
+# uses pages 0 and 1). Everything for them folds out of those builds.
+macro hasSettingsPage = not isEditorOn and not isLobbyFinderOn
+
+
+# Never without the page (hasSettingsPage), so the HUD texts' HUD page checks fold away there
+# (~250 elements)
 macro isHudPage(player):
-    (not isEditorOn and player.lobbyPage == HUD_PAGE)
+    (hasSettingsPage and player.lobbyPage == HUD_PAGE)
 
 
 # Whether a player is on the HUD page or the Settings page, whose first 3 buttons are Back's
-# and others' in place of the main page's (Lobby: Load Buttons)
+# and others' in place of the main page's (Lobby: Load Buttons). Never without them
+# (hasSettingsPage).
 macro isLobbySubPage(player):
-    (player.lobbyPage >= HUD_PAGE)
+    (hasSettingsPage and player.lobbyPage >= HUD_PAGE)
 
 
 # Whether the main page's texts that are also the HUD page's (Lobby: Load Buttons, Load
@@ -833,7 +840,7 @@ macro isLobbyPageShown(player):
 
 # Whether the main page's first 3 buttons show a player: those pages, and the Settings page
 macro isButtonPageShown(player):
-    (isLobbyPageShown(player) or player.lobbyPage == SETTINGS_PAGE)
+    (isLobbyPageShown(player) or hasSettingsPage and player.lobbyPage == SETTINGS_PAGE)
 
 
 # Whether a player sees the course's HUD: off the lobby, and on the HUD page, so they can see
