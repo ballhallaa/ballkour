@@ -38,6 +38,8 @@ macro TITLE_ANGLE = -71.5
 macro ROW_ANGLE = -67.3
 macro ROW_SPACING = 3
 macro LOOK_ANGLE = ROW_ANGLE + ROW_SPACING * 4
+macro MISC_TITLE_ANGLE = ROW_ANGLE * 2 - TITLE_ANGLE + ROW_SPACING * 2
+macro MISC_ROW_ANGLE = MISC_TITLE_ANGLE + ROW_ANGLE - TITLE_ANGLE
 macro START_ANGLE = LOOK_ANGLE - ROW_SPACING / 2
 # The leaderboard's tabs, for its regular and assisted runs, take its first row's spot, and
 # its rows start a row lower. Each tab is a text at the page's middle like the rows, so they
@@ -75,7 +77,9 @@ macro LANGUAGE_ACROSS = 30
 macro LANGUAGE_SPACING = 2.3
 # The Settings page (SETTINGS_PAGE) has the main page's first 3 buttons too (Resume Run,
 # Customize HUD, Back), with the ring colors where the leaderboard is: their title where its
-# title is, then a row each, CP ring, end ring and its light shaft (Load Ring Colors). The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the
+# title is, then a row each, CP ring, end ring and its light shaft (Load Ring Colors). Under
+# them is Misc, its title and rows as far apart as Colors', a row each for Reset CP and
+# Reset Run. The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the
 # main page's first 3 are, and ballkour.com's row where the leaderboard's title is, with the
 # course's credit under it. Under them, the HUD's lines are in boxes like the HUD's own, a
 # box's lines HUD_LINE_GAP apart (an in-world text's own line height) and a line's gap
@@ -503,6 +507,11 @@ macro langAimRow(up, acr):
 # shaft
 macro ringAimRow(up, acr):
     lobbyAimRow(up, acr, ROW_ANGLE, ROW_SPACING, 3, 0, ROW_WIDTH)
+
+
+# Its Misc rows: 1 for Reset CP, 2 for Reset Run (resetPress)
+macro miscAimRow(up, acr):
+    lobbyAimRow(up, acr, MISC_ROW_ANGLE, ROW_SPACING, 2, 0, ROW_WIDTH)
 
 
 # The main page's Lobby Stats button, across from the languages' title
@@ -1188,7 +1197,7 @@ rule "Load Languages":
 # picks the next color, Secondary Fire the one before (Select Input). Each player starts on
 # Course Default, the course's own colors (Player: Joins), and only sees their own.
 rule "Load Ring Colors":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     lobbyHudText[15] = _("Colors")
     createInWorldText(
         getAllPlayers().filter(
@@ -1230,6 +1239,46 @@ rule "Load Ring Colors":
                 ringAimRow(LP_UP, LP_ACR) == evalOnce(index) + 1
             ),
             lobbyAt(ROW_ANGLE + ROW_SPACING * index),
+            ROW_SIZE,
+            Clip.NONE,
+            WorldTextReeval.VISIBILITY_AND_STRING,
+            HUD_ORANGE
+        )
+    # Misc, under Colors: how Reset CP and Reset Run (New Run) go, Hold (as before) or Press
+    # (at once), from resetPress.
+    lobbyHudText[22] = _("Misc.")
+    createInWorldText(
+        getAllPlayers().filter(
+            lambda localPlayer: localPlayer.lobbyPage == SETTINGS_PAGE
+        ),
+        _(lobbyHudText[22]),
+        lobbyAt(MISC_TITLE_ANGLE),
+        TITLE_SIZE,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_AND_STRING,
+        HUD_ORANGE
+    )
+    lobbyHudText[23] = _("Reset CP: @0")
+    lobbyHudText[24] = _("Reset Run: @0")
+    lobbyHudText[25] = _("Press")
+    lobbyHudText[26] = _("Hold")
+    for index in range(2):
+        createInWorldText(
+            getAllPlayers().filter(
+                lambda localPlayer: localPlayer.lobbyPage == SETTINGS_PAGE
+            ),
+            lobbyButton(
+                _(lobbyHudText[evalOnce(23 + index)]).replace(
+                    atMark(0),
+                    "<fgFFFFFFFF>{}</fg>".format(
+                        _(lobbyHudText[25])
+                        if isResetPress(localPlayer, evalOnce(index))
+                        else _(lobbyHudText[26])
+                    )
+                ),
+                miscAimRow(LP_UP, LP_ACR) == evalOnce(index) + 1
+            ),
+            lobbyAt(MISC_ROW_ANGLE + ROW_SPACING * index),
             ROW_SIZE,
             Clip.NONE,
             WorldTextReeval.VISIBILITY_AND_STRING,
@@ -1350,7 +1399,7 @@ macro hudBoxText(box, text, color):
 
 
 rule "Load HUD Page":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     # hudBoxLines[i]: the HUD_ numbers of box i's lines. [0] ballkour.com and the credit,
     # [1] to [5] the left column's, [6] to [9] the right column's.
     hudBoxLines = [
@@ -1461,7 +1510,7 @@ rule "Load HUD Page":
 
 
 rule "Show HUD Page":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition getAllPlayers().any(lambda p: isHudPage(p)) == true
 
     # Its texts only exist while someone's on it, as every text's definition adds to the
@@ -1829,6 +1878,13 @@ rule "Select Input":
                     )
                 ) % (RING_COLORS + 1)
                 resolveCpColors()
+            else:
+                # A Misc row switches between Hold and Press (Load Ring Colors)
+                eventPlayer.lobbyAim = miscAimRow(EP_UP, EP_ACR) - 1
+                if eventPlayer.lobbyAim >= 0:
+                    eventPlayer.resetPress[eventPlayer.lobbyAim] = (
+                        not eventPlayer.resetPress[eventPlayer.lobbyAim]
+                    )
     elif isAimingAtBack(EP_UP, EP_ACR):
         eventPlayer.lobbyPage = 1
 

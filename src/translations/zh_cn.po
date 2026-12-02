@@ -191,14 +191,6 @@ msgstr ""
 "@5下一步：                                  @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0重置CP：                                    @1@2 (长按)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "重新开始：                          <fgFFFFFFFF>@0 + @1 (长按)</fg>"
-
-#. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
 msgstr "@0自由模式：                                    @1@2 + @3</fg>"
 
@@ -269,12 +261,28 @@ msgstr ""
 "@0下一名玩家：                         @1@2 + @4</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0X-Hair Player:         @1@2 + @3</fg>@4"
+msgid "@0X-Hair Player:                 @1@2 + @3</fg>@4"
 msgstr "@0准星所指玩家：           @1@2 + @3</fg>@4"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Freecam:                             <fgFFFFFFFF>Move</fg>"
+msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "自由视角：                                        <fgFFFFFFFF>移动</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0重置CP：                                    @1@2 (长按)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "重新开始：                          <fgFFFFFFFF>@0 + @1 (长按)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0重置CP：                                               @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "重新开始：                                     <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -693,10 +701,6 @@ msgstr "转交控制权"
 msgid "Delete"
 msgstr "删除"
 
-#. file labels.opy, rule "Label Sources"
-msgid "Misc."
-msgstr "其他"
-
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
@@ -961,6 +965,20 @@ msgstr "点击记录查看详情"
 msgid "Legacy"
 msgstr "旧榜"
 
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "长按"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "其他"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Press"
+msgstr "按下"
+
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
 #.  - file labels.opy, rule "Label Sources"
@@ -982,6 +1000,14 @@ msgstr "终点圈：@0"
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Light Shaft: @0"
 msgstr "光柱：@0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset CP: @0"
+msgstr "重置CP：@0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset Run: @0"
+msgstr "重置本轮：@0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"

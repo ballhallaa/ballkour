@@ -8,7 +8,8 @@
 #     objects and hints, exported for tools/editor.py import. It leaves out the lobby,
 #     the run's end and scorecard, spectating and the FAQ, which it has no use for, to save
 #     elements.
-#   +all-ctrls: every Controls line on screen at once, for checking their padding
+#   +all-ctrls: every Controls line on screen at once, the ones a text switches to (Press,
+#     Lobby) in texts of their own, for checking their padding
 #   +no-minify: the compiled script keeps its variables' and subroutines' names and its
 #     indentation, for reading it in the Workshop editor or Inspector (see minify.js)
 macro isDebugOn = strContains(VERSION, "+inspector")
@@ -426,6 +427,9 @@ playervar isPulledToPage
 # then, from the start, as Resolve Colors reads them before Player: Joins is done. Then
 # [CP_SHOWN_AT] on, the colors they see for the CP they view, in the same order.
 playervar ringColor = [RING_COURSE, RING_COURSE, RING_COURSE]
+# Their Misc picks on the Settings page (Lobby: Select Input): [0]Reset CP [1]Reset Run,
+# true for Press (at once), else Hold, as before. Left unset until then, which reads as Hold.
+playervar resetPress
 
 # HUD
 # The HUD lines a player turned off on the HUD page: true at each one's HUD_ number. It's
@@ -812,16 +816,30 @@ macro SETTINGS_PAGE = 4
 macro HUD_PAGE_SPECTATORS = 2
 
 
-# Never in editor builds, which have no lobby, so the HUD texts' HUD page checks fold away
-# there (~250 elements)
+# Whether the build has the lobby's Settings page, and the HUD page it opens: not editor
+# builds, which have no lobby, nor the lobby finder, whose page is only to look at (it only
+# uses pages 0 and 1). Everything for them folds out of those builds.
+macro hasSettingsPage = not isEditorOn and not isLobbyFinderOn
+
+
+# Whether a player set a reset control to Press (resetPress): KIND 0 for Reset CP, 1 for
+# Reset Run. Only builds with the Settings page (hasSettingsPage) can, so it's always Hold
+# in the others, and everything for Press folds out of them.
+macro isResetPress(player, KIND):
+    (player.resetPress[KIND] if hasSettingsPage else false)
+
+
+# Never without the page (hasSettingsPage), so the HUD texts' HUD page checks fold away there
+# (~250 elements)
 macro isHudPage(player):
-    (not isEditorOn and player.lobbyPage == HUD_PAGE)
+    (hasSettingsPage and player.lobbyPage == HUD_PAGE)
 
 
 # Whether a player is on the HUD page or the Settings page, whose first 3 buttons are Back's
-# and others' in place of the main page's (Lobby: Load Buttons)
+# and others' in place of the main page's (Lobby: Load Buttons). Never without them
+# (hasSettingsPage).
 macro isLobbySubPage(player):
-    (player.lobbyPage >= HUD_PAGE)
+    (hasSettingsPage and player.lobbyPage >= HUD_PAGE)
 
 
 # Whether the main page's texts that are also the HUD page's (Lobby: Load Buttons, Load
@@ -833,7 +851,7 @@ macro isLobbyPageShown(player):
 
 # Whether the main page's first 3 buttons show a player: those pages, and the Settings page
 macro isButtonPageShown(player):
-    (isLobbyPageShown(player) or player.lobbyPage == SETTINGS_PAGE)
+    (isLobbyPageShown(player) or hasSettingsPage and player.lobbyPage == SETTINGS_PAGE)
 
 
 # Whether a player sees the course's HUD: off the lobby, and on the HUD page, so they can see
@@ -929,7 +947,7 @@ macro freewalkOf(RULES):
 
 # Bhops a CP allows (user, 2026-11-26), past the rules' bits: CP_BHOPS times (bhops + 7) % 8,
 # so Ballkour's one bhop is none, and a CP without rules has one. 0 to 5 bhops, 7 any number
-# (like ABILITY_ANY), which Senimar's courses have on every CP, as in the Giga parkour editor.
+# (like ABILITY_ANY).
 macro CP_BHOPS = 8
 
 
