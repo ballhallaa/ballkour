@@ -1188,7 +1188,7 @@ rule "Load Languages":
 # picks the next color, Secondary Fire the one before (Select Input). Each player starts on
 # Course Default, the course's own colors (Player: Joins), and only sees their own.
 rule "Load Ring Colors":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     lobbyHudText[15] = _("Colors")
     createInWorldText(
         getAllPlayers().filter(
@@ -1350,7 +1350,7 @@ macro hudBoxText(box, text, color):
 
 
 rule "Load HUD Page":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     # hudBoxLines[i]: the HUD_ numbers of box i's lines. [0] ballkour.com and the credit,
     # [1] to [5] the left column's, [6] to [9] the right column's.
     hudBoxLines = [
@@ -1461,7 +1461,7 @@ rule "Load HUD Page":
 
 
 rule "Show HUD Page":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition getAllPlayers().any(lambda p: isHudPage(p)) == true
 
     # Its texts only exist while someone's on it, as every text's definition adds to the
