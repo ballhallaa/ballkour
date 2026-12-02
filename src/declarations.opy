@@ -8,7 +8,8 @@
 #     objects and hints, exported for tools/editor.py import. It leaves out the lobby,
 #     the run's end and scorecard, spectating and the FAQ, which it has no use for, to save
 #     elements.
-#   +all-ctrls: every Controls line on screen at once, for checking their padding
+#   +all-ctrls: every Controls line on screen at once, the ones a text switches to (Press,
+#     Lobby) in texts of their own, for checking their padding
 #   +no-minify: the compiled script keeps its variables' and subroutines' names and its
 #     indentation, for reading it in the Workshop editor or Inspector (see minify.js)
 macro isDebugOn = strContains(VERSION, "+inspector")
@@ -426,6 +427,9 @@ playervar isPulledToPage
 # then, from the start, as Resolve Colors reads them before Player: Joins is done. Then
 # [CP_SHOWN_AT] on, the colors they see for the CP they view, in the same order.
 playervar ringColor = [RING_COURSE, RING_COURSE, RING_COURSE]
+# Their Misc picks on the Settings page (Lobby: Select Input): [0]Reset CP [1]Reset Run,
+# true for Press (at once), else Hold, as before. Left unset until then, which reads as Hold.
+playervar resetPress
 
 # HUD
 # The HUD lines a player turned off on the HUD page: true at each one's HUD_ number. It's
@@ -816,6 +820,13 @@ macro HUD_PAGE_SPECTATORS = 2
 # builds, which have no lobby, nor the lobby finder, whose page is only to look at (it only
 # uses pages 0 and 1). Everything for them folds out of those builds.
 macro hasSettingsPage = not isEditorOn and not isLobbyFinderOn
+
+
+# Whether a player set a reset control to Press (resetPress): KIND 0 for Reset CP, 1 for
+# Reset Run. Only builds with the Settings page (hasSettingsPage) can, so it's always Hold
+# in the others, and everything for Press folds out of them.
+macro isResetPress(player, KIND):
+    (player.resetPress[KIND] if hasSettingsPage else false)
 
 
 # Never without the page (hasSettingsPage), so the HUD texts' HUD page checks fold away there

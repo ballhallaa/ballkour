@@ -114,6 +114,18 @@ macro canToggleHints(player):
     )
 
 
+# A reset control's line on the controls list: its Press line (ctrlsHudText[PRESS_LINE])
+# once the player set it to Press (isResetPress), else its Hold one. KIND 0 for Reset CP, 1
+# for New Run. Builds without the picks only have the Hold line, and ALL_CONTROLS ones
+# always show it, with the Press line in a text of its own under it (Load HUD).
+macro resetLine(player, KIND, PRESS_LINE, HOLD_LINE):
+    (
+        _(ctrlsHudText[PRESS_LINE])
+        if not ALL_CONTROLS and isResetPress(player, KIND)
+        else _(ctrlsHudText[HOLD_LINE])
+    )
+
+
 # The editor (editorPlayer) has their wheel open, when some Ultimate combos do nothing
 # (Controls: Ultimate Input), and Reload cancels or stops (Editor: Wheel). Their lines gray
 # out meanwhile (user, 2026-11-19).
@@ -270,13 +282,27 @@ rule "Load HUD":
             HudReeval.VISIBILITY_AND_STRING
         )
     ctrlsHudText[2] = _("@0Reset CP:                               @1@2 (Hold)</fg>")
+    ctrlsHudText[3] = _("New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
+    # Their lines for players who set them to Press on the lobby's Settings page
+    # (resetLine), without (Hold). The lines are centered, so the label's padding grows by
+    # the (Hold) it drops: the line keeps its width and stays put, with its keys at the
+    # column's right edge like the other lines' (user, 2026-12-01: dropping it moved the
+    # whole line half its width, and see-through text still draws its outline). Each
+    # language pads its own.
+    if hasSettingsPage:
+        ctrlsHudText[27] = _(
+            "@0Reset CP:                                             @1@2</fg>"
+        )
+        ctrlsHudText[28] = _(
+            "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+        )
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
         # The editor's Grab and repeat mode too, whose chords are Melee's (Reset Checkpoint
         # Input)
-        grayUnless(_(ctrlsHudText[2]), canResetCp(localPlayer)).replace(
+        grayUnless(resetLine(localPlayer, 0, 27, 2), canResetCp(localPlayer)).replace(
             atMark(2), inputBindingString(Button.RELOAD)
         ),
         HudPosition.TOP,
@@ -284,13 +310,25 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    ctrlsHudText[3] = _("New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
+    # ALL_CONTROLS shows each line a text can switch to as well, in a text of its own under
+    # it, for checking their padding: here the Press lines (resetLine)
+    if ALL_CONTROLS and hasSettingsPage:
+        hudSubheader(
+            getAllPlayers().filter(lambda localPlayer: controlsVisible(false)),
+            grayUnless(_(ctrlsHudText[27]), canResetCp(localPlayer)).replace(
+                atMark(2), inputBindingString(Button.RELOAD)
+            ),
+            HudPosition.TOP,
+            4.035,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
         # Gray while the editor's wheel is open, not in Grab (user, 2026-11-24)
-        grayLineIf(_(ctrlsHudText[3]), isWheelOpenFor(localPlayer))
+        grayLineIf(resetLine(localPlayer, 1, 28, 3), isWheelOpenFor(localPlayer))
         .replace(atMark(0), inputBindingString(Button.ULTIMATE))
         .replace(atMark(1), inputBindingString(Button.RELOAD)),
         HudPosition.TOP,
@@ -298,6 +336,17 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
+    if ALL_CONTROLS and hasSettingsPage:
+        hudSubheader(
+            getAllPlayers().filter(lambda localPlayer: controlsVisible(false)),
+            grayLineIf(_(ctrlsHudText[28]), isWheelOpenFor(localPlayer))
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.RELOAD)),
+            HudPosition.TOP,
+            4.045,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     ctrlsHudText[4] = _("@0Freemode:                                @1@2 + @3</fg>")
     # Practice Mode and Assist Mode are Freemode's keys and one more, so they're under it,
     # in the same text, which saves two of the 128 texts per server (Lobby: Load Buttons)
@@ -381,7 +430,11 @@ rule "Load HUD":
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
             ),
-            (_(ctrlsHudText[9]) if localPlayer.spectating[0] else _(ctrlsHudText[8]))
+            (
+                _(ctrlsHudText[9])
+                if not ALL_CONTROLS and localPlayer.spectating[0]
+                else _(ctrlsHudText[8])
+            )
             .replace(atMark(0), inputBindingString(Button.ULTIMATE))
             .replace(atMark(1), inputBindingString(Button.ABILITY_2)),
             HudPosition.TOP,
@@ -389,6 +442,18 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
+        # ALL_CONTROLS: Lobby too, the spectators' line, under Lobby/Pause
+        if ALL_CONTROLS:
+            hudSubheader(
+                getAllPlayers().filter(lambda localPlayer: controlsVisible(false)),
+                _(ctrlsHudText[9])
+                .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+                .replace(atMark(1), inputBindingString(Button.ABILITY_2)),
+                HudPosition.TOP,
+                4.095,
+                HUD_ORANGE,
+                HudReeval.VISIBILITY_AND_STRING
+            )
         # Under Lobby/Pause (or Lobby), for everyone, as it works anywhere but first person,
         # where the list doesn't show (HUD Input)
         ctrlsHudText[6] = _(
@@ -533,9 +598,9 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        ctrlsHudText[14] = _("@0X-Hair Player:         @1@2 + @3</fg>@4")
+        ctrlsHudText[14] = _("@0X-Hair Player:                 @1@2 + @3</fg>@4")
         ctrlsHudText[15] = _(
-            "\nFreecam:                             <fgFFFFFFFF>Move</fg>"
+            "\nFreecam:                                  <fgFFFFFFFF>Move</fg>"
         )
         hudSubheader(
             getAllPlayers().filter(
@@ -1029,7 +1094,11 @@ rule "Reset Checkpoint Input":
     # joining in during the hold, skips it, and Interact, which holds the wheel open (user,
     # 2026-11-21: cancelling Place Start reset them). Only for the
     # editor in control: the others' resets still work meanwhile (user, 2026-11-22).
-    waitUntil(not eventPlayer.isHoldingButton(Button.RELOAD) or editorChordHeld(), 0.15)
+    # At once for players who set Reset CP to Press (resetPress, Lobby: Select Input).
+    if not isResetPress(eventPlayer, 0):
+        waitUntil(
+            not eventPlayer.isHoldingButton(Button.RELOAD) or editorChordHeld(), 0.15
+        )
     if not eventPlayer.isHoldingButton(Button.RELOAD) or editorChordHeld():
         return
     eventPlayer.isLoading = true
@@ -1048,25 +1117,28 @@ def newRunInput():
     @Name "New Run"
 
     # Held, or tapped on the last CP. Interact joining in makes it Practice Mode, so the run
-    # isn't lost to holding Reload a moment before the rest of that combo.
-    waitUntil(
-        not (
-            eventPlayer.isHoldingButton(Button.ULTIMATE)
-            and eventPlayer.isHoldingButton(Button.RELOAD)
+    # isn't lost to holding Reload a moment before the rest of that combo. At once for
+    # players who set Reset Run to Press (resetPress, Lobby: Select Input), who can lose a
+    # run that way.
+    if not isResetPress(eventPlayer, 1):
+        waitUntil(
+            not (
+                eventPlayer.isHoldingButton(Button.ULTIMATE)
+                and eventPlayer.isHoldingButton(Button.RELOAD)
+            )
+            or eventPlayer.isHoldingButton(Button.INTERACT),
+            0.35
         )
-        or eventPlayer.isHoldingButton(Button.INTERACT),
-        0.35
-    )
-    if eventPlayer.isHoldingButton(Button.INTERACT):
-        return
-    if (
-        not (
-            eventPlayer.isHoldingButton(Button.ULTIMATE)
-            and eventPlayer.isHoldingButton(Button.RELOAD)
-        )
-        and eventPlayer.runCurrentCp < lastCp
-    ):
-        return
+        if eventPlayer.isHoldingButton(Button.INTERACT):
+            return
+        if (
+            not (
+                eventPlayer.isHoldingButton(Button.ULTIMATE)
+                and eventPlayer.isHoldingButton(Button.RELOAD)
+            )
+            and eventPlayer.runCurrentCp < lastCp
+        ):
+            return
     eventPlayer.isLoading = true
     stopChasingVariable(eventPlayer.runTime)
     eventPlayer.isViewingRunCompletionText = false
