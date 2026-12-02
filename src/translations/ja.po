@@ -191,14 +191,6 @@ msgstr ""
 "@5次のステップ：                              @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0CPリセット：                                 @1@2 (長押し)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "最初から：                               <fgFFFFFFFF>@0 + @1 (長押し)</fg>"
-
-#. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
 msgstr "@0フリーモード：                                      @1@2 + @3</fg>"
 
@@ -269,12 +261,28 @@ msgstr ""
 "@0次のプレイヤー：                        @1@2 + @4</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0X-Hair Player:         @1@2 + @3</fg>@4"
+msgid "@0X-Hair Player:                 @1@2 + @3</fg>@4"
 msgstr "@0照準先のプレイヤー：        @1@2 + @3</fg>@4"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Freecam:                             <fgFFFFFFFF>Move</fg>"
+msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "フリーカメラ：                                         <fgFFFFFFFF>移動</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0CPリセット：                                 @1@2 (長押し)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "最初から：                               <fgFFFFFFFF>@0 + @1 (長押し)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0CPリセット：                                               @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "最初から：                                              <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -693,10 +701,6 @@ msgstr "操作権を渡す"
 msgid "Delete"
 msgstr "削除"
 
-#. file labels.opy, rule "Label Sources"
-msgid "Misc."
-msgstr "その他"
-
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
@@ -961,6 +965,20 @@ msgstr "記録をクリックで詳細を表示"
 msgid "Legacy"
 msgstr "旧ランキング"
 
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "長押し"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "その他"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Press"
+msgstr "押す"
+
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
 #.  - file labels.opy, rule "Label Sources"
@@ -982,6 +1000,14 @@ msgstr "終点リング：@0"
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Light Shaft: @0"
 msgstr "光の柱：@0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset CP: @0"
+msgstr "CPリセット：@0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset Run: @0"
+msgstr "ランリセット：@0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"

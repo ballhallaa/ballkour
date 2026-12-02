@@ -191,14 +191,6 @@ msgstr ""
 "@5Paso siguiente:                      @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0Reiniciar CP:                      @1@2 (mantener)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "Nueva partida:         <fgFFFFFFFF>@0 + @1 (mantener)</fg>"
-
-#. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
 msgstr "@0Modo libre:                                      @1@2 + @3</fg>"
 
@@ -269,12 +261,28 @@ msgstr ""
 "@0Jugador siguiente:             @1@2 + @4</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0X-Hair Player:         @1@2 + @3</fg>@4"
+msgid "@0X-Hair Player:                 @1@2 + @3</fg>@4"
 msgstr "@0Jugador en la mira:   @1@2 + @3</fg>@4"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Freecam:                             <fgFFFFFFFF>Move</fg>"
+msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "Cámara libre:                         <fgFFFFFFFF>Moverse</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0Reiniciar CP:                      @1@2 (mantener)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "Nueva partida:         <fgFFFFFFFF>@0 + @1 (mantener)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0Reiniciar CP:                                              @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Nueva partida:                                 <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -693,10 +701,6 @@ msgstr "Transferir control"
 msgid "Delete"
 msgstr "Borrar"
 
-#. file labels.opy, rule "Label Sources"
-msgid "Misc."
-msgstr "Varios"
-
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
@@ -961,6 +965,20 @@ msgstr "Haz clic en una partida para ver más info"
 msgid "Legacy"
 msgstr "Anterior"
 
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "Mantener"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "Otros"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Press"
+msgstr "Pulsar"
+
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
 #.  - file labels.opy, rule "Label Sources"
@@ -982,6 +1000,14 @@ msgstr "Anillo final: @0"
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Light Shaft: @0"
 msgstr "Haz de luz: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset CP: @0"
+msgstr "Reiniciar CP: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset Run: @0"
+msgstr "Reiniciar partida: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"

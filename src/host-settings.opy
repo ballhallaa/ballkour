@@ -16,6 +16,9 @@
 # 1 to start with hints on, as if turned on by hand, and in Assist Mode
 #!define HOST_HINTS 0
 #!define HOST_ASSIST 0
+# [0]Reset CP [1]Reset Run: 1 for Press (at once), 0 for Hold, like the lobby's Settings
+# page's Misc
+#!define HOST_RESET_PRESS [0, 0]
 # Where they start: 0 the lobby, 1 a run, 2 Freemode, 3 Practice Mode, 4 spectating, the
 # last four as if they'd pressed Start or Spectate in the lobby
 #!define HOST_START 0

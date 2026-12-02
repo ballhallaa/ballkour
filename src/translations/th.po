@@ -191,14 +191,6 @@ msgstr ""
 "@5ขั้นถัดไป:                                  @6@2 + @3 + @7</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0รีเซ็ต CP:                                   @1@2 (กดค้าง)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "เริ่มใหม่:                               <fgFFFFFFFF>@0 + @1 (กดค้าง)</fg>"
-
-#. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
 msgstr "@0โหมดอิสระ:                                        @1@2 + @3</fg>"
 
@@ -269,12 +261,28 @@ msgstr ""
 "@0ผู้เล่นถัดไป:                               @1@2 + @4</fg>"
 
 #. file controls.opy, rule "Load HUD"
-msgid "@0X-Hair Player:         @1@2 + @3</fg>@4"
+msgid "@0X-Hair Player:                 @1@2 + @3</fg>@4"
 msgstr "@0ผู้เล่นที่เล็งอยู่:                  @1@2 + @3</fg>@4"
 
 #. file controls.opy, rule "Load HUD"
-msgid "Freecam:                             <fgFFFFFFFF>Move</fg>"
+msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "กล้องอิสระ:                                      <fgFFFFFFFF>เคลื่อนที่</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0รีเซ็ต CP:                                   @1@2 (กดค้าง)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "เริ่มใหม่:                               <fgFFFFFFFF>@0 + @1 (กดค้าง)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0รีเซ็ต CP:                                                @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "เริ่มใหม่:                                             <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -693,10 +701,6 @@ msgstr "โอนการควบคุม"
 msgid "Delete"
 msgstr "ลบ"
 
-#. file labels.opy, rule "Label Sources"
-msgid "Misc."
-msgstr "อื่น ๆ"
-
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
@@ -961,6 +965,20 @@ msgstr "คลิกที่สถิติเพื่อดูข้อมู
 msgid "Legacy"
 msgstr "กระดานเก่า"
 
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "กดค้าง"
+
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
+msgid "Misc."
+msgstr "อื่นๆ"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Press"
+msgstr "กด"
+
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
 #.  - file labels.opy, rule "Label Sources"
@@ -982,6 +1000,14 @@ msgstr "วงปลายทาง: @0"
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Light Shaft: @0"
 msgstr "ลำแสง: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset CP: @0"
+msgstr "รีเซ็ต CP: @0"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Reset Run: @0"
+msgstr "รีเซ็ตรอบ: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Scores"
