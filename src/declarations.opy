@@ -947,7 +947,7 @@ macro freewalkOf(RULES):
 
 # Bhops a CP allows (user, 2026-11-26), past the rules' bits: CP_BHOPS times (bhops + 7) % 8,
 # so Ballkour's one bhop is none, and a CP without rules has one. 0 to 5 bhops, 7 any number
-# (like ABILITY_ANY), which Senimar's courses have on every CP, as in the Giga parkour editor.
+# (like ABILITY_ANY).
 macro CP_BHOPS = 8
 
 

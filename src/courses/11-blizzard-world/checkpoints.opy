@@ -3,12 +3,11 @@
 # freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK); tools/editor.py
 # sets them
 #!define CP_OBJECTS 0
-#!define FREEWALK 1
+#!define FREEWALK 0
 
 
 rule "Checkpoints":
-    # Ported from Senimar's course, made in the Giga parkour editor (rev 7). Any number of bhops on
-    # every checkpoint (cpRules), as in the editor.
+    # Ported from Senimar's course, made in the Giga parkour editor (rev 7).
     # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
     # ring's light shaft's color, the colors as indexes of ringColors (0 white, 13 gray, 15
     # Rainbow, None for the light shaft, 16 Color Cycle; Checkpoint: Load Objects)
@@ -72,44 +71,5 @@ rule "Checkpoints":
             vect(20, 0, 3.5), vect(21, 3.5, 2.8), vect(22, 2.8, 2.85), vect(23, 2.85, 0),
             vect(24, 0, 1.93), vect(25, 1.93, 2.27), vect(26, 2.27, 3.45), vect(27, 3.45, 3.92),
             vect(28, 3.92, 3.55), vect(29, 3.55, 3.48), vect(30, 3.48, 2.52), vect(31, 2.52, 0)
-        ]
-    )
-    # Checkpoint rules: vect(checkpoint, rules, 0), rules adding up the freewalk (2
-    # Grapple/Fireball, 4 On, 6 Fireball) and 8 * ((bhops + 7) % 8) (0 to 5 bhops, 7 for any
-    # number)
-    cpRules = hintPack(
-        [
-            vect(0, 48, 0),
-            vect(1, 48, 0),
-            vect(2, 48, 0),
-            vect(3, 48, 0),
-            vect(4, 48, 0),
-            vect(5, 48, 0),
-            vect(6, 48, 0),
-            vect(7, 48, 0),
-            vect(8, 48, 0),
-            vect(9, 48, 0),
-            vect(10, 48, 0),
-            vect(11, 48, 0),
-            vect(12, 48, 0),
-            vect(13, 48, 0),
-            vect(14, 48, 0),
-            vect(15, 48, 0),
-            vect(16, 48, 0),
-            vect(17, 48, 0),
-            vect(18, 48, 0),
-            vect(19, 48, 0),
-            vect(20, 48, 0),
-            vect(21, 48, 0),
-            vect(22, 48, 0),
-            vect(23, 48, 0),
-            vect(24, 48, 0),
-            vect(25, 48, 0),
-            vect(26, 48, 0),
-            vect(27, 48, 0),
-            vect(28, 48, 0),
-            vect(29, 48, 0),
-            vect(30, 48, 0),
-            vect(31, 48, 0)
         ]
     )
