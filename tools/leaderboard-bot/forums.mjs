@@ -45,6 +45,10 @@ export function tagsFor(have, tags) {
 /* ---------- A course forum's general post ---------- */
 const PINNED = 1 << 1; // a forum post's flag: pinned to the top of its forum
 
+// The bot's own user id
+let me;
+const botId = async () => (me ??= (await api("GET", "/users/@me")).id);
+
 // Every post in a forum, open or archived
 async function postsIn(guild, forum) {
   const open = (await api("GET", `/guilds/${guild}/threads/active`)).threads.filter((t) => t.parent_id === forum.id);
@@ -60,14 +64,19 @@ async function postsIn(guild, forum) {
 
 // Gives a course's forum in generalPost's category (Courses) its general post, as courses.json's generalPost says:
 // named "💬│general", with its tags (📌 Pinned and 💬 Discussion), pinned, and starting with its message ("General chat
-// for Course 9"). A post already named general ("💬│general", "general", in any case) is kept, and given the name, tags,
-// and pin it's missing, so running it twice is safe. The forum gets the tags first if it doesn't have them. Discord lets
+// for 9 🇪🇬 Temple of Anubis": {course} is the course's number, flag, and name, like its role). A post already named
+// general ("💬│general", "general", in any case) is kept, and given the name, tags, and pin it's missing, so running it
+// twice is safe. One the bot made whose message isn't generalPost's any more is deleted and made again, so changing the
+// message and running it again changes every post. The forum gets the tags first if it doesn't have them. Discord lets
 // a forum pin only one post, so another pinned post there stops it. The bot needs Manage Channels, Manage Threads,
 // Send Messages, and Send Messages in Threads on the forum.
-export async function ensureGeneralPost(forum, { dryRun = false, say = console.log } = {}) {
+export async function ensureGeneralPost(forum, { course, dryRun = false, say = console.log } = {}) {
   const { guild, generalPost, forumTags } = config();
   if (!generalPost) return;
   const n = numberOf(forum);
+  const message = generalPost.message
+    .replaceAll("{course}", course ? `${course.n} ${course.flag} ${course.name}` : `Course ${n}`)
+    .replaceAll("{n}", String(n));
   const where = `#${forum.name}`;
   // The tags it needs: the forum's own, once it has its category's tags from forumTags
   let have = forum.available_tags || [];
@@ -83,14 +92,23 @@ export async function ensureGeneralPost(forum, { dryRun = false, say = console.l
   }
   const tagIds = generalPost.tags.map((name) => (have.find((t) => same(t.name, name)) || {}).id).filter(Boolean);
 
-  const post = (await postsIn(guild, forum)).find((t) => bare(t.name) === "general");
+  let post = (await postsIn(guild, forum)).find((t) => bare(t.name) === "general");
+  // The bot's own post with an old message: deleted, to be made again. A post's first message has the post's id.
+  if (post && post.owner_id === (await botId())) {
+    const first = await api("GET", `/channels/${post.id}/messages/${post.id}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+    if (first && first.content !== message) {
+      say(`${where}: deleting #${post.name}, whose message is "${first.content}", to make it again`);
+      if (!dryRun) await api("DELETE", `/channels/${post.id}`);
+      post = null;
+    }
+  }
   if (!post) {
-    say(`${where}: making the ${generalPost.name} post, pinned`);
+    say(`${where}: making the ${generalPost.name} post, pinned: "${message}"`);
     if (dryRun) return;
     const made = await api("POST", `/channels/${forum.id}/threads`, {
       name: generalPost.name,
       applied_tags: tagIds,
-      message: { content: generalPost.message.replaceAll("{n}", String(n)), allowed_mentions: { parse: [] } },
+      message: { content: message, allowed_mentions: { parse: [] } },
     });
     await api("PATCH", `/channels/${made.id}`, { flags: PINNED });
     return;

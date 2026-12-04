@@ -213,11 +213,21 @@ jobs:
     if: ${{ inputs.general_posts }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    env:
+      DATA_ROOT: ${{ github.workspace }}/leaderboard-data
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
           sparse-checkout: tools/leaderboard-bot
+
+      # The community courses, for their names in the posts' messages
+      - name: Check out the live data
+        uses: actions/checkout@v5
+        with:
+          ref: leaderboard-data
+          path: leaderboard-data
+          sparse-checkout: community
 
       - uses: actions/setup-node@v5
         with:

@@ -1,9 +1,11 @@
 // Gives every course's forum under Courses its pinned general post, as courses.json's generalPost says: "💬│general",
-// tagged 📌 Pinned and 💬 Discussion, starting with "General chat for Course 9" (forums.mjs ensureGeneralPost). A
+// tagged 📌 Pinned and 💬 Discussion, starting with "General chat for 9 🇪🇬 Temple of
+// Anubis" (forums.mjs ensureGeneralPost). A
 // forum that already has one is only given what it's missing, so it's safe to run again. Forums in other categories
 // (Leaderboards) are left alone. course-discord.mjs does the same for a new course's forum as it makes it.
 //   DISCORD_BOT_TOKEN=… node general-posts.mjs            dry run: says what it would do
 //   DISCORD_BOT_TOKEN=… DRY_RUN= node general-posts.mjs   does it
+import { COURSES } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, bare, config, ensureGeneralPost, numberOf } from "./forums.mjs";
 
@@ -23,7 +25,7 @@ say(`${forums.length} course forum${forums.length === 1 ? "" : "s"} in ${categor
 let failed = 0;
 for (const forum of forums) {
   try {
-    await ensureGeneralPost(forum, { dryRun: DRY_RUN, say });
+    await ensureGeneralPost(forum, { course: COURSES.find((c) => c.n === numberOf(forum)), dryRun: DRY_RUN, say });
   } catch (e) {
     console.log(`#${forum.name}: couldn't do it: ${e.message}`);
     failed++;
