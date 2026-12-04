@@ -1171,28 +1171,27 @@ rule "Keep Editor":
 # Every 30 minutes, the editor is told to export (Export Course): Overwatch closes a custom
 # game's server by itself after a while, and the course goes with it (user, 2026-11-25, as
 # the 4-hour Auto-Restart was removed). Three warning beeps and a HUD text near the middle of
-# the screen (Load HUD), in the editor's language, for EXPORT_REMINDER_SHOWN seconds or until
-# they export: a Big and Small Message went by too fast (user, 2026-11-25).
+# the screen (Load HUD), in the editor's language, until they export or close it: a Big and
+# Small Message went by too fast (user, 2026-11-25), and a 30-second one could go by unseen
+# (user, 2026-12-04). It still beeps every 30 minutes, closed or not (user, 2026-12-04).
 macro EXPORT_REMINDER_EVERY = 1800
-macro EXPORT_REMINDER_SHOWN = 30
 
 
 rule "Export Reminder":
     @Condition isEditorOn == true
 
-    wait(EXPORT_REMINDER_EVERY - EXPORT_REMINDER_SHOWN)
+    # Less the beeps' 0.6 s, so it comes every 30 minutes on the dot
+    wait(EXPORT_REMINDER_EVERY - 0.6)
     isExportReminderOn = true
     playEffect(editorPlayer, SOUND_REFUSED, null, editorPlayer, 100)
     wait(0.3)
     playEffect(editorPlayer, SOUND_REFUSED, null, editorPlayer, 100)
     wait(0.3)
     playEffect(editorPlayer, SOUND_REFUSED, null, editorPlayer, 100)
-    wait(EXPORT_REMINDER_SHOWN - 0.6)
-    isExportReminderOn = false
     loop()
 
 
-# Interact closes Export Reminder's HUD text early (user, 2026-11-25: 30 s was long to wait).
+# Interact closes Export Reminder's HUD text (user, 2026-11-25).
 # Only a fresh press, as Interact may already be held for the wheel as it shows up.
 rule "Close Export Reminder":
     @Condition isEditorOn == true
