@@ -5,19 +5,20 @@
 //      theirs ("16-🇬🇮-gibby-test": number, flag, the name from its folder), with the same settings, permissions, tags,
 //      and default reaction as the newest course's forum there. A permission the newest course's role has on its forum
 //      is given to this course's role instead. The bot finds them by their number, like the others' (bot.mjs boardForums).
+//      The one under Courses gets its pinned general post, "💬│general" (generalPost; forums.mjs ensureGeneralPost).
 //   3. Its answer in Onboarding: "Gibby Test (Course 16)", "Course by <author>" (creditOf), its flag, giving the role (and
 //      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16-…", an answer giving the role or
 // saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course approved on
 // ballkour.com, once its files are on leaderboard-data. The bot needs Manage Roles (and its own role above the course
-// roles), Manage Channels in both categories, every permission the forums' overwrites give, and Manage Server for
-// Onboarding.
+// roles), Manage Channels in both categories, Manage Threads and Send Messages under Courses, every permission the
+// forums' overwrites give, and Manage Server for Onboarding.
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<leaderboard-data checkout> node course-discord.mjs 16
 //   … DRY_RUN=1 …   says what it would do, and does nothing
 import { COURSES, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, bare, config, numberOf, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, bare, config, ensureGeneralPost, numberOf, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
 const REQUIRE_TAG = 1 << 4; // a forum's flag: posts need a tag
@@ -36,7 +37,7 @@ const newId = () => {
 };
 
 const n = Number(process.argv[2]);
-const { guild, forumTags } = config();
+const { guild, forumTags, generalPost } = config();
 const lists = tagLists(forumTags);
 const courses = COURSES;
 const course = courses.find((c) => c.n === n);
@@ -78,6 +79,7 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   if (have) {
     say(`${category.name}: already has #${have.name}`);
     forums.push(have.id);
+    if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(have, { dryRun: DRY_RUN, say });
     continue;
   }
   // The newest course's forum there: the one with the highest number
@@ -100,7 +102,10 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
     default_thread_rate_limit_per_user: like.default_thread_rate_limit_per_user,
   } : {};
   say(`${category.name}: making #${forumName}${like ? `, like #${like.name}` : ""}`);
-  if (DRY_RUN) continue;
+  if (DRY_RUN) {
+    if (generalPost && key === bare(generalPost.category)) say(`#${forumName}: making the ${generalPost.name} post, pinned`);
+    continue;
+  }
   const forum = await api("POST", `/guilds/${guild}/channels`, {
     ...Object.fromEntries(Object.entries(settings).filter(([, v]) => v !== undefined && v !== null)),
     name: forumName,
@@ -111,6 +116,7 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   // Flags can't be given as it's made
   if (like && like.flags & REQUIRE_TAG) await api("PATCH", `/channels/${forum.id}`, { flags: REQUIRE_TAG });
   forums.push(forum.id);
+  if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(forum, { say });
 }
 if (!forums.length && !DRY_RUN) throw new Error(`No category named ${Object.keys(forumTags).join(" or ")} on the server`);
 

@@ -1,6 +1,7 @@
-// What forum-tags.mjs and course-discord.mjs share: courses.json's forumTags, by category, and how a forum's tags
-// should be.
+// What forum-tags.mjs, general-posts.mjs, and course-discord.mjs share: courses.json's forumTags, by category, how a
+// forum's tags should be, and each course forum's pinned general post.
 import { readFileSync } from "node:fs";
+import { api } from "./discord.mjs";
 
 export const FORUM = 15; // GUILD_FORUM
 export const CATEGORY = 4; // GUILD_CATEGORY
@@ -30,10 +31,83 @@ export const tagKey = (t) => JSON.stringify([t.id || "", t.name, !!t.moderated, 
 // its plural, "Clips" for Clip), so posts keep it, then the forum's other tags, so no post loses one
 export function tagsFor(have, tags) {
   const used = new Set();
-  const ours = tags.map(({ name, emoji }) => {
+  const ours = tags.map(({ name, emoji, moderated }) => {
     const old = have.find((t) => !used.has(t) && same(t.name, name));
     if (old) used.add(old);
-    return { ...(old && old.id ? { id: old.id } : {}), moderated: old ? !!old.moderated : false, name, emoji_id: null, emoji_name: emoji || null };
+    // A tag forumTags marks moderated (only people with Manage Threads can put it on a post) is always that way; for the
+    // others, the forum's own setting stays
+    const mod = moderated === undefined ? !!(old && old.moderated) : !!moderated;
+    return { ...(old && old.id ? { id: old.id } : {}), moderated: mod, name, emoji_id: null, emoji_name: emoji || null };
   });
   return [...ours, ...have.filter((t) => !used.has(t))];
+}
+
+/* ---------- A course forum's general post ---------- */
+const PINNED = 1 << 1; // a forum post's flag: pinned to the top of its forum
+
+// Every post in a forum, open or archived
+async function postsIn(guild, forum) {
+  const open = (await api("GET", `/guilds/${guild}/threads/active`)).threads.filter((t) => t.parent_id === forum.id);
+  const archived = [];
+  for (let before; ;) {
+    const page = await api("GET", `/channels/${forum.id}/threads/archived/public?limit=100${before ? `&before=${encodeURIComponent(before)}` : ""}`);
+    archived.push(...page.threads);
+    if (!page.has_more || !page.threads.length) break;
+    before = page.threads[page.threads.length - 1].thread_metadata.archive_timestamp;
+  }
+  return [...open, ...archived];
+}
+
+// Gives a course's forum in generalPost's category (Courses) its general post, as courses.json's generalPost says:
+// named "💬│general", with its tags (📌 Pinned and 💬 Discussion), pinned, and starting with its message ("General chat
+// for Course 9"). A post already named general ("💬│general", "general", in any case) is kept, and given the name, tags,
+// and pin it's missing, so running it twice is safe. The forum gets the tags first if it doesn't have them. Discord lets
+// a forum pin only one post, so another pinned post there stops it. The bot needs Manage Channels, Manage Threads,
+// Send Messages, and Send Messages in Threads on the forum.
+export async function ensureGeneralPost(forum, { dryRun = false, say = console.log } = {}) {
+  const { guild, generalPost, forumTags } = config();
+  if (!generalPost) return;
+  const n = numberOf(forum);
+  const where = `#${forum.name}`;
+  // The tags it needs: the forum's own, once it has its category's tags from forumTags
+  let have = forum.available_tags || [];
+  const missing = generalPost.tags.filter((name) => !have.some((t) => same(t.name, name)));
+  if (missing.length) {
+    const want = tagsFor(have, tagLists(forumTags).get(bare(generalPost.category)) || []);
+    if (!generalPost.tags.every((name) => want.some((t) => same(t.name, name)))) {
+      throw new Error(`forumTags has no ${generalPost.tags.join(" or ")} tag for ${generalPost.category}`);
+    }
+    say(`${where}: giving it the ${missing.join(" and ")} tag${missing.length === 1 ? "" : "s"}`);
+    if (dryRun) have = want;
+    else have = (await api("PATCH", `/channels/${forum.id}`, { available_tags: want })).available_tags;
+  }
+  const tagIds = generalPost.tags.map((name) => (have.find((t) => same(t.name, name)) || {}).id).filter(Boolean);
+
+  const post = (await postsIn(guild, forum)).find((t) => bare(t.name) === "general");
+  if (!post) {
+    say(`${where}: making the ${generalPost.name} post, pinned`);
+    if (dryRun) return;
+    const made = await api("POST", `/channels/${forum.id}/threads`, {
+      name: generalPost.name,
+      applied_tags: tagIds,
+      message: { content: generalPost.message.replaceAll("{n}", String(n)), allowed_mentions: { parse: [] } },
+    });
+    await api("PATCH", `/channels/${made.id}`, { flags: PINNED });
+    return;
+  }
+  const tags = [...new Set([...tagIds, ...(post.applied_tags || [])])].slice(0, 5); // Discord's limit for a post
+  const changes = {
+    ...(post.name !== generalPost.name ? { name: generalPost.name } : {}),
+    ...(tagIds.some((id) => !(post.applied_tags || []).includes(id)) ? { applied_tags: tags } : {}),
+    ...(post.thread_metadata && post.thread_metadata.archived ? { archived: false } : {}),
+    ...(!(post.flags & PINNED) ? { flags: (post.flags || 0) | PINNED } : {}),
+  };
+  if (!Object.keys(changes).length) {
+    say(`${where}: already has #${post.name}, pinned`);
+    return;
+  }
+  const what = [changes.name && `renaming it from ${post.name}`, changes.applied_tags && "giving it its tags",
+    "archived" in changes && "opening it", changes.flags && "pinning it"].filter(Boolean);
+  say(`${where}: already has #${post.name}; ${what.join(", ")}`);
+  if (!dryRun) await api("PATCH", `/channels/${post.id}`, changes);
 }

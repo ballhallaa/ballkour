@@ -28,7 +28,7 @@
 # after the Top-10 roles changed in November 2026):
 #   gh workflow run leaderboard-bot.yml --ref main -f dry_run=true -f reset_top10=true
 # With forum_tags, it only gives the forum channels their tags from courses.json's forumTags, by category (Leaderboards:
-# Unassisted and Assisted, Courses: Tip, Route, …) and the 👍 default reaction, and posts no boards (forum-tags.mjs). A dry run says what it would
+# Unassisted and Assisted, Courses: Pinned, Tip, Route, …) and the 👍 default reaction, and posts no boards (forum-tags.mjs). A dry run says what it would
 # change:
 #   gh workflow run leaderboard-bot.yml --ref main -f forum_tags=true -f dry_run=false
 # With archive, it only copies the old text channels in archive-channels.json into forum posts named Archived, with
@@ -41,6 +41,10 @@
 # With check_onboarding, it only checks that each course's answer in Onboarding gives its role and no course forum, and
 # credits who made it, and fixes the ones that don't (check-onboarding.mjs), and posts no boards. A dry run lists them:
 #   gh workflow run leaderboard-bot.yml --ref main -f check_onboarding=true -f dry_run=false
+# With general_posts, it only gives each course's forum under Courses its pinned "💬│general" post, tagged 📌 Pinned and
+# 💬 Discussion (general-posts.mjs; a new course's forum gets one as it's made), and posts no boards. A dry run says
+# what it would do:
+#   gh workflow run leaderboard-bot.yml --ref main -f general_posts=true -f dry_run=false
 name: Leaderboard bot
 
 on:
@@ -92,6 +96,10 @@ on:
         required: false
       check_onboarding:
         description: "Only check that each course's Onboarding answer gives its role and no course forum and credits its maker, and fix them; no boards"
+        type: boolean
+        default: false
+      general_posts:
+        description: "Only give each course's forum under Courses its pinned general post; no boards"
         type: boolean
         default: false
 
@@ -201,8 +209,30 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: node check-onboarding.mjs
 
+  general-posts:
+    if: ${{ inputs.general_posts }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: tools/leaderboard-bot
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Give the course forums their general posts
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node general-posts.mjs
+
   post:
-    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding }}
+    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding && !inputs.general_posts }}
     # Pinned: ubuntu-latest is moving to Ubuntu 26, which this Playwright version's browser setup doesn't know yet
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage
