@@ -79,7 +79,7 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   if (have) {
     say(`${category.name}: already has #${have.name}`);
     forums.push(have.id);
-    if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(have, { dryRun: DRY_RUN, say });
+    if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(have, { course, dryRun: DRY_RUN, say });
     continue;
   }
   // The newest course's forum there: the one with the highest number
@@ -116,7 +116,7 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   // Flags can't be given as it's made
   if (like && like.flags & REQUIRE_TAG) await api("PATCH", `/channels/${forum.id}`, { flags: REQUIRE_TAG });
   forums.push(forum.id);
-  if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(forum, { say });
+  if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(forum, { course, say });
 }
 if (!forums.length && !DRY_RUN) throw new Error(`No category named ${Object.keys(forumTags).join(" or ")} on the server`);
 
