@@ -5,13 +5,13 @@
 // posted to its channel and assistedChannel instead, as messages. Then it adds the
 // new board to leaderboards/history.json, which is also how it knows what it has already posted. A board is the
 // course's file and the runs sent from the website (leaderboards/runs.json) together: see ratings.mjs. Both files
-// are on the leaderboard-data branch (see boards.mjs).
+// are on the live-data branch (see boards.mjs).
 // Each course's assisted board (the runs played in Assist Mode) is posted the same way, tagged Assisted (or to the
 // course's own assistedChannel), and kept in history.json under "assisted". A course with nowhere to post it has
 // nothing posted, and isn't marked as posted either, so its newest assisted board goes out once it has somewhere.
 //
 // Run by .github/workflows/leaderboard-bot.yml. Settings come from the environment:
-//   DATA_ROOT=…        a checkout of the leaderboard-data branch, where history.json is saved. Only a dry run goes
+//   DATA_ROOT=…        a checkout of the live-data branch, where history.json is saved. Only a dry run goes
 //                      without one, reading the branch as GitHub has it.
 //   DISCORD_BOT_TOKEN  the bot's token (without it, names and pictures from Discord are left out)
 //   DRY_RUN=1          draw the pictures into out/ and print the messages, but don't post or change history.json
@@ -42,7 +42,7 @@ const OUT = path.join(HERE, "out");
 const DRY = !!process.env.DRY_RUN;
 // Posting without a place to save history.json would post the same boards again next time
 if (!DRY && !DATA_ROOT) {
-  console.error("DATA_ROOT isn't set: point it at a checkout of the leaderboard-data branch, or set DRY_RUN=1");
+  console.error("DATA_ROOT isn't set: point it at a checkout of the live-data branch, or set DRY_RUN=1");
   process.exit(1);
 }
 // "3", "3,5,7", "3-12" or "all" → the set of course numbers, or null when nothing is forced

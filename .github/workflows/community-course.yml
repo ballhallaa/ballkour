@@ -3,10 +3,10 @@ name: Community course
 # Adds a community course: one sent from ballkour.com (Submit your course, under Make your own) that a moderator approved
 # there. The website starts this as it's approved, with the submission's id; the submission itself (its line in
 # community/courses.json, with the number and folder it goes in, and its export in community/exports/) is on the
-# leaderboard-data branch. tools/community_course.py writes the course's files and its empty in-game top 10, checks that
-# it compiles and pastes with main's engine, and copies them to leaderboard-data, at the same paths as in the code
+# live-data branch. tools/community_course.py writes the course's files and its empty in-game top 10, checks that
+# it compiles and pastes with main's engine, and copies them to live-data, at the same paths as in the code
 # (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data, like the in-game top 10s, so they're
-# committed there, not to main: ballkour.com's Get code and the leaderboard bot read those paths from leaderboard-data
+# committed there, not to main: ballkour.com's Get code and the leaderboard bot read those paths from live-data
 # first, so the course is playable within minutes, with no release. The bot lists it from its line in
 # community/courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the other courses:
 # its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's "Which Ball
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: "The submission's id (community/courses.json on leaderboard-data)"
+        description: "The submission's id (community/courses.json on live-data)"
         type: string
         required: true
 
@@ -35,7 +35,7 @@ jobs:
       group: community-course
       cancel-in-progress: false
     env:
-      DATA_ROOT: ${{ github.workspace }}/leaderboard-data
+      DATA_ROOT: ${{ github.workspace }}/live-data
     steps:
       - name: Check the id
         env:
@@ -50,8 +50,8 @@ jobs:
       - name: Check out the live data
         uses: actions/checkout@v5
         with:
-          ref: leaderboard-data
-          path: leaderboard-data
+          ref: live-data
+          path: live-data
 
       - uses: actions/setup-node@v5
         with:
@@ -61,12 +61,12 @@ jobs:
       - name: Write the course
         env:
           ID: ${{ inputs.id }}
-        run: python3 tools/community_course.py add "$ID" --data leaderboard-data
+        run: python3 tools/community_course.py add "$ID" --data live-data
 
       # Pushed with the workflow's own token, like the bot's saves there, so it doesn't start the bot (which has nothing
       # to post for a course with no runs yet)
-      - name: Commit it to leaderboard-data
-        working-directory: leaderboard-data
+      - name: Commit it to live-data
+        working-directory: live-data
         env:
           ID: ${{ inputs.id }}
         run: |
@@ -75,8 +75,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           line=$(python3 -c 'import json, sys; c = next(c for c in json.load(open("community/courses.json"))["courses"] if str(c.get("id")) == sys.argv[1]); print("%s %s by %s" % (c["n"], c["name"], c["author"]))' "$ID")
           git commit -m "feat(courses): add community course $line" -m "Sent from ballkour.com and approved there (submission $ID)."
-          git pull --rebase --autostash origin leaderboard-data
-          git push origin HEAD:leaderboard-data
+          git pull --rebase --autostash origin live-data
+          git push origin HEAD:live-data
 
       # Not needed for the course to be added: if Discord fails, run it again by hand
       # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-discord.mjs <n>)
