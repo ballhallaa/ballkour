@@ -24,7 +24,7 @@ something fixed.
   `__script__` macros. ballkour.com runs them in a browser as well, so keep them
   dependency-free.
 - `leaderboards/*.opy`: each course's in-game top 10. **The live copies are on the
-  `leaderboard-data` branch** and the bot rewrites them there. The ones on main/develop are
+  `live-data` branch** and the bot rewrites them there. The ones on main/develop are
   only seeds, so don't hand-edit them.
 - `tools/`: Python tooling (see below). `tools/leaderboard-bot/`: the Discord/leaderboard
   bot (Node).
@@ -36,7 +36,7 @@ something fixed.
 
 - Work goes in PRs into `develop`. `main` is the released code, and ballkour.com builds
   Get code from main.
-- `leaderboard-data` is an orphan branch for live data (runs, history, in-game boards,
+- `live-data` is an orphan branch for live data (runs, history, in-game boards,
   community courses). It's protected against deletion and force-pushes. Don't route it
   through PRs.
 - Releases go: merge main into a branch off develop (merge commit, keep develop's
@@ -215,7 +215,7 @@ something fixed.
   Inspector Log File). `python3 tools/editor.py import` turns that into course files. See
   `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
 - Community courses submitted on ballkour.com are added by `community-course.yml` /
-  `tools/community_course.py`, onto `leaderboard-data`.
+  `tools/community_course.py`, onto `live-data`.
 - `src/courses/*/checkpoints.opy` and `hints.opy` are generated or laid out by hand, so
   don't reformat them.
 

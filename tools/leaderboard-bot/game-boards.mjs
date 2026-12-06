@@ -1,11 +1,11 @@
 // The remakes' in-game top 10s, their .opy files in leaderboards/, kept the same as their boards: the regular top 10
 // (lb) and the assisted one (assistedLb), which the lobby shows under its Assisted tab, each with its runs' dates and
-// links (lbRunInfo and assistedLbRunInfo, in loadRunInfo). They're live data, so they're kept on the leaderboard-data
+// links (lbRunInfo and assistedLbRunInfo, in loadRunInfo). They're live data, so they're kept on the live-data
 // branch (DATA_ROOT, a checkout of it), at the same paths as in the code: ballkour.com's Get code and the bot read them
 // from there first (boards.mjs liveFile), so a run sent from the website is in the game's code once its board is,
 // with no release. The copies on main are only where each started.
 //   DATA_ROOT=… node game-boards.mjs    rewrites every file whose top 10s aren't their boards', and lists them
-// The leaderboard bot runs it after posting the boards, and commits what it changed to leaderboard-data
+// The leaderboard bot runs it after posting the boards, and commits what it changed to live-data
 // (.github/workflows/leaderboard-bot.yml).
 // A file is written whole from its top 10s, so its lines are always laid out the same way, and a file that's already
 // up to date comes out unchanged.
@@ -59,7 +59,7 @@ ${info("lb", lb)}${info("assistedLb", assistedLb)}`;
 export function writeBoards() {
   const assisted = new Map(loadCourses({ assisted: true }).map((c) => [c.n, c]));
   const changed = [];
-  if (!DATA_ROOT) throw new Error("DATA_ROOT isn't set: point it at a checkout of the leaderboard-data branch");
+  if (!DATA_ROOT) throw new Error("DATA_ROOT isn't set: point it at a checkout of the live-data branch");
   for (const c of loadCourses()) {
     if (!c.course.file.endsWith(".opy")) continue;
     // A community course whose files aren't added yet gets its top 10 with them (community-course.yml)

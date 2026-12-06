@@ -1,5 +1,5 @@
 # Posts a leaderboard to Discord whenever it changes, then saves the board to leaderboards/history.json.
-# A board changes with leaderboards/runs.json (the runs sent from the website) on the leaderboard-data branch, whose own
+# A board changes with leaderboards/runs.json (the runs sent from the website) on the live-data branch, whose own
 # workflow calls this one. history.json and the rest of the live data (the in-game top 10s, the community courses) are
 # on that branch too, so the commits for every run stay off the code. The bot itself comes from main, like everything
 # players get: a change to it is live once it's released. Run it by hand (Actions → Leaderboard bot → Run workflow) for a dry run that
@@ -19,11 +19,11 @@
 # or Rated (Unassisted), the same with (Assisted) for the assisted rating and (Legacy) for the Legacy rating, Top-10 Run
 # and Former Top-10 Run, Top-10 Rating and Former Top-10 Rating (Unassisted, Assisted and Global), Legacy Top-10
 # Rating, and the ratings heading over them (roles.mjs), and saves them to leaderboards/join-roles.json on the
-# leaderboard-data branch, for ball-bot to give someone the moment they join the server. It also runs once a day, from
+# live-data branch, for ball-bot to give someone the moment they join the server. It also runs once a day, from
 # .github/workflows/leaderboard-daily.yml on main: GitHub only runs scheduled workflows from the default branch, so a
 # schedule here would never start.
 # Then it rewrites the remakes' in-game top 10s (leaderboards/*.opy) to match their boards and saves them on
-# leaderboard-data (game-boards.mjs), where ballkour.com's Get code reads them, so the code it gives has every run.
+# live-data (game-boards.mjs), where ballkour.com's Get code reads them, so the code it gives has every run.
 # With reset_top10, the Top-10 roles are also taken from everyone who shouldn't have them, given by hand or not (once,
 # after the Top-10 roles changed in November 2026):
 #   gh workflow run leaderboard-bot.yml --ref main -f dry_run=true -f reset_top10=true
@@ -48,7 +48,7 @@
 name: Leaderboard bot
 
 on:
-  # From .github/workflows/leaderboard-new-runs.yml on the leaderboard-data branch, when runs.json or history.json
+  # From .github/workflows/leaderboard-new-runs.yml on the live-data branch, when runs.json or history.json
   # changes there, and from .github/workflows/leaderboard-daily.yml on main, once a day
   workflow_call:
   workflow_dispatch:
@@ -182,7 +182,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      DATA_ROOT: ${{ github.workspace }}/leaderboard-data
+      DATA_ROOT: ${{ github.workspace }}/live-data
     steps:
       - uses: actions/checkout@v5
         with:
@@ -193,8 +193,8 @@ jobs:
       - name: Check out the live data
         uses: actions/checkout@v5
         with:
-          ref: leaderboard-data
-          path: leaderboard-data
+          ref: live-data
+          path: live-data
           sparse-checkout: community
 
       - uses: actions/setup-node@v5
@@ -214,7 +214,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      DATA_ROOT: ${{ github.workspace }}/leaderboard-data
+      DATA_ROOT: ${{ github.workspace }}/live-data
     steps:
       - uses: actions/checkout@v5
         with:
@@ -225,8 +225,8 @@ jobs:
       - name: Check out the live data
         uses: actions/checkout@v5
         with:
-          ref: leaderboard-data
-          path: leaderboard-data
+          ref: live-data
+          path: live-data
           sparse-checkout: community
 
       - uses: actions/setup-node@v5
@@ -247,12 +247,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage
     # One run at a time, so two quick updates can't post the same board twice. On the job, not the workflow, so it
-    # holds for runs called from the leaderboard-data branch too.
+    # holds for runs called from the live-data branch too.
     concurrency:
       group: leaderboard-bot
       cancel-in-progress: false
     env:
-      DATA_ROOT: ${{ github.workspace }}/leaderboard-data
+      DATA_ROOT: ${{ github.workspace }}/live-data
     steps:
       # Both branches as they are now, not the commit that started the run: runs sent from the website can land while
       # another run is posting, and this way each run sees the boards the one before it posted, so nobody is
@@ -264,8 +264,8 @@ jobs:
       - name: Check out the runs and the posted boards
         uses: actions/checkout@v5
         with:
-          ref: leaderboard-data
-          path: leaderboard-data
+          ref: live-data
+          path: live-data
 
       - uses: actions/setup-node@v5
         with:
@@ -430,7 +430,7 @@ jobs:
         run: node roles.mjs
 
       # The in-game top 10s (leaderboards/*.opy), rewritten to match the boards that were just posted. They're live
-      # data, so they're saved on leaderboard-data with the runs, where ballkour.com's Get code reads them, not on main.
+      # data, so they're saved on live-data with the runs, where ballkour.com's Get code reads them, not on main.
       # Pushed with the workflow's own token, so it doesn't start another run. A file with a name the lobby can't show is
       # left as it is, and the step fails, after the others are saved.
       - name: Update the in-game top 10s
@@ -441,15 +441,15 @@ jobs:
           status=$?
           set -e
           cat "$RUNNER_TEMP/game-boards.txt"
-          cd leaderboard-data
+          cd live-data
           git add leaderboards/*.opy
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             { echo "chore(leaderboard): update the in-game top 10s"; echo; cat "$RUNNER_TEMP/game-boards.txt"; } > "$RUNNER_TEMP/message.txt"
             git commit -F "$RUNNER_TEMP/message.txt"
-            git pull --rebase --autostash origin leaderboard-data
-            git push origin HEAD:leaderboard-data
+            git pull --rebase --autostash origin live-data
+            git push origin HEAD:live-data
           fi
           exit $status
 
@@ -467,24 +467,24 @@ jobs:
       # changed too (saved in the next step)
       - name: Save posted boards to history.json
         if: ${{ always() && !inputs.dry_run && hashFiles('tools/leaderboard-bot/out/commit-message.txt') != '' }}
-        working-directory: leaderboard-data
+        working-directory: live-data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add leaderboards/history.json
           git commit -F ../tools/leaderboard-bot/out/commit-message.txt
-          git pull --rebase --autostash origin leaderboard-data
-          git push origin HEAD:leaderboard-data
+          git pull --rebase --autostash origin live-data
+          git push origin HEAD:live-data
 
       # The roles ball-bot gives someone the moment they join the server (roles.mjs saves them), when they've changed
       - name: Save the join roles to join-roles.json
-        if: ${{ always() && !inputs.dry_run && hashFiles('leaderboard-data/leaderboards/join-roles.json') != '' }}
-        working-directory: leaderboard-data
+        if: ${{ always() && !inputs.dry_run && hashFiles('live-data/leaderboards/join-roles.json') != '' }}
+        working-directory: live-data
         run: |
           git add leaderboards/join-roles.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(leaderboard): update the join roles"
-          git pull --rebase --autostash origin leaderboard-data
-          git push origin HEAD:leaderboard-data
+          git pull --rebase --autostash origin live-data
+          git push origin HEAD:live-data
