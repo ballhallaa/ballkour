@@ -7,7 +7,7 @@ name: Leaderboard bot (new runs)
 
 on:
   push:
-    branches: [leaderboard-data]
+    branches: [live-data]
     paths:
       - "leaderboards/**"
 
