@@ -9,17 +9,21 @@
 //      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16-…", an answer giving the role or
-// saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course approved on
-// ballkour.com, once its files are on live-data. The bot needs Manage Roles (and its own role above the course
-// roles), Manage Channels in both categories, every permission the forums' overwrites give, and Manage Server for
-// Onboarding.
+// saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course published on
+// ballkour.com, once its files are on live-data. With RENAME=1 (community-course.yml's update, after its name, maker or
+// map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
+// descriptions) and its Onboarding answer. A renamed course keeps its folder, so its forums' names come from its name
+// then, not its folder's. The bot needs Manage Roles (and its own role above the course roles), Manage Channels in both
+// categories, every permission the forums' overwrites give, and Manage Server for Onboarding.
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> node course-discord.mjs 16
 //   … DRY_RUN=1 …   says what it would do, and does nothing
+//   … RENAME=1 …    renames what's there to match the course (see above)
 import { COURSES, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, bare, config, numberOf, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
+const RENAME = !!process.env.RENAME;
 const REQUIRE_TAG = 1 << 4; // a forum's flag: posts need a tag
 // The categories a course has a forum in
 const KINDS = ["leaderboards", "courses"];
@@ -40,9 +44,11 @@ const { guild, forumTags } = config();
 const lists = tagLists(forumTags);
 const courses = COURSES;
 const course = courses.find((c) => c.n === n);
-if (!course) throw new Error(`There's no course ${process.argv[2]} (courses.json, or an approved community course)`);
+if (!course) throw new Error(`There's no course ${process.argv[2]} (courses.json, or a published community course)`);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
-const slug = String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
+// Its folder's name without the number, or after a rename, its name the way the website makes a folder's (courseSlug)
+const nameSlug = (name) => String(name).toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "course";
+const slug = RENAME ? nameSlug(course.name) : String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
 const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
 
 /* ---------- 1. The role ---------- */
@@ -51,9 +57,12 @@ const courseRoles = roles.filter((r) => roleNumber(r) > 0);
 let role = courseRoles.find((r) => roleNumber(r) === n);
 // The newest course's role before this one: the one with the highest number
 const likeRole = courseRoles.filter((r) => roleNumber(r) < n).sort((a, b) => roleNumber(b) - roleNumber(a))[0];
-if (role) say(`Role: already has @${role.name}`);
+const roleName = `${n} ${course.flag} ${course.name}`.slice(0, 100);
+if (role && RENAME && role.name !== roleName) {
+  say(`Role: renaming @${role.name} to @${roleName}`);
+  if (!DRY_RUN) role = await api("PATCH", `/guilds/${guild}/roles/${role.id}`, { name: roleName });
+} else if (role) say(`Role: already has @${role.name}`);
 else {
-  const roleName = `${n} ${course.flag} ${course.name}`.slice(0, 100);
   say(`Role: making @${roleName}${likeRole ? `, like @${likeRole.name}, under it` : ""}`);
   if (!DRY_RUN) {
     role = await api("POST", `/guilds/${guild}/roles`, {
@@ -75,20 +84,28 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   if (!tags || !KINDS.includes(key)) continue;
   const inside = channels.filter((c) => c.type === FORUM && c.parent_id === category.id);
   const have = inside.find((c) => numberOf(c) === n);
+  // The newest other course's forum there: the one with the highest number
+  const like = inside.filter((c) => numberOf(c) > 0 && numberOf(c) !== n).sort((a, b) => numberOf(b) - numberOf(a))[0];
+  const likeCourse = like && courses.find((c) => c.n === numberOf(like));
+  // Its description, with the other course's name swapped for this one's
+  const topic = like && like.topic && likeCourse ? like.topic.split(likeCourse.name).join(course.name) : like && like.topic;
   if (have) {
-    say(`${category.name}: already has #${have.name}`);
+    const changes = RENAME ? {
+      ...(have.name !== forumName ? { name: forumName } : {}),
+      ...(topic && have.topic !== topic ? { topic } : {}),
+    } : {};
+    if (Object.keys(changes).length) {
+      say(`${category.name}: ${changes.name ? `renaming #${have.name} to #${forumName}` : `#${have.name}`}${changes.topic ? ", with its description for the new name" : ""}`);
+      if (!DRY_RUN) Object.assign(have, await api("PATCH", `/channels/${have.id}`, changes));
+    } else say(`${category.name}: already has #${have.name}`);
     forums.push(have.id);
     continue;
   }
-  // The newest course's forum there: the one with the highest number
-  const like = inside.filter((c) => numberOf(c) > 0).sort((a, b) => numberOf(b) - numberOf(a))[0];
-  const likeCourse = like && courses.find((c) => c.n === numberOf(like));
   // Its permissions, with what the newest course's role could do there given to this course's role instead
   const likeCourseRole = like && courseRoles.find((r) => roleNumber(r) === numberOf(like));
   const overwrites = like && (like.permission_overwrites || []).map((o) => (likeCourseRole && role && o.id === likeCourseRole.id ? { ...o, id: role.id } : o));
   const settings = like ? {
-    // Its description, with the other course's name swapped for this one's
-    topic: like.topic && likeCourse ? like.topic.split(likeCourse.name).join(course.name) : like.topic,
+    topic,
     nsfw: like.nsfw,
     rate_limit_per_user: like.rate_limit_per_user,
     permission_overwrites: overwrites,
@@ -122,23 +139,39 @@ const isCourseQuestion = (p) => (p.options || []).some((o) => (o.role_ids || [])
 const coursePrompts = onboarding.prompts.filter(isCourseQuestion);
 const answered = coursePrompts.flatMap((p) => p.options)
   .find((o) => (role && (o.role_ids || []).includes(role.id)) || o.title.includes(`(Course ${n})`));
-if (answered) say(`Onboarding: already has "${answered.title}"`);
+const answerTitle = `${course.name} (Course ${n})`.slice(0, 50);
+const answerDescription = `Course by ${creditOf(course)}`.slice(0, 100);
+// Discord hands answers' emoji back as an object, and takes them as these fields
+const asSent = (o) => {
+  const { emoji, ...rest } = o;
+  return { ...rest, emoji_id: emoji && emoji.id ? emoji.id : null, emoji_name: emoji ? emoji.name || null : null, emoji_animated: !!(emoji && emoji.animated) };
+};
+const putOnboarding = (prompts) => api("PUT", `/guilds/${guild}/onboarding`, {
+  prompts,
+  default_channel_ids: onboarding.default_channel_ids,
+  enabled: onboarding.enabled,
+  mode: onboarding.mode,
+});
+const stale = answered && RENAME && (answered.title !== answerTitle || answered.description !== answerDescription || !answered.emoji || answered.emoji.name !== course.flag);
+if (stale) {
+  say(`Onboarding: renaming "${answered.title}" to "${answerTitle}", "${answerDescription}"`);
+  const prompts = onboarding.prompts.map((p) => ({
+    ...p,
+    options: p.options.map(asSent).map((o) => (o.id === answered.id ? { ...o, title: answerTitle, description: answerDescription, emoji_id: null, emoji_name: course.flag, emoji_animated: false } : o)),
+  }));
+  if (!DRY_RUN) await putOnboarding(prompts);
+} else if (answered) say(`Onboarding: already has "${answered.title}"`);
 else if (!coursePrompts.length) say("Onboarding: no question has the course answers, so none is added");
 else {
   const answer = {
     id: newId(),
-    title: `${course.name} (Course ${n})`.slice(0, 50),
-    description: `Course by ${creditOf(course)}`.slice(0, 100),
+    title: answerTitle,
+    description: answerDescription,
     emoji_id: null, emoji_name: course.flag, emoji_animated: false,
     channel_ids: [],
     role_ids: role ? [role.id] : [],
   };
   const last = coursePrompts[coursePrompts.length - 1];
-  // Discord hands answers' emoji back as an object, and takes them as these fields
-  const asSent = (o) => {
-    const { emoji, ...rest } = o;
-    return { ...rest, emoji_id: emoji && emoji.id ? emoji.id : null, emoji_name: emoji ? emoji.name || null : null, emoji_animated: !!(emoji && emoji.animated) };
-  };
   const prompts = onboarding.prompts.map((p) => ({ ...p, options: p.options.map(asSent) }));
   if (last.options.length < MAX_ANSWERS) {
     say(`Onboarding: adding "${answer.title}" to "${last.title}"`);
@@ -151,12 +184,5 @@ else {
     const { id, options, title: _, ...like } = last;
     prompts.splice(prompts.findIndex((p) => p.id === last.id) + 1, 0, { ...like, id: newId(), title, options: [answer] });
   }
-  if (!DRY_RUN) {
-    await api("PUT", `/guilds/${guild}/onboarding`, {
-      prompts,
-      default_channel_ids: onboarding.default_channel_ids,
-      enabled: onboarding.enabled,
-      mode: onboarding.mode,
-    });
-  }
+  if (!DRY_RUN) await putOnboarding(prompts);
 }
