@@ -192,7 +192,7 @@ const headingNamed = (id, fallback) => bare(((id && existing.find((r) => r.id ==
 const heading = ROLES.ratingsHeading || "";
 const headingName = headingNamed(heading, "the ratings heading");
 
-/* The join roles (leaderboards/join-roles.json on the leaderboard-data branch): the roles this run would give someone
+/* The join roles (leaderboards/join-roles.json on the live-data branch): the roles this run would give someone
    who joins the server, so ball-bot can give them the moment they join instead of at the next run. "members" has
    every Discord ID on a rating or a top 10, with their roles, and "everyone" the roles for anyone else (the Unrated
    roles and the ratings heading). They're what a member with no roles at all gets, which is everyone who joins, as

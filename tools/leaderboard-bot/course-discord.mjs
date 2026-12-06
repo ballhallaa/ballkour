@@ -10,10 +10,10 @@
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16-…", an answer giving the role or
 // saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course approved on
-// ballkour.com, once its files are on leaderboard-data. The bot needs Manage Roles (and its own role above the course
+// ballkour.com, once its files are on live-data. The bot needs Manage Roles (and its own role above the course
 // roles), Manage Channels in both categories, every permission the forums' overwrites give, and Manage Server for
 // Onboarding.
-//   DISCORD_BOT_TOKEN=… DATA_ROOT=<leaderboard-data checkout> node course-discord.mjs 16
+//   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> node course-discord.mjs 16
 //   … DRY_RUN=1 …   says what it would do, and does nothing
 import { COURSES, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
