@@ -70,7 +70,9 @@ async function postsIn(guild, forum) {
 // message and running it again changes every post. The forum gets the tags first if it doesn't have them. Discord lets
 // a forum pin only one post, so another pinned post there stops it. The bot needs Manage Channels, Manage Threads,
 // Send Messages, and Send Messages in Threads on the forum.
-export async function ensureGeneralPost(forum, { course, dryRun = false, say = console.log } = {}) {
+// editInPlace (after a course is renamed, see course-discord.mjs): the bot's own post with an old message gets the new
+// one, so its chat stays, instead of being made again
+export async function ensureGeneralPost(forum, { course, dryRun = false, say = console.log, editInPlace = false } = {}) {
   const { guild, generalPost, forumTags } = config();
   if (!generalPost) return;
   const n = numberOf(forum);
@@ -96,7 +98,10 @@ export async function ensureGeneralPost(forum, { course, dryRun = false, say = c
   // The bot's own post with an old message: deleted, to be made again. A post's first message has the post's id.
   if (post && post.owner_id === (await botId())) {
     const first = await api("GET", `/channels/${post.id}/messages/${post.id}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
-    if (first && first.content !== message) {
+    if (first && first.content !== message && editInPlace) {
+      say(`${where}: changing #${post.name}'s message from "${first.content}" to "${message}"`);
+      if (!dryRun) await api("PATCH", `/channels/${post.id}/messages/${post.id}`, { content: message, allowed_mentions: { parse: [] } });
+    } else if (first && first.content !== message) {
       say(`${where}: deleting #${post.name}, whose message is "${first.content}", to make it again`);
       if (!dryRun) await api("DELETE", `/channels/${post.id}`);
       post = null;
