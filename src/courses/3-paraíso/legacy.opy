@@ -4,7 +4,7 @@ rule "Legacy Leaderboard":
     # Not in editor builds, which have no lobby to show it
     @Condition isEditorOn == false
 
-    # The top 10 from before May 2026 (history.json's "legacy" on leaderboard-data), which
+    # The top 10 from before May 2026 (history.json's "legacy" on live-data), which
     # doesn't change anymore, laid out like lb: legacyLb[i]: [0]name [1]time [2]mistakes. Its
     # times were only to the second.
     legacyLb = []

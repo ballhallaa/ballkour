@@ -3,19 +3,19 @@ own) that a moderator approved there. It becomes one of Ballkour's courses, with
 number, folder in src/courses/ and in-game top 10 in leaderboards/, so it gets a board,
 runs and ratings like the others.
 
-Its files are live data, like the in-game top 10s, so they go on the leaderboard-data
+Its files are live data, like the in-game top 10s, so they go on the live-data
 branch, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy).
 ballkour.com's Get code and the leaderboard bot read those paths from there first, and the
 rest from main, and the bot lists it from its line in community/courses.json there.
 .github/workflows/community-course.yml runs it when a moderator approves one (the website
-starts that workflow), then commits what it wrote to leaderboard-data:
+starts that workflow), then commits what it wrote to live-data:
 
-    python3 tools/community_course.py add <id> --data <leaderboard-data checkout>
+    python3 tools/community_course.py add <id> --data <live-data checkout>
 
 It writes the course here first, in this checkout, so it's compiled with this engine, then
-copies it to the leaderboard-data checkout.
+copies it to the live-data checkout.
 
-The submission is on the leaderboard-data branch: its line in community/courses.json (name,
+The submission is on the live-data branch: its line in community/courses.json (name,
 author, map, difficulty, its number and folder name, which the website picked as it was
 approved) and its Export Course in community/exports/<hash>.txt, which the website already
 cut down to the export's own lines. Only numbers from the export make it into the course files, the same
@@ -311,7 +311,7 @@ def add(args):
     )
     if not args.no_compile:
         check_compiles(main)
-    # Onto leaderboard-data, at the same paths (the translations stay links)
+    # Onto live-data, at the same paths (the translations stay links)
     shutil.copytree(folder, data / "src" / "courses" / slug, symlinks=True)
     (data / "leaderboards").mkdir(exist_ok=True)
     shutil.copy2(board, data / "leaderboards" / board.name)
@@ -344,7 +344,7 @@ def main():
     add_parser = commands.add_parser("add", help="add an approved community course")
     add_parser.add_argument("id", help="the submission's id (community/courses.json)")
     add_parser.add_argument(
-        "--data", required=True, help="a checkout of the leaderboard-data branch"
+        "--data", required=True, help="a checkout of the live-data branch"
     )
     add_parser.add_argument(
         "--no-compile", action="store_true", help="only write the files"

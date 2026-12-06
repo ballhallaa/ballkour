@@ -8,11 +8,11 @@ import { fileURLToPath } from "node:url";
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = process.env.REPO_ROOT ? path.resolve(process.env.REPO_ROOT) : path.resolve(HERE, "../..");
 // history.json, runs.json and the rest of the live data (the in-game top 10s, the community courses) live on the
-// leaderboard-data branch, not here, so the commits ballkour.com and the bot make for every run stay off the code.
+// live-data branch, not here, so the commits ballkour.com and the bot make for every run stay off the code.
 // DATA_ROOT is a checkout of that branch (the workflow makes one, and the bot saves history.json and the in-game top
 // 10s there). Without it, they're read from the branch as GitHub has it now, which is all the tools
 // run by hand need.
-export const DATA_BRANCH = "leaderboard-data";
+export const DATA_BRANCH = "live-data";
 export const DATA_ROOT = process.env.DATA_ROOT ? path.resolve(process.env.DATA_ROOT) : null;
 // Every board posted to Discord, by course number
 export const HISTORY = "leaderboards/history.json";
@@ -41,10 +41,10 @@ export function readData(file) {
   return execFileSync("git", ["show", `origin/${DATA_BRANCH}:${file}`], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
 }
 // The live copy of one of the courses' files: the in-game top 10s (leaderboards/*.opy), which the bot keeps up to date,
-// and the community courses' files are on the leaderboard-data branch, at the same paths as here. A file that isn't
+// and the community courses' files are on the live-data branch, at the same paths as here. A file that isn't
 // there is read from here (main), or null if neither has it.
 export function liveFile(file) {
-  try { return readData(file); } catch { /* not on leaderboard-data */ }
+  try { return readData(file); } catch { /* not on live-data */ }
   const here = path.join(REPO, file);
   return fs.existsSync(here) ? fs.readFileSync(here, "utf8") : null;
 }
@@ -53,7 +53,7 @@ export function liveFile(file) {
 // heading, and badges heading roles' IDs (roles.mjs gives them out), the other badges' IDs, and the courses
 const listed = JSON.parse(fs.readFileSync(path.join(HERE, "courses.json"), "utf8"));
 export const { guild: GUILD, roles: ROLES = {} } = listed;
-// Each approved community course (community/courses.json on leaderboard-data), as a line like courses.json's. They're
+// Each approved community course (community/courses.json on live-data), as a line like courses.json's. They're
 // made on Ballkour's engine, so they're remakes for everything else (remaker: their author): Assist Mode, an assisted
 // board, and the ratings. One is a course as soon as it's approved, like on ballkour.com, before
 // community-course.yml has added its files (an empty board until then, see courseText).
