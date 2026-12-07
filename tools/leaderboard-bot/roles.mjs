@@ -8,16 +8,17 @@
 // with "(Assisted)" after them: Top 0.1% (Assisted) to Top 90% (Assisted), Rated (Assisted), and Unrated (Assisted)
 // for everyone else. Everyone has one of each set. And so do the legacy boards, from before May 2026 and the archives
 // of community courses' runs from before their layout changed (see loadCourses in boards.mjs): Top 0.1% (Legacy) to
-// Top 90% (Legacy) and Rated (Legacy), only for the players on them (there's no Unrated (Legacy)). And so
-// does the Global rating, the unassisted and assisted ratings put together (see combine() in ratings.mjs): Top 0.1%
+// Top 90% (Legacy) and Rated (Legacy), only for the players on them (there's no Unrated (Legacy)), and the assisted
+// runs on those archives: Top 0.1% (Legacy Assisted) to Top 90% (Legacy Assisted) and Rated (Legacy Assisted), the same
+// way. And so does the Global rating, the unassisted and assisted ratings put together (see combine() in ratings.mjs): Top 0.1%
 // (Global) to Top 90% (Global), Rated (Global), and Unrated (Global).
 //
 // It also gives out Top-10 Run to anyone with a run on a course's top 10 right now, unassisted or assisted, and Former
 // Top-10 Run once none of their runs is on one any more, and Top-10 Rating (Unassisted) to the unassisted rating's 10 best players, and Former Top-10 Rating
 // (Unassisted) once they drop out of them (see "The Top-10 roles" below), the same with Top-10 Rating (Assisted) and
 // Former Top-10 Rating (Assisted) for the assisted rating and Top-10 Rating (Global) and Former Top-10 Rating (Global)
-// for the Global one, and Legacy Top-10 Rating to the Legacy rating's 10 best players (see "Legacy Top-10 Rating"
-// below). And the ratings heading, the empty role that heads the rating roles on a member's profile, to everyone with a
+// for the Global one, and Legacy Top-10 Rating to the Legacy rating's 10 best players, and Legacy Top-10 Rating
+// (Assisted) to the Legacy Assisted rating's (see "Legacy Top-10 Rating" below). And the ratings heading, the empty role that heads the rating roles on a member's profile, to everyone with a
 // rating role, Unrated (Unassisted) and Unrated (Assisted) included, which is every member (see "The ratings heading"
 // below). And the badges heading, the empty role that heads the badges, to everyone with a Top 10 role or another
 // badge, and nobody else (see "The badges heading" below).
@@ -28,13 +29,14 @@
 //   DISCORD_BOT_TOKEN  the bot's token. Without it, the ratings are only printed.
 //   DRY_RUN=1          print what would change, but don't create or give out any roles
 //   RESET_TOP10=1      take every Top 10 role from everyone who shouldn't have it, given by hand or not. Without it,
-//                      anyone who had Top-10 Rating keeps Former Top-10 Rating, and Legacy Top-10 Rating is never
-//                      taken away. For once, after the Top-10 roles went from runs on a top 10 to places in a rating
+//                      anyone who had Top-10 Rating keeps Former Top-10 Rating, and Legacy Top-10 Rating (and
+//                      Legacy Top-10 Rating (Assisted)) is never taken away. For once, after the Top-10 roles went from runs on a top 10 to places in a rating
 //                      (November 2026)
 //
 // The rating roles and Top-10 Rating (Global) are found by name, so keep the words of their names as they are. Emojis
 // or symbols around them are fine ("🥇 Top 10%", "🌐 Top-10 Rating (Global)"), and so are their color and place in
-// the list. Any that are missing are made, with no permissions. Top-10 Run and Former Top-10 Run, the unassisted and
+// the list. Any that are missing are made, with no permissions. Legacy Top-10 Rating (Assisted) is found by its ID in
+// courses.json (legacyTop10Assisted), or else by name. Top-10 Run and Former Top-10 Run, the unassisted and
 // assisted Top-10 Rating roles, Former Top-10 Rating (Global) and Legacy Top-10 Rating are found by their IDs in
 // courses.json instead, and so are the ratings
 // heading (ratingsHeading), the badges heading (badgesHeading), and the other badges (badges). The bot needs Manage
@@ -45,7 +47,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { GUILD, ROLES, DATA_ROOT, JOIN_ROLES, loadCourses } from "./boards.mjs";
 import { TOKEN, api } from "./discord.mjs";
-import { TIERS, UNASSISTED_SUFFIX, ASSISTED_SUFFIX, LEGACY_SUFFIX, GLOBAL_SUFFIX, roleName, rate, combine, everTop10, standings, sameRun } from "./ratings.mjs";
+import { TIERS, UNASSISTED_SUFFIX, ASSISTED_SUFFIX, LEGACY_SUFFIX, LEGACY_ASSISTED_SUFFIX, GLOBAL_SUFFIX, roleName, rate, combine, everTop10, standings, sameRun } from "./ratings.mjs";
 
 const DRY = !!process.env.DRY_RUN;
 const RESET = !!process.env.RESET_TOP10;
@@ -60,6 +62,7 @@ if (unread.length) {
 }
 const assistedCourses = loadCourses({ assisted: true });
 const legacyCourses = loadCourses({ legacy: true });
+const legacyAssistedCourses = loadCourses({ legacy: true, assisted: true });
 // The three ratings, each with its own set of roles (suffix: what's after their names): the regular (unassisted) one,
 // the assisted one, and the Legacy one, which has no Unrated (unratedRole: false)
 const ratings = [
@@ -67,8 +70,10 @@ const ratings = [
   { suffix: ASSISTED_SUFFIX, what: "assisted ", unratedRole: true, courses: assistedCourses, ...rate(assistedCourses) },
   { suffix: LEGACY_SUFFIX, what: "legacy ", unratedRole: false, courses: legacyCourses, ...rate(legacyCourses) },
 ];
-// And the Global one, from the unassisted and assisted ones
+// And the Global one, from the unassisted and assisted ones, and the Legacy Assisted one, from the assisted runs on the
+// legacy boards, which has no Unrated either
 ratings.push({ suffix: GLOBAL_SUFFIX, what: "global ", unratedRole: true, ...combine(ratings.slice(0, 2)) });
+ratings.push({ suffix: LEGACY_ASSISTED_SUFFIX, what: "legacy assisted ", unratedRole: false, courses: legacyAssistedCourses, ...rate(legacyAssistedCourses) });
 for (const { suffix, what, counted, players } of ratings) {
   console.log(`${what ? "\n" : ""}${players.length} ${what}rated players over ${counted.length} courses (${counted.join(", ")})`);
   for (const p of players) {
@@ -155,8 +160,12 @@ for (const set of top10Sets) {
 /* Legacy Top-10 Rating: the Legacy rating's 10 best players (and anyone tied with #10), from the legacy boards
    (history.json's "legacy", from before May 2026, and the archives: see loadCourses in boards.mjs). Only players with a
    Discord ID count, and most legacy runs from before May 2026 have none until their player claims them on ballkour.com
-   and a moderator links them. */
-const onLegacyTop10 = top10Of(ratings[2]);
+   and a moderator links them. Legacy Top-10 Rating (Assisted) is the same for the Legacy Assisted rating. */
+const legacyTop10s = [
+  { name: "Legacy " + TOP10, role: ROLES.legacyTop10 || "", on: top10Of(ratings[2]) },
+  { name: "Legacy " + TOP10 + ASSISTED_SUFFIX, role: ROLES.legacyTop10Assisted || (await roleNamed("Legacy " + TOP10 + ASSISTED_SUFFIX)), on: top10Of(ratings[4]) },
+].filter((x) => x.role);
+const onLegacyTop10 = new Set(legacyTop10s.flatMap((x) => [...x.on]));
 
 // Who has which rating roles now: every member of the server, or, without the Server Members Intent, the rated players
 async function everyMember() {
@@ -187,7 +196,7 @@ try {
 // A heading's name for the log, without the blank characters that pad it out on the server ("𝗥𝗔𝗧𝗜𝗡𝗚⠀⠀⠀⠀" is 𝗥𝗔𝗧𝗜𝗡𝗚)
 const headingNamed = (id, fallback) => bare(((id && existing.find((r) => r.id === id)) || {}).name || "") || fallback;
 /* The ratings heading: an empty role whose name heads the rating roles on a member's profile (like "──── Ratings ────").
-   Everyone with a rating role has it: a Top % or Rated role, unassisted, assisted, global, or legacy, or Unrated
+   Everyone with a rating role has it: a Top % or Rated role, unassisted, assisted, global, legacy, or legacy assisted, or Unrated
    (Unassisted), Unrated (Assisted) or Unrated (Global), which everyone else gets, so that's every member but bots. Discord's onboarding can take it away when someone changes their Channels & Roles picks, so it's
    given back on the next run (after a board is posted, and once a day). It used to be ball-bot's sticky role rule,
    which only knew the regular rating roles. */
@@ -214,7 +223,7 @@ function joinRoles(id) {
     else continue;
     badge = true;
   }
-  if (ROLES.legacyTop10 && onLegacyTop10.has(id)) { roles.push(ROLES.legacyTop10); badge = true; }
+  for (const x of legacyTop10s) if (x.on.has(id)) { roles.push(x.role); badge = true; }
   if (ROLES.badgesHeading && badge) roles.push(ROLES.badgesHeading);
   return roles;
 }
@@ -307,24 +316,23 @@ for (const set of top10Sets) {
     }
   }
 }
-/* Legacy Top-10 Rating for a place in the Legacy rating's top 10. It's only ever given, never taken away, so one given
-   by hand stays (and a link undone by hand means taking it away by hand too), unless RESET_TOP10 is set: then it's
-   taken from everyone outside the top 10. */
-if (ROLES.legacyTop10) {
-  const name = "Legacy " + TOP10;
+/* Legacy Top-10 Rating for a place in the Legacy rating's top 10, and Legacy Top-10 Rating (Assisted) for the Legacy
+   Assisted rating's. They're only ever given, never taken away, so one given by hand stays (and a link undone by hand
+   means taking it away by hand too), unless RESET_TOP10 is set: then they're taken from everyone outside the top 10. */
+for (const { name, role, on } of legacyTop10s) {
   for (const m of members) {
     const id = m.user.id;
-    const want = onLegacyTop10.has(id), has = m.roles.includes(ROLES.legacyTop10);
+    const want = on.has(id), has = m.roles.includes(role);
     if (m.user.bot || want === has || (!want && !RESET)) continue;
     const who = nameOf.get(id) || m.nick || m.user.global_name || m.user.username;
     const [method, plan, done] = want ? ["PUT", "give", "Gave"] : ["DELETE", "take", "Took"];
     const what = `${name} ${want ? "to" : "from"} ${who}`;
     changes++;
-    if (DRY) { console.log(`Would ${plan} ${what}`); change(m, method, ROLES.legacyTop10); continue; }
+    if (DRY) { console.log(`Would ${plan} ${what}`); change(m, method, role); continue; }
     try {
-      await api(method, `/guilds/${GUILD}/members/${id}/roles/${ROLES.legacyTop10}`);
+      await api(method, `/guilds/${GUILD}/members/${id}/roles/${role}`);
       console.log(`${done} ${what}`);
-      change(m, method, ROLES.legacyTop10);
+      change(m, method, role);
     } catch (e) {
       failed = true;
       console.error(`Couldn't change ${who}'s roles. Ballkyrie's own role has to be above ${name} too.\n  ${e.message}`);
@@ -333,7 +341,8 @@ if (ROLES.legacyTop10) {
 }
 /* The badges heading: an empty role whose name heads the badges on a member's profile (badgesHeading in courses.json).
    Everyone with a badge has it, and nobody else. The badges are the Top-10 roles (Top-10 Run or Former Top-10 Run,
-   Top-10 Rating or Former Top-10 Rating, unassisted, assisted or global, and Legacy Top-10 Rating), as they are once this
+   Top-10 Rating or Former Top-10 Rating, unassisted, assisted or global, and Legacy Top-10 Rating and its assisted one),
+   as they are once this
    run is done, and the other
    roles listed in courses.json's badges (Helper, Bug Hunter, and the rest).
    Someone who gets or loses one of those others gets or loses the heading on the next run (after a board is posted,
@@ -343,7 +352,7 @@ if (ROLES.badgesHeading) {
   const badges = ROLES.badges || [];
   // Has a Top 10 role once this run is done (their roles are kept up to date above)
   const hasTop10Role = (m) =>
-    top10Sets.some((set) => m.roles.includes(set.top) || m.roles.includes(set.former)) || Boolean(ROLES.legacyTop10 && m.roles.includes(ROLES.legacyTop10));
+    top10Sets.some((set) => m.roles.includes(set.top) || m.roles.includes(set.former)) || legacyTop10s.some((x) => m.roles.includes(x.role));
   for (const m of members) {
     if (m.user.bot) continue;
     const want = hasTop10Role(m) || badges.some((r) => m.roles.includes(r));

@@ -182,16 +182,18 @@ function extraData(assisted) {
 // same as the website's (legacyOf in index.html). And each archive of a community course's runs, from before its
 // layout or map changed (history.json's "archives", with its runs in runs.json's "archived", each with the "archive"
 // it's on: see "Archiving a course's runs" in ballkour.com's Worker), as a legacy board of its own, keyed "<n>.<i>"
-// (n), with its regular runs (its assisted ones are on no board), like the website's archiveTwin. A deleted community
-// course's archives count too (RETIRED: the last one has the runs it had when it was deleted).
+// (n), with its regular runs, like the website's archiveTwin. A deleted community course's archives count too
+// (RETIRED: the last one has the runs it had when it was deleted). legacy and assisted both: each archive's assisted
+// runs instead, as a board of its own keyed "<n>.<i>", for the Legacy Assisted rating, like the website's
+// archiveAssisted (the boards from before May 2026 have none).
 export function loadCourses({ assisted = false, legacy = false } = {}) {
   const history = JSON.parse(readData(HISTORY));
   if (legacy) {
     const archived = JSON.parse(readData(RUNS)).archived || {};
     return [...COURSES, ...RETIRED].flatMap((course) => {
       const e = history[course.n] || {};
-      const list = Array.isArray(e.legacy) ? e.legacy : [];
-      const runs = Array.isArray(archived[course.n]) ? archived[course.n].filter((r) => r && r.mode !== ASSISTED) : [];
+      const list = Array.isArray(e.legacy) && !assisted ? e.legacy : [];
+      const runs = Array.isArray(archived[course.n]) ? archived[course.n].filter((r) => r && (r.mode === ASSISTED) === assisted) : [];
       return [
         { course, n: course.n, broken: false, ok: true, file: list.map(cleanLegacy).filter(Boolean), more: [], removed: [], boards: [] },
         ...(Array.isArray(e.archives) ? e.archives : []).filter((a) => a && Number.isInteger(a.i)).map((a) => ({
