@@ -20,6 +20,12 @@ it is:
 
     python3 tools/community_course.py update <id> --data <live-data checkout>
 
+and with delete, once it was deleted there (its line says "deleted"): its folder, its in-game
+top 10 and its export come off the live-data checkout. Its runs are already on a legacy board
+(the website moved them there), and it stays on the website, retired:
+
+    python3 tools/community_course.py delete <id> --data <live-data checkout>
+
 It writes the course here first, in this checkout, so it's compiled with this engine, then
 copies it to the live-data checkout.
 
@@ -378,6 +384,42 @@ def check_compiles(main):
     print(f"{main.stem} compiles: {elements:,} elements")
 
 
+def delete(args):
+    data = Path(args.data)
+    if not ID_RE.fullmatch(args.id):
+        sys.exit(f"{args.id!r} isn't a submission's id")
+    listed = json.loads((data / "community" / "courses.json").read_text("utf-8"))
+    entry = next((c for c in listed.get("courses", []) if str(c.get("id")) == args.id), None)
+    if not entry:
+        sys.exit(f"No submission {args.id} in community/courses.json")
+    if entry.get("status") != "deleted":
+        sys.exit(f"Submission {args.id} is {entry.get('status')}, not deleted")
+    slug = str(entry.get("slug", ""))
+    m = SLUG_RE.fullmatch(slug)
+    if not m or int(m[1]) != entry.get("n"):
+        sys.exit(f"Submission {args.id} has no folder ({slug!r})")
+    gone = []
+    folder = data / "src" / "courses" / slug
+    if folder.is_dir():
+        shutil.rmtree(folder)
+        gone.append(f"src/courses/{slug}/")
+    board = data / "leaderboards" / f"{slug}.opy"
+    if board.exists():
+        board.unlink()
+        gone.append(f"leaderboards/{board.name}")
+    # Its export, unless another course still has the same one (its layout sent again, as a new course)
+    export = str(entry.get("export", ""))
+    shared = any(
+        c is not entry and c.get("export") == export and c.get("status") != "deleted"
+        for c in listed.get("courses", [])
+    )
+    file = data / "community" / "exports" / f"{export}.txt"
+    if EXPORT_RE.fullmatch(export) and not shared and file.exists():
+        file.unlink()
+        gone.append(f"community/exports/{file.name}")
+    print(f"Course {entry['n']} {entry.get('name')}: took off {', '.join(gone) or 'nothing (already gone)'}")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -405,6 +447,16 @@ def main():
         "--no-compile", action="store_true", help="only write the files"
     )
     update_parser.set_defaults(run=update)
+    delete_parser = commands.add_parser(
+        "delete", help="take a deleted community course's files off live-data"
+    )
+    delete_parser.add_argument(
+        "id", help="the submission's id (community/courses.json)"
+    )
+    delete_parser.add_argument(
+        "--data", required=True, help="a checkout of the live-data branch"
+    )
+    delete_parser.set_defaults(run=delete)
     args = parser.parse_args()
     args.run(args)
 

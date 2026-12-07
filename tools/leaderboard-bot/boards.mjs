@@ -56,12 +56,13 @@ export const { guild: GUILD, roles: ROLES = {} } = listed;
 // Each published community course (community/courses.json on live-data), as a line like courses.json's. They're
 // made on Ballkour's engine, so they're remakes for everything else (remaker: their author): Assist Mode, an assisted
 // board, and the ratings. One is a course as soon as it's published, like on ballkour.com, before
-// community-course.yml has added its files (an empty board until then, see courseText).
-function communityCourses(taken) {
+// community-course.yml has added its files (an empty board until then, see courseText). status: "deleted" for the ones
+// deleted on ballkour.com instead (see RETIRED).
+function communityCourses(taken, status = "approved") {
   let data;
   try { data = JSON.parse(readData(COMMUNITY)); } catch { return []; }
   return (Array.isArray(data && data.courses) ? data.courses : [])
-    .filter((c) => c && c.status === "approved" && Number.isInteger(c.n) && !taken.has(c.n) && /^\d+-[^\s/\\.]+$/u.test(c.slug || ""))
+    .filter((c) => c && c.status === status && Number.isInteger(c.n) && !taken.has(c.n) && /^\d+-[^\s/\\.]+$/u.test(c.slug || ""))
     .sort((a, b) => a.n - b.n)
     .map((c) => ({
       n: c.n, name: String(c.name || `Course ${c.n}`), flag: c.flag || "🏁", by: String(c.author || "Anonymous"),
@@ -74,6 +75,10 @@ function communityCourses(taken) {
 export const creditOf = (course) => course.credit || course.by;
 // The courses: courses.json's, then the community courses
 export const COURSES = [...listed.courses, ...communityCourses(new Set(listed.courses.map((c) => c.n)))];
+// The community courses deleted on ballkour.com (see "Deleting a course" in its Worker): out of the game, so not
+// courses any more (no board posted, no rating), but the legacy board their runs went to counts in the Legacy rating
+// (see loadCourses), like on the website, where they stay on the list as retired
+export const RETIRED = communityCourses(new Set(listed.courses.map((c) => c.n)), "deleted").map((c) => ({ ...c, retired: true }));
 
 export const TIME = /^(\d{1,2}:)?\d{1,2}:\d{2}\.\d{2}$/;
 export const DISCORD_ID = /^\d{17,20}$/;
@@ -177,12 +182,13 @@ function extraData(assisted) {
 // same as the website's (legacyOf in index.html). And each archive of a community course's runs, from before its
 // layout or map changed (history.json's "archives", with its runs in runs.json's "archived", each with the "archive"
 // it's on: see "Archiving a course's runs" in ballkour.com's Worker), as a legacy board of its own, keyed "<n>.<i>"
-// (n), with its regular runs (its assisted ones are on no board), like the website's archiveTwin.
+// (n), with its regular runs (its assisted ones are on no board), like the website's archiveTwin. A deleted community
+// course's archives count too (RETIRED: the last one has the runs it had when it was deleted).
 export function loadCourses({ assisted = false, legacy = false } = {}) {
   const history = JSON.parse(readData(HISTORY));
   if (legacy) {
     const archived = JSON.parse(readData(RUNS)).archived || {};
-    return COURSES.flatMap((course) => {
+    return [...COURSES, ...RETIRED].flatMap((course) => {
       const e = history[course.n] || {};
       const list = Array.isArray(e.legacy) ? e.legacy : [];
       const runs = Array.isArray(archived[course.n]) ? archived[course.n].filter((r) => r && r.mode !== ASSISTED) : [];
