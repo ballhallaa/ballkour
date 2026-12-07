@@ -215,7 +215,8 @@ something fixed.
   Inspector Log File). `python3 tools/editor.py import` turns that into course files. See
   `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
 - Community courses submitted on ballkour.com are added by `community-course.yml` /
-  `tools/community_course.py`, onto `live-data`.
+  `tools/community_course.py`, onto `live-data`, and written again (`update`) or taken off
+  (`delete`) the same way once they're changed or deleted there.
 - `src/courses/*/checkpoints.opy` and `hints.opy` are generated or laid out by hand, so
   don't reformat them.
 
