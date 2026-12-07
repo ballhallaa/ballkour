@@ -19,7 +19,8 @@
 // The assisted boards (runs played in Assist Mode) have a rating of their own, worked out the same way from those
 // boards alone (loadCourses({ assisted: true }) in boards.mjs), over the courses with Assist Mode (the remakes), and so
 // do the legacy boards, from before May 2026 (loadCourses({ legacy: true })), whose times were only to the second
-// ("4:30.--", read as 4:30.00).
+// ("4:30.--", read as 4:30.00), and the assisted runs on the legacy boards (loadCourses({ legacy: true, assisted: true
+// }): the Legacy Assisted rating).
 //
 // The Global rating puts each player's unassisted and assisted ratings together (combine), with each assisted course
 // rating at half, and ranks and tiers the totals the same way. The Legacy rating stays out of it: its boards can't change any more.
@@ -28,10 +29,11 @@
 // 2026, it was Top 25%, Top 50%, Top 75%, and Top 90% after Top 10%). The website and the Worker have the same list.
 export const TIERS = [0.1, 1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90];
 // The Discord role for a tier: "Top 10%", or "Rated" for the bottom 10% (tier null), with its rating's suffix:
-// "Top 10% (Unassisted)", "Top 10% (Assisted)", "Rated (Legacy)", "Top 1% (Global)"
+// "Top 10% (Unassisted)", "Top 10% (Assisted)", "Rated (Legacy)", "Top 5% (Legacy Assisted)", "Top 1% (Global)"
 export const UNASSISTED_SUFFIX = " (Unassisted)";
 export const ASSISTED_SUFFIX = " (Assisted)";
 export const LEGACY_SUFFIX = " (Legacy)";
+export const LEGACY_ASSISTED_SUFFIX = " (Legacy Assisted)";
 export const GLOBAL_SUFFIX = " (Global)";
 export const roleName = (tier, suffix = "") => (tier === null ? "Rated" : `Top ${tier}%`) + suffix;
 
