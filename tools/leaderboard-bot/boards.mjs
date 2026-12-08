@@ -174,13 +174,25 @@ function extraData(assisted) {
 // regular runs) and the assisted boards posted before (history.json's "assisted"). legacy: the legacy boards instead
 // (history.json's "legacy", from before May 2026), for the Legacy rating: only the courses with one, each made of its
 // legacy board alone, and counted whether or not the course works now, as its board can't change any more. It's the
-// same as the website's (legacyOf in index.html).
+// same as the website's (legacyOf in index.html). And each archive of a community course's runs, from before its
+// layout or map changed (history.json's "archives", with its runs in runs.json's "archived", each with the "archive"
+// it's on: see "Archiving a course's runs" in ballkour.com's Worker), as a legacy board of its own, keyed "<n>.<i>"
+// (n), with its regular runs (its assisted ones are on no board), like the website's archiveTwin.
 export function loadCourses({ assisted = false, legacy = false } = {}) {
   const history = JSON.parse(readData(HISTORY));
   if (legacy) {
-    return COURSES.map((course) => {
-      const list = history[course.n] && Array.isArray(history[course.n].legacy) ? history[course.n].legacy : [];
-      return { course, n: course.n, broken: false, ok: true, file: list.map(cleanLegacy).filter(Boolean), more: [], removed: [], boards: [] };
+    const archived = JSON.parse(readData(RUNS)).archived || {};
+    return COURSES.flatMap((course) => {
+      const e = history[course.n] || {};
+      const list = Array.isArray(e.legacy) ? e.legacy : [];
+      const runs = Array.isArray(archived[course.n]) ? archived[course.n].filter((r) => r && r.mode !== ASSISTED) : [];
+      return [
+        { course, n: course.n, broken: false, ok: true, file: list.map(cleanLegacy).filter(Boolean), more: [], removed: [], boards: [] },
+        ...(Array.isArray(e.archives) ? e.archives : []).filter((a) => a && Number.isInteger(a.i)).map((a) => ({
+          course, n: `${course.n}.${a.i}`, archive: a, broken: false, ok: true,
+          file: runs.filter((r) => r.archive === a.i).map(cleanRun).filter(Boolean), more: [], removed: [], boards: [],
+        })),
+      ];
     }).filter((c) => c.file.length);
   }
   const { runs, removed } = extraData(assisted);
