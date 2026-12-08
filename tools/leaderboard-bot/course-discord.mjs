@@ -13,17 +13,21 @@
 // ballkour.com, once its files are on live-data. With RENAME=1 (community-course.yml's update, after its name, maker or
 // map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
 // descriptions) and its Onboarding answer. A renamed course keeps its folder, so its forums' names come from its name
-// then, not its folder's. The bot needs Manage Roles (and its own role above the course roles), Manage Channels in both
+// then, not its folder's. With DELETE=1 (community-course.yml's delete, after it was deleted on ballkour.com), its
+// Onboarding answer comes out (and its question too, if that was its last answer), then its role is deleted. Its forums
+// stay, with their posts. The bot needs Manage Roles (and its own role above the course roles), Manage Channels in both
 // categories, every permission the forums' overwrites give, and Manage Server for Onboarding.
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> node course-discord.mjs 16
 //   … DRY_RUN=1 …   says what it would do, and does nothing
 //   … RENAME=1 …    renames what's there to match the course (see above)
-import { COURSES, creditOf } from "./boards.mjs";
+//   … DELETE=1 …    takes its role and Onboarding answer away, after it was deleted (see above)
+import { COURSES, RETIRED, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, bare, config, numberOf, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
 const RENAME = !!process.env.RENAME;
+const DELETE = !!process.env.DELETE;
 const REQUIRE_TAG = 1 << 4; // a forum's flag: posts need a tag
 // The categories a course has a forum in
 const KINDS = ["leaderboards", "courses"];
@@ -43,13 +47,42 @@ const n = Number(process.argv[2]);
 const { guild, forumTags } = config();
 const lists = tagLists(forumTags);
 const courses = COURSES;
-const course = courses.find((c) => c.n === n);
-if (!course) throw new Error(`There's no course ${process.argv[2]} (courses.json, or a published community course)`);
+const course = (DELETE ? RETIRED : courses).find((c) => c.n === n);
+if (!course) throw new Error(DELETE ? `There's no deleted community course ${process.argv[2]}` : `There's no course ${process.argv[2]} (courses.json, or a published community course)`);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
+
 // Its folder's name without the number, or after a rename, its name the way the website makes a folder's (courseSlug)
 const nameSlug = (name) => String(name).toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "course";
 const slug = RENAME ? nameSlug(course.name) : String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
 const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
+
+/* ---------- Deleted: its Onboarding answer, then its role ---------- */
+if (DELETE) {
+  const roles = await api("GET", `/guilds/${guild}/roles`);
+  const role = roles.find((r) => roleNumber(r) === n);
+  const onboarding = await api("GET", `/guilds/${guild}/onboarding`);
+  const gives = (o) => (role && (o.role_ids || []).includes(role.id)) || (o.title || "").includes(`(Course ${n})`);
+  if (onboarding.prompts.some((p) => (p.options || []).some(gives))) {
+    // Discord hands answers' emoji back as an object, and takes them as these fields
+    const asSent = ({ emoji, ...rest }) => ({ ...rest, emoji_id: emoji && emoji.id ? emoji.id : null, emoji_name: emoji ? emoji.name || null : null, emoji_animated: !!(emoji && emoji.animated) });
+    const prompts = onboarding.prompts
+      .map((p) => {
+        const gone = (p.options || []).filter(gives);
+        gone.forEach((o) => say(`Onboarding: taking "${o.title}" out of "${p.title}"`));
+        return { ...p, options: (p.options || []).filter((o) => !gives(o)).map(asSent), emptied: gone.length > 0 };
+      })
+      // A question with no answers left can't stay
+      .filter((p) => { if (p.emptied && !p.options.length) say(`Onboarding: "${p.title}" has no answers left, so it goes too`); return p.options.length; })
+      .map(({ emptied, ...p }) => p);
+    if (!DRY_RUN) await api("PUT", `/guilds/${guild}/onboarding`, { prompts, default_channel_ids: onboarding.default_channel_ids, enabled: onboarding.enabled, mode: onboarding.mode });
+  } else say("Onboarding: no answer for it");
+  if (role) {
+    say(`Role: deleting @${role.name}`);
+    if (!DRY_RUN) await api("DELETE", `/guilds/${guild}/roles/${role.id}`);
+  } else say(`Role: no role for course ${n}`);
+  say("Forums: kept, with their posts");
+  process.exit(0);
+}
 
 /* ---------- 1. The role ---------- */
 const roles = await api("GET", `/guilds/${guild}/roles`);
