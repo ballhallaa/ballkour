@@ -27,7 +27,7 @@ export const RUNS = "leaderboards/runs.json";
 //   { "everyone": [role ID, …], "members": { "Discord ID": [role ID, …], … } }
 export const JOIN_ROLES = "leaderboards/join-roles.json";
 export const ASSISTED = "assisted";
-// The courses sent from ballkour.com, and what moderators did with them: an approved one is one of the courses (see
+// The courses published from ballkour.com: each one with "approved" as its status is one of the courses (see
 // communityCourses)
 export const COMMUNITY = "community/courses.json";
 let fetched = false;
@@ -53,9 +53,9 @@ export function liveFile(file) {
 // heading, and badges heading roles' IDs (roles.mjs gives them out), the other badges' IDs, and the courses
 const listed = JSON.parse(fs.readFileSync(path.join(HERE, "courses.json"), "utf8"));
 export const { guild: GUILD, roles: ROLES = {} } = listed;
-// Each approved community course (community/courses.json on live-data), as a line like courses.json's. They're
+// Each published community course (community/courses.json on live-data), as a line like courses.json's. They're
 // made on Ballkour's engine, so they're remakes for everything else (remaker: their author): Assist Mode, an assisted
-// board, and the ratings. One is a course as soon as it's approved, like on ballkour.com, before
+// board, and the ratings. One is a course as soon as it's published, like on ballkour.com, before
 // community-course.yml has added its files (an empty board until then, see courseText).
 function communityCourses(taken) {
   let data;
