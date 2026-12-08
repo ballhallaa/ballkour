@@ -1,23 +1,31 @@
-"""Adds a community course: one sent from ballkour.com (Submit your course, under Make your
-own) that a moderator approved there. It becomes one of Ballkour's courses, with its own
-number, folder in src/courses/ and in-game top 10 in leaderboards/, so it gets a board,
-runs and ratings like the others.
+"""Adds a community course: one published from ballkour.com (Submit your course, under Make
+your own; until December 2026, a moderator approved each one there first). It becomes one of
+Ballkour's courses, with its own number, folder in src/courses/ and in-game top 10 in
+leaderboards/, so it gets a board, runs and ratings like the others. And writes one again
+once whoever sent it, or an admin, has changed it there.
 
 Its files are live data, like the in-game top 10s, so they go on the live-data
 branch, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy).
 ballkour.com's Get code and the leaderboard bot read those paths from there first, and the
 rest from main, and the bot lists it from its line in community/courses.json there.
-.github/workflows/community-course.yml runs it when a moderator approves one (the website
-starts that workflow), then commits what it wrote to live-data:
+.github/workflows/community-course.yml runs it when one is published (the website starts that
+workflow), then commits what it wrote to live-data:
 
     python3 tools/community_course.py add <id> --data <live-data checkout>
+
+and with update, when its name, maker, map or layout changed on the website: its files are
+written again from its line and its export, as add writes them, in the same folder (it keeps
+the name it was sent with, so its links stay where they are), and its in-game top 10 stays as
+it is:
+
+    python3 tools/community_course.py update <id> --data <live-data checkout>
 
 It writes the course here first, in this checkout, so it's compiled with this engine, then
 copies it to the live-data checkout.
 
 The submission is on the live-data branch: its line in community/courses.json (name,
 author, map, difficulty, its number and folder name, which the website picked as it was
-approved) and its Export Course in community/exports/<hash>.txt, which the website already
+published) and its Export Course in community/exports/<hash>.txt, which the website already
 cut down to the export's own lines. Only numbers from the export make it into the course files, the same
 as tools/editor.py import, and the name and author come from the website's form, checked
 there and again here.
@@ -98,8 +106,7 @@ MAIN_TEMPLATE = """#!include "../../VERSION"
 # Shrinks the compiled script, so it pastes faster (see minify.js)
 #!postCompileHook "../../minify.js"
 
-# A community course: sent from ballkour.com and approved by a moderator there
-# (tools/community_course.py)
+# A community course: published from ballkour.com (tools/community_course.py)
 # The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
 #!define GRAPPLE_COOLDOWN 0
 #!define COURSE_ID {n}
@@ -224,7 +231,8 @@ MAP_FLAGS = {
 
 
 def submission(data, sub_id):
-    """The approved submission's line in community/courses.json, checked."""
+    """The submission's line in community/courses.json, checked: a course that's published
+    ("approved", as the ones moderators approved before December 2026 are)."""
     if not ID_RE.fullmatch(sub_id):
         sys.exit(f"{sub_id!r} isn't a submission's id")
     listed = json.loads((data / "community" / "courses.json").read_text("utf-8"))
@@ -234,7 +242,7 @@ def submission(data, sub_id):
     if not entry:
         sys.exit(f"No submission {sub_id} in community/courses.json")
     if entry.get("status") != "approved":
-        sys.exit(f"Submission {sub_id} is {entry.get('status')}, not approved")
+        sys.exit(f"Submission {sub_id} is {entry.get('status')}, not published")
     slug = str(entry.get("slug", ""))
     m = SLUG_RE.fullmatch(slug)
     if not m or int(m[1]) != entry.get("n"):
@@ -271,22 +279,11 @@ def write_main(main, entry, export):
     main.write_text(text, "utf-8")
 
 
-def add(args):
-    data = Path(args.data)
-    entry = submission(data, args.id)
+def write_files(entry, data, board_text):
+    """Writes the course's folder here, from its line and its export, and its in-game top 10
+    (board_text) beside the others, so it compiles with this checkout's engine."""
     slug = entry["slug"]
     folder = SRC / "courses" / slug
-    board = LEADERBOARDS / f"{slug}.opy"
-    # Not a number either side has already: the code's courses, or a community course
-    for root in (ROOT, data):
-        courses = root / "src" / "courses"
-        if courses.is_dir() and any(
-            p.name.split("-")[0] == str(entry["n"]) for p in courses.iterdir()
-        ):
-            sys.exit(f"{root.name}'s src/courses/ already has a course {entry['n']}")
-        if (root / "leaderboards" / board.name).exists():
-            sys.exit(f"{root.name}'s leaderboards/{board.name} already exists")
-
     lines, _ = latest_export(data / "community" / "exports" / f"{entry['export']}.txt")
     export = parse_export(lines)
     for i, default in enumerate(DEFAULT_COLORS):
@@ -299,7 +296,7 @@ def add(args):
         CHECKPOINTS_TEMPLATE.format(main=main.name), "utf-8"
     )
     (folder / "hints.opy").write_text(HINTS_TEMPLATE, "utf-8")
-    board.write_text(LEADERBOARD_TEMPLATE.format(slug=slug), "utf-8")
+    (LEADERBOARDS / f"{slug}.opy").write_text(board_text, "utf-8")
     set_bots(main, export.cps)
     write_course(main, export, SimpleNamespace(tolerance=0.5, max_gap=1.0))
     # Its translations, as the other courses have them: links to the shared ones
@@ -309,6 +306,25 @@ def add(args):
         f"Course {entry['n']} {entry['name']} by {entry['author']}:"
         f" {len(export.cps) - 1} CPs, {len(export.hints)} hints, in {folder.relative_to(ROOT)}"
     )
+    return folder, main
+
+
+def add(args):
+    data = Path(args.data)
+    entry = submission(data, args.id)
+    slug = entry["slug"]
+    board = LEADERBOARDS / f"{slug}.opy"
+    # Not a number either side has already: the code's courses, or a community course
+    for root in (ROOT, data):
+        courses = root / "src" / "courses"
+        if courses.is_dir() and any(
+            p.name.split("-")[0] == str(entry["n"]) for p in courses.iterdir()
+        ):
+            sys.exit(f"{root.name}'s src/courses/ already has a course {entry['n']}")
+        if (root / "leaderboards" / board.name).exists():
+            sys.exit(f"{root.name}'s leaderboards/{board.name} already exists")
+
+    folder, main = write_files(entry, data, LEADERBOARD_TEMPLATE.format(slug=slug))
     if not args.no_compile:
         check_compiles(main)
     # Onto live-data, at the same paths (the translations stay links)
@@ -316,6 +332,32 @@ def add(args):
     (data / "leaderboards").mkdir(exist_ok=True)
     shutil.copy2(board, data / "leaderboards" / board.name)
     print(f"Copied to {data}: src/courses/{slug}/ and leaderboards/{board.name}")
+
+
+def update(args):
+    data = Path(args.data)
+    entry = submission(data, args.id)
+    slug = entry["slug"]
+    live = data / "src" / "courses" / slug
+    if not live.is_dir():
+        sys.exit(f"{data.name} has no src/courses/{slug} to update: add it first")
+    # Its in-game top 10 as it is on live-data, which the bot keeps up to date
+    live_board = data / "leaderboards" / f"{slug}.opy"
+    board_text = (
+        live_board.read_text("utf-8")
+        if live_board.exists()
+        else LEADERBOARD_TEMPLATE.format(slug=slug)
+    )
+    # Written fresh here, so nothing of the old layout is left in it
+    here = SRC / "courses" / slug
+    if here.exists():
+        shutil.rmtree(here)
+    folder, main = write_files(entry, data, board_text)
+    if not args.no_compile:
+        check_compiles(main)
+    shutil.rmtree(live)
+    shutil.copytree(folder, live, symlinks=True)
+    print(f"Copied to {data}: src/courses/{slug}/ (its top 10 stays as it is)")
 
 
 def check_compiles(main):
@@ -341,7 +383,7 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(required=True)
-    add_parser = commands.add_parser("add", help="add an approved community course")
+    add_parser = commands.add_parser("add", help="add a published community course")
     add_parser.add_argument("id", help="the submission's id (community/courses.json)")
     add_parser.add_argument(
         "--data", required=True, help="a checkout of the live-data branch"
@@ -350,6 +392,19 @@ def main():
         "--no-compile", action="store_true", help="only write the files"
     )
     add_parser.set_defaults(run=add)
+    update_parser = commands.add_parser(
+        "update", help="write a community course's files again, once it's changed"
+    )
+    update_parser.add_argument(
+        "id", help="the submission's id (community/courses.json)"
+    )
+    update_parser.add_argument(
+        "--data", required=True, help="a checkout of the live-data branch"
+    )
+    update_parser.add_argument(
+        "--no-compile", action="store_true", help="only write the files"
+    )
+    update_parser.set_defaults(run=update)
     args = parser.parse_args()
     args.run(args)
 

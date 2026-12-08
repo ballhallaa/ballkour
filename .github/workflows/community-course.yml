@@ -1,20 +1,22 @@
 name: Community course
 
-# Adds a community course: one sent from ballkour.com (Submit your course, under Make your own) that a moderator approved
-# there. The website starts this as it's approved, with the submission's id; the submission itself (its line in
-# community/courses.json, with the number and folder it goes in, and its export in community/exports/) is on the
-# live-data branch. tools/community_course.py writes the course's files and its empty in-game top 10, checks that
-# it compiles and pastes with main's engine, and copies them to live-data, at the same paths as in the code
-# (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data, like the in-game top 10s, so they're
-# committed there, not to main: ballkour.com's Get code and the leaderboard bot read those paths from live-data
-# first, so the course is playable within minutes, with no release. The bot lists it from its line in
-# community/courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the other courses:
-# its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's "Which Ball
-# parkour maps do you play?", giving the role. If that fails, the course is added all the same, and it can be run again by
-# hand.
+# Adds a community course: one published from ballkour.com (Submit your course, under Make your own). The website starts
+# this as it's published, with the submission's id; the submission itself (its line in community/courses.json, with the
+# number and folder it goes in, and its export in community/exports/) is on the live-data branch. With update, it writes
+# a course's files again once its name, maker, map or layout changed on the website (its folder and in-game top 10
+# stay), and renames its role, forums and Onboarding answer to match. tools/community_course.py writes the course's
+# files and its empty in-game top 10, checks that it compiles and pastes with main's engine, and copies them to
+# live-data, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data,
+# like the in-game top 10s, so they're committed there, not to main: ballkour.com's Get code and the leaderboard bot
+# read those paths from live-data first, so the course is playable within minutes, with no release. The bot lists it
+# from its line in community/courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the
+# other courses: its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's
+# "Which Ball parkour maps do you play?", giving the role. If that fails, the course is added all the same, and it can
+# be run again by hand.
 # GitHub only starts a workflow_dispatch workflow that's on the default branch (main). Run it by hand (Actions →
 # Community course → Run workflow) to add one again after fixing what stopped it:
 #   gh workflow run community-course.yml --ref main -f id=3
+#   gh workflow run community-course.yml --ref main -f id=3 -f update=true
 on:
   workflow_dispatch:
     inputs:
@@ -22,6 +24,10 @@ on:
         description: "The submission's id (community/courses.json on live-data)"
         type: string
         required: true
+      update:
+        description: "Write an added course's files again, after a change on the website"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,7 +36,7 @@ jobs:
   add:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # One at a time, so two approvals in a row each get their own commit on top of the other's
+    # One at a time, so two courses (or changes) in a row each get their own commit on top of the other's
     concurrency:
       group: community-course
       cancel-in-progress: false
@@ -61,7 +67,8 @@ jobs:
       - name: Write the course
         env:
           ID: ${{ inputs.id }}
-        run: python3 tools/community_course.py add "$ID" --data live-data
+          COMMAND: ${{ inputs.update && 'update' || 'add' }}
+        run: python3 tools/community_course.py "$COMMAND" "$ID" --data live-data
 
       # Pushed with the workflow's own token, like the bot's saves there, so it doesn't start the bot (which has nothing
       # to post for a course with no runs yet)
@@ -69,21 +76,30 @@ jobs:
         working-directory: live-data
         env:
           ID: ${{ inputs.id }}
+          UPDATE: ${{ inputs.update }}
         run: |
           git add src/courses leaderboards
+          # A change that wrote the same files (a maker's name changed and back, say) has nothing to commit
+          if git diff --cached --quiet; then echo "The files didn't change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           line=$(python3 -c 'import json, sys; c = next(c for c in json.load(open("community/courses.json"))["courses"] if str(c.get("id")) == sys.argv[1]); print("%s %s by %s" % (c["n"], c["name"], c["author"]))' "$ID")
-          git commit -m "feat(courses): add community course $line" -m "Sent from ballkour.com and approved there (submission $ID)."
+          if [ "$UPDATE" = "true" ]; then
+            git commit -m "feat(courses): update community course $line" -m "Changed on ballkour.com (submission $ID)."
+          else
+            git commit -m "feat(courses): add community course $line" -m "Published from ballkour.com (submission $ID)."
+          fi
           git pull --rebase --autostash origin live-data
           git push origin HEAD:live-data
 
       # Not needed for the course to be added: if Discord fails, run it again by hand
-      # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-discord.mjs <n>)
+      # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-discord.mjs <n>, with RENAME=1 after a change). With update, its
+      # role, forums and Onboarding answer are renamed to match it.
       - name: Set it up on Discord (role, forums, Onboarding)
         continue-on-error: true
         working-directory: tools/leaderboard-bot
         env:
           ID: ${{ inputs.id }}
+          RENAME: ${{ inputs.update && '1' || '' }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: node course-discord.mjs "$(python3 -c 'import json, sys; print(next(c["n"] for c in json.load(open(sys.argv[1]))["courses"] if str(c.get("id")) == sys.argv[2]))' "$DATA_ROOT/community/courses.json" "$ID")"
