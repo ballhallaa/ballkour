@@ -91,6 +91,13 @@ function dumpHistory(data) {
   const entry = (e) => Object.entries(e).map(([k, v]) => {
     if (k === "legacy" && Array.isArray(v)) return `    "legacy": [\n${v.map((r) => "      " + run(r)).join(",\n")}\n    ]`;
     if ((k === "boards" || k === ASSISTED) && Array.isArray(v)) return `    ${JSON.stringify(k)}: [\n${v.map((b) => `      [\n${b.map((r) => "        " + run(r)).join(",\n")}\n      ]`).join(",\n")}\n    ]`;
+    // Each archive of a course's runs (see loadCourses) on a line, then its boards, one run per line, as ballkour.com's
+    // Worker writes it (dumpHistory in its cloudflare/worker.js): keep the two in step
+    if (k === "archives" && Array.isArray(v)) return `    "archives": [\n${v.map((a) => {
+      const { boards = [], [ASSISTED]: assisted = [], ...meta } = a;
+      const list = (b) => `[${b.length ? `\n${b.map((x) => `          [\n${x.map((r) => "            " + run(r)).join(",\n")}\n          ]`).join(",\n")}\n        ` : ""}]`;
+      return `      {\n${Object.entries(meta).map(([mk, mv]) => `        ${JSON.stringify(mk)}: ${JSON.stringify(mv)}`).join(",\n")},\n        "boards": ${list(boards)},\n        ${JSON.stringify(ASSISTED)}: ${list(assisted)}\n      }`;
+    }).join(",\n")}\n    ]`;
     return `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`;
   }).join(",\n");
   return `{\n${Object.entries(data).map(([k, e]) => `  ${JSON.stringify(k)}: {\n${entry(e)}\n  }`).join(",\n")}\n}\n`;

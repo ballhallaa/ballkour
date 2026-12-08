@@ -6,8 +6,9 @@
 //
 // The assisted boards (runs played in Assist Mode) have a rating of their own, with roles of their own, the same ones
 // with "(Assisted)" after them: Top 0.1% (Assisted) to Top 90% (Assisted), Rated (Assisted), and Unrated (Assisted)
-// for everyone else. Everyone has one of each set. And so do the legacy boards, from before May 2026: Top 0.1%
-// (Legacy) to Top 90% (Legacy) and Rated (Legacy), only for the players on them (there's no Unrated (Legacy)). And so
+// for everyone else. Everyone has one of each set. And so do the legacy boards, from before May 2026 and the archives
+// of community courses' runs from before their layout changed (see loadCourses in boards.mjs): Top 0.1% (Legacy) to
+// Top 90% (Legacy) and Rated (Legacy), only for the players on them (there's no Unrated (Legacy)). And so
 // does the Global rating, the unassisted and assisted ratings put together (see combine() in ratings.mjs): Top 0.1%
 // (Global) to Top 90% (Global), Rated (Global), and Unrated (Global).
 //
@@ -152,8 +153,9 @@ for (const set of top10Sets) {
 }
 
 /* Legacy Top-10 Rating: the Legacy rating's 10 best players (and anyone tied with #10), from the legacy boards
-   (history.json's "legacy", from before May 2026). Only players with a Discord ID count, and most legacy runs have none
-   until their player claims them on ballkour.com and a moderator links them. */
+   (history.json's "legacy", from before May 2026, and the archives: see loadCourses in boards.mjs). Only players with a
+   Discord ID count, and most legacy runs from before May 2026 have none until their player claims them on ballkour.com
+   and a moderator links them. */
 const onLegacyTop10 = top10Of(ratings[2]);
 
 // Who has which rating roles now: every member of the server, or, without the Server Members Intent, the rated players
