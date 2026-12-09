@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 export const FORUM = 15; // GUILD_FORUM
 export const CATEGORY = 4; // GUILD_CATEGORY
 export const MAX_TAGS = 20; // Discord's limit for a forum
+export const REQUIRE_TAG = 1 << 4; // a forum's flag: posts need a tag
 
 export const COURSES_JSON = new URL("./courses.json", import.meta.url);
 export const config = () => JSON.parse(readFileSync(COURSES_JSON, "utf8"));
@@ -15,6 +16,8 @@ export function tagLists(forumTags) {
   if (!forumTags || typeof forumTags !== "object" || !Object.keys(forumTags).length) throw new Error("courses.json has no forumTags");
   return new Map(Object.entries(forumTags).map(([category, tags]) => [bare(category), tags]));
 }
+// courses.json's forumRequireTag: the categories whose forums take no post without a tag ("courses"), matched like forumTags
+export const requireTagIn = (forumRequireTag) => new Set((forumRequireTag || []).map(bare));
 
 // "Clips" is the Clip tag, "Tips" the Tip tag
 export const same = (a, b) => {
