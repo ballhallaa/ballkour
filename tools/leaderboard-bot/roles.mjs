@@ -7,8 +7,9 @@
 // The assisted boards (runs played in Assist Mode) have a rating of their own, with roles of their own, the same ones
 // with "(Assisted)" after them: Top 0.1% (Assisted) to Top 90% (Assisted), Rated (Assisted), and Unrated (Assisted)
 // for everyone else. Everyone has one of each set. And so do the legacy boards, from before May 2026 and the archives
-// of community courses' runs from before their layout changed (see loadCourses in boards.mjs): Top 0.1% (Legacy) to
-// Top 90% (Legacy) and Rated (Legacy), only for the players on them (there's no Unrated (Legacy)), and the assisted
+// of community courses' runs from before their layout changed (see loadCourses in boards.mjs): Top 0.1% (Legacy
+// Unassisted) to Top 90% (Legacy Unassisted) and Rated (Legacy Unassisted), only for the players on them (there's no
+// Unrated (Legacy Unassisted)), and the assisted
 // runs on those archives: Top 0.1% (Legacy Assisted) to Top 90% (Legacy Assisted) and Rated (Legacy Assisted), the same
 // way. And so does the Global rating, the unassisted and assisted ratings put together (see combine() in ratings.mjs): Top 0.1%
 // (Global) to Top 90% (Global), Rated (Global), and Unrated (Global).
@@ -47,7 +48,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { GUILD, ROLES, DATA_ROOT, JOIN_ROLES, loadCourses } from "./boards.mjs";
 import { TOKEN, api } from "./discord.mjs";
-import { TIERS, UNASSISTED_SUFFIX, ASSISTED_SUFFIX, LEGACY_SUFFIX, LEGACY_ASSISTED_SUFFIX, GLOBAL_SUFFIX, roleName, rate, combine, everTop10, standings, sameRun } from "./ratings.mjs";
+import { TIERS, UNASSISTED_SUFFIX, ASSISTED_SUFFIX, LEGACY_SUFFIX, OLD_LEGACY_SUFFIX, LEGACY_ASSISTED_SUFFIX, GLOBAL_SUFFIX, roleName, rate, combine, everTop10, standings, sameRun } from "./ratings.mjs";
 
 const DRY = !!process.env.DRY_RUN;
 const RESET = !!process.env.RESET_TOP10;
@@ -95,9 +96,28 @@ const bare = (s) => s.replace(/^[^\p{L}\p{N}]+|(?<=%|[\p{L}\p{N}])[^\p{L}\p{N}%]
 // from "Top 10 Rating (Global)" to "Top-10 Rating (Global)" (November 2026) is found by either name, and the bot and
 // the server can change over in any order.
 const sameName = (a, b) => bare(a).replace(/-/g, " ") === bare(b).replace(/-/g, " ");
+// A Legacy rating role still named the old way ("👑 Top 0.1% (Legacy)", until December 2026) is renamed on Discord to
+// the new name ("👑 Top 0.1% (Legacy Unassisted)"), keeping whatever's around it, so it keeps its players and its place
+// in the list
+const oldName = (name) => (name.endsWith(LEGACY_SUFFIX) ? name.slice(0, -LEGACY_SUFFIX.length) + OLD_LEGACY_SUFFIX : null);
 async function roleNamed(name) {
   const found = existing.find((r) => sameName(r.name, name));
   if (found) return found.id;
+  const was = oldName(name);
+  const old = was && existing.find((r) => sameName(r.name, was));
+  if (old) {
+    const to = old.name.includes(OLD_LEGACY_SUFFIX.trim()) ? old.name.replace(OLD_LEGACY_SUFFIX.trim(), LEGACY_SUFFIX.trim()) : name;
+    if (DRY) { console.log(`Would rename the ${old.name} role to ${to}`); return old.id; }
+    try {
+      await api("PATCH", `/guilds/${GUILD}/roles/${old.id}`, { name: to });
+      console.log(`Renamed the ${old.name} role to ${to}`);
+      old.name = to;
+      return old.id;
+    } catch (e) {
+      console.error(`Couldn't rename the ${old.name} role. ${PERMISSIONS_HINT}\n  ${e.message}`);
+      process.exit(1);
+    }
+  }
   if (DRY) { console.log(`Would make the ${name} role`); return `new ${name}`; }
   try {
     const made = await api("POST", `/guilds/${GUILD}/roles`, { name, permissions: "0", hoist: false, mentionable: false });
