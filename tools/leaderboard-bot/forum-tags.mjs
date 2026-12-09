@@ -4,16 +4,18 @@
 // are left alone. A forum's own tag with the same name, or the plural of it ("Clips" for Clip), keeps its id, so its
 // posts keep it, and takes the name, emoji and place of the one in forumTags. Tags a forum has that aren't in forumTags
 // stay, after them, so no post loses a tag. Run it again after adding a forum or changing forumTags (leaderboard-bot.yml's
-// forum_tags). It gives them forumReaction too, the emoji a post's react button starts with (👍). The bot needs Manage
-// Channels on the forums.
+// forum_tags). It gives them forumReaction too, the emoji a post's react button starts with (⭐), and turns on Require
+// Tags (no post without a tag) for the forums in the categories forumRequireTag lists (Courses); it never turns it off.
+// The bot needs Manage Channels on the forums.
 //   DISCORD_BOT_TOKEN=… node forum-tags.mjs            dry run: says what it would change
 //   DISCORD_BOT_TOKEN=… DRY_RUN= node forum-tags.mjs   changes them
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, MAX_TAGS, bare, config, show, tagKey, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, MAX_TAGS, REQUIRE_TAG, bare, config, requireTagIn, show, tagKey, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = process.env.DRY_RUN !== "";
-const { guild, forumTags, forumReaction } = config();
+const { guild, forumTags, forumReaction, forumRequireTag } = config();
 const lists = tagLists(forumTags);
+const requireTag = requireTagIn(forumRequireTag);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
 
 const channels = await api("GET", `/guilds/${guild}/channels`);
@@ -34,7 +36,8 @@ for (const f of forums) {
   const sameTags = want.length === have.length && want.every((t, i) => tagKey(t) === tagKey(have[i]));
   const reaction = f.default_reaction_emoji || {};
   const sameReaction = !forumReaction || (!reaction.emoji_id && reaction.emoji_name === forumReaction);
-  if (sameTags && sameReaction) {
+  const sameFlags = !requireTag.has(bare(category.name)) || !!(f.flags & REQUIRE_TAG);
+  if (sameTags && sameReaction && sameFlags) {
     console.log(`#${f.name} (${category.name}): already has them`);
     continue;
   }
@@ -46,6 +49,7 @@ for (const f of forums) {
   const changes = [
     !sameTags && `${have.map(show).join(", ") || "no tags"} → ${want.map(show).join(", ")}`,
     !sameReaction && `react ${reaction.emoji_name || (reaction.emoji_id ? "a server emoji" : "none")} → ${forumReaction}`,
+    !sameFlags && "Require Tags on",
   ].filter(Boolean);
   console.log(`#${f.name} (${category.name}): ${changes.join("; ")}`);
   if (DRY_RUN) continue;
@@ -53,6 +57,7 @@ for (const f of forums) {
     await api("PATCH", `/channels/${f.id}`, {
       ...(sameTags ? {} : { available_tags: want }),
       ...(sameReaction ? {} : { default_reaction_emoji: { emoji_id: null, emoji_name: forumReaction } }),
+      ...(sameFlags ? {} : { flags: (f.flags || 0) | REQUIRE_TAG }),
     });
   } catch (e) {
     console.log(`  Couldn't change it: ${e.message}`);
