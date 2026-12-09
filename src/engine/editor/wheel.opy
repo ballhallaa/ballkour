@@ -1104,8 +1104,12 @@ rule "Wheel":
                 or (
                     editorPick >= 0
                     and editorPage >= EDITOR_SET_OBJECTS
-                    # Not the click-only ones, the openers, which pick as they're let go of
-                    # (Choose)
+                    # Not the click-only ones, which pick as they're let go of (Choose): the
+                    # openers, and the toggles before L_SET_ORB, Record Goal Orbs' On/Off and
+                    # new CPs' Freewalk. Their first pick came as they were pressed, which
+                    # they refuse while a fire is held, so they never toggled (user,
+                    # 2026-12-09).
+                    and editorItems[editorPick] >= L_SET_ORB
                     and editorItems[editorPick] < L_SET_OPENERS
                 )
                 or (
