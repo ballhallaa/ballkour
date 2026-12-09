@@ -236,6 +236,14 @@ macro grabColor():
     )
 
 
+# Who sees what Grab holds: the players on the editor's CP, the editor too. Everyone saw it
+# before, so players on CP 73 watched the editor move things on CP 76 (user, 2026-12-09).
+macro grabViewers():
+    getAllPlayers().filter(
+        lambda viewer: viewer.runCurrentCp == editorPlayer.runCurrentCp
+    )
+
+
 # The wheel's preview effects, made as it opens and destroyed as it closes (Wheel): unseen
 # effects still cost frames, and with these the editor ran ~35 FPS slower while the wheel
 # was shut (2026-11-19 lab: 360 -> 395). Its texts stay (Load Wheel): made on opening, they
@@ -342,10 +350,11 @@ def showWheel():
         # What Grab holds, where it'd be dropped: an orb or object a little bigger than
         # itself, a ring a dot and a ring at its size (grabColor). The dot's turquoise like
         # an orb's (user, 2026-11-26: −40 elements, the ring alone in the ring's color).
-        # Everyone sees it, so they see what the editor places or moves (user, 2026-11-22).
-        # What it would take is Show Pick's.
+        # The players on the editor's CP see it, so they see what the editor places or moves
+        # (user, 2026-11-22), but no one elsewhere (grabViewers). What it would take is Show
+        # Pick's.
         createEffect(
-            getAllPlayers() if editorPage == EDITOR_GRABBING else null,
+            grabViewers() if editorPage == EDITOR_GRABBING else null,
             Effect.SPHERE,
             Color.TURQUOISE,
             editorGrab[4],
@@ -355,7 +364,7 @@ def showWheel():
         eventPlayer.editorWheelIds.append(getLastCreatedEntity())
         createEffect(
             (
-                getAllPlayers()
+                grabViewers()
                 if editorPage == EDITOR_GRABBING and not grabFloats()
                 else null
             ),
