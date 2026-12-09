@@ -26,12 +26,11 @@
 //   … DELETE=1 …    takes its role and Onboarding answer away, after it was deleted (see above)
 import { COURSES, RETIRED, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, bare, config, ensureGeneralPost, numberOf, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
 const RENAME = !!process.env.RENAME;
 const DELETE = !!process.env.DELETE;
-const REQUIRE_TAG = 1 << 4; // a forum's flag: posts need a tag
 // The categories a course has a forum in
 const KINDS = ["leaderboards", "courses"];
 // The most course answers in one Onboarding question
@@ -47,8 +46,9 @@ const newId = () => {
 };
 
 const n = Number(process.argv[2]);
-const { guild, forumTags, generalPost } = config();
+const { guild, forumTags, generalPost, forumRequireTag } = config();
 const lists = tagLists(forumTags);
+const requireTag = requireTagIn(forumRequireTag);
 const courses = COURSES;
 const course = (DELETE ? RETIRED : courses).find((c) => c.n === n);
 if (!course) throw new Error(DELETE ? `There's no deleted community course ${process.argv[2]}` : `There's no course ${process.argv[2]} (courses.json, or a published community course)`);
@@ -165,8 +165,8 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
     parent_id: category.id,
     available_tags: tagsFor(like ? like.available_tags.map(({ id, ...t }) => t) : [], tags),
   });
-  // Flags can't be given as it's made
-  if (like && like.flags & REQUIRE_TAG) await api("PATCH", `/channels/${forum.id}`, { flags: REQUIRE_TAG });
+  // Flags can't be given as it's made. Require Tags if forumRequireTag lists its category, or the newest course's has it.
+  if (requireTag.has(key) || (like && like.flags & REQUIRE_TAG)) await api("PATCH", `/channels/${forum.id}`, { flags: REQUIRE_TAG });
   forums.push(forum.id);
   if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(forum, { course, say });
 }
