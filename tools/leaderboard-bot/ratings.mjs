@@ -29,10 +29,12 @@
 // 2026, it was Top 25%, Top 50%, Top 75%, and Top 90% after Top 10%). The website and the Worker have the same list.
 export const TIERS = [0.1, 1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90];
 // The Discord role for a tier: "Top 10%", or "Rated" for the bottom 10% (tier null), with its rating's suffix:
-// "Top 10% (Unassisted)", "Top 10% (Assisted)", "Rated (Legacy)", "Top 5% (Legacy Assisted)", "Top 1% (Global)"
+// "Top 10% (Unassisted)", "Top 10% (Assisted)", "Rated (Legacy Unassisted)", "Top 5% (Legacy Assisted)", "Top 1% (Global)".
+// The Legacy rating's were "(Legacy)" until December 2026 (see roleNamed in roles.mjs, which renames them).
 export const UNASSISTED_SUFFIX = " (Unassisted)";
 export const ASSISTED_SUFFIX = " (Assisted)";
-export const LEGACY_SUFFIX = " (Legacy)";
+export const LEGACY_SUFFIX = " (Legacy Unassisted)";
+export const OLD_LEGACY_SUFFIX = " (Legacy)";
 export const LEGACY_ASSISTED_SUFFIX = " (Legacy Assisted)";
 export const GLOBAL_SUFFIX = " (Global)";
 export const roleName = (tier, suffix = "") => (tier === null ? "Rated" : `Top ${tier}%`) + suffix;
