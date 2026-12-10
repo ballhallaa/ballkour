@@ -9,7 +9,7 @@ rule "Legacy Leaderboard":
     # times were only to the second.
     legacyLb = []
     legacyLb[1] = "BLACKMILES, 4:30.--, 4"
-    legacyLb[2] = "BALLHALLAA, 4:39.--, 9"
+    legacyLb[2] = "REFTEST, 4:39.--, 9"
     legacyLb[3] = "KAMONIC, 4:49.--, 8"
     legacyLb[4] = "BOOPYDOOPY, 4:59.--, 7"
     legacyLb[5] = "MOISTKLEENEX, 5:01.--, 11"
