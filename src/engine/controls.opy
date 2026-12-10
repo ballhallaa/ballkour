@@ -972,7 +972,7 @@ def prevCpInput():
         setCpAbilities()
         faceNextCp()
     # The CP the press ends on, a hold's too
-    freewalkTip()
+    cpTips()
     eventPlayer.setPrimaryFireEnabled(true)
     eventPlayer.isLoading = false
 
@@ -1057,7 +1057,7 @@ def nextCpInput():
         setCpAbilities()
         faceNextCp()
     # The CP the press ends on, a hold's too
-    freewalkTip()
+    cpTips()
     if eventPlayer.spectating[0]:
         eventPlayer.setSecondaryFireEnabled(true)
     eventPlayer.isLoading = false

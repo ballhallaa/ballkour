@@ -704,7 +704,7 @@ subroutine loadCpData
 subroutine resolveCpColors
 subroutine setCpAbilities
 subroutine cpResetPlayer
-subroutine freewalkTip
+subroutine cpTips
 subroutine missMessages
 subroutine faceNextCp
 

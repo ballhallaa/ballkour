@@ -80,11 +80,11 @@ msgstr "コースの初期値"
 msgid "None"
 msgstr "なし"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "速度15 m/s以上なら地面に触れてもOK"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "グラップリング中か速度15 m/s以上なら地面に触れてもOK"
 
@@ -146,7 +146,7 @@ msgstr "接地時間：@0"
 msgid "Slowest CPs"
 msgstr "最も遅いCP"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "オレンジのオーブを集めよう"
 
