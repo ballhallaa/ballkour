@@ -48,6 +48,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { GUILD, ROLES, DATA_ROOT, JOIN_ROLES, loadCourses } from "./boards.mjs";
 import { TOKEN, api } from "./discord.mjs";
+import { sealIds } from "./refs.mjs";
 import { TIERS, UNASSISTED_SUFFIX, ASSISTED_SUFFIX, LEGACY_SUFFIX, OLD_LEGACY_SUFFIX, LEGACY_ASSISTED_SUFFIX, GLOBAL_SUFFIX, roleName, rate, combine, everTop10, standings, sameRun } from "./ratings.mjs";
 
 const DRY = !!process.env.DRY_RUN;
@@ -251,7 +252,7 @@ if (DATA_ROOT && !DRY) {
   const ids = new Set([...nameOf.keys(), ...top10Sets.flatMap((s) => [...s.now, ...s.was]), ...onLegacyTop10]);
   const join = { everyone: joinRoles(""), members: {} };
   for (const id of [...ids].sort()) join.members[id] = joinRoles(id);
-  fs.writeFileSync(path.join(DATA_ROOT, JOIN_ROLES), JSON.stringify(join, null, 1) + "\n");
+  fs.writeFileSync(path.join(DATA_ROOT, JOIN_ROLES), sealIds(JSON.stringify(join, null, 1) + "\n"));
 }
 
 let changes = 0, failed = false;

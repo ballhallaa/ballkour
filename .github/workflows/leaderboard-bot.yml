@@ -184,6 +184,9 @@ jobs:
     timeout-minutes: 5
     env:
       DATA_ROOT: ${{ github.workspace }}/live-data
+      # Players on live-data can be refs, not Discord IDs (tools/leaderboard-bot/refs.mjs)
+      REF_SECRET: ${{ secrets.REF_SECRET }}
+      DATA_REFS: ${{ vars.DATA_REFS }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -216,6 +219,9 @@ jobs:
     timeout-minutes: 5
     env:
       DATA_ROOT: ${{ github.workspace }}/live-data
+      # Players on live-data can be refs, not Discord IDs (tools/leaderboard-bot/refs.mjs)
+      REF_SECRET: ${{ secrets.REF_SECRET }}
+      DATA_REFS: ${{ vars.DATA_REFS }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -254,6 +260,9 @@ jobs:
       cancel-in-progress: false
     env:
       DATA_ROOT: ${{ github.workspace }}/live-data
+      # Players on live-data can be refs, not Discord IDs (tools/leaderboard-bot/refs.mjs)
+      REF_SECRET: ${{ secrets.REF_SECRET }}
+      DATA_REFS: ${{ vars.DATA_REFS }}
     steps:
       # Both branches as they are now, not the commit that started the run: runs sent from the website can land while
       # another run is posting, and this way each run sees the boards the one before it posted, so nobody is
