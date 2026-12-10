@@ -469,33 +469,6 @@ macro hasCpRule(player, rule):
     (floor(player.cpData[18] / rule) % 2 == 1)
 
 
-# Nothing else says what a Grapple/Fireball or Fireball freewalk CP's ground allows (its
-# sparkles only show it has one), so each says it, to the player and everyone spectating
-# them: when they get to it (after Load Data) and on each of its mistakes (Completion:
-# Miss Messages) (user, 2026-12-01: was every 3rd landing, to the player only). Not On,
-# whose ground is all safe.
-def freewalkTip():
-    @Name "Freewalk Tip"
-
-    if (
-        HAS_FREEWALK
-        and hasCpRule(eventPlayer, CP_FREEWALK)
-        and not eventPlayer.isInFreemode
-        and not eventPlayer.spectating[0]
-    ):
-        smallMessage(
-            getAllPlayers().filter(
-                lambda p: p == eventPlayer
-                or (p.spectating[0] and p.spectating[1] == eventPlayer)
-            ),
-            (
-                _("The ground is safe at 15+ m/s speed")
-                if hasCpRule(eventPlayer, CP_WALK)
-                else _("The ground is safe while grappling or at 15+ m/s speed")
-            )
-        )
-
-
 # A thing used this attempt: a goal orb grabbed (its bit in cpData[16]), a freewalk cloud
 # touched ([22]), by its place in [5], one bit each
 macro hasUsedObject(player, objectIndex):

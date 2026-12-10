@@ -80,11 +80,11 @@ msgstr "Kurs-Standard"
 msgid "None"
 msgstr "Keine"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "Der Boden ist ab 15 m/s Tempo sicher"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "Der Boden ist mit dem Greifhaken oder ab 15 m/s Tempo sicher"
 
@@ -146,7 +146,7 @@ msgstr "Bodenzeit: @0"
 msgid "Slowest CPs"
 msgstr "Langsamste CPs"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Sammle die orangen Kugeln"
 

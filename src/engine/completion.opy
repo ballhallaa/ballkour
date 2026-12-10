@@ -16,16 +16,43 @@ macro missingBoop(player):
     (isBotsOn and player.cpData[BOT_SPOT] and not player.cpData[BOT_BOOPED])
 
 
-# What a mistake left to do, after the freewalk tip, as goal orbs often go with
-# Grapple/Fireball freewalk: the tip, then the orbs, then the bot (user, 2026-12-01). On
-# every mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the
-# end ring. Before the reset, which clears what it checks.
+# What a CP asks for, said when the player gets to it (after Load Data) and on each of its
+# mistakes (Completion: Miss Messages), not in Freemode or Spectate:
+# - Nothing else says what a Grapple/Fireball or Fireball freewalk CP's ground allows (its
+#   sparkles only show it has one), so it's said to the player and everyone spectating them
+#   (user, 2026-12-01: was every 3rd landing, to the player only). Not On, whose ground is
+#   all safe.
+# - Its goal orbs not all grabbed, to the player. None are on getting to it, so every goal
+#   orb CP says it then (user, 2026-12-09: was only on a mistake).
+# The freewalk tip comes first, as goal orbs often go with Grapple/Fireball freewalk.
+def cpTips():
+    @Name "CP Tips"
+
+    if eventPlayer.isInFreemode or eventPlayer.spectating[0]:
+        return
+    if HAS_FREEWALK and hasCpRule(eventPlayer, CP_FREEWALK):
+        smallMessage(
+            getAllPlayers().filter(
+                lambda p: p == eventPlayer
+                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+            ),
+            (
+                _("The ground is safe at 15+ m/s speed")
+                if hasCpRule(eventPlayer, CP_WALK)
+                else _("The ground is safe while grappling or at 15+ m/s speed")
+            )
+        )
+    if missingOrbs(eventPlayer):
+        smallMessage(eventPlayer, _("Collect orange orbs"))
+
+
+# What a mistake left to do: the CP's tips, then the bot (user, 2026-12-01). On every
+# mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the end
+# ring. Before the reset, which clears what it checks.
 def missMessages():
     @Name "Miss Messages"
 
-    freewalkTip()
-    if missingOrbs(eventPlayer):
-        smallMessage(eventPlayer, _("Collect orange orbs"))
+    cpTips()
     if missingBoop(eventPlayer):
         smallMessage(eventPlayer, _("Boop the bot"))
 
@@ -98,8 +125,8 @@ rule "Checkpoint (No Skipping)":
     syncSpectatorCps()
     showCpNameplate()
     loadCpData()
-    # The new CP's freewalk tip, as on every other way onto a CP (#1029 left this one out)
-    freewalkTip()
+    # The new CP's tips, as on every other way onto a CP (#1029 left this one out)
+    cpTips()
     setCpAbilities()
     # The new CP starts with its grapple and shield bounce off cooldown, as a reset does
     # (Reset Player): loading it cleared their counts and cpData[13], but not the buttons'

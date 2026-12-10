@@ -80,11 +80,11 @@ msgstr "코스 기본값"
 msgid "None"
 msgstr "없음"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "속도 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "갈고리 발사 중이거나 속도 15 m/s 이상이면 땅에 닿아도 안전합니다"
 
@@ -146,7 +146,7 @@ msgstr "지면 시간: @0"
 msgid "Slowest CPs"
 msgstr "가장 느린 CP"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "주황색 오브를 모으세요"
 

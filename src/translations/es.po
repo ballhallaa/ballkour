@@ -80,11 +80,11 @@ msgstr "Por defecto del recorrido"
 msgid "None"
 msgstr "Ninguno"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "El suelo es seguro desde 15 m/s de velocidad"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "El suelo es seguro con el garfio o desde 15 m/s de velocidad"
 
@@ -146,7 +146,7 @@ msgstr "Tiempo en el suelo: @0"
 msgid "Slowest CPs"
 msgstr "CP más lentos"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Recoge los orbes naranjas"
 
