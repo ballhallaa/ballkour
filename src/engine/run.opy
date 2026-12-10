@@ -57,7 +57,8 @@ macro scorecardOrder(player):
 
 
 # Everything a player's scorecard row shows but the times, and its section, so a change to
-# them can refresh the scorecard at once. The CP stays under 1000, and the flags fit below 1.
+# them can refresh the scorecard at once. The CP stays under 1000, and the flags fit below 1:
+# the section in 16ths, the finish in 32nds.
 # Not an assisted run's ground time: it's chased, which a rule condition can miss (OverPy
 # w_ow2_rule_condition_chase), and it only counts while the run does, when Update Run Format
 # rebuilds the scorecard each second and once more as the run pauses.
@@ -67,6 +68,7 @@ macro scorecardKey(player):
         + player.runMistakes * 1000
         + player.isRunLegit * 0.5
         + scorecardSectionOf(player) * 0.0625
+        + player.isRunFinished * 0.03125
     )
 
 
@@ -662,9 +664,13 @@ rule "Update Scorecard":
         # that CP. Spectators' rows show the CP they watch, not theirs, so they don't get it.
         # It's a » rather than a •, so it can't be mistaken for the pink one by color alone,
         # after a space, like the ×, as it ran into the name.
-        # A change to either mark changes the CP or the section too, which refreshes the
-        # scorecard (scorecardKey).
-        scorecard = "{}\n{}{}{}{}{}{}".format(
+        # A finished run (isRunFinished, until New Run) gets a green √ last, after a space,
+        # disqualified or not, so a disqualified finish shows × √. Green like ballkour.com
+        # and a faster split.
+        # (✓ and ✔ draw as a box and switch the whole scorecard to the fallback font: √ does neither.)
+        # A change to any mark changes the CP or the section too, which refreshes the
+        # scorecard (scorecardKey), but finishing may not, so the key holds isRunFinished.
+        scorecard = "{}\n{}{}{}{}{}{}{}".format(
             scorecard,
             [
                 "",
@@ -689,7 +695,8 @@ rule "Update Scorecard":
                 and scorecardPlayers[index].scorecardSection != 4
                 else ""
             ),
-            "" if scorecardPlayers[index].isRunLegit else " <fgFF4646FF>×</fg>"
+            "" if scorecardPlayers[index].isRunLegit else " <fgFF4646FF>×</fg>",
+            " <fg00E092FF>√</fg>" if scorecardPlayers[index].isRunFinished else ""
         )
     # A change or a runner's next second (see Update Run Format) rebuilds it within 0.1s. Rebuilding
     # on the next tick added ~20% to peak server load while Next CP was held with 12 rows.
