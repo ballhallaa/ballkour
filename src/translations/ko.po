@@ -1060,6 +1060,10 @@ msgid "Mistakes: @0"
 msgstr "실수: @0"
 
 #. file run.opy, rule "Load HUD"
+msgid "Course @1 by @0"
+msgstr "코스 @1 제작: @0"
+
+#. file run.opy, rule "Load HUD"
 msgid "Course by @0"
 msgstr "코스 제작: @0"
 
