@@ -142,6 +142,10 @@ msgstr "<fgFFD200FF>          </fg><fgFF80C0FF>Assistierte</fg><fgFFD200FF> Top-
 msgid "Ground Time: @0"
 msgstr "Bodenzeit: @0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "Langsamste CPs"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "Sammle die orangen Kugeln"

@@ -142,6 +142,10 @@ msgstr "<fgFF80C0FF>アシスト</fg><fgFFD200FF>でトップ10入り！</fg>"
 msgid "Ground Time: @0"
 msgstr "接地時間：@0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "最も遅いCP"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "オレンジのオーブを集めよう"

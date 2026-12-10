@@ -142,6 +142,10 @@ msgstr "<fgFF80C0FF>輔助</fg><fgFFD200FF>前10名成績！</fg>"
 msgid "Ground Time: @0"
 msgstr "觸地時間：@0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "最慢的CP"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "收集橙色光球"
