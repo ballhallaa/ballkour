@@ -243,14 +243,17 @@ rule "Load HUD":
     )
     # The course's credit under it, in the smallest text. Its own text: as one text's
     # subheader it sat beside the header (lab video). Who made the course is COURSE_AUTHOR,
-    # set in the course's file.
-    creditHudText = _("Course by @0")
+    # set in the course's file, after its number; a course made in the editor has none
+    # (COURSE_ID -1), so it says only who made it.
+    creditHudText = _("Course @1 by @0") if COURSE_ID >= 0 else _("Course by @0")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.faqPage == 0
             and isHudLineOn(localPlayer, HUD_CREDIT)
         ),
-        _(creditHudText).replace(atMark(0), COURSE_AUTHOR),
+        _(creditHudText)
+        .replace(atMark(0), COURSE_AUTHOR)
+        .replace(atMark(1), "{}".format(COURSE_ID)),
         HudPosition.TOP,
         0.5,
         rgb(180, 180, 180),

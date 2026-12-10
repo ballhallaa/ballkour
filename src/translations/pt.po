@@ -1060,6 +1060,10 @@ msgid "Mistakes: @0"
 msgstr "Erros: @0"
 
 #. file run.opy, rule "Load HUD"
+msgid "Course @1 by @0"
+msgstr "Percurso @1 de @0"
+
+#. file run.opy, rule "Load HUD"
 msgid "Course by @0"
 msgstr "Percurso de @0"
 
