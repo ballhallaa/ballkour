@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { openIds } from "./refs.mjs";
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = process.env.REPO_ROOT ? path.resolve(process.env.REPO_ROOT) : path.resolve(HERE, "../..");
@@ -31,8 +32,11 @@ export const ASSISTED = "assisted";
 // communityCourses)
 export const COMMUNITY = "community/courses.json";
 let fetched = false;
-// One of the files above, as text
+// One of the files above, as text, with Discord IDs where it has refs (refs.mjs)
 export function readData(file) {
+  return openIds(readRaw(file));
+}
+function readRaw(file) {
   if (DATA_ROOT) return fs.readFileSync(path.join(DATA_ROOT, file), "utf8");
   if (!fetched) {
     execFileSync("git", ["fetch", "--quiet", "origin", `+${DATA_BRANCH}:refs/remotes/origin/${DATA_BRANCH}`], { cwd: REPO, stdio: "inherit" });
@@ -46,7 +50,7 @@ export function readData(file) {
 export function liveFile(file) {
   try { return readData(file); } catch { /* not on live-data */ }
   const here = path.join(REPO, file);
-  return fs.existsSync(here) ? fs.readFileSync(here, "utf8") : null;
+  return fs.existsSync(here) ? openIds(fs.readFileSync(here, "utf8")) : null;
 }
 // The server, the Top-10 Run, Former Top-10 Run, Top-10 Rating (Unassisted), Former Top-10 Rating (Unassisted), Top-10
 // Rating (Assisted), Former Top-10 Rating (Assisted), Former Top-10 Rating (Global), Legacy Top-10 Rating, ratings

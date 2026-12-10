@@ -14,10 +14,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { api, sleep } from "./discord.mjs";
+import { openIds } from "./refs.mjs";
 import { runCardHtml, runCardAlt } from "./run-card.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const post = JSON.parse(process.env.POST || "null");
+// With Discord IDs where ballkour.com sent refs (refs.mjs)
+const post = JSON.parse(openIds(process.env.POST || "null"));
 const WEBHOOK = process.env.DISCORD_WEBHOOK || "";
 if (!post || !/^\d{17,20}$/.test(String(post.id)) || (!WEBHOOK && !/^\d{17,20}$/.test(String(post.channel)))) {
   console.error("POST needs the message's channel and id");

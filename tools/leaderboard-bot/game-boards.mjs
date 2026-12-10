@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA_ROOT, loadCourses, liveFile, parseOpy, groundText } from "./boards.mjs";
 import { standings } from "./ratings.mjs";
+import { sealIds } from "./refs.mjs";
 
 // The third field of a board's line: a run's mistakes, or on the assisted board, its ground time, written the way the
 // lobby shows it ("12.34", under the Piledriver's icon), which parseOpy() reads back as ground
@@ -86,7 +87,7 @@ export function writeBoards() {
     // Which top 10s changed, for the commit message (none, when only the layout did)
     const boards = ["lb", "assistedLb"].filter((b) => opyText("", inGame[b], []) !== opyText("", top[b], []));
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, next);
+    fs.writeFileSync(file, sealIds(next));
     changed.push({ course: c.course, file: c.course.file, boards });
   }
   return changed;

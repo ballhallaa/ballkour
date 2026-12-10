@@ -112,6 +112,8 @@ jobs:
         env:
           POST: ${{ inputs.post }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          # ballkour.com sends refs in place of Discord IDs (tools/leaderboard-bot/refs.mjs)
+          REF_SECRET: ${{ secrets.REF_SECRET }}
         run: node run-picture.mjs
 
       - name: Keep the picture

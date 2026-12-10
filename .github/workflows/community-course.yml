@@ -49,6 +49,9 @@ jobs:
       cancel-in-progress: false
     env:
       DATA_ROOT: ${{ github.workspace }}/live-data
+      # Players on live-data can be refs, not Discord IDs (tools/leaderboard-bot/refs.mjs)
+      REF_SECRET: ${{ secrets.REF_SECRET }}
+      DATA_REFS: ${{ vars.DATA_REFS }}
     steps:
       - name: Check the id
         env:
