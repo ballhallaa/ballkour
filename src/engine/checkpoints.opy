@@ -60,7 +60,9 @@ rule "Expand Data":
                 hintScratch[i * 2 + 1],
                 pair.y if pair.y else cpDefaults[1],
                 OBJECT_ORB,
-                pair.x
+                # Rounded, as the unpacked number can be a hair off (80.0001), and
+                # orbsOnCp's == then missed the CP's orbs (Gibraltar 80, 84, 99)
+                round(pair.x)
             ]
         )
     # cpSizes and cpLandings are compressed too, as a vect() is ~7 elements. A map
@@ -978,20 +980,22 @@ macro isViewingRule(player, WALK):
     (isViewingStart(player) and isWalkOf(player.viewCpData[18], WALK))
 
 
-# A freewalk's effect in the start rings of one size (cpRingSizes[index]), if a CP of that
-# size has it
+# A freewalk's effect in the start rings of one size (cpRingSizes[onDemandFx[3]]), if a CP
+# of that size has it
 macro freewalkEffect(WALK, FX_TYPE, FX_COLOR):
-    if cps.any(lambda cp: cp[1] == cpRingSizes[index] and isWalkOf(cp[18], WALK)):
+    if cps.any(
+        lambda cp: cp[1] == cpRingSizes[onDemandFx[3]] and isWalkOf(cp[18], WALK)
+    ):
         wait()
         createEffect(
             getAllPlayers().filter(
                 lambda localPlayer: isViewingRule(localPlayer, WALK)
-                and localPlayer.viewCpData[1] == evalOnce(cpRingSizes[index])
+                and localPlayer.viewCpData[1] == evalOnce(cpRingSizes[onDemandFx[3]])
             ),
             FX_TYPE,
             FX_COLOR,
             localPlayer.viewCpData[0],
-            evalOnce(cpRingSizes[index]),
+            evalOnce(cpRingSizes[onDemandFx[3]]),
             EffectReeval.VISIBILITY_POSITION_AND_RADIUS
         )
         onDemandFx[5].append(getLastCreatedEntity())
@@ -1044,11 +1048,16 @@ rule "Freewalk Effects":
             onDemandFx[5].append(getLastCreatedEntity())
         else:
             waitUntil(len(cpRingSizes) > 0, Math.INFINITY)
-            # One per tick, like Load Objects' rings
-            for index in range(len(cpRingSizes)):
+            # One per tick, like Load Objects' rings. Its own counter, as global rules
+            # that loop with index ran during the waits: reaching the CP refreshes the
+            # scorecard (Update Scorecard), which left index at the player count, so the
+            # effect was made for another ring size and showed on no freewalk CP.
+            onDemandFx[3] = 0
+            while onDemandFx[3] < len(cpRingSizes):
                 freewalkEffect(FREEWALK_FIREBALL, Effect.SPARKLES, Color.ORANGE)
                 freewalkEffect(FREEWALK_GRAPPLE, Effect.SPARKLES, Color.AQUA)
                 freewalkEffect(FREEWALK_ON, Effect.CLOUD, Color.WHITE)
+                onDemandFx[3] += 1
     # Kept while the rule's condition holds, checked every FX_KEEP s (its condition once,
     # not again in a Wait Until)
     wait(FX_KEEP)
