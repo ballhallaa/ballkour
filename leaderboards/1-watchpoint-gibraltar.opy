@@ -6,20 +6,20 @@ rule "Leaderboard":
 
     # lb[i]: [0]name [1]time [2]mistakes, then a # discord: ID comment to link the player
     lb = []
-    lb[1] = "BALLHALLAA, 3:54.23, 5"  # discord: 175372497720573953
-    lb[2] = "COLDSKIN, 4:05.81, 2"  # discord: 480749915203567617
-    lb[3] = "JAKOBONEDGE, 4:21.96, 12"  # discord: 390556082256478212
-    lb[4] = "BACKLINEREIN, 4:34.15, 15"  # discord: 206866465025032193
-    lb[5] = "DVD, 5:02.50, 15"  # discord: 140532832748568576
-    lb[6] = "GAMINGCHAIR, 5:08.37, 16"  # discord: 585552694819815452
-    lb[7] = "BLOWSKI, 5:40.50, 24"  # discord: 486101644732399636
-    lb[8] = "安宁, 5:51.20, 40"  # discord: 1332978961659068439
-    lb[9] = "KINGO, 6:26.18, 37"  # discord: 231870424718245888
-    lb[10] = "VANESSA, 6:59.56, 58"  # discord: 297472760618418176
+    lb[1] = "BALLHALLAA, 3:54.23, 5"  # discord: #6vjZYTpNQIY3fTKaLuxiCUT5iVw
+    lb[2] = "COLDSKIN, 4:05.81, 2"  # discord: #1k666uWzglpZBGcmcJ8ZNE0keWs
+    lb[3] = "JAKOBONEDGE, 4:21.96, 12"  # discord: #KQOKp2S2TitspY-YOmeF7_JCm9E
+    lb[4] = "BACKLINEREIN, 4:34.15, 15"  # discord: #HXWZ8CLFgA2suRKu26xbBewLSIw
+    lb[5] = "DVD, 5:02.50, 15"  # discord: #S0oa_x99i9ezuO11EWLVrFDEDsE
+    lb[6] = "GAMINGCHAIR, 5:08.37, 16"  # discord: #6yI7hYYoAbxxUI1fwIB6Vbr2WH4
+    lb[7] = "BLOWSKI, 5:40.50, 24"  # discord: #HkFp9rIUQaB_eq4jAwB9AkLkIEI
+    lb[8] = "安宁, 5:51.20, 40"  # discord: #Q4QYi2RwWz3DYdp8342MOTzY4cI
+    lb[9] = "KINGO, 6:26.18, 37"  # discord: #BX5sMv2HUdW33o0nVSQenNzsybo
+    lb[10] = "VANESSA, 6:59.56, 58"  # discord: #PZaGzf9fqqK1uiq9iHkQodCKk6o
     # The assisted leaderboard, for runs played in Assist Mode, laid out the same way, with
     # assistedLbRunInfo(rank, date, link) for its runs' info in loadRunInfo
     assistedLb = []
-    assistedLb[1] = "BALLHALLAA, 3:24.59, 6.22"  # discord: 175372497720573953
+    assistedLb[1] = "BALLHALLAA, 3:24.59, 6.22"  # discord: #6vjZYTpNQIY3fTKaLuxiCUT5iVw
 
 
 def loadRunInfo():
