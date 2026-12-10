@@ -339,6 +339,13 @@ def recordSplit():
         eventPlayer.paceSplitTotal += eventPlayer.splitTime
         eventPlayer.paceSplitClears++
         eventPlayer.splitClears[eventPlayer.runCurrentCp]++
+        # This run's split and mistakes on the CP, for its slowest CPs (Completion: Load
+        # Slowest CPs). Not once the run's finished, when it holds the text's rows.
+        if not isEditorOn and not eventPlayer.isRunFinished:
+            eventPlayer.slowestCps[eventPlayer.runCurrentCp] = [
+                eventPlayer.splitTime,
+                eventPlayer.runMistakes - eventPlayer.cpStartMistakes
+            ]
     # In the same order as NO_SPLIT_STATS
     eventPlayer.splitResult = [
         eventPlayer.attemptBests[eventPlayer.runCurrentCp],

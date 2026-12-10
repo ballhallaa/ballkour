@@ -142,6 +142,10 @@ msgstr "<fgFFD200FF> Время из топ-10 </fg><fgFF80C0FF>с помощь�
 msgid "Ground Time: @0"
 msgstr "Время на земле: @0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "Самые медленные CP"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "Соберите оранжевые сферы"

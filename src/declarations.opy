@@ -670,6 +670,11 @@ playervar editorExporting
 playervar editorExportCp
 playervar editorExportItem
 playervar editorExportHint
+# The run's slowest CPs, for the run completion text (Completion: Load Slowest CPs): during
+# the run, each cleared CP's [split, mistakes] by its number, and at the finish the text's
+# rows. Every player variable is taken, so it borrows editorExportItem, which only the
+# editor's export uses: eventPlayer.slowestCps. Normal builds only.
+#!define slowestCps editorExportItem
 
 playervar index 127
 

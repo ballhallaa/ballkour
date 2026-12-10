@@ -142,6 +142,10 @@ msgstr "<fgFFD200FF>        Czas </fg><fgFF80C0FF>wspomagany</fg><fgFFD200FF> w 
 msgid "Ground Time: @0"
 msgstr "Czas na ziemi: @0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "Najwolniejsze CP"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "Zbierz pomarańczowe kule"

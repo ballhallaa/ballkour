@@ -142,6 +142,10 @@ msgstr "<fgFFD200FF>       </fg><fgFF80C0FF>Yardımlı</fg><fgFFD200FF> ilk 10'l
 msgid "Ground Time: @0"
 msgstr "Yerde geçen süre: @0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "En yavaş CP'ler"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "Turuncu küreleri topla"

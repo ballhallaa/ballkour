@@ -142,6 +142,10 @@ msgstr "<fgFFD200FF>      Temps </fg><fgFF80C0FF>assisté</fg><fgFFD200FF> du to
 msgid "Ground Time: @0"
 msgstr "Temps au sol : @0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "CP les plus lents"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "Ramasse les orbes orange"

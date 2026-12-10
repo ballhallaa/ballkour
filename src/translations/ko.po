@@ -142,6 +142,10 @@ msgstr "<fgFFD200FF>     </fg><fgFF80C0FF>어시스트</fg><fgFFD200FF> TOP 10 �
 msgid "Ground Time: @0"
 msgstr "지면 시간: @0"
 
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "가장 느린 CP"
+
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Collect orange orbs"
 msgstr "주황색 오브를 모으세요"
