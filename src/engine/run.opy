@@ -57,7 +57,8 @@ macro scorecardOrder(player):
 
 
 # Everything a player's scorecard row shows but the times, and its section, so a change to
-# them can refresh the scorecard at once. The CP stays under 1000, and the flags fit below 1.
+# them can refresh the scorecard at once. The CP stays under 1000, and the flags fit below 1:
+# the section in 16ths, the finish in 32nds.
 # Not an assisted run's ground time: it's chased, which a rule condition can miss (OverPy
 # w_ow2_rule_condition_chase), and it only counts while the run does, when Update Run Format
 # rebuilds the scorecard each second and once more as the run pauses.
@@ -67,6 +68,7 @@ macro scorecardKey(player):
         + player.runMistakes * 1000
         + player.isRunLegit * 0.5
         + scorecardSectionOf(player) * 0.0625
+        + player.isRunFinished * 0.03125
     )
 
 
@@ -241,14 +243,17 @@ rule "Load HUD":
     )
     # The course's credit under it, in the smallest text. Its own text: as one text's
     # subheader it sat beside the header (lab video). Who made the course is COURSE_AUTHOR,
-    # set in the course's file.
-    creditHudText = _("Course by @0")
+    # set in the course's file, after its number; a course made in the editor has none
+    # (COURSE_ID -1), so it says only who made it.
+    creditHudText = _("Course @1 by @0") if COURSE_ID >= 0 else _("Course by @0")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.faqPage == 0
             and isHudLineOn(localPlayer, HUD_CREDIT)
         ),
-        _(creditHudText).replace(atMark(0), COURSE_AUTHOR),
+        _(creditHudText)
+        .replace(atMark(0), COURSE_AUTHOR)
+        .replace(atMark(1), "{}".format(COURSE_ID)),
         HudPosition.TOP,
         0.5,
         rgb(180, 180, 180),
@@ -662,9 +667,13 @@ rule "Update Scorecard":
         # that CP. Spectators' rows show the CP they watch, not theirs, so they don't get it.
         # It's a » rather than a •, so it can't be mistaken for the pink one by color alone,
         # after a space, like the ×, as it ran into the name.
-        # A change to either mark changes the CP or the section too, which refreshes the
-        # scorecard (scorecardKey).
-        scorecard = "{}\n{}{}{}{}{}{}".format(
+        # A finished run (isRunFinished, until New Run) gets a green √ last, after a space,
+        # disqualified or not, so a disqualified finish shows × √. Green like ballkour.com
+        # and a faster split.
+        # (✓ and ✔ draw as a box and switch the whole scorecard to the fallback font: √ does neither.)
+        # A change to any mark changes the CP or the section too, which refreshes the
+        # scorecard (scorecardKey), but finishing may not, so the key holds isRunFinished.
+        scorecard = "{}\n{}{}{}{}{}{}{}".format(
             scorecard,
             [
                 "",
@@ -689,7 +698,8 @@ rule "Update Scorecard":
                 and scorecardPlayers[index].scorecardSection != 4
                 else ""
             ),
-            "" if scorecardPlayers[index].isRunLegit else " <fgFF4646FF>×</fg>"
+            "" if scorecardPlayers[index].isRunLegit else " <fgFF4646FF>×</fg>",
+            " <fg00E092FF>√</fg>" if scorecardPlayers[index].isRunFinished else ""
         )
     # A change or a runner's next second (see Update Run Format) rebuilds it within 0.1s. Rebuilding
     # on the next tick added ~20% to peak server load while Next CP was held with 12 rows.

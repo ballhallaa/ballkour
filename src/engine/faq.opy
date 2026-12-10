@@ -238,6 +238,7 @@ rule "Load HUD":
         "\nplayers in <fgCB87FFFF>Freemode</fg> in <fgCB87FFFF>purple</fg>, players in <fg00BEFFFF>Spectate</fg> in <fg00BEFFFF>blue</fg>, and players in the lobby in <fg808080FF>gray</fg>."
         "\n<fgFF4646FF>Disqualified</fg> runs are marked <fgFF4646FF>×</fg>, runs that were in <fgFF80C0FF>Assist Mode</fg> <fgFF80C0FF>•</fg>, and players"
         "\non a checkpoint they skipped to <fgFF4646FF>»</fg>, which turns into <fgFF4646FF>×</fg> once they leave it."
+        "\nFinished runs are marked <fg00E092FF>√</fg> until the player starts a new run."
     )
     faqHudText[13] = (
         "\n\n<fg80D0FFFF>What is a </fg><fg00EAEAFF>shield bounce</fg><fg80D0FFFF>?</fg>"

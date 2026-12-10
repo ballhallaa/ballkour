@@ -1060,6 +1060,10 @@ msgid "Mistakes: @0"
 msgstr "ความผิดพลาด: @0"
 
 #. file run.opy, rule "Load HUD"
+msgid "Course @1 by @0"
+msgstr "ด่าน @1 โดย @0"
+
+#. file run.opy, rule "Load HUD"
 msgid "Course by @0"
 msgstr "ด่านโดย @0"
 

@@ -947,7 +947,9 @@ rule "Load Leaderboard":
             [
                 [
                     hudBoxLines[0].index(localPlayer.hudAim),
-                    _(creditHudText).replace(atMark(0), COURSE_AUTHOR)
+                    _(creditHudText)
+                    .replace(atMark(0), COURSE_AUTHOR)
+                    .replace(atMark(1), "{}".format(COURSE_ID))
                 ]
             ].map(
                 lambda v: (
