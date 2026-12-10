@@ -80,11 +80,11 @@ msgstr "Domyślny trasy"
 msgid "None"
 msgstr "Brak"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "Od prędkości 15 m/s ziemia jest bezpieczna"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "Na haku lub od prędkości 15 m/s ziemia jest bezpieczna"
 
@@ -142,7 +142,11 @@ msgstr "<fgFFD200FF>        Czas </fg><fgFF80C0FF>wspomagany</fg><fgFFD200FF> w 
 msgid "Ground Time: @0"
 msgstr "Czas na ziemi: @0"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "Najwolniejsze CP"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Zbierz pomarańczowe kule"
 

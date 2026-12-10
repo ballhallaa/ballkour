@@ -80,11 +80,11 @@ msgstr "ค่าเริ่มต้นของด่าน"
 msgid "None"
 msgstr "ไม่มี"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "แตะพื้นได้เมื่อเร็ว 15 m/s ขึ้นไป"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "แตะพื้นได้ขณะใช้ตะขอเกี่ยวหรือเมื่อเร็ว 15 m/s ขึ้นไป"
 
@@ -142,7 +142,11 @@ msgstr "<fgFFD200FF>ติดท็อป 10 </fg><fgFF80C0FF>แบบช่ว
 msgid "Ground Time: @0"
 msgstr "เวลาบนพื้น: @0"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "CP ที่ช้าที่สุด"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "เก็บออร์บสีส้ม"
 

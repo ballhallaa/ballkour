@@ -16,16 +16,43 @@ macro missingBoop(player):
     (isBotsOn and player.cpData[BOT_SPOT] and not player.cpData[BOT_BOOPED])
 
 
-# What a mistake left to do, after the freewalk tip, as goal orbs often go with
-# Grapple/Fireball freewalk: the tip, then the orbs, then the bot (user, 2026-12-01). On
-# every mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the
-# end ring. Before the reset, which clears what it checks.
+# What a CP asks for, said when the player gets to it (after Load Data) and on each of its
+# mistakes (Completion: Miss Messages), not in Freemode or Spectate:
+# - Nothing else says what a Grapple/Fireball or Fireball freewalk CP's ground allows (its
+#   sparkles only show it has one), so it's said to the player and everyone spectating them
+#   (user, 2026-12-01: was every 3rd landing, to the player only). Not On, whose ground is
+#   all safe.
+# - Its goal orbs not all grabbed, to the player. None are on getting to it, so every goal
+#   orb CP says it then (user, 2026-12-09: was only on a mistake).
+# The freewalk tip comes first, as goal orbs often go with Grapple/Fireball freewalk.
+def cpTips():
+    @Name "CP Tips"
+
+    if eventPlayer.isInFreemode or eventPlayer.spectating[0]:
+        return
+    if HAS_FREEWALK and hasCpRule(eventPlayer, CP_FREEWALK):
+        smallMessage(
+            getAllPlayers().filter(
+                lambda p: p == eventPlayer
+                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+            ),
+            (
+                _("The ground is safe at 15+ m/s speed")
+                if hasCpRule(eventPlayer, CP_WALK)
+                else _("The ground is safe while grappling or at 15+ m/s speed")
+            )
+        )
+    if missingOrbs(eventPlayer):
+        smallMessage(eventPlayer, _("Collect orange orbs"))
+
+
+# What a mistake left to do: the CP's tips, then the bot (user, 2026-12-01). On every
+# mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the end
+# ring. Before the reset, which clears what it checks.
 def missMessages():
     @Name "Miss Messages"
 
-    freewalkTip()
-    if missingOrbs(eventPlayer):
-        smallMessage(eventPlayer, _("Collect orange orbs"))
+    cpTips()
     if missingBoop(eventPlayer):
         smallMessage(eventPlayer, _("Boop the bot"))
 
@@ -98,8 +125,8 @@ rule "Checkpoint (No Skipping)":
     syncSpectatorCps()
     showCpNameplate()
     loadCpData()
-    # The new CP's freewalk tip, as on every other way onto a CP (#1029 left this one out)
-    freewalkTip()
+    # The new CP's tips, as on every other way onto a CP (#1029 left this one out)
+    cpTips()
     setCpAbilities()
     # The new CP starts with its grapple and shield bounce off cooldown, as a reset does
     # (Reset Player): loading it cleared their counts and cpData[13], but not the buttons'
@@ -129,6 +156,51 @@ rule "Checkpoint (No Skipping)":
             eventPlayer, DynamicEffect.RING_EXPLOSION_SOUND, null, eventPlayer, 100
         )
     eventPlayer.isLoading = false
+
+
+# The run completion text's bars: the slowest CP's is SLOWEST_BARS long, and the others
+# are shorter by their time, but at least 1
+macro SLOWEST_BARS = "||||||||||||||||||||||||"
+
+
+# The run's 5 slowest CPs, slowest first, for the run completion text (Run Text): each CP's
+# split, from reaching it to clearing it, so its resets count too, with a bar against the
+# slowest one's and its mistakes this run. Built into rows once here, so the text only
+# reads them. A CP skipped with Next CP wasn't cleared, so it isn't listed.
+def loadSlowestCps():
+    @Name "Load Slowest CPs"
+
+    if not isEditorOn:
+        # Each CP's number carried along, as unset slots (skipped CPs) are left out
+        topRunsScratch = sorted(
+            eventPlayer.slowestCps.map(
+                lambda entry, cpIndex: [entry[0], entry[1], cpIndex]
+            ).filter(lambda entry: entry[0] > 0),
+            lambda entry: -entry[0]
+        ).slice(0, 5)
+        eventPlayer.slowestCps = ""
+        for eventPlayer.index in range(len(topRunsScratch)):
+            eventPlayer.timeToFormat = topRunsScratch[eventPlayer.index][0]
+            formatTime()
+            # The CP in the text's orange, like the screen's other labels, and the bar, time
+            # and mistakes in white, like its values
+            eventPlayer.slowestCps = "{}\nCP {}  <fgFFFFFFFF>{}  {}  {}×</fg>".format(
+                eventPlayer.slowestCps,
+                topRunsScratch[eventPlayer.index][2],
+                SLOWEST_BARS.substring(
+                    0,
+                    max(
+                        1,
+                        round(
+                            strLen(SLOWEST_BARS)
+                            * topRunsScratch[eventPlayer.index][0]
+                            / topRunsScratch[0][0]
+                        )
+                    )
+                ),
+                eventPlayer.timeFormatted,
+                topRunsScratch[eventPlayer.index][1]
+            )
 
 
 rule "Final Checkpoint Reached":
@@ -163,6 +235,7 @@ rule "Final Checkpoint Reached":
             eventPlayer.runFinalMistakes = eventPlayer.timeFormatted
         else:
             eventPlayer.runFinalMistakes = eventPlayer.runMistakes
+        loadSlowestCps()
         eventPlayer.isViewingRunCompletionText = true
         if eventPlayer.isRunLegit:
             recordTopRun()
@@ -320,6 +393,22 @@ rule "Run Text":
         ),
         HudPosition.TOP,
         1.3,
+        HUD_ORANGE,
+        HudReeval.VISIBILITY_AND_STRING
+    )
+    # The run's 5 slowest CPs as a bar chart (Load Slowest CPs), its rows built at the finish.
+    # One text, as texts are capped at 128 per server (Lobby: Load Buttons). Ends in a blank
+    # line, like Mistakes above it.
+    completionHudText[10] = _("Slowest CPs")
+    hudSubheader(
+        getAllPlayers().filter(
+            lambda localPlayer: localPlayer.isViewingRunCompletionText
+            and localPlayer.faqPage == 0
+            and localPlayer.slowestCps != ""
+        ),
+        "{}{}\n".format(_(completionHudText[10]), localPlayer.slowestCps),
+        HudPosition.TOP,
+        1.35,
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )

@@ -80,11 +80,11 @@ msgstr "Predefinito del percorso"
 msgid "None"
 msgstr "Nessuno"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "Il terreno è sicuro da 15 m/s di velocità"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "Il terreno è sicuro col rampino o da 15 m/s di velocità"
 
@@ -142,7 +142,11 @@ msgstr "<fgFFD200FF>      Tempo </fg><fgFF80C0FF>assistito</fg><fgFFD200FF> da t
 msgid "Ground Time: @0"
 msgstr "Tempo a terra: @0"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "CP più lenti"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Raccogli le sfere arancioni"
 

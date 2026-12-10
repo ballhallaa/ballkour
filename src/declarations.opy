@@ -114,9 +114,10 @@ macro rainbowRings = ringColors[3]
 # Effects that show only now and then, made while someone sees them and destroyed after, as
 # effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
 # [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
-# Lobby Eye), [3] unused, [4] how many bot slots have their arrow and pointer (Bot: Sync),
-# kept for the next bot in them, [5] the sparkles in Grapple/Fireball (aqua) and Fireball
-# (orange) freewalk CPs' start rings and the clouds in On ones' (Checkpoint: Freewalk Effects)
+# Lobby Eye), [3] the ring size Checkpoint: Freewalk Effects is making effects for, [4] how
+# many bot slots have their arrow and pointer (Bot: Sync), kept for the next bot in them,
+# [5] the sparkles in Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start
+# rings and the clouds in On ones' (Checkpoint: Freewalk Effects)
 globalvar onDemandFx = [null, null, null, null, 0, []]
 # Seconds an on-demand effect is kept once nobody sees it, so it isn't remade at every turn
 macro FX_KEEP = 5
@@ -670,6 +671,11 @@ playervar editorExporting
 playervar editorExportCp
 playervar editorExportItem
 playervar editorExportHint
+# The run's slowest CPs, for the run completion text (Completion: Load Slowest CPs): during
+# the run, each cleared CP's [split, mistakes] by its number, and at the finish the text's
+# rows. Every player variable is taken, so it borrows editorExportItem, which only the
+# editor's export uses: eventPlayer.slowestCps. Normal builds only.
+#!define slowestCps editorExportItem
 
 playervar index 127
 
@@ -698,7 +704,7 @@ subroutine loadCpData
 subroutine resolveCpColors
 subroutine setCpAbilities
 subroutine cpResetPlayer
-subroutine freewalkTip
+subroutine cpTips
 subroutine missMessages
 subroutine faceNextCp
 

@@ -734,7 +734,7 @@ def newRun():
     resetRun()
     syncSpectatorCps()
     loadCpData()
-    freewalkTip()
+    cpTips()
     setCpAbilities()
     cpResetPlayer()
     faceNextCp()
@@ -775,6 +775,9 @@ def resetRun():
     # Pace projects each run from its own splits, unlike the per-CP Best and Avg
     eventPlayer.paceSplitTotal = 0
     eventPlayer.paceSplitClears = 0
+    # The run completion text's slowest CPs are this run's (Completion: Load Slowest CPs)
+    if not isEditorOn:
+        eventPlayer.slowestCps = []
     resetCpMistakes()
 
 

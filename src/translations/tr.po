@@ -80,11 +80,11 @@ msgstr "Parkur varsayılanı"
 msgid "None"
 msgstr "Yok"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "15 m/s ve üzeri hızda zemin güvenli"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
 
@@ -142,7 +142,11 @@ msgstr "<fgFFD200FF>       </fg><fgFF80C0FF>Yardımlı</fg><fgFFD200FF> ilk 10'l
 msgid "Ground Time: @0"
 msgstr "Yerde geçen süre: @0"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "En yavaş CP'ler"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Turuncu küreleri topla"
 

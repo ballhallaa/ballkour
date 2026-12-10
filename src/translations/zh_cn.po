@@ -80,11 +80,11 @@ msgstr "关卡默认"
 msgid "None"
 msgstr "无"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "速度达到15 m/s时可以触地"
 
-#. file checkpoints.opy, rule "Subroutine freewalkTip"
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "使用抓钩时或速度达到15 m/s时可以触地"
 
@@ -142,7 +142,11 @@ msgstr "<fgFF80C0FF>辅助</fg><fgFFD200FF>前10名成绩！</fg>"
 msgid "Ground Time: @0"
 msgstr "触地时间：@0"
 
-#. file completion.opy, rule "Subroutine missMessages"
+#. file completion.opy, rule "Run Text"
+msgid "Slowest CPs"
+msgstr "最慢的CP"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "收集橙色光球"
 
