@@ -14,6 +14,7 @@
 //   DATA_ROOT=…        a checkout of the live-data branch, where history.json is saved. Only a dry run goes
 //                      without one, reading the branch as GitHub has it.
 //   DISCORD_BOT_TOKEN  the bot's token (without it, names and pictures from Discord are left out)
+//   REF_SECRET, DATA_REFS  for players saved as refs instead of Discord IDs on live-data (see refs.mjs)
 //   DRY_RUN=1          draw the pictures into out/ and print the messages, but don't post or change history.json
 //   FORCE_COURSE=…     post these courses' newest boards again, even if they haven't changed: a course number (3),
 //                      a list (3,5,7), a range (3-12), or all. A course with no runs yet posts an empty top 10. Its
@@ -35,6 +36,7 @@ import { chromium } from "playwright";
 import { cardHtml } from "./card.mjs";
 import { HERE, HISTORY, DATA_ROOT, readData, GUILD, COURSES, DISCORD_ID, ASSISTED, loadCourses, groundText } from "./boards.mjs";
 import { TOKEN, api } from "./discord.mjs";
+import { sealIds, hideIds } from "./refs.mjs";
 import { CATEGORY, FORUM, bare, numberOf, same } from "./forums.mjs";
 import { standings, rate, playerKey, topShare } from "./ratings.mjs";
 
@@ -306,7 +308,7 @@ for (const { course, list, at, isNew, legacy, forum, channel, kind } of jobs) {
     await page.evaluate(() => document.fonts.ready);
     const png = await page.locator(".card").screenshot({ path: path.join(OUT, filename) });
     const { content, users } = legacy ? legacyMessage() : runs.length ? message(course, runs, fresh, assisted) : emptyMessage(course);
-    fs.writeFileSync(path.join(OUT, `${base}.txt`), content + "\n");
+    fs.writeFileSync(path.join(OUT, `${base}.txt`), hideIds(content) + "\n");
     const tag = forum && (forum.available_tags || []).find((t) => same(t.name, assisted ? "Assisted" : "Unassisted"));
     console.log(`\n${label}${forum ? ` → #${forum.name}: "${postTitle(runs)}"${tag ? `, tagged ${tag.name}` : ", no tag"}` : ""}\n${content}`);
     if (DRY) continue;
@@ -335,7 +337,7 @@ for (const { course, list, at, isNew, legacy, forum, channel, kind } of jobs) {
     if (isNew) {
       history[course.n] = history[course.n] || { course: course.name };
       history[course.n][kind.key] = list;
-      fs.writeFileSync(path.join(DATA_ROOT, HISTORY), dumpHistory(history)); // saved after each post, so a later failure can't repost this one
+      fs.writeFileSync(path.join(DATA_ROOT, HISTORY), sealIds(dumpHistory(history))); // saved after each post, so a later failure can't repost this one
       archivedNow.push(`- ${course.name}: ${assisted ? "assisted " : ""}board ${board}`);
     }
   } catch (e) {
