@@ -66,16 +66,18 @@ from course_import import (
 from overpy import SRC, compile_files
 
 LEADERBOARDS = ROOT / "leaderboards"
-# The same checks as the website's (COURSE_TEXT_OK in ballkour.com's cloudflare/worker.js):
-# letters in any language (with their accents), numbers, spaces and a little punctuation, so
-# nothing in them can be read as OverPy (quotes, backslashes, # comments, {placeholders},
-# macro names with _)
+# The same checks as the website's (COURSE_NAME_OK and COURSE_TEXT_OK in ballkour.com's
+# cloudflare/worker.js): letters in any language (with their accents), numbers, spaces and a
+# little punctuation, so nothing in them can be read as OverPy (quotes, backslashes, # comments,
+# {placeholders}, macro names with _). A course's name is up to 25 characters, and its maker's
+# up to 100 (user, 2026-12-10).
 TEXT_PUNCTUATION = " .,:;!?'’&()+/-"
+TEXT_MOST = {"name": 25, "author": 100}
 
 
-def text_ok(text):
+def text_ok(text, most):
     return (
-        1 <= len(text) <= 40
+        1 <= len(text) <= most
         and any(c.isalnum() for c in text)
         and all(
             c.isalnum()
@@ -254,7 +256,7 @@ def submission(data, sub_id):
     if not m or int(m[1]) != entry.get("n"):
         sys.exit(f"Submission {sub_id} has no number and folder to go in ({slug!r})")
     for key in ("name", "author"):
-        if not text_ok(str(entry.get(key, ""))):
+        if not text_ok(str(entry.get(key, "")), TEXT_MOST[key]):
             sys.exit(f"Submission {sub_id}'s {key} has characters it can't")
     if not EXPORT_RE.fullmatch(str(entry.get("export", ""))):
         sys.exit(f"Submission {sub_id} has no export")
