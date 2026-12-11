@@ -26,6 +26,18 @@ top 10 and its export come off the live-data checkout. Its runs are already on a
 
     python3 tools/community_course.py delete <id> --data <live-data checkout>
 
+and with own, once an admin changed one of Ballkour's own courses (1–15) on the website: its
+line in own-courses.json on live-data. A new layout names its export (in community/exports/, like a
+community course's), which goes into the course's checkpoints.opy and hints.opy, as
+tools/editor.py import writes one of Ballkour's courses (its team and settings stay as its file
+has them). A new name or Made by goes into its main file (COURSE_NAME, COURSE_AUTHOR). They're
+copied to live-data at the same paths as in the code, where Get code reads them first, so it has
+them within minutes, with no release. The copy on main stays as it was. Each file only goes there
+while it's not the same as main's, so a change to it on main still reaches players otherwise.
+.github/workflows/own-course.yml runs it, with the course's number:
+
+    python3 tools/community_course.py own <n> --data <live-data checkout>
+
 It writes the course here first, in this checkout, so it's compiled with this engine, then
 copies it to the live-data checkout.
 
@@ -89,6 +101,10 @@ def text_ok(text, most):
 
 
 ID_RE = re.compile(r"^\d{1,9}$")
+# One of Ballkour's own courses, by number (own)
+N_RE = re.compile(r"^\d{1,3}$")
+# The changes to Ballkour's own courses made on the website, on live-data (own)
+OWN_FILE = "own-courses.json"
 EXPORT_RE = re.compile(r"^[0-9a-f]{32}$")
 SLUG_RE = re.compile(r"^(\d{1,3})-[^\W_](?:[\w-]{0,60}[^\W_])?$")
 DIFFICULTIES = ("easy", "medium", "hard", "expert")
@@ -386,12 +402,91 @@ def check_compiles(main):
     print(f"{main.stem} compiles: {elements:,} elements")
 
 
+def own(args):
+    data = Path(args.data)
+    n = args.n
+    if not N_RE.fullmatch(n):
+        sys.exit(f"{n!r} isn't a course's number")
+    listed = json.loads((data / OWN_FILE).read_text("utf-8"))
+    entry = listed.get("courses", {}).get(n)
+    if not isinstance(entry, dict):
+        sys.exit(f"No course {n} in {OWN_FILE}")
+    export_hash = str(entry.get("export", ""))
+    if export_hash and not EXPORT_RE.fullmatch(export_hash):
+        sys.exit(f"Course {n}'s export in {OWN_FILE} isn't one")
+    for key in ("name", "author"):
+        if key in entry and not text_ok(str(entry[key]), TEXT_MOST[key]):
+            sys.exit(f"Course {n}'s {key} in {OWN_FILE} has characters it can't")
+    folders = [
+        p
+        for p in (SRC / "courses").iterdir()
+        if p.is_dir() and p.name.split("-")[0] == n
+    ]
+    if len(folders) != 1:
+        sys.exit(
+            f"Course {n} isn't one of Ballkour's own (src/courses/ has {len(folders)})"
+        )
+    folder = folders[0]
+    slug = folder.name
+    main = folder / f"{slug}.opy"
+    live = data / "src" / "courses" / slug
+    files = (main.name, "checkpoints.opy", "hints.opy")
+    # main's copy of each, to tell whether live-data needs its own
+    originals = {name: (folder / name).read_text("utf-8") for name in files}
+    # Its checkpoints and hints as players have them now: live-data's, from an earlier change, or
+    # else the game's own. A hint with the same route in the export keeps its keyframes.
+    for name in ("checkpoints.opy", "hints.opy"):
+        if (live / name).exists():
+            shutil.copy2(live / name, folder / name)
+    if export_hash:
+        lines, _ = latest_export(data / "community" / "exports" / f"{export_hash}.txt")
+        export = parse_export(lines)
+        for i, default in enumerate(DEFAULT_COLORS):
+            export.defaults.setdefault(3 + i, default)
+        set_bots(main, export.cps)
+        write_course(main, export, SimpleNamespace(tolerance=0.5, max_gap=1.0))
+        print(
+            f"Course {n}: {len(export.cps) - 1} CPs, {len(export.hints)} hints,"
+            f" in {folder.relative_to(ROOT)}"
+        )
+    # Its name and who made it, as the game shows them, where they were changed
+    text = main.read_text("utf-8")
+    for key, macro in (("name", "COURSE_NAME"), ("author", "COURSE_AUTHOR")):
+        if key in entry:
+            text = re.sub(
+                rf"^#!define {macro} .*$",
+                lambda _, value=str(
+                    entry[key]
+                ): f"#!define {macro} {opy_string(value)}",
+                text,
+                flags=re.M,
+            )
+    main.write_text(text, "utf-8")
+    if not args.no_compile:
+        check_compiles(main)
+    live.mkdir(parents=True, exist_ok=True)
+    copied, dropped = [], []
+    for name in files:
+        if (folder / name).read_text("utf-8") != originals[name]:
+            shutil.copy2(folder / name, live / name)
+            copied.append(name)
+        elif (live / name).exists():
+            (live / name).unlink()
+            dropped.append(name)
+    print(
+        f"Copied to {data}: src/courses/{slug}/ ({', '.join(copied) or 'nothing'})"
+        + (f", took off {', '.join(dropped)} (the same as main's)" if dropped else "")
+    )
+
+
 def delete(args):
     data = Path(args.data)
     if not ID_RE.fullmatch(args.id):
         sys.exit(f"{args.id!r} isn't a submission's id")
     listed = json.loads((data / "community" / "courses.json").read_text("utf-8"))
-    entry = next((c for c in listed.get("courses", []) if str(c.get("id")) == args.id), None)
+    entry = next(
+        (c for c in listed.get("courses", []) if str(c.get("id")) == args.id), None
+    )
     if not entry:
         sys.exit(f"No submission {args.id} in community/courses.json")
     if entry.get("status") != "deleted":
@@ -409,17 +504,26 @@ def delete(args):
     if board.exists():
         board.unlink()
         gone.append(f"leaderboards/{board.name}")
-    # Its export, unless another course still has the same one (its layout sent again, as a new course)
+    # Its export, unless another course still has the same one (its layout sent again, as a new
+    # course, or given to one of Ballkour's own)
     export = str(entry.get("export", ""))
+    own_file = data / OWN_FILE
+    owned = (
+        json.loads(own_file.read_text("utf-8")).get("courses", {})
+        if own_file.exists()
+        else {}
+    )
     shared = any(
         c is not entry and c.get("export") == export and c.get("status") != "deleted"
         for c in listed.get("courses", [])
-    )
+    ) or any(isinstance(c, dict) and c.get("export") == export for c in owned.values())
     file = data / "community" / "exports" / f"{export}.txt"
     if EXPORT_RE.fullmatch(export) and not shared and file.exists():
         file.unlink()
         gone.append(f"community/exports/{file.name}")
-    print(f"Course {entry['n']} {entry.get('name')}: took off {', '.join(gone) or 'nothing (already gone)'}")
+    print(
+        f"Course {entry['n']} {entry.get('name')}: took off {', '.join(gone) or 'nothing (already gone)'}"
+    )
 
 
 def main():
@@ -459,6 +563,17 @@ def main():
         "--data", required=True, help="a checkout of the live-data branch"
     )
     delete_parser.set_defaults(run=delete)
+    own_parser = commands.add_parser(
+        "own", help="write a new layout of one of Ballkour's own courses onto live-data"
+    )
+    own_parser.add_argument("n", help="the course's number (own-courses.json)")
+    own_parser.add_argument(
+        "--data", required=True, help="a checkout of the live-data branch"
+    )
+    own_parser.add_argument(
+        "--no-compile", action="store_true", help="only write the files"
+    )
+    own_parser.set_defaults(run=own)
     args = parser.parse_args()
     args.run(args)
 

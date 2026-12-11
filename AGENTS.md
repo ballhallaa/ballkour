@@ -216,7 +216,9 @@ something fixed.
   `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
 - Community courses submitted on ballkour.com are added by `community-course.yml` /
   `tools/community_course.py`, onto `live-data`, and written again (`update`) or taken off
-  (`delete`) the same way once they're changed or deleted there.
+  (`delete`) the same way once they're changed or deleted there. A new layout, name, or Made
+  by for one of Ballkour's own courses (1–15), given there by an admin, is written onto
+  `live-data` by `own-course.yml` / `community_course.py own`; main's copy stays as it was.
 - `src/courses/*/checkpoints.opy` and `hints.opy` are generated or laid out by hand, so
   don't reformat them.
 
