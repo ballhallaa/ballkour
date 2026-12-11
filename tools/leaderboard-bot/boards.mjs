@@ -38,8 +38,8 @@ export const COMMUNITY = "community/courses.json";
 export const BROKEN = "leaderboards/broken.json";
 // What admins changed about Ballkour's own courses (1–15) on ballkour.com (see "Changing Ballkour's own courses" in its
 // Worker), by course number: { "courses": { "9": { "name", "author", … }, … } }. Their board pictures and posts go by the
-// name and Made by there, like the website and the game (community_course.py own); their roles and forums keep
-// courses.json's.
+// name, Made by, and flag (from a new map) there, like the website and the game (community_course.py own), and so do
+// their roles, forums, and Onboarding answers (own-course.yml runs course-discord.mjs with RENAME=1).
 export const OWN = "own-courses.json";
 let fetched = false;
 // One of the files above, as text, with Discord IDs where it has refs (refs.mjs)
@@ -96,8 +96,8 @@ function brokenMarks() {
     .map(([n, m]) => [n, { reason: m.reason, at: String(m.at || "") }]));
 }
 const marks = brokenMarks();
-// The name and Made by of Ballkour's own courses changed on ballkour.com (OWN), by number: { name, credit } (what's
-// set). None when there's no file yet.
+// The name, Made by, and flag of Ballkour's own courses changed on ballkour.com (OWN), by number: { name, credit, flag }
+// (what's set; a flag only comes with a new map). None when there's no file yet.
 function ownChanges() {
   let data;
   try { data = JSON.parse(readData(OWN)); } catch { return {}; }
@@ -105,12 +105,14 @@ function ownChanges() {
   return Object.fromEntries(Object.entries(list).filter(([n, x]) => /^\d+$/.test(n) && x && typeof x === "object").map(([n, x]) => [n, {
     ...(typeof x.name === "string" && x.name.trim() ? { name: x.name.trim() } : {}),
     ...(typeof x.author === "string" && x.author.trim() ? { credit: x.author.trim() } : {}),
+    ...(x.map && typeof x.flag === "string" && x.flag.trim() ? { flag: x.flag.trim() } : {}),
   }]));
 }
 const changes = ownChanges();
-// The courses: courses.json's, with what was changed on ballkour.com, then the community courses, each marked broken
-// on ballkour.com with its brokenMark. A legacy board still credits its by (card.mjs).
-export const COURSES = [...listed.courses.map((c) => ({ ...c, ...(changes[c.n] || {}) })), ...communityCourses(new Set(listed.courses.map((c) => c.n)))]
+// The courses: courses.json's, with what was changed on ballkour.com (listedName: the name courses.json gives it), then
+// the community courses, each marked broken on ballkour.com with its brokenMark. A legacy board still credits its by
+// (card.mjs).
+export const COURSES = [...listed.courses.map((c) => ({ ...c, listedName: c.name, ...(changes[c.n] || {}) })), ...communityCourses(new Set(listed.courses.map((c) => c.n)))]
   .map((c) => (marks[c.n] ? { ...c, brokenMark: marks[c.n] } : c));
 // Whether a course is broken now, as its board's picture and post say: marked broken on ballkour.com, or broken in
 // courses.json with no beta code that still works
