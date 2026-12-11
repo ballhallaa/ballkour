@@ -80,14 +80,6 @@ msgstr "コースの初期値"
 msgid "None"
 msgstr "なし"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "速度15 m/s以上なら地面に触れてもOK"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "グラップリング中か速度15 m/s以上なら地面に触れてもOK"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "おめでとう、@0！"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "接地時間：@0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "最も遅いCP"
+msgid "Slowest Checkpoints"
+msgstr "最も遅いチェックポイント"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "速度15 m/s以上なら地面に触れてもOK"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "グラップリング中か速度15 m/s以上なら地面に触れてもOK"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "オレンジのオーブを集めよう"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "速度15 m/s以上なら接地時間なし"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "グラップリング中か速度15 m/s以上なら接地時間なし"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"

@@ -80,14 +80,6 @@ msgstr "关卡默认"
 msgid "None"
 msgstr "无"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "速度达到15 m/s时可以触地"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "使用抓钩时或速度达到15 m/s时可以触地"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "恭喜，@0！"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "触地时间：@0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "最慢的CP"
+msgid "Slowest Checkpoints"
+msgstr "最慢的检查点"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "速度达到15 m/s时可以触地"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "使用抓钩时或速度达到15 m/s时可以触地"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "收集橙色光球"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "速度达到15 m/s时不计触地时间"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "使用抓钩时或速度达到15 m/s时不计触地时间"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
