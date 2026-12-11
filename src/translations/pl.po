@@ -80,14 +80,6 @@ msgstr "Domyślny trasy"
 msgid "None"
 msgstr "Brak"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "Od prędkości 15 m/s ziemia jest bezpieczna"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "Na haku lub od prędkości 15 m/s ziemia jest bezpieczna"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Gratulacje, @0!"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "Czas na ziemi: @0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "Najwolniejsze CP"
+msgid "Slowest Checkpoints"
+msgstr "Najwolniejsze punkty kontrolne"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "Od prędkości 15 m/s ziemia jest bezpieczna"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "Na haku lub od prędkości 15 m/s ziemia jest bezpieczna"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Zbierz pomarańczowe kule"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "Od prędkości 15 m/s czas na ziemi się nie liczy"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Na haku lub od prędkości 15 m/s czas na ziemi się nie liczy"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"

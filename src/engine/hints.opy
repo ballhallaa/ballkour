@@ -170,6 +170,8 @@ def resetCpMistakes():
     # spectator on a different CP). Resetting the CP, the lobby, freemode and spectating don't
     # call it, so the CP's mistakes there keep counting toward hints
     eventPlayer.cpStartMistakes = eventPlayer.runMistakes
+    if not isEditorOn:
+        eventPlayer.cpStartGroundTime = eventPlayer.runGroundTime
     if eventPlayer.isHintAutoOn:
         eventPlayer.isHintOn = false
         eventPlayer.isHintAutoOn = false

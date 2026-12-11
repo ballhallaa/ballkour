@@ -672,10 +672,13 @@ playervar editorExportCp
 playervar editorExportItem
 playervar editorExportHint
 # The run's slowest CPs, for the run completion text (Completion: Load Slowest CPs): during
-# the run, each cleared CP's [split, mistakes] by its number, and at the finish the text's
-# rows. Every player variable is taken, so it borrows editorExportItem, which only the
-# editor's export uses: eventPlayer.slowestCps. Normal builds only.
+# the run, each cleared CP's [split, mistakes, ground time] by its number, and at the finish
+# the text's rows. Every player variable is taken, so it borrows editorExportItem, which only
+# the editor's export uses: eventPlayer.slowestCps. Normal builds only.
 #!define slowestCps editorExportItem
+# The run's ground time when the player got to the CP (Hints: Reset CP Mistakes), for its
+# ground time in slowestCps. Borrows editorExportCp the same way. Normal builds only.
+#!define cpStartGroundTime editorExportCp
 
 playervar index 127
 
