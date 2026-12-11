@@ -1,7 +1,7 @@
 // The leaderboard picture: a course's top 10 in two columns, in the website's look.
 // bot.mjs fills it in and screenshots the .card element.
 
-import { groundText } from "./boards.mjs";
+import { groundText, isBroken } from "./boards.mjs";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -47,9 +47,9 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
     return m ? `<span>${esc(m[1])}<span class="na">.--</span></span>` : esc(t); // one span, so the gap stays by the icon
   };
   const row = (r, i) => {
-    // A spot nobody has taken yet, as in the lobby. Nobody can take one on a legacy board, or on a broken course
+    // A spot nobody has taken yet, as in the lobby. Nobody can take one on a legacy board, or on a broken course (isBroken)
     if (!r) {
-      return `<li class="run empty"><span class="rank">${i + 1}</span><span class="line"><span class="name">${legacy || (course.broken && !course.beta) ? "---" : "Open Spot"}</span></span>` +
+      return `<li class="run empty"><span class="rank">${i + 1}</span><span class="line"><span class="name">${legacy || isBroken(course) ? "---" : "Open Spot"}</span></span>` +
         `<span class="time">${BOLT}-:--.--</span><span class="miss"></span></li>`;
     }
     const isNew = fresh.has(r);
@@ -155,8 +155,8 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .tag.share.elite { color: var(--gold); background: rgba(255,213,79,.1); border-color: rgba(255,213,79,.34); }
 /* Course number on the left, the board's link in the middle (centered on the card), the note on the right.
    The labels match the lines under the title. A legacy board notes that videos weren't required for its runs; the
-   note is kept short so it fits on one line in caps beside the longer /legacy link. An empty board invites the first time in volt instead, or, when the course is broken and no times can be set (no
-   beta code that still works), says so in coral. */
+   note is kept short so it fits on one line in caps beside the longer /legacy link. An empty board invites the first time in volt instead, or, when the course is broken (isBroken: marked broken on
+   ballkour.com, or broken in courses.json with no beta code that still works), says so in coral. */
 .foot { margin-top: 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 20px; font: 600 13px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .foot b { color: var(--ink-2); font-weight: 600; }
 .foot .url { font-size: 14px; color: var(--ink-2); letter-spacing: .02em; text-transform: none; }
@@ -181,7 +181,7 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   <div class="foot"><span>Course <b>${course.n}</b></span><span class="url">ballkour.com/courses/${course.n}/leaderboard${legacy ? "/legacy" : assisted ? "/assisted" : ""}</span>` +
     (legacy ? `<span class="note">Videos weren’t required</span>`
       : runs.length ? `<span class="note">Dates: <b>YYYY-MM-DD (UTC)</b></span>`
-      : course.broken && !course.beta ? `<span class="note broken">Broken</span>`
+      : isBroken(course) ? `<span class="note broken">Broken</span>`
       : `<span class="note cta">Be the first to set a time</span>`) + `</div>
 </div>
 <script>
