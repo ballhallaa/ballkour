@@ -6,12 +6,13 @@
 // that isn't a course forum, a role that isn't a course role) stays, but a channel that's been deleted goes. Lists each
 // answer that's off and how; a run that isn't a dry run fixes them, leaving their titles and emoji, and every other
 // question, as they are. It also lists the courses with a role or forums but no answer (course-discord.mjs
-// <n> adds one). Run by leaderboard-bot.yml's check_onboarding. The bot needs Manage Server.
+// <n> adds one). A deleted course's forums, renamed "…-retired", don't count: they stay with no answer. Run by
+// leaderboard-bot.yml's check_onboarding. The bot needs Manage Server.
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> node check-onboarding.mjs            dry run
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> DRY_RUN= node check-onboarding.mjs   fixes them
 import { COURSES, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, bare, config, numberOf } from "./forums.mjs";
+import { CATEGORY, FORUM, RETIRED_SUFFIX, bare, config, numberOf } from "./forums.mjs";
 
 const DRY_RUN = process.env.DRY_RUN !== "";
 const KINDS = ["leaderboards", "courses"];
@@ -29,7 +30,7 @@ const byId = new Map(channels.map((c) => [c.id, c]));
 const forumsOf = new Map();
 const courseForumIds = new Set();
 for (const category of channels.filter((c) => c.type === CATEGORY && KINDS.includes(bare(c.name))).sort((a, b) => a.position - b.position)) {
-  for (const f of channels.filter((c) => c.type === FORUM && c.parent_id === category.id && numberOf(c) > 0)) {
+  for (const f of channels.filter((c) => c.type === FORUM && c.parent_id === category.id && numberOf(c) > 0 && !c.name.endsWith(RETIRED_SUFFIX))) {
     forumsOf.set(numberOf(f), [...(forumsOf.get(numberOf(f)) || []), f.id]);
     courseForumIds.add(f.id);
   }

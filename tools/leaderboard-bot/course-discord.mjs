@@ -16,17 +16,19 @@
 // descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer. A
 // renamed course keeps its folder, so its forums' names come from its name then, not its folder's. With DELETE=1
 // (community-course.yml's delete, after it was deleted on ballkour.com), its Onboarding answer comes out (and its
-// question too, if that was its last answer), then its role is deleted. Its forums stay, with their posts.
+// question too, if that was its last answer), then its role is deleted. Its forums stay, with their posts, renamed with
+// "-retired" on the end ("16-🇬🇮-gibby-test-retired"), still starting with its number.
 // The bot needs Manage Roles (and its own role above the course
 // roles), Manage Channels in both categories, Manage Threads and Send Messages under Courses, every permission the
 // forums' overwrites give, and Manage Server for Onboarding.
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> node course-discord.mjs 16
 //   … DRY_RUN=1 …   says what it would do, and does nothing
 //   … RENAME=1 …    renames what's there to match the course (see above)
-//   … DELETE=1 …    takes its role and Onboarding answer away, after it was deleted (see above)
+//   … DELETE=1 …    takes its role and Onboarding answer away and marks its forums retired, after it was deleted
+//                   (see above)
 import { COURSES, RETIRED, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, RETIRED_SUFFIX, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
 const RENAME = !!process.env.RENAME;
@@ -59,7 +61,7 @@ const nameSlug = (name) => String(name).toLowerCase().replace(/[^\p{L}\p{N}_]+/g
 const slug = RENAME ? nameSlug(course.name) : String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
 const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
 
-/* ---------- Deleted: its Onboarding answer, then its role ---------- */
+/* ---------- Deleted: its Onboarding answer, then its role, then its forums' names ---------- */
 if (DELETE) {
   const roles = await api("GET", `/guilds/${guild}/roles`);
   const role = roles.find((r) => roleNumber(r) === n);
@@ -83,7 +85,18 @@ if (DELETE) {
     say(`Role: deleting @${role.name}`);
     if (!DRY_RUN) await api("DELETE", `/guilds/${guild}/roles/${role.id}`);
   } else say(`Role: no role for course ${n}`);
-  say("Forums: kept, with their posts");
+  // Its forums stay, with their posts, but their names say it's retired: "-retired" on the end (cut to fit Discord's
+  // 100 characters). Whatever they're called now is kept before it, and the number still starts it, so the bot finds them.
+  const channels = await api("GET", `/guilds/${guild}/channels`);
+  const kinds = new Set(channels.filter((c) => c.type === CATEGORY && KINDS.includes(bare(c.name))).map((c) => c.id));
+  const forums = channels.filter((c) => c.type === FORUM && kinds.has(c.parent_id) && numberOf(c) === n);
+  for (const forum of forums) {
+    if (forum.name.endsWith(RETIRED_SUFFIX)) { say(`Forums: #${forum.name} is already marked retired`); continue; }
+    const name = `${forum.name.slice(0, 100 - RETIRED_SUFFIX.length).replace(/-+$/, "")}${RETIRED_SUFFIX}`;
+    say(`Forums: renaming #${forum.name} to #${name}, keeping its posts`);
+    if (!DRY_RUN) await api("PATCH", `/channels/${forum.id}`, { name });
+  }
+  if (!forums.length) say(`Forums: none for course ${n}`);
   process.exit(0);
 }
 
