@@ -6,10 +6,10 @@
 # The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
 #!define GRAPPLE_COOLDOWN 0
 #!define COURSE_ID 2
-#!define COURSE_NAME "Blizzard World (Winter)"
+#!define COURSE_NAME "Blizzard World"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Spiz & ballhallaa"
-settings courseSettings("skirmish": {"enabledMaps": ["blizzWorldWinter"], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"blizzWorld": ["972777519512105933"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 

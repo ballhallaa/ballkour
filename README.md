@@ -25,7 +25,7 @@ _Wrecking Ball parkour courses for Overwatch_
 </tr>
 <tr>
 <td align="right">2</td>
-<td>🇺🇸 Blizzard World (Winter)</td>
+<td>🇺🇸 Blizzard World</td>
 <td></td>
 <td align="right"><a href="https://ballkour.com/courses/2/get-code">Get code</a></td>
 </tr>
@@ -68,7 +68,7 @@ _Wrecking Ball parkour courses for Overwatch_
 </tr>
 <tr>
 <td align="right">11</td>
-<td>🇺🇸 Blizzard World (Winter)</td>
+<td>🇺🇸 Blizzard World</td>
 <td></td>
 <td align="right"><a href="https://ballkour.com/courses/11/get-code">Get code</a></td>
 </tr>

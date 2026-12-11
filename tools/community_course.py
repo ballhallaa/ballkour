@@ -30,7 +30,8 @@ and with own, once an admin changed one of Ballkour's own courses (1–15) on th
 line in own-courses.json on live-data. A new layout names its export (in community/exports/, like a
 community course's), which goes into the course's checkpoints.opy and hints.opy, as
 tools/editor.py import writes one of Ballkour's courses (its team and settings stay as its file
-has them). A new name or Made by goes into its main file (COURSE_NAME, COURSE_AUTHOR). They're
+has them). A new name or Made by goes into its main file (COURSE_NAME, COURSE_AUTHOR), and a new
+map into its courseSettings (say once Overwatch drops the map it was on). They're
 copied to live-data at the same paths as in the code, where Get code reads them first, so it has
 them within minutes, with no release. The copy on main stays as it was. Each file only goes there
 while it's not the same as main's, so a change to it on main still reaches players otherwise.
@@ -67,6 +68,7 @@ from course_import import (
     ELEMENT_LIMIT,
     HINTS_TEMPLATE,
     ROOT,
+    course_point,
     gamemode_setting,
     latest_export,
     opy_string,
@@ -106,6 +108,9 @@ N_RE = re.compile(r"^\d{1,3}$")
 # The changes to Ballkour's own courses made on the website, on live-data (own)
 OWN_FILE = "own-courses.json"
 EXPORT_RE = re.compile(r"^[0-9a-f]{32}$")
+# One of Ballkour's own courses' game mode settings, and the map it names first (own)
+OWN_SETTINGS_RE = re.compile(r"^settings courseSettings\((.*)\)$", re.M)
+OWN_MAP_RE = re.compile(r'"enabledMaps": \[\{?"(\w+)"')
 SLUG_RE = re.compile(r"^(\d{1,3})-[^\W_](?:[\w-]{0,60}[^\W_])?$")
 DIFFICULTIES = ("easy", "medium", "hard", "expert")
 
@@ -180,7 +185,6 @@ MAP_FLAGS = {
     "blackForest": "🇩🇪",
     "blackForestWinter": "🇩🇪",
     "blizzWorld": "🇺🇸",
-    "blizzWorldWinter": "🇺🇸",
     "busan": "🇰🇷",
     "castillo": "🇲🇽",
     "chateauGuillard": "🇫🇷",
@@ -417,6 +421,8 @@ def own(args):
     for key in ("name", "author"):
         if key in entry and not text_ok(str(entry[key]), TEXT_MOST[key]):
             sys.exit(f"Course {n}'s {key} in {OWN_FILE} has characters it can't")
+    if "map" in entry and entry["map"] not in MAP_FLAGS:
+        sys.exit(f"Course {n}'s map {entry['map']!r} in {OWN_FILE} isn't one we know")
     folders = [
         p
         for p in (SRC / "courses").iterdir()
@@ -461,6 +467,25 @@ def own(args):
                 text,
                 flags=re.M,
             )
+    # Its map, where it was changed: the map's own mode (Skirmish, or Team Deathmatch on a
+    # deathmatch map), as a community course's, on the control point it's on. A variant the
+    # file named (a time of day) goes with the map it was for.
+    settings = OWN_SETTINGS_RE.search(text)
+    if "map" in entry and settings:
+        named = OWN_MAP_RE.search(settings[1])
+        if not named or named[1] != entry["map"]:
+            mode = gamemode_setting(
+                SimpleNamespace(map="", mode=""),
+                SimpleNamespace(map=entry["map"], mode=None),
+                current=None,
+                point=course_point(text),
+            )
+            text = (
+                text[: settings.start()]
+                + f"settings courseSettings({mode})"
+                + text[settings.end() :]
+            )
+            print(f"Course {n}: on {entry['map']} now")
     main.write_text(text, "utf-8")
     if not args.no_compile:
         check_compiles(main)
