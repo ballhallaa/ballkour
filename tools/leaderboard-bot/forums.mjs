@@ -25,6 +25,8 @@ export const same = (a, b) => {
   const x = a.toLowerCase(), y = b.toLowerCase();
   return x === y || x === `${y}s` || `${x}s` === y;
 };
+// What a deleted course's forums get on the end of their names (course-discord.mjs): "16-🇬🇮-gibby-test-retired"
+export const RETIRED_SUFFIX = "-retired";
 // A course's forum is named for it, starting with its number: "16-🇬🇮-gibby-test"
 export const numberOf = (channel) => Number((/^(\d+)-/.exec(channel.name) || [])[1]);
 export const show = (t) => `${t.emoji_name ? `${t.emoji_name} ` : ""}${t.name}`;
