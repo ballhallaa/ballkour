@@ -6,7 +6,8 @@ name: Community course
 # a course's files again once its name, maker, map or layout changed on the website (its folder and in-game top 10
 # stay), and renames its role, forums and Onboarding answer to match. With delete, after it was deleted on the website,
 # it takes its files off live-data (its folder, in-game top 10 and export) and its role and Onboarding answer off
-# Discord; its forums stay, and so does the course on the website, retired, with its runs on a legacy board.
+# Discord; its forums stay, renamed with "-retired" on the end, and so does the course on the website, retired, with
+# its runs on a legacy board.
 # tools/community_course.py writes the course's files and its empty in-game top 10, checks that it compiles and
 # pastes with main's engine, and copies them to live-data, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data,
 # like the in-game top 10s, so they're committed there, not to main: ballkour.com's Get code and the leaderboard bot
@@ -109,7 +110,7 @@ jobs:
       # Not needed for the course to be added: if Discord fails, run it again by hand
       # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-discord.mjs <n>, with RENAME=1 after a change, DELETE=1 after a
       # deletion). With update, its role, forums and Onboarding answer are renamed to match it; with delete, its role and
-      # Onboarding answer are deleted.
+      # Onboarding answer are deleted, and its forums get "-retired" on the end of their names.
       - name: Set it up on Discord (role, forums, Onboarding), or take it off with delete
         continue-on-error: true
         working-directory: tools/leaderboard-bot
