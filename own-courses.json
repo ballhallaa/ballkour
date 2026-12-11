@@ -1,17 +1,17 @@
 {
   "courses": {
-    "1": {"author": "Spiz & ballhallaa", "makers": [{"id": "#6vjZYTpNQIY3fTKaLuxiCUT5iVw", "name": "ballhallaa"}]},
-    "2": {"author": "Spiz & ballhallaa", "makers": [{"id": "#6vjZYTpNQIY3fTKaLuxiCUT5iVw", "name": "ballhallaa"}]},
-    "3": {"author": "Spiz & ballhallaa", "makers": [{"id": "#6vjZYTpNQIY3fTKaLuxiCUT5iVw", "name": "ballhallaa"}]},
-    "4": {"author": "Spiz & ballhallaa", "makers": [{"id": "#6vjZYTpNQIY3fTKaLuxiCUT5iVw", "name": "ballhallaa"}]},
-    "5": {"author": "Spiz & ballhallaa", "makers": [{"id": "#6vjZYTpNQIY3fTKaLuxiCUT5iVw", "name": "ballhallaa"}]},
-    "8": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "9": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "10": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "11": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "12": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "13": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "14": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]},
-    "15": {"author": "Senimar", "makers": [{"id": "#yUxy5x7uGin_JtXRninGZ3lsY9c", "name": "Senimar"}]}
+    "1": {"author":"Spiz & ballhallaa","makers":[{"id":"#6vjZYTpNQIY3fTKaLuxiCUT5iVw","name":"ballhallaa"}],"difficulty":"easy-hard","at":"2026-12-11T21:06:43Z","edits":[{"at":"2026-12-11T21:06:43Z","by":"admin","changed":["difficulty"]}],"undo":[{"at":"2026-12-11T21:06:43Z","changed":["difficulty"],"was":{}}]},
+    "2": {"author":"Spiz & ballhallaa","makers":[{"id":"#6vjZYTpNQIY3fTKaLuxiCUT5iVw","name":"ballhallaa"}]},
+    "3": {"author":"Spiz & ballhallaa","makers":[{"id":"#6vjZYTpNQIY3fTKaLuxiCUT5iVw","name":"ballhallaa"}]},
+    "4": {"author":"Spiz & ballhallaa","makers":[{"id":"#6vjZYTpNQIY3fTKaLuxiCUT5iVw","name":"ballhallaa"}]},
+    "5": {"author":"Spiz & ballhallaa","makers":[{"id":"#6vjZYTpNQIY3fTKaLuxiCUT5iVw","name":"ballhallaa"}]},
+    "8": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "9": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "10": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "11": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "12": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "13": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "14": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]},
+    "15": {"author":"Senimar","makers":[{"id":"#yUxy5x7uGin_JtXRninGZ3lsY9c","name":"Senimar"}]}
   }
 }
