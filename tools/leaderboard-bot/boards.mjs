@@ -31,6 +31,11 @@ export const ASSISTED = "assisted";
 // The courses published from ballkour.com: each one with "approved" as its status is one of the courses (see
 // communityCourses)
 export const COMMUNITY = "community/courses.json";
+// The courses marked broken on ballkour.com (see "Marking a course broken" in its Worker), by course number:
+//   { "courses": { "16": { "reason", "at", "by": "sender" or "admin" }, … } }
+// A course in it isn't rated (see loadCourses), like a broken one in courses.json, remakes too, and its runs can
+// still be sent. Marking it fixed takes it out.
+export const BROKEN = "leaderboards/broken.json";
 let fetched = false;
 // One of the files above, as text, with Discord IDs where it has refs (refs.mjs)
 export function readData(file) {
@@ -77,8 +82,21 @@ function communityCourses(taken, status = "approved") {
 // Who made a course, as the game credits it (its COURSE_AUTHOR): courses.json's credit, where it isn't just its by
 // ("Spiz & ballhallaa"), or else its by (a community course's author)
 export const creditOf = (course) => course.credit || course.by;
-// The courses: courses.json's, then the community courses
-export const COURSES = [...listed.courses, ...communityCourses(new Set(listed.courses.map((c) => c.n)))];
+// The courses marked broken on ballkour.com (BROKEN), by number: { reason, at }. None when there's no file yet.
+function brokenMarks() {
+  let data;
+  try { data = JSON.parse(readData(BROKEN)); } catch { return {}; }
+  const list = data && data.courses && typeof data.courses === "object" && !Array.isArray(data.courses) ? data.courses : {};
+  return Object.fromEntries(Object.entries(list).filter(([n, m]) => /^\d+$/.test(n) && m && typeof m.reason === "string")
+    .map(([n, m]) => [n, { reason: m.reason, at: String(m.at || "") }]));
+}
+const marks = brokenMarks();
+// The courses: courses.json's, then the community courses, each marked broken on ballkour.com with its brokenMark
+export const COURSES = [...listed.courses, ...communityCourses(new Set(listed.courses.map((c) => c.n)))]
+  .map((c) => (marks[c.n] ? { ...c, brokenMark: marks[c.n] } : c));
+// Whether a course is broken now, as its board's picture and post say: marked broken on ballkour.com, or broken in
+// courses.json with no beta code that still works
+export const isBroken = (course) => !!course.brokenMark || (!!course.broken && !course.beta);
 // The community courses deleted on ballkour.com (see "Deleting a course" in its Worker): out of the game, so not
 // courses any more (no board posted, no rating), but the legacy board their runs went to counts in the Legacy rating
 // (see loadCourses), like on the website, where they stay on the list as retired
@@ -217,7 +235,9 @@ export function loadCourses({ assisted = false, legacy = false } = {}) {
     return {
       course,
       n: course.n,
-      broken: !!course.broken && !course.remaker, // for rate(): a remake's broken is only its latest code
+      // For rate(): a remake's broken in courses.json is only its latest code, but one marked broken on ballkour.com
+      // isn't rated, whatever it is
+      broken: (!!course.broken && !course.remaker) || !!course.brokenMark,
       ok: !!file,
       file: file || [],
       more: runs[course.n] || [],

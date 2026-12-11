@@ -34,7 +34,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { cardHtml } from "./card.mjs";
-import { HERE, HISTORY, DATA_ROOT, readData, GUILD, COURSES, DISCORD_ID, ASSISTED, loadCourses, groundText } from "./boards.mjs";
+import { HERE, HISTORY, DATA_ROOT, readData, GUILD, COURSES, DISCORD_ID, ASSISTED, loadCourses, groundText, isBroken } from "./boards.mjs";
 import { TOKEN, api } from "./discord.mjs";
 import { sealIds, hideIds } from "./refs.mjs";
 import { CATEGORY, FORUM, bare, numberOf, same } from "./forums.mjs";
@@ -184,13 +184,16 @@ function message(course, runs, fresh, assisted = false) {
 // A legacy board: nobody is new on it, so it's posted as just the picture, with no text
 const legacyMessage = () => ({ content: "", users: [] });
 // A course with no runs yet: no congrats, no pings, and an invitation instead of the link to watch runs. While the
-// course's route is broken nobody can take up the invitation, so it's struck through with a note saying why. A
-// broken course with a beta code in courses.json still works on that code, so it gets the invitation as it is, with no
-// code, as Get code on ballkour.com is how to play the courses now (like its picture, see card.mjs). Each line of the
-// note needs its own "-#", since Discord's subtext only covers the line it starts.
+// course is broken (isBroken) nobody can take up the invitation, so it's struck through with a note saying why: the
+// reason it was marked broken on ballkour.com with, or Overwatch's map updates. A broken course with a beta code in
+// courses.json still works on that code, so it gets the invitation as it is, with no code, as Get code on
+// ballkour.com is how to play the courses now (like its picture, see card.mjs). A run played before it broke can still
+// be sent, but it doesn't count for the ratings for now. Each line of the note needs its own "-#", since Discord's
+// subtext only covers the line it starts.
+const oneLine = (s) => String(s).replace(/\s+/g, " ").trim();
 const emptyMessage = (course) => ({
-  content: course.broken && !course.beta
-    ? "No times yet. ~~Be the first to set one!~~\n-# This course no longer works due to Overwatch's map updates.\n-# No new times can be set for now."
+  content: isBroken(course)
+    ? `No times yet. ~~Be the first to set one!~~\n-# ${course.brokenMark ? `This course is broken: ${oneLine(course.brokenMark.reason)}` : "This course no longer works due to Overwatch's map updates."}\n-# It doesn't count for the ratings for now.`
     : "No times yet. Be the first to set one!",
   users: [],
 });
