@@ -34,6 +34,11 @@ def sayStep():
     )
 
 
+# A hint's step: saved (the hint recorder's) or deleted (Delete Hint). Only for the undo
+# step, which the server keeps: a message reads editorPick late, once it's -1 again
+macro hintStepLabel = L_HINT_SAVED if editorPick == PICK_HINT else L_HINT_DELETE
+
+
 def saveUndo():
     @Name "Save Undo"
 
@@ -50,15 +55,17 @@ def saveUndo():
         # editorRedo, which is cleared below anyway
         editorRedo = editLabel() + UNDO_CP * editorCp + UNDO_NOUN * grabNoun()
         # What was done is said from its step (Say Step), but a hint's and recorded goal
-        # orbs', which a clear can save both of in one tick, are said now by constant labels
+        # orbs', which a clear can save both of in one tick, are said now by constant labels,
+        # and so is Delete Hint (Choose). Their CP is editorCp, set before: the message is
+        # read late, after the clear has moved runCurrentCp on, and a label picked from
+        # editorPick read it as -1 (Hint Saved said "Delete Hint (CP 15)" for CP 14, user,
+        # 2026-12-12)
         if editorPick == PICK_HINT:
-            smallMessage(
-                eventPlayer, editorSaysOnCp(L_HINT_SAVED, eventPlayer.runCurrentCp)
-            )
+            smallMessage(eventPlayer, editorSaysOnCp(L_HINT_SAVED, editorCp))
+        elif editorPick == PICK_HINT_DELETE:
+            smallMessage(eventPlayer, editorSaysOnCp(L_HINT_DELETE, editorCp))
         elif editorPick == PICK_ORBS:
-            smallMessage(
-                eventPlayer, editorSaysOnCp(L_ORBS_RECORDED, eventPlayer.runCurrentCp)
-            )
+            smallMessage(eventPlayer, editorSaysOnCp(L_ORBS_RECORDED, editorCp))
         elif editorPage == EDITOR_START and editorItems[editorPick] == L_CP_ADD:
             # Add CP too: it rewrites every CP that tick, so a tick later the game's copy of
             # the stack can still lack the step, and Say Step said "(CP 0)" for the first
@@ -72,11 +79,11 @@ def saveUndo():
             stepSaid = editorRedo
             startRule(sayStep, AsyncBehavior.NOOP)
         doneSound()
-        if editorPick == PICK_HINT:
+        if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:
             # The CP's hint as it was
             editorUndo[len(editorUndo)] = [
                 STEP_HINT,
-                L_HINT_SAVED + UNDO_CP * eventPlayer.runCurrentCp,
+                hintStepLabel + UNDO_CP * eventPlayer.runCurrentCp,
                 hintCp(eventPlayer.runCurrentCp),
                 hintRoutes[hintCp(eventPlayer.runCurrentCp)],
                 hintTimes[hintCp(eventPlayer.runCurrentCp)],

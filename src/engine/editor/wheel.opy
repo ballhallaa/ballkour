@@ -153,7 +153,8 @@ rule "Load Wheel":
             # A blank course's Place End is gray until its start is placed (Choose; user,
             # 2026-11-21: hidden, the page looked blank), as is the last CP's, which has
             # no end ring (user, 2026-11-21), Delete with nothing placed yet (deleteCp;
-            # user, 2026-11-22), and Transfer Control with nobody else here
+            # user, 2026-11-22), Delete Hint on a CP with no hint (Choose; user, 2026-12-12),
+            # and Transfer Control with nobody else here
             (
                 Color.GRAY
                 if (
@@ -161,6 +162,10 @@ rule "Load Wheel":
                     and (blankCps == 2 or editorCp >= lastCp)
                 )
                 or (editorItems[evalOnce(index)] == L_CP_DELETE and blankCps == 2)
+                or (
+                    editorItems[evalOnce(index)] == L_HINT_DELETE
+                    and len(hintRoutes[hintCp(editorCp)]) <= 1
+                )
                 or editorItems[evalOnce(index)] == L_SWITCH_OFF
                 else (
                     WHEEL_PICKED_COLOR if editorPick == evalOnce(index) else Color.WHITE
@@ -499,11 +504,20 @@ def loadWheelPage():
                 editorItems = editorItems.slice(0, WHEEL_SLOTS - 1)
                 editorItems.append(L_MORE)
         elif editorPage == EDITOR_CPS:
-            # Clockwise from the top: Abilities, Place End, Delete, Colors, Place Start, End
-            # on the right and Start on the left (user, 2026-11-19), Delete and Colors below
-            # them (user, 2026-11-21, 2026-11-23). Place Start and Place End place their
-            # ring, and Delete deletes the CP, again and again while held (Choose).
-            editorItems = [L_ABILITIES, L_CP_END, L_CP_DELETE, L_COLORS, L_CP_START]
+            # Clockwise from the top left (turned half a slot, wheelTurn): Abilities, Colors,
+            # Place End, Delete CP, Delete Hint, Place Start, End on the right and Start on
+            # the left (user, 2026-11-19), Delete CP below End (user, 2026-11-21, 2026-11-23),
+            # Colors top right and Delete Hint bottom left (user, 2026-12-12). Place Start and Place
+            # End place their ring, and Delete CP deletes the CP, again and again while held
+            # (Choose).
+            editorItems = [
+                L_ABILITIES,
+                L_COLORS,
+                L_CP_END,
+                L_CP_DELETE,
+                L_HINT_DELETE,
+                L_CP_START
+            ]
         elif editorPage == EDITOR_ABILITIES:
             editorItems = abilityItems()
         elif editorPage == EDITOR_SET_OBJECTS:
@@ -950,6 +964,26 @@ def chooseOption():
             editorPage = EDITOR_CPS
             loadWheelPage()
             throttleCpEdit()
+        elif editorPage == EDITOR_CPS and editorChoice == L_HINT_DELETE:
+            # The current CP's recorded hint (user, 2026-12-12), which Undo brings back (Save
+            # Undo keeps it as a hint saved does)
+            if len(hintRoutes[hintCp(editorCp)]) <= 1:
+                smallMessage(eventPlayer, _(hintsHudText[1]))
+                refusedSound()
+                return
+            editorPick = PICK_HINT_DELETE
+            saveUndo()
+            editorPick = -1
+            cpOrbScratch = hintCp(editorCp)
+            hintRoutes[cpOrbScratch] = []
+            hintTimes[cpOrbScratch] = []
+            hintActions[cpOrbScratch] = []
+            hintAnchors[cpOrbScratch] = []
+            countHints()
+            # Its Hints line says so for whoever is on it (Load Data sets it as they load)
+            getAllPlayers().filter(
+                lambda other: other.viewCp == editorCp
+            ).viewHasHint = false
         elif editorPage == EDITOR_CPS:
             # Not a blank course's grayed-out Place End (Wheel's texts)
             if editorChoice == L_CP_END and blankCps == 2:

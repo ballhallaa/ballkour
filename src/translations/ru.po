@@ -93,6 +93,10 @@ msgid "Time to Beat: @0"
 msgstr "Нужно побить: @0"
 
 #. file completion.opy, rule "Run Text"
+msgid "Slowest Checkpoints"
+msgstr "Самые медленные чекпоинты"
+
+#. file completion.opy, rule "Run Text"
 msgid ""
 "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
 "<fgFFFFFFFF>                        @</fg>\n"
@@ -134,13 +138,17 @@ msgstr "<fgFFD200FF> Время из топ-10 </fg><fgFF80C0FF>с помощь�
 msgid "Ground Time: @0"
 msgstr "Время на земле: @0"
 
-#. file completion.opy, rule "Run Text"
-msgid "Slowest Checkpoints"
-msgstr "Самые медленные чекпоинты"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "От скорости 15 м/с время на земле не идёт"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "От скорости 15 м/с земля безопасна"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "На крюке или от скорости 15 м/с время на земле не идёт"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
@@ -149,14 +157,6 @@ msgstr "На крюке или от скорости 15 м/с земля без�
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Соберите оранжевые сферы"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time at 15+ m/s speed"
-msgstr "От скорости 15 м/с время на земле не идёт"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time while grappling or at 15+ m/s speed"
-msgstr "На крюке или от скорости 15 м/с время на земле не идёт"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
@@ -201,6 +201,22 @@ msgid ""
 msgstr ""
 "@0Пред. шаг:                                   @1@2 + @3 + @4</fg>\n"
 "@5След. шаг:                                  @6@2 + @3 + @7</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0Сброс CP:                           @1@2 (удерживать)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "Новый забег:           <fgFFFFFFFF>@0 + @1 (удерживать)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0Сброс CP:                                                       @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Новый забег:                                       <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
@@ -279,22 +295,6 @@ msgstr "@0Игрок в прицеле:               @1@2 + @3</fg>@4"
 #. file controls.opy, rule "Load HUD"
 msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "Свободная камера:              <fgFFFFFFFF>Движение</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0Сброс CP:                           @1@2 (удерживать)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "Новый забег:           <fgFFFFFFFF>@0 + @1 (удерживать)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                                             @1@2</fg>"
-msgstr "@0Сброс CP:                                                       @1@2</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "Новый забег:                                       <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -638,6 +638,10 @@ msgid "Move @0"
 msgstr "Переместить: @0"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "Удалить CP"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Place Start"
 msgstr "Разместить старт"
 
@@ -652,10 +656,6 @@ msgstr "Размещение целевых сфер: выкл."
 #. file labels.opy, rule "Label Sources"
 msgid "Placing Goal Orbs: On"
 msgstr "Размещение целевых сфер: вкл."
-
-#. file labels.opy, rule "Label Sources"
-msgid "Delete CP"
-msgstr "Удалить CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
@@ -710,8 +710,8 @@ msgid "Transfer Control"
 msgstr "Передать управление"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Delete"
-msgstr "Удалить"
+msgid "Delete Hint"
+msgstr "Удалить подсказку"
 
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -966,16 +966,16 @@ msgid "Assisted"
 msgstr "С помощью"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "Старая"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Back"
 msgstr "Назад"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Click on a Run to View More Info"
 msgstr "Нажми на забег, чтобы узнать больше"
-
-#. file lobby.opy, rule "Load Leaderboard"
-msgid "Legacy"
-msgstr "Старая"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Hold"

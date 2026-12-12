@@ -93,6 +93,10 @@ msgid "Time to Beat: @0"
 msgstr "目標タイム：@0"
 
 #. file completion.opy, rule "Run Text"
+msgid "Slowest Checkpoints"
+msgstr "最も遅いチェックポイント"
+
+#. file completion.opy, rule "Run Text"
 msgid ""
 "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
 "<fgFFFFFFFF>                        @</fg>\n"
@@ -134,13 +138,17 @@ msgstr "<fgFF80C0FF>アシスト</fg><fgFFD200FF>でトップ10入り！</fg>"
 msgid "Ground Time: @0"
 msgstr "接地時間：@0"
 
-#. file completion.opy, rule "Run Text"
-msgid "Slowest Checkpoints"
-msgstr "最も遅いチェックポイント"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "速度15 m/s以上なら接地時間なし"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "速度15 m/s以上なら地面に触れてもOK"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "グラップリング中か速度15 m/s以上なら接地時間なし"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
@@ -149,14 +157,6 @@ msgstr "グラップリング中か速度15 m/s以上なら地面に触れても
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "オレンジのオーブを集めよう"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time at 15+ m/s speed"
-msgstr "速度15 m/s以上なら接地時間なし"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time while grappling or at 15+ m/s speed"
-msgstr "グラップリング中か速度15 m/s以上なら接地時間なし"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
@@ -201,6 +201,22 @@ msgid ""
 msgstr ""
 "@0前のステップ：                              @1@2 + @3 + @4</fg>\n"
 "@5次のステップ：                              @6@2 + @3 + @7</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0CPリセット：                                 @1@2 (長押し)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "最初から：                               <fgFFFFFFFF>@0 + @1 (長押し)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0CPリセット：                                               @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "最初から：                                              <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
@@ -279,22 +295,6 @@ msgstr "@0照準先のプレイヤー：        @1@2 + @3</fg>@4"
 #. file controls.opy, rule "Load HUD"
 msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "フリーカメラ：                                         <fgFFFFFFFF>移動</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0CPリセット：                                 @1@2 (長押し)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "最初から：                               <fgFFFFFFFF>@0 + @1 (長押し)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                                             @1@2</fg>"
-msgstr "@0CPリセット：                                               @1@2</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "最初から：                                              <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -638,6 +638,10 @@ msgid "Move @0"
 msgstr "@0を移動"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "CPを削除"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Place Start"
 msgstr "スタートを置く"
 
@@ -652,10 +656,6 @@ msgstr "ゴールオーブ配置：OFF"
 #. file labels.opy, rule "Label Sources"
 msgid "Placing Goal Orbs: On"
 msgstr "ゴールオーブ配置：ON"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Delete CP"
-msgstr "CPを削除"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
@@ -710,8 +710,8 @@ msgid "Transfer Control"
 msgstr "操作権を渡す"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Delete"
-msgstr "削除"
+msgid "Delete Hint"
+msgstr "ヒントを削除"
 
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -966,16 +966,16 @@ msgid "Assisted"
 msgstr "アシスト"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "旧ランキング"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Back"
 msgstr "戻る"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Click on a Run to View More Info"
 msgstr "記録をクリックで詳細を表示"
-
-#. file lobby.opy, rule "Load Leaderboard"
-msgid "Legacy"
-msgstr "旧ランキング"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Hold"

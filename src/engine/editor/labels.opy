@@ -23,6 +23,8 @@ macro L_HINTS_ON = 3
 macro L_CP_ADD = 8
 macro L_CP_MOVE = 9
 macro L_CP_DELETE = 10
+# The Checkpoints page's Delete Hint, the CP's recorded hint (user, 2026-12-12)
+macro L_HINT_DELETE = 11
 macro L_ABILITIES = 12
 # Transfer Control (user, 2026-11-21: Switch Editor sounded like there were several
 # editors), and its page's More past WHEEL_SLOTS players, where Smaller Ring and Smaller
@@ -236,11 +238,12 @@ rule "Label Sources":
         # CP's DEDs, gone with Select's Remove DED.
         _("Pick: @0 | Back: Middle Option | Reset: @1"),  # 7 L_HUD_WHEEL_RESET
         # CP Start's and CP End's options are short verbs, as the page's title names the
-        # point (user, 2026-11-21)
+        # point (user, 2026-11-21). The Checkpoints page's Delete says what it deletes, beside
+        # Delete Hint (user, 2026-12-12).
         _("Place"),  # 8 L_CP_ADD
         _("Move @0"),  # 9 L_CP_MOVE
-        _("Delete"),  # 10 L_CP_DELETE
-        null,  # 11 unused
+        _("Delete CP"),  # 10 L_CP_DELETE
+        _("Delete Hint"),  # 11 L_HINT_DELETE
         _("Abilities"),  # 12 L_ABILITIES
         _("Course exported"),  # 13 L_EXPORTED
         _("Misc."),  # 14 L_MISC
