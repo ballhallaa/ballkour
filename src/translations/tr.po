@@ -93,6 +93,10 @@ msgid "Time to Beat: @0"
 msgstr "Geçilecek süre: @0"
 
 #. file completion.opy, rule "Run Text"
+msgid "Slowest Checkpoints"
+msgstr "En yavaş kontrol noktaları"
+
+#. file completion.opy, rule "Run Text"
 msgid ""
 "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
 "<fgFFFFFFFF>                        @</fg>\n"
@@ -134,13 +138,17 @@ msgstr "<fgFFD200FF>       </fg><fgFF80C0FF>Yardımlı</fg><fgFFD200FF> ilk 10'l
 msgid "Ground Time: @0"
 msgstr "Yerde geçen süre: @0"
 
-#. file completion.opy, rule "Run Text"
-msgid "Slowest Checkpoints"
-msgstr "En yavaş kontrol noktaları"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "15 m/s ve üzeri hızda yerde geçen süre sayılmaz"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "15 m/s ve üzeri hızda zemin güvenli"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda yerde geçen süre sayılmaz"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
@@ -149,14 +157,6 @@ msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Turuncu küreleri topla"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time at 15+ m/s speed"
-msgstr "15 m/s ve üzeri hızda yerde geçen süre sayılmaz"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time while grappling or at 15+ m/s speed"
-msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda yerde geçen süre sayılmaz"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
@@ -201,6 +201,22 @@ msgid ""
 msgstr ""
 "@0Önceki adım:                        @1@2 + @3 + @4</fg>\n"
 "@5Sonraki adım:                     @6@2 + @3 + @7</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0CP'yi sıfırla:                      @1@2 (basılı tut)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "Yeni deneme:             <fgFFFFFFFF>@0 + @1 (basılı tut)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0CP'yi sıfırla:                                            @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Yeni deneme:                                   <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
@@ -279,22 +295,6 @@ msgstr "@0Nişandaki oyuncu:   @1@2 + @3</fg>@4"
 #. file controls.opy, rule "Load HUD"
 msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "Serbest kamera:                     <fgFFFFFFFF>Hareket</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0CP'yi sıfırla:                      @1@2 (basılı tut)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "Yeni deneme:             <fgFFFFFFFF>@0 + @1 (basılı tut)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                                             @1@2</fg>"
-msgstr "@0CP'yi sıfırla:                                            @1@2</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "Yeni deneme:                                   <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -638,6 +638,10 @@ msgid "Move @0"
 msgstr "Taşı: @0"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "CP'yi sil"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Place Start"
 msgstr "Başlangıcı yerleştir"
 
@@ -652,10 +656,6 @@ msgstr "Hedef küre yerleştirme: kapalı"
 #. file labels.opy, rule "Label Sources"
 msgid "Placing Goal Orbs: On"
 msgstr "Hedef küre yerleştirme: açık"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Delete CP"
-msgstr "CP'yi sil"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
@@ -710,8 +710,8 @@ msgid "Transfer Control"
 msgstr "Kontrolü devret"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Delete"
-msgstr "Sil"
+msgid "Delete Hint"
+msgstr "İpucunu sil"
 
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -966,16 +966,16 @@ msgid "Assisted"
 msgstr "Yardımlı"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "Eski"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Back"
 msgstr "Geri"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Click on a Run to View More Info"
 msgstr "Daha fazla bilgi için bir denemeye tıkla"
-
-#. file lobby.opy, rule "Load Leaderboard"
-msgid "Legacy"
-msgstr "Eski"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Hold"

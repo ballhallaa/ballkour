@@ -93,6 +93,10 @@ msgid "Time to Beat: @0"
 msgstr "เวลาเป้าหมาย: @0"
 
 #. file completion.opy, rule "Run Text"
+msgid "Slowest Checkpoints"
+msgstr "เช็กพอยต์ที่ช้าที่สุด"
+
+#. file completion.opy, rule "Run Text"
 msgid ""
 "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
 "<fgFFFFFFFF>                        @</fg>\n"
@@ -134,13 +138,17 @@ msgstr "<fgFFD200FF>ติดท็อป 10 </fg><fgFF80C0FF>แบบช่ว
 msgid "Ground Time: @0"
 msgstr "เวลาบนพื้น: @0"
 
-#. file completion.opy, rule "Run Text"
-msgid "Slowest Checkpoints"
-msgstr "เช็กพอยต์ที่ช้าที่สุด"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "ไม่นับเวลาบนพื้นเมื่อเร็ว 15 m/s ขึ้นไป"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "แตะพื้นได้เมื่อเร็ว 15 m/s ขึ้นไป"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "ไม่นับเวลาบนพื้นขณะใช้ตะขอเกี่ยวหรือเมื่อเร็ว 15 m/s ขึ้นไป"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
@@ -149,14 +157,6 @@ msgstr "แตะพื้นได้ขณะใช้ตะขอเกี่
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "เก็บออร์บสีส้ม"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time at 15+ m/s speed"
-msgstr "ไม่นับเวลาบนพื้นเมื่อเร็ว 15 m/s ขึ้นไป"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time while grappling or at 15+ m/s speed"
-msgstr "ไม่นับเวลาบนพื้นขณะใช้ตะขอเกี่ยวหรือเมื่อเร็ว 15 m/s ขึ้นไป"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
@@ -201,6 +201,22 @@ msgid ""
 msgstr ""
 "@0ขั้นก่อนหน้า:                              @1@2 + @3 + @4</fg>\n"
 "@5ขั้นถัดไป:                                  @6@2 + @3 + @7</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0รีเซ็ต CP:                                   @1@2 (กดค้าง)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "เริ่มใหม่:                               <fgFFFFFFFF>@0 + @1 (กดค้าง)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0รีเซ็ต CP:                                                @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "เริ่มใหม่:                                             <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
@@ -279,22 +295,6 @@ msgstr "@0ผู้เล่นที่เล็งอยู่:               
 #. file controls.opy, rule "Load HUD"
 msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "กล้องอิสระ:                                      <fgFFFFFFFF>เคลื่อนที่</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0รีเซ็ต CP:                                   @1@2 (กดค้าง)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "เริ่มใหม่:                               <fgFFFFFFFF>@0 + @1 (กดค้าง)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                                             @1@2</fg>"
-msgstr "@0รีเซ็ต CP:                                                @1@2</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "เริ่มใหม่:                                             <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -638,6 +638,10 @@ msgid "Move @0"
 msgstr "ย้าย @0"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "ลบ CP"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Place Start"
 msgstr "วางจุดเริ่ม"
 
@@ -652,10 +656,6 @@ msgstr "วางออร์บเป้าหมาย: ปิด"
 #. file labels.opy, rule "Label Sources"
 msgid "Placing Goal Orbs: On"
 msgstr "วางออร์บเป้าหมาย: เปิด"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Delete CP"
-msgstr "ลบ CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
@@ -710,8 +710,8 @@ msgid "Transfer Control"
 msgstr "โอนการควบคุม"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Delete"
-msgstr "ลบ"
+msgid "Delete Hint"
+msgstr "ลบคำใบ้"
 
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -966,16 +966,16 @@ msgid "Assisted"
 msgstr "ช่วยเหลือ"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "กระดานเก่า"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Back"
 msgstr "กลับ"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Click on a Run to View More Info"
 msgstr "คลิกที่สถิติเพื่อดูข้อมูลเพิ่มเติม"
-
-#. file lobby.opy, rule "Load Leaderboard"
-msgid "Legacy"
-msgstr "กระดานเก่า"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Hold"
