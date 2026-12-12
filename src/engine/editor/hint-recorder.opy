@@ -205,6 +205,8 @@ def saveHintRoute():
             hintScratch[eventPlayer.runCurrentCp] = max(
                 len(hintRoutes), sorted(hintScratch).last() + 1
             )
+        # Save Undo's message names the CP from editorCp (Record Goal Orbs sets it too)
+        editorCp = eventPlayer.runCurrentCp
         editorPick = PICK_HINT
         saveUndo()
         editorPick = -1
