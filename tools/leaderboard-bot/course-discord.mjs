@@ -14,9 +14,11 @@
 // Each step keeps what's already there (a role named "16 …", a forum named "16-…", an answer giving the role or
 // saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course published on
 // ballkour.com, once its files are on live-data. With RENAME=1 (community-course.yml's update, after its name, maker or
-// map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
-// descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer. A
-// renamed course keeps its folder, so its forums' names come from its name then, not its folder's. With DELETE=1
+// map changed there, and own-course.yml's, after one of Ballkour's own courses' name, Made by or map changed there),
+// what's there already is renamed to match the course as it is now: its role, its forums (and their descriptions, and
+// the general post's message, edited in place so its chat stays) and its Onboarding answer. A renamed course keeps its
+// folder, so its forums' names come from its name then, not its folder's: always for a community course, and for one of
+// Ballkour's own once its name isn't courses.json's (so King’s Row (Winter)'s forums stay "14-🇬🇧-kings-row"). With DELETE=1
 // (community-course.yml's delete, after it was deleted on ballkour.com), its Onboarding answer comes out (and its
 // question too, if that was its last answer), then its role is deleted. Its forums stay, with their posts, renamed with
 // "-retired" on the end ("16-🇬🇮-gibby-test-retired"), still starting with its number.
@@ -58,9 +60,11 @@ const course = (DELETE ? RETIRED : courses).find((c) => c.n === n);
 if (!course) throw new Error(DELETE ? `There's no deleted community course ${process.argv[2]}` : `There's no course ${process.argv[2]} (courses.json, or a published community course)`);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
 
-// Its folder's name without the number, or after a rename, its name the way the website makes a folder's (courseSlug)
+// Its folder's name without the number, or after a rename (one of Ballkour's own: to a name that isn't courses.json's),
+// its name the way the website makes a folder's (courseSlug)
 const nameSlug = (name) => String(name).toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "course";
-const slug = RENAME ? nameSlug(course.name) : String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
+const renamed = RENAME && (course.listedName === undefined || course.name !== course.listedName);
+const slug = renamed ? nameSlug(course.name) : String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
 const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
 
 /* ---------- Deleted: its Onboarding answer, then its role, then its forums' names ---------- */

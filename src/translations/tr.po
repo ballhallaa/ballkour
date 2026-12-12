@@ -80,14 +80,6 @@ msgstr "Parkur varsayılanı"
 msgid "None"
 msgstr "Yok"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "15 m/s ve üzeri hızda zemin güvenli"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Tebrikler, @0!"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "Yerde geçen süre: @0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "En yavaş CP'ler"
+msgid "Slowest Checkpoints"
+msgstr "En yavaş kontrol noktaları"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "15 m/s ve üzeri hızda zemin güvenli"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Turuncu küreleri topla"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "15 m/s ve üzeri hızda yerde geçen süre sayılmaz"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda yerde geçen süre sayılmaz"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"

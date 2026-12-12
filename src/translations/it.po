@@ -80,14 +80,6 @@ msgstr "Predefinito del percorso"
 msgid "None"
 msgstr "Nessuno"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "Il terreno è sicuro da 15 m/s di velocità"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "Il terreno è sicuro col rampino o da 15 m/s di velocità"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Complimenti, @0!"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "Tempo a terra: @0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "CP più lenti"
+msgid "Slowest Checkpoints"
+msgstr "Checkpoint più lenti"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "Il terreno è sicuro da 15 m/s di velocità"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "Il terreno è sicuro col rampino o da 15 m/s di velocità"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Raccogli le sfere arancioni"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "Nessun tempo a terra da 15 m/s di velocità"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Nessun tempo a terra col rampino o da 15 m/s di velocità"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"

@@ -30,6 +30,8 @@ def cpTips():
 
     if eventPlayer.isInFreemode or eventPlayer.spectating[0]:
         return
+    # In Assist Mode, where touching the ground isn't a mistake, worded for its ground time
+    # (user, 2026-12-11)
     if HAS_FREEWALK and hasCpRule(eventPlayer, CP_FREEWALK):
         smallMessage(
             getAllPlayers().filter(
@@ -37,9 +39,17 @@ def cpTips():
                 or (p.spectating[0] and p.spectating[1] == eventPlayer)
             ),
             (
-                _("The ground is safe at 15+ m/s speed")
+                (
+                    _("No ground time at 15+ m/s speed")
+                    if eventPlayer.isInAssistMode
+                    else _("The ground is safe at 15+ m/s speed")
+                )
                 if hasCpRule(eventPlayer, CP_WALK)
-                else _("The ground is safe while grappling or at 15+ m/s speed")
+                else (
+                    _("No ground time while grappling or at 15+ m/s speed")
+                    if eventPlayer.isInAssistMode
+                    else _("The ground is safe while grappling or at 15+ m/s speed")
+                )
             )
         )
     if missingOrbs(eventPlayer):
@@ -165,8 +175,9 @@ macro SLOWEST_BARS = "||||||||||||||||||||||||"
 
 # The run's 5 slowest CPs, slowest first, for the run completion text (Run Text): each CP's
 # split, from reaching it to clearing it, so its resets count too, with a bar against the
-# slowest one's and its mistakes this run. Built into rows once here, so the text only
-# reads them. A CP skipped with Next CP wasn't cleared, so it isn't listed.
+# slowest one's and its mistakes this run, or for an assisted run its ground time, with
+# GROUND_MARK like the scorecard's (user, 2026-12-11). Built into rows once here, so the
+# text only reads them. A CP skipped with Next CP wasn't cleared, so it isn't listed.
 def loadSlowestCps():
     @Name "Load Slowest CPs"
 
@@ -174,7 +185,7 @@ def loadSlowestCps():
         # Each CP's number carried along, as unset slots (skipped CPs) are left out
         topRunsScratch = sorted(
             eventPlayer.slowestCps.map(
-                lambda entry, cpIndex: [entry[0], entry[1], cpIndex]
+                lambda entry, cpIndex: [entry[0], entry[1], cpIndex, entry[2]]
             ).filter(lambda entry: entry[0] > 0),
             lambda entry: -entry[0]
         ).slice(0, 5)
@@ -183,8 +194,8 @@ def loadSlowestCps():
             eventPlayer.timeToFormat = topRunsScratch[eventPlayer.index][0]
             formatTime()
             # The CP in the text's orange, like the screen's other labels, and the bar, time
-            # and mistakes in white, like its values
-            eventPlayer.slowestCps = "{}\nCP {}  <fgFFFFFFFF>{}  {}  {}×</fg>".format(
+            # and mistakes or ground time in white, like its values
+            eventPlayer.slowestCps = "{}\nCP {}  <fgFFFFFFFF>{}  {}  ".format(
                 eventPlayer.slowestCps,
                 topRunsScratch[eventPlayer.index][2],
                 SLOWEST_BARS.substring(
@@ -198,9 +209,18 @@ def loadSlowestCps():
                         )
                     )
                 ),
-                eventPlayer.timeFormatted,
-                topRunsScratch[eventPlayer.index][1]
+                eventPlayer.timeFormatted
             )
+            if eventPlayer.isRunAssisted:
+                eventPlayer.timeToFormat = topRunsScratch[eventPlayer.index][3]
+                formatTime()
+                eventPlayer.slowestCps = "{}{}{}</fg>".format(
+                    eventPlayer.slowestCps, eventPlayer.timeFormatted, GROUND_MARK
+                )
+            else:
+                eventPlayer.slowestCps = "{}{}×</fg>".format(
+                    eventPlayer.slowestCps, topRunsScratch[eventPlayer.index][1]
+                )
 
 
 rule "Final Checkpoint Reached":
@@ -399,7 +419,7 @@ rule "Run Text":
     # The run's 5 slowest CPs as a bar chart (Load Slowest CPs), its rows built at the finish.
     # One text, as texts are capped at 128 per server (Lobby: Load Buttons). Ends in a blank
     # line, like Mistakes above it.
-    completionHudText[10] = _("Slowest CPs")
+    completionHudText[10] = _("Slowest Checkpoints")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText

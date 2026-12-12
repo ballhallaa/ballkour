@@ -80,14 +80,6 @@ msgstr "Kurs-Standard"
 msgid "None"
 msgstr "Keine"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "Der Boden ist ab 15 m/s Tempo sicher"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "Der Boden ist mit dem Greifhaken oder ab 15 m/s Tempo sicher"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Glückwunsch, @0!"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "Bodenzeit: @0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "Langsamste CPs"
+msgid "Slowest Checkpoints"
+msgstr "Langsamste Checkpoints"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "Der Boden ist ab 15 m/s Tempo sicher"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "Der Boden ist mit dem Greifhaken oder ab 15 m/s Tempo sicher"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Sammle die orangen Kugeln"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "Keine Bodenzeit ab 15 m/s Tempo"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Keine Bodenzeit mit dem Greifhaken oder ab 15 m/s Tempo"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"

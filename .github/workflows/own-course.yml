@@ -1,14 +1,16 @@
 name: Own course
 
-# Writes one of Ballkour's own courses (1–15) again once an admin changed its layout, name, or Made by on ballkour.com
-# (Edit, under the course): its line in own-courses.json on the live-data branch, with a new layout's export in
-# community/exports/ there, like a community course's. The website starts this as it's saved, with the course's number.
-# tools/community_course.py own writes the export into the course's checkpoints.opy and hints.opy (its team and
-# settings stay as its file has them), and the name and Made by into its main file (COURSE_NAME, COURSE_AUTHOR), checks
-# that it compiles and pastes with main's engine, and copies them to live-data at the same paths as in the code
-# (src/courses/<n>-<name>/). ballkour.com's Get code reads those paths from live-data first, so it has them within
-# minutes, with no release. The copy on main stays as it was, and so do the codes made from it (1–5's Beta codes) until
-# a release has the changes too.
+# Writes one of Ballkour's own courses (1–15) again once an admin or one of its makers changed its layout, name, Made
+# by, or map on ballkour.com (Edit, under the course): its line in own-courses.json on the live-data branch, with a new
+# layout's export in community/exports/ there, like a community course's. The website starts this as it's saved, with
+# the course's number. tools/community_course.py own writes the export into the course's checkpoints.opy and hints.opy
+# (its team and settings stay as its file has them), the name and Made by into its main file (COURSE_NAME,
+# COURSE_AUTHOR), and a new map into its courseSettings, checks that it compiles and pastes with main's engine, and
+# copies them to live-data at the same paths as in the code (src/courses/<n>-<name>/). ballkour.com's Get code reads
+# those paths from live-data first, so it has them within minutes, with no release. The copy on main stays as it was,
+# and so do the codes made from it (1–5's Beta codes) until a release has the changes too.
+# Then tools/leaderboard-bot/course-discord.mjs renames its role, forums, and Onboarding answer on Discord to match
+# (RENAME=1), like a community course's update. If that fails, the course is written all the same.
 # GitHub only starts a workflow_dispatch workflow that's on the default branch (main). Run it by hand (Actions → Own
 # course → Run workflow) to write one again after fixing what stopped it:
 #   gh workflow run own-course.yml --ref main -f n=9
@@ -71,6 +73,19 @@ jobs:
           if git diff --cached --quiet; then echo "The files didn't change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "feat(courses): update course $N from ballkour.com" -m "Its new layout, name, or Made by (own-courses.json)."
+          git commit -m "feat(courses): update course $N from ballkour.com" -m "Its new layout, name, Made by, or map (own-courses.json)."
           git pull --rebase --autostash origin live-data
           git push origin HEAD:live-data
+
+      # Not needed for the course to be written: if Discord fails, run it again by hand
+      # (DISCORD_BOT_TOKEN=… DATA_ROOT=… RENAME=1 node course-discord.mjs <n>). Its role, forums and Onboarding answer
+      # are renamed to match its name, Made by, and map's flag as they are now; what already matches stays as it is.
+      - name: Rename it on Discord (role, forums, Onboarding)
+        continue-on-error: true
+        working-directory: tools/leaderboard-bot
+        env:
+          N: ${{ inputs.n }}
+          RENAME: "1"
+          DATA_ROOT: ${{ github.workspace }}/live-data
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: node course-discord.mjs "$N"

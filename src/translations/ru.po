@@ -80,14 +80,6 @@ msgstr "Как в трассе"
 msgid "None"
 msgstr "Нет"
 
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe at 15+ m/s speed"
-msgstr "От скорости 15 м/с земля безопасна"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "The ground is safe while grappling or at 15+ m/s speed"
-msgstr "На крюке или от скорости 15 м/с земля безопасна"
-
 #. file completion.opy, rule "Run Text"
 msgid "Congrats, @0!"
 msgstr "Поздравляем, @0!"
@@ -143,12 +135,28 @@ msgid "Ground Time: @0"
 msgstr "Время на земле: @0"
 
 #. file completion.opy, rule "Run Text"
-msgid "Slowest CPs"
-msgstr "Самые медленные CP"
+msgid "Slowest Checkpoints"
+msgstr "Самые медленные чекпоинты"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe at 15+ m/s speed"
+msgstr "От скорости 15 м/с земля безопасна"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "The ground is safe while grappling or at 15+ m/s speed"
+msgstr "На крюке или от скорости 15 м/с земля безопасна"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Соберите оранжевые сферы"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "От скорости 15 м/с время на земле не идёт"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "На крюке или от скорости 15 м/с время на земле не идёт"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"

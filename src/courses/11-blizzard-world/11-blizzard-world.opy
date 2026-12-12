@@ -7,10 +7,10 @@
 # less without one). Resets clear it (Checkpoint: Reset Player).
 #!define GRAPPLE_COOLDOWN 100
 #!define COURSE_ID 11
-#!define COURSE_NAME "Blizzard World (Winter)"
+#!define COURSE_NAME "Blizzard World"
 # The course's original author, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "Senimar"
-settings courseSettings("skirmish": {"enabledMaps": [{"blizzWorldWinter": ["972777519512063901"]}], "enablePerks": false})
+settings courseSettings("skirmish": {"enabledMaps": [{"blizzWorld": ["972777519512105933"]}], "enablePerks": false})
 
 #!include "../../declarations.opy"
 
