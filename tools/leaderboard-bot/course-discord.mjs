@@ -4,7 +4,9 @@
 //   2. Its two forums, one in each category forumTags in courses.json lists (Leaderboards and Courses), named like
 //      theirs ("16-🇬🇮-gibby-test": number, flag, the name from its folder), with the same settings, permissions, tags,
 //      and default reaction as the newest course's forum there. A permission the newest course's role has on its forum
-//      is given to this course's role instead. The bot finds them by their number, like the others' (bot.mjs boardForums).
+//      is given to this course's role instead. A new one goes right under the forum of the course before it (placeAfter),
+//      not at the bottom of its category under the other channels there (#new-courses, #new-runs). The bot finds them
+//      by their number, like the others' (bot.mjs boardForums).
 //      The one under Courses gets its pinned general post, "💬│general" (generalPost; forums.mjs ensureGeneralPost).
 //   3. Its answer in Onboarding: "Gibby Test (Course 16)", "Course by <author>" (creditOf), its flag, giving the role (and
 //      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
@@ -129,6 +131,19 @@ else {
 
 /* ---------- 2. The forums ---------- */
 const channels = await api("GET", `/guilds/${guild}/channels`);
+// Text, announcement, forum and media channels: in a category they're listed together, by position (then by when they
+// were made), and voice and stage channels come after them
+const LISTED_TOGETHER = new Set([0, 5, FORUM, 16]);
+const byPlace = (a, b) => a.position - b.position || (BigInt(a.id) < BigInt(b.id) ? -1 : 1);
+// Discord puts a new channel at the bottom of its category, so this moves the new forum up to right after `before`, the
+// forum of the course before it: under 15's forum, above #new-courses, for course 16. It numbers the category's channels
+// again in that order, all in one request.
+const placeAfter = async (forum, before, category) => {
+  const order = channels.filter((c) => c.parent_id === category.id && LISTED_TOGETHER.has(c.type) && c.id !== forum.id).sort(byPlace);
+  order.splice(order.findIndex((c) => c.id === before.id) + 1, 0, forum);
+  const moves = order.map((c, position) => ({ id: c.id, position })).filter((m, i) => order[i].position !== m.position);
+  if (moves.length) await api("PATCH", `/guilds/${guild}/channels`, moves);
+};
 const forumName = `${n}-${course.flag}-${slug}`.toLowerCase().slice(0, 100);
 const forums = [];
 for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) => a.position - b.position)) {
@@ -139,6 +154,8 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   const have = inside.find((c) => numberOf(c) === n);
   // The newest other course's forum there: the one with the highest number
   const like = inside.filter((c) => numberOf(c) > 0 && numberOf(c) !== n).sort((a, b) => numberOf(b) - numberOf(a))[0];
+  // The forum of the course before it there (the highest number below its own), for a new one to go right after
+  const before = inside.filter((c) => numberOf(c) > 0 && numberOf(c) < n).sort((a, b) => numberOf(b) - numberOf(a))[0];
   const likeCourse = like && courses.find((c) => c.n === numberOf(like));
   // Its description, with the other course's name swapped for this one's
   const topic = like && like.topic && likeCourse ? like.topic.split(likeCourse.name).join(course.name) : like && like.topic;
@@ -170,7 +187,7 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
     default_forum_layout: like.default_forum_layout,
     default_thread_rate_limit_per_user: like.default_thread_rate_limit_per_user,
   } : {};
-  say(`${category.name}: making #${forumName}${like ? `, like #${like.name}` : ""}`);
+  say(`${category.name}: making #${forumName}${like ? `, like #${like.name}` : ""}${before ? `, right after #${before.name}` : ""}`);
   if (DRY_RUN) {
     if (generalPost && key === bare(generalPost.category)) say(`#${forumName}: making the ${generalPost.name} post, pinned`);
     continue;
@@ -184,6 +201,7 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   });
   // Flags can't be given as it's made. Require Tags if forumRequireTag lists its category, or the newest course's has it.
   if (requireTag.has(key) || (like && like.flags & REQUIRE_TAG)) await api("PATCH", `/channels/${forum.id}`, { flags: REQUIRE_TAG });
+  if (before) await placeAfter(forum, before, category);
   forums.push(forum.id);
   if (generalPost && key === bare(generalPost.category)) await ensureGeneralPost(forum, { course, say });
 }
