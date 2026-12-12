@@ -93,6 +93,10 @@ msgid "Time to Beat: @0"
 msgstr "Czas do pobicia: @0"
 
 #. file completion.opy, rule "Run Text"
+msgid "Slowest Checkpoints"
+msgstr "Najwolniejsze punkty kontrolne"
+
+#. file completion.opy, rule "Run Text"
 msgid ""
 "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
 "<fgFFFFFFFF>                        @</fg>\n"
@@ -134,13 +138,17 @@ msgstr "<fgFFD200FF>        Czas </fg><fgFF80C0FF>wspomagany</fg><fgFFD200FF> w 
 msgid "Ground Time: @0"
 msgstr "Czas na ziemi: @0"
 
-#. file completion.opy, rule "Run Text"
-msgid "Slowest Checkpoints"
-msgstr "Najwolniejsze punkty kontrolne"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "Od prędkości 15 m/s czas na ziemi się nie liczy"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "Od prędkości 15 m/s ziemia jest bezpieczna"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Na haku lub od prędkości 15 m/s czas na ziemi się nie liczy"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
@@ -149,14 +157,6 @@ msgstr "Na haku lub od prędkości 15 m/s ziemia jest bezpieczna"
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Zbierz pomarańczowe kule"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time at 15+ m/s speed"
-msgstr "Od prędkości 15 m/s czas na ziemi się nie liczy"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time while grappling or at 15+ m/s speed"
-msgstr "Na haku lub od prędkości 15 m/s czas na ziemi się nie liczy"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
@@ -201,6 +201,22 @@ msgid ""
 msgstr ""
 "@0Poprz. krok:                                  @1@2 + @3 + @4</fg>\n"
 "@5Nast. krok:                                    @6@2 + @3 + @7</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0Reset CP:                               @1@2 (przytrzymaj)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "Nowe podejście:        <fgFFFFFFFF>@0 + @1 (przytrzymaj)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0Reset CP:                                                             @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Nowe podejście:                                      <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
@@ -279,22 +295,6 @@ msgstr "@0Gracz w celowniku:           @1@2 + @3</fg>@4"
 #. file controls.opy, rule "Load HUD"
 msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "Wolna kamera:                                    <fgFFFFFFFF>Ruch</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0Reset CP:                               @1@2 (przytrzymaj)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "Nowe podejście:        <fgFFFFFFFF>@0 + @1 (przytrzymaj)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                                             @1@2</fg>"
-msgstr "@0Reset CP:                                                             @1@2</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "Nowe podejście:                                      <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -638,6 +638,10 @@ msgid "Move @0"
 msgstr "Przenieś: @0"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "Usuń CP"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Place Start"
 msgstr "Umieść start"
 
@@ -652,10 +656,6 @@ msgstr "Umieszczanie kul celu: wył."
 #. file labels.opy, rule "Label Sources"
 msgid "Placing Goal Orbs: On"
 msgstr "Umieszczanie kul celu: wł."
-
-#. file labels.opy, rule "Label Sources"
-msgid "Delete CP"
-msgstr "Usuń CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
@@ -710,8 +710,8 @@ msgid "Transfer Control"
 msgstr "Przekaż kontrolę"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Delete"
-msgstr "Usuń"
+msgid "Delete Hint"
+msgstr "Usuń podpowiedź"
 
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -966,16 +966,16 @@ msgid "Assisted"
 msgstr "Wspomagana"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "Dawna"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Back"
 msgstr "Wróć"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Click on a Run to View More Info"
 msgstr "Kliknij podejście, aby zobaczyć więcej"
-
-#. file lobby.opy, rule "Load Leaderboard"
-msgid "Legacy"
-msgstr "Dawna"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Hold"

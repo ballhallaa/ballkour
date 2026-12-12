@@ -6,6 +6,9 @@
 macro PICK_HINT = -5
 # And while the route's goal orbs are saved (Record Goal Orbs)
 macro PICK_ORBS = -6
+# And while the Checkpoints page's Delete Hint deletes the CP's (Editor: Choose), past
+# Copy's and Paste's picks
+macro PICK_HINT_DELETE = -9
 
 # The Goal Orb page's Record Goal Orbs, on or off (user, 2026-11-24): every CP the editor
 # clears gets goal orbs along the route it rolled while Primary Fire had them on

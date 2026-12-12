@@ -34,6 +34,10 @@ def sayStep():
     )
 
 
+# A hint's step: saved (the hint recorder's) or deleted (Delete Hint)
+macro hintStepLabel = L_HINT_SAVED if editorPick == PICK_HINT else L_HINT_DELETE
+
+
 def saveUndo():
     @Name "Save Undo"
 
@@ -50,10 +54,11 @@ def saveUndo():
         # editorRedo, which is cleared below anyway
         editorRedo = editLabel() + UNDO_CP * editorCp + UNDO_NOUN * grabNoun()
         # What was done is said from its step (Say Step), but a hint's and recorded goal
-        # orbs', which a clear can save both of in one tick, are said now by constant labels
-        if editorPick == PICK_HINT:
+        # orbs', which a clear can save both of in one tick, are said now by constant labels,
+        # and so is Delete Hint (Choose)
+        if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:
             smallMessage(
-                eventPlayer, editorSaysOnCp(L_HINT_SAVED, eventPlayer.runCurrentCp)
+                eventPlayer, editorSaysOnCp(hintStepLabel, eventPlayer.runCurrentCp)
             )
         elif editorPick == PICK_ORBS:
             smallMessage(
@@ -72,11 +77,11 @@ def saveUndo():
             stepSaid = editorRedo
             startRule(sayStep, AsyncBehavior.NOOP)
         doneSound()
-        if editorPick == PICK_HINT:
+        if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:
             # The CP's hint as it was
             editorUndo[len(editorUndo)] = [
                 STEP_HINT,
-                L_HINT_SAVED + UNDO_CP * eventPlayer.runCurrentCp,
+                hintStepLabel + UNDO_CP * eventPlayer.runCurrentCp,
                 hintCp(eventPlayer.runCurrentCp),
                 hintRoutes[hintCp(eventPlayer.runCurrentCp)],
                 hintTimes[hintCp(eventPlayer.runCurrentCp)],

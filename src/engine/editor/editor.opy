@@ -521,7 +521,8 @@ macro WHEEL_PAIR_CHARS = 21
 
 # How far the page's slots turn counterclockwise: half a slot on Export Course's page, so
 # Cancel and Confirm sit side by side, and on the Abilities and Defaults: Checkpoints pages,
-# so their 5 have Bhops at the bottom, and on the Colors pages, so their 4 sit in the
+# so their 5 have Bhops at the bottom, on the Checkpoints page, so its 6 have Place End and
+# Place Start level at the sides (user, 2026-12-12), and on the Colors pages, so their 4 sit in the
 # corners, the light shaft above the end ring (Load Wheel Page). Any other
 # page of two sits them side by side too, the first on the left (user, 2026-11-24), unless
 # either label is longer than WHEEL_PAIR_CHARS in the editor's language, which could run
@@ -535,6 +536,8 @@ macro wheelTurnFor():
             editorPage == EDITOR_EXPORT
             or editorPage == EDITOR_ABILITIES
             or editorPage == EDITOR_SET_CPS
+            # The Checkpoints page's 6, so Place End and Place Start sit right and left
+            or editorPage == EDITOR_CPS
             # The Colors pages' four corners (the last CP's one ring sits on top)
             or len(editorItems) == 4
             and (editorPage == EDITOR_SET_COLORS or editorPage == EDITOR_CP_COLORS)

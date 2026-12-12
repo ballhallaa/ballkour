@@ -93,6 +93,10 @@ msgid "Time to Beat: @0"
 msgstr "Tempo da battere: @0"
 
 #. file completion.opy, rule "Run Text"
+msgid "Slowest Checkpoints"
+msgstr "Checkpoint più lenti"
+
+#. file completion.opy, rule "Run Text"
 msgid ""
 "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
 "<fgFFFFFFFF>                        @</fg>\n"
@@ -134,13 +138,17 @@ msgstr "<fgFFD200FF>      Tempo </fg><fgFF80C0FF>assistito</fg><fgFFD200FF> da t
 msgid "Ground Time: @0"
 msgstr "Tempo a terra: @0"
 
-#. file completion.opy, rule "Run Text"
-msgid "Slowest Checkpoints"
-msgstr "Checkpoint più lenti"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time at 15+ m/s speed"
+msgstr "Nessun tempo a terra da 15 m/s di velocità"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe at 15+ m/s speed"
 msgstr "Il terreno è sicuro da 15 m/s di velocità"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "No ground time while grappling or at 15+ m/s speed"
+msgstr "Nessun tempo a terra col rampino o da 15 m/s di velocità"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "The ground is safe while grappling or at 15+ m/s speed"
@@ -149,14 +157,6 @@ msgstr "Il terreno è sicuro col rampino o da 15 m/s di velocità"
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Raccogli le sfere arancioni"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time at 15+ m/s speed"
-msgstr "Nessun tempo a terra da 15 m/s di velocità"
-
-#. file completion.opy, rule "Subroutine cpTips"
-msgid "No ground time while grappling or at 15+ m/s speed"
-msgstr "Nessun tempo a terra col rampino o da 15 m/s di velocità"
 
 #. file completion.opy, rule "Subroutine missMessages"
 msgid "Boop the bot"
@@ -201,6 +201,22 @@ msgid ""
 msgstr ""
 "@0Passo prec.:                               @1@2 + @3 + @4</fg>\n"
 "@5Passo succ.:                              @6@2 + @3 + @7</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
+msgstr "@0Reset CP:                         @1@2 (tieni premuto)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
+msgstr "Nuova partita:    <fgFFFFFFFF>@0 + @1 (tieni premuto)</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "@0Reset CP:                                             @1@2</fg>"
+msgstr "@0Reset CP:                                                        @1@2</fg>"
+
+#. file controls.opy, rule "Load HUD"
+msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
+msgstr "Nuova partita:                                   <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid "@0Freemode:                                @1@2 + @3</fg>"
@@ -279,22 +295,6 @@ msgstr "@0Giocatore mirato:          @1@2 + @3</fg>@4"
 #. file controls.opy, rule "Load HUD"
 msgid "Freecam:                                  <fgFFFFFFFF>Move</fg>"
 msgstr "Telecamera libera:                      <fgFFFFFFFF>Muoviti</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                               @1@2 (Hold)</fg>"
-msgstr "@0Reset CP:                         @1@2 (tieni premuto)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-msgstr "Nuova partita:    <fgFFFFFFFF>@0 + @1 (tieni premuto)</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "@0Reset CP:                                             @1@2</fg>"
-msgstr "@0Reset CP:                                                        @1@2</fg>"
-
-#. file controls.opy, rule "Load HUD"
-msgid "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-msgstr "Nuova partita:                                   <fgFFFFFFFF>@0 + @1</fg>"
 
 #. file faq.opy, rule "Load HUD"
 msgid "FAQ: <fgFFFFFFFF>@0 + @1</fg>"
@@ -638,6 +638,10 @@ msgid "Move @0"
 msgstr "Sposta: @0"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete CP"
+msgstr "Elimina CP"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Place Start"
 msgstr "Posiziona partenza"
 
@@ -652,10 +656,6 @@ msgstr "Posiziona sfere obiettivo: no"
 #. file labels.opy, rule "Label Sources"
 msgid "Placing Goal Orbs: On"
 msgstr "Posiziona sfere obiettivo: sì"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Delete CP"
-msgstr "Elimina CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
@@ -710,8 +710,8 @@ msgid "Transfer Control"
 msgstr "Trasferisci controllo"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Delete"
-msgstr "Elimina"
+msgid "Delete Hint"
+msgstr "Elimina suggerimento"
 
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
@@ -966,16 +966,16 @@ msgid "Assisted"
 msgstr "Assistita"
 
 #. file lobby.opy, rule "Load Leaderboard"
+msgid "Legacy"
+msgstr "Precedente"
+
+#. file lobby.opy, rule "Load Leaderboard"
 msgid "Back"
 msgstr "Indietro"
 
 #. file lobby.opy, rule "Load Leaderboard"
 msgid "Click on a Run to View More Info"
 msgstr "Clicca su una partita per altre info"
-
-#. file lobby.opy, rule "Load Leaderboard"
-msgid "Legacy"
-msgstr "Precedente"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Hold"
