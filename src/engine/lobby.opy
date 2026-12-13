@@ -3,13 +3,13 @@
 
 
 # The lobby floats in the sky this far above CP 0, unless the course sets its own spot
-# (cpDefaults[9], from the lobby finder). Its players are held there in first
-# person (Load), so they look around as usual and their crosshair picks a button. Its texts
-# are LOBBY_DISTANCE from their eyes, toward the horizontal angle lobbyAngle (0 unless the
-# course turns it, cpDefaults[6]), each at its own vertical angle (negative is up). In-world
-# text stays about the same size on screen at any distance, so the angles alone space the
-# texts out, and every page is high enough above the horizon to only have sky behind it,
-# unless the course tilts the lobby down (lobbyTilt).
+# (cpDefaults[9], from the lobby finder). Its players see it through a camera there while
+# they're parked on CP 0 (Load), so they look around as usual and their crosshair picks a
+# button. Its texts are LOBBY_DISTANCE from the camera, toward the horizontal angle
+# lobbyAngle (0 unless the course turns it, cpDefaults[6]), each at its own vertical angle
+# (negative is up). In-world text stays about the same size on screen at any distance, so
+# the angles alone space the texts out, and every page is high enough above the horizon to
+# only have sky behind it, unless the course tilts the lobby down (lobbyTilt).
 macro LOBBY_HEIGHT = 100
 # How many degrees lower than LOOK_ANGLE players look at the page: the course's (cpDefaults[8],
 # from the lobby finder, user, 2026-11-29), 0 unless set (Load Buttons). The whole lobby turns
@@ -26,6 +26,19 @@ macro LOBBY_TILT_MAX = 115
 macro REEVAL_STRING = WorldTextReeval.VISIBILITY_POSITION_AND_STRING
 macro REEVAL_STRING_AND_COLOR = WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR
 macro LOBBY_DISTANCE = 10
+
+
+# The lobby's view: a camera at lobbyCam that looks wherever the player does. Update Every
+# Frame keeps it on the player's own mouse, as smooth as first person (camlab, user,
+# 2026-12-13), so the player stays on the ground instead of being held in the sky with no
+# gravity, which a low gravity map like Horizon Lunar Colony's lost on the way back (Leave
+# set 100 again). Also once the FAQ closes in the lobby (FAQ: Open).
+macro startLobbyCamera(player):
+    player.startCamera(
+        lobbyCam, updateEveryFrame(lobbyCam + 50 * player.getFacingDirection()), 0
+    )
+
+
 # The buttons, with the leaderboard under them. The page is laid out as seen from LOOK_ANGLE,
 # the 5th row (the board's 4th), and players arrive looking at START_ANGLE, half a row higher,
 # between the board's 3rd and 4th (user, 2026-11-29), from where all of it fits on screen
@@ -250,15 +263,13 @@ def loadLobby():
     if not isEditorOn and not isLobbyFinderOn:
         # Anyone watching them drops into freecam, as a player in the lobby has nothing to watch
         enableFreecamForSpectators()
-        # Back to mech form: the ball's camera is behind it, so its crosshair wouldn't point
-        # where the lobby measures from. Lobby/Pause is held with Ultimate, which disallows
+        # Back to mech form, so the ball doesn't roll off CP 0 and Leave's press turns them
+        # back into it. Lobby/Pause is held with Ultimate, which disallows
         # Ability 1 (Controls: HUD Input), so it's allowed again for the press.
         if eventPlayer.isUsingAbility1():
             eventPlayer.allowButton(Button.ABILITY_1)
             eventPlayer.forceButtonPress(Button.ABILITY_1)
             waitUntil(not eventPlayer.isUsingAbility1(), 1)
-            # Until the mech stands up, as its eyes are measured below
-            wait(0.5)
         eventPlayer.isInLobby = true
         # The Controls list off, as the lobby's controls are buttons (Controls: HUD Input)
         eventPlayer.isViewingCtrlsHud = false
@@ -267,24 +278,18 @@ def loadLobby():
         eventPlayer.lobbyPage = max(1, -eventPlayer.lobbyPage)
         eventPlayer.isInFreemode = false
         eventPlayer.isInPracticeMode = false
-        # Full size again before their eyes are measured below: a player shrunk for standing
-        # still (Player: Turn Inactive Players Tiny, which lets go only once isInLobby is set)
-        # was placed by a tenth of their eye height and grew ~1.65 m above lobbyCam over the
-        # next few ticks, which put the aim about a row below the crosshair (lobbylab, user,
-        # 2026-11-29)
+        # Full size again: a player shrunk for standing still (Player: Turn Inactive Players
+        # Tiny) is let go only once isInLobby is set
         if eventPlayer.isTiny:
             eventPlayer.isTiny = false
             eventPlayer.stopScalingSize()
-            wait(0.25)
-        # Held in the sky with their eyes at lobbyCam, by stopping them there with no gravity and
-        # nothing to move or jump with: forcing their position made their camera feel sluggish.
-        # Everyone in the lobby is held at the same spot, so they're invisible and nameless there.
-        eventPlayer.setGravity(0)
+        # The camera first, so CP 0 doesn't flash up. Parked on CP 0 with nothing to move or
+        # jump with, a spot every course has that's safe to stand on. Everyone in the lobby is
+        # parked there, so they're invisible and nameless.
+        startLobbyCamera(eventPlayer)
         eventPlayer.setMoveSpeed(0)
         eventPlayer.setJumpVerticalSpeed(0)
-        eventPlayer.teleport(
-            lobbyCam - (eventPlayer.getEyePosition() - eventPlayer.getPosition())
-        )
+        eventPlayer.teleport(cps[0][0])
         eventPlayer.applyImpulse(
             eventPlayer.getVelocity() * -0.001,
             0.001,
@@ -332,7 +337,9 @@ def leaveLobby():
         if eventPlayer.isPulledToPage:
             eventPlayer.stopFacing()
             eventPlayer.isPulledToPage = false
-        eventPlayer.setGravity(100)
+        # The FAQ's own camera is left to it, which closes into the run's view
+        if eventPlayer.faqPage == 0:
+            eventPlayer.stopCamera()
         eventPlayer.setMoveSpeed(100)
         eventPlayer.setJumpVerticalSpeed(100)
         eventPlayer.setInvisibility(Invis.NONE)
@@ -1708,7 +1715,7 @@ rule "Show HUD Page":
 # Players who look too far from the page are turned back toward it, so it never leaves
 # their screen. These are global rules rather than eachPlayer ones, as every eachPlayer rule
 # adds to the server's load, and everyone in the lobby turns toward the same direction, as
-# their eyes are all at lobbyCam. The turn runs on the server, so it starts a round trip after
+# their cameras are all at lobbyCam. The turn runs on the server, so it starts a round trip after
 # they look past PULL_ANGLE.
 # In the lobby finder, only Preview's Wrecking Ball, which shows the lobby as its players see
 # it (user, 2026-11-29): the cat's page follows its look (Lobby Finder: Follow)
@@ -2051,9 +2058,7 @@ def showRunInfo():
             "{}{}\n{}\n­{}".format(
                 lbRunPad[0], lbRunText[localPlayer.lbInfoRow], lbRunPad[4], lbRunPad[1]
             ),
-            updateEveryFrame(
-                localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
-            ),
+            updateEveryFrame(lobbyCam + localPlayer.getFacingDirection() * 10),
             1,
             Clip.NONE,
             Color.WHITE,
@@ -2069,9 +2074,7 @@ def showRunInfo():
                 lbRunPad[4],
                 lbRunPad[3]
             ),
-            updateEveryFrame(
-                localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
-            ),
+            updateEveryFrame(lobbyCam + localPlayer.getFacingDirection() * 10),
             1,
             Clip.NONE,
             Color.WHITE,
@@ -2092,9 +2095,7 @@ def showRunInfo():
                     lbRunInfoText[localPlayer.lbInfoRow][evalOnce(index)],
                     lbRunPad[1]
                 ),
-                updateEveryFrame(
-                    localPlayer.getEyePosition() + localPlayer.getFacingDirection() * 10
-                ),
+                updateEveryFrame(lobbyCam + localPlayer.getFacingDirection() * 10),
                 1,
                 Clip.NONE,
                 Color.WHITE,

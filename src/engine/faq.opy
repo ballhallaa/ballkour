@@ -139,7 +139,11 @@ rule "Open":
         waitUntil(not eventPlayer.isHoldingButton(Button.JUMP), Math.INFINITY)
         eventPlayer.spectating[9] = false
     else:
-        eventPlayer.stopCamera()
+        # Back to the lobby's camera in the lobby (Lobby: Load)
+        if eventPlayer.isInLobby:
+            startLobbyCamera(eventPlayer)
+        else:
+            eventPlayer.stopCamera()
         waitUntil(not eventPlayer.isHoldingButton(Button.JUMP), Math.INFINITY)
     eventPlayer.allowButton(Button.JUMP)
     # While Ultimate is held, letting go of it gives Melee back (Controls: HUD Input), and

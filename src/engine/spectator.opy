@@ -250,7 +250,6 @@ def disableSpectator():
         # run, where ending spectating switches back on the per-player rules it kept off (timers,
         # mistakes, movement, orbs). The hold on the checkpoint lasts until the run's teleport.
         eventPlayer.enableEnvironmentCollision()
-        eventPlayer.setGravity(100)
         eventPlayer.setMoveSpeed(100)
         if eventPlayer.faqPage == 0:
             eventPlayer.stopCamera()
@@ -515,7 +514,6 @@ def enableFreecam():
                 ),
                 Relativity.TO_WORLD
             )
-        playerToEnableFreecam.setGravity(0)
         playerToEnableFreecam.setStatusEffect(null, Status.ROOTED, 0.1)
         playerToEnableFreecam.setInvisibility(Invis.NONE)
         playerToEnableFreecam.allowButton(Button.PRIMARY_FIRE)
@@ -608,7 +606,6 @@ def enableFreecamForSpectators():
                                 + getAllPlayers()[index].getFacingDirection()
                             )
                         getAllPlayers()[index].stopForcingPosition()
-                        getAllPlayers()[index].setGravity(0)
                         freecamQueue.append(getAllPlayers()[index])
                     getAllPlayers()[index].spectating[1] = null
                     getAllPlayers()[index].spectating[3] = true
