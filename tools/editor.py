@@ -12,7 +12,8 @@ Making a course:
      to the clipboard). Add --team 2 to start on the map's other spawn, or --point 2 for a Control map's second point. Paste it in Workshop > Workshop Settings > Paste Settings, and
      host. A new course starts blank, in Freemode: Checkpoints > Place Start
      places your start where you aim, then Place End your finish. One of Ballkour's courses:
-     compile it with +editor on the end of src/VERSION (e.g. 2026.11.17-beta.00+editor).
+     compile it with +editor on the end of src/VERSION (e.g. 2026.11.17-beta.00+editor), after
+     python3 tools/pull_courses.py has copied the courses here.
      Editor builds start you straight on CP 0, without the lobby, the run's end, the
      scorecard, spectating or the FAQ. Ultimate + Ability 1, which spectates in other builds, is Freecam there:
      you fly as Jetpack Cat in Freemode, through walls, and leaving it drops Wrecking
@@ -96,10 +97,10 @@ Making a course:
        python3 tools/editor.py import
      It needs nothing else, so it works on any computer: the export is the whole course
      (CPs, orbs, objects, hints), the map, mode and team it was made on, and its name.
-     It writes the course's OverPy files (one of Ballkour's goes back into src/courses/,
-     any other into my-courses/<name>/), then compiles <name>.txt to play (copied to the
-     clipboard), <name> (editor).txt to keep editing and <name> (lobby finder).txt to find its
-     lobby (below), beside a course of the editor's and in builds/ for one of Ballkour's.
+     It writes the course's OverPy files into my-courses/<name>/, then compiles <name>.txt to
+     play (copied to the clipboard), <name> (editor).txt to keep editing and <name> (lobby
+     finder).txt to find its lobby (below), beside them. One of Ballkour's courses is changed on
+     ballkour.com instead: paste the log in its Edit form there.
        --name, --author   rename it or credit someone else
        --map, --mode      the map's or mode's settings key, if the export's isn't found
        --team      1 or 2: the team players start on, in place of the
@@ -113,8 +114,7 @@ Making a course:
        --shaft-color   the end ring's light shaft's, the same but none for rainbow
        --opy       only write the OverPy files, to compile in VS Code yourself
        file        an Inspector log to read, instead of the newest with an export
-  5. Where the lobby goes: host <name> (lobby finder).txt (or compile one of Ballkour's courses with
-     +lobby-finder on the end of src/VERSION). You start in the sky where the lobby is, flying as
+  5. Where the lobby goes: host <name> (lobby finder).txt. You start in the sky where the lobby is, flying as
      Freecam's Jetpack Cat (Secondary Fire held is faster, Ability 2 slows it down).
      Interact shows or hides the lobby's main page, which follows you: it's where your
      eyes are, toward the way you face, up and down too. Primary Fire sets the lobby there,

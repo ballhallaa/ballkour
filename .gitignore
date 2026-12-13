@@ -5,3 +5,7 @@ tools/.overpy/
 # courses' Workshop code
 my-courses/
 builds/
+# Every course's folder and in-game top 10: copies of the live-data branch's, where they live
+# (tools/pull_courses.py)
+/src/courses/
+/leaderboards/
