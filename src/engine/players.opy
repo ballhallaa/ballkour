@@ -60,8 +60,6 @@ rule "Joins":
     # puts players. Before finding their language, which takes from a tick to seconds: after
     # it, a blank course's Freemode On came well after the rest of the HUD (user, 2026-11-21).
     if isEditorOn:
-        # Set as Leave Lobby sets it in other builds, which editor builds never call (no lobby)
-        eventPlayer.setGravity(100)
         startBlankCourse()
         newRun()
         # A blank course's new run is in Freemode (Run: Reset)
@@ -153,14 +151,12 @@ rule "Joins":
         return
     while (
         angleBetweenVectors(
-            eventPlayer.getFacingDirection(),
-            directionTowards(eventPlayer.getEyePosition(), lobbyPos[0])
+            eventPlayer.getFacingDirection(), directionTowards(lobbyCam, lobbyPos[0])
         )
         > 1
     ):
         eventPlayer.setFacing(
-            directionTowards(eventPlayer.getEyePosition(), lobbyPos[0]),
-            Relativity.TO_WORLD
+            directionTowards(lobbyCam, lobbyPos[0]), Relativity.TO_WORLD
         )
         wait()
     eventPlayer.isLoading = false
