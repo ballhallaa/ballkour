@@ -63,9 +63,9 @@ export function writeBoards() {
   if (!DATA_ROOT) throw new Error("DATA_ROOT isn't set: point it at a checkout of the live-data branch");
   for (const c of loadCourses()) {
     if (!c.course.file.endsWith(".opy")) continue;
-    // A community course whose files aren't added yet gets its top 10 with them (community-course.yml)
+    // A course whose files aren't added yet gets its top 10 with them (community-course.yml)
     const live = liveFile(c.course.file);
-    if (live === null && c.course.community) continue;
+    if (live === null) continue;
     const file = path.join(DATA_ROOT, c.course.file);
     const text = live || "";
     const mainFile = /^#!mainFile "[^"]*"/.exec(text);

@@ -214,11 +214,11 @@ something fixed.
   the Workshop Inspector log file (Options > Gameplay > General > Enable Workshop
   Inspector Log File). `python3 tools/editor.py import` turns that into course files. See
   `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
-- Community courses submitted on ballkour.com are added by `community-course.yml` /
-  `tools/community_course.py`, onto `live-data`, and written again (`update`) or taken off
-  (`delete`) the same way once they're changed or deleted there. A new layout, name, or Made
-  by for one of Ballkour's own courses (1–15), given there by an admin, is written onto
-  `live-data` by `own-course.yml` / `community_course.py own`; main's copy stays as it was.
+- Every course is on one list, `community/courses.json` on `live-data`, with its folder there
+  too: 1–15 as well as the ones published on ballkour.com. New ones are added by
+  `community-course.yml` / `tools/community_course.py`, and every course is written again
+  (`update`) or taken off (`delete`) the same way once it's changed or deleted there. 1–15
+  keep the layout they were made with in `original/`, for an undo back to it.
 - `src/courses/*/checkpoints.opy` and `hints.opy` are generated or laid out by hand, so
   don't reformat them.
 
