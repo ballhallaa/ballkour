@@ -1,10 +1,10 @@
-name: Community course
+name: Course
 
-# Adds a community course: one published from ballkour.com (Submit your course, under Make your own). The website starts
+# Adds a course: one published from ballkour.com (Submit your course, under Make your own). The website starts
 # this as it's published, with the submission's id; the submission itself (its line in community/courses.json, with the
 # number and folder it goes in, and its export in community/exports/) is on the live-data branch. With update, it writes
-# a course's files again once its name, maker, map or layout changed on the website (its folder and in-game top 10
-# stay), and renames its role, forums and Onboarding answer to match. With delete, after it was deleted on the website,
+# any course's files again once its name, maker, map or layout changed on the website (its folder and in-game top 10
+# stay; 1–15 too, which are on the same list), and renames its role, forums and Onboarding answer to match. With delete, after it was deleted on the website,
 # it takes its files off live-data (its folder, in-game top 10 and export) and its role and Onboarding answer off
 # Discord; its forums stay, renamed with "-retired" on the end, and so does the course on the website, retired, with
 # its runs on a legacy board.
@@ -17,7 +17,7 @@ name: Community course
 # "Which Ball parkour maps do you play?", giving the role. If that fails, the course is added all the same, and it can
 # be run again by hand.
 # GitHub only starts a workflow_dispatch workflow that's on the default branch (main). Run it by hand (Actions →
-# Community course → Run workflow) to add one again after fixing what stopped it:
+# Course → Run workflow) to add one again after fixing what stopped it:
 #   gh workflow run community-course.yml --ref main -f id=3
 #   gh workflow run community-course.yml --ref main -f id=3 -f update=true
 #   gh workflow run community-course.yml --ref main -f id=3 -f delete=true
@@ -98,11 +98,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           line=$(python3 -c 'import json, sys; c = next(c for c in json.load(open("community/courses.json"))["courses"] if str(c.get("id")) == sys.argv[1]); print("%s %s by %s" % (c["n"], c["name"], c["author"]))' "$ID")
           if [ "$DELETE" = "true" ]; then
-            git commit -m "chore(courses): delete community course $line" -m "Deleted on ballkour.com (submission $ID): its files come off; it stays on the website, retired."
+            git commit -m "chore(courses): delete course $line" -m "Deleted on ballkour.com (submission $ID): its files come off; it stays on the website, retired."
           elif [ "$UPDATE" = "true" ]; then
-            git commit -m "feat(courses): update community course $line" -m "Changed on ballkour.com (submission $ID)."
+            git commit -m "feat(courses): update course $line" -m "Changed on ballkour.com (submission $ID)."
           else
-            git commit -m "feat(courses): add community course $line" -m "Published from ballkour.com (submission $ID)."
+            git commit -m "feat(courses): add course $line" -m "Published from ballkour.com (submission $ID)."
           fi
           git pull --rebase --autostash origin live-data
           git push origin HEAD:live-data

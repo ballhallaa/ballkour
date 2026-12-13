@@ -28,19 +28,14 @@ export const RUNS = "leaderboards/runs.json";
 //   { "everyone": [role ID, …], "members": { "Discord ID": [role ID, …], … } }
 export const JOIN_ROLES = "leaderboards/join-roles.json";
 export const ASSISTED = "assisted";
-// The courses published from ballkour.com: each one with "approved" as its status is one of the courses (see
-// communityCourses)
+// Every course, Ballkour's first ones (1–15) and the ones published from ballkour.com since: each one with "approved"
+// as its status is one of the courses (see listedCourses)
 export const COMMUNITY = "community/courses.json";
 // The courses marked broken on ballkour.com (see "Marking a course broken" in its Worker), by course number:
 //   { "courses": { "16": { "reason", "at", "by": "sender" or "admin" }, … } }
 // A course in it isn't rated (see loadCourses), like a broken one in courses.json, remakes too, and its runs can
 // still be sent. Marking it fixed takes it out.
 export const BROKEN = "leaderboards/broken.json";
-// What admins changed about Ballkour's own courses (1–15) on ballkour.com (see "Changing Ballkour's own courses" in its
-// Worker), by course number: { "courses": { "9": { "name", "author", … }, … } }. Their board pictures and posts go by the
-// name, Made by, and flag (from a new map) there, like the website and the game (community_course.py own), and so do
-// their roles, forums, and Onboarding answers (own-course.yml runs course-discord.mjs with RENAME=1).
-export const OWN = "own-courses.json";
 let fetched = false;
 // One of the files above, as text, with Discord IDs where it has refs (refs.mjs)
 export function readData(file) {
@@ -64,28 +59,39 @@ export function liveFile(file) {
 }
 // The server, the Top-10 Run, Former Top-10 Run, Top-10 Rating (Unassisted), Former Top-10 Rating (Unassisted), Top-10
 // Rating (Assisted), Former Top-10 Rating (Assisted), Former Top-10 Rating (Global), Legacy Top-10 Rating, ratings
-// heading, and badges heading roles' IDs (roles.mjs gives them out), the other badges' IDs, and the courses
+// heading, and badges heading roles' IDs (roles.mjs gives them out), and the other badges' IDs. The courses are on
+// live-data (COMMUNITY).
 const listed = JSON.parse(fs.readFileSync(path.join(HERE, "courses.json"), "utf8"));
 export const { guild: GUILD, roles: ROLES = {} } = listed;
-// Each published community course (community/courses.json on live-data), as a line like courses.json's. They're
-// made on Ballkour's engine, so they're remakes for everything else (remaker: their author): Assist Mode, an assisted
-// board, and the ratings. One is a course as soon as it's published, like on ballkour.com, before
-// community-course.yml has added its files (an empty board until then, see courseText). status: "deleted" for the ones
-// deleted on ballkour.com instead (see RETIRED).
-function communityCourses(taken, status = "approved") {
+/* Every course in community/courses.json on live-data, as the bot uses it:
+     { n, id, name, flag, map, credit (its Made by, as the game credits it), by (who made the course it remakes, for its
+       legacy board: Spiz on 1–5; else its Made by), remaker, file (its in-game top 10: leaderboards/<slug>.opy, or
+       its line's file), difficulty, renamed (its name was changed on ballkour.com), and what its line has of channel,
+       legacyChannel, assistedChannel (its Discord channels, from before the leaderboard forums), legacyCode, beta, code
+       (a Workshop code of its own), and broken (its code is) }
+   A course on Ballkour's engine is a remake (remaker: the line's, or else its Made by): Assist Mode, an assisted
+   board, and the ratings. One with a code of its own isn't (Paraíso, 8). One is a course as soon as it's published,
+   like on ballkour.com, before community-course.yml has added its files (an empty board until then, see courseText).
+   status: "deleted" for the ones deleted on ballkour.com instead (see RETIRED). */
+function listedCourses(status = "approved") {
   let data;
   try { data = JSON.parse(readData(COMMUNITY)); } catch { return []; }
   return (Array.isArray(data && data.courses) ? data.courses : [])
-    .filter((c) => c && c.status === status && Number.isInteger(c.n) && !taken.has(c.n) && /^\d+-[^\s/\\.]+$/u.test(c.slug || ""))
+    .filter((c) => c && c.status === status && Number.isInteger(c.n) && /^\d+-[^\s/\\.]+$/u.test(c.slug || ""))
     .sort((a, b) => a.n - b.n)
-    .map((c) => ({
-      n: c.n, name: String(c.name || `Course ${c.n}`), flag: c.flag || "🏁", by: String(c.author || "Anonymous"),
-      remaker: String(c.author || "Anonymous"), file: `leaderboards/${c.slug}.opy`, community: String(c.id),
-      ...(c.difficulty ? { difficulty: c.difficulty } : {}),
-    }));
+    .map((c) => {
+      const credit = String(c.author || "Anonymous");
+      return {
+        n: c.n, id: String(c.id), name: String(c.name || `Course ${c.n}`), flag: c.flag || "🏁", ...(c.map ? { map: c.map } : {}),
+        credit, by: String(c.by || credit), ...(c.code ? {} : { remaker: String(c.remaker || credit) }),
+        file: typeof c.file === "string" && /^leaderboards\/[^/]+\.(opy|json)$/u.test(c.file) ? c.file : `leaderboards/${c.slug}.opy`,
+        ...(c.difficulty ? { difficulty: c.difficulty } : {}),
+        ...((Array.isArray(c.edits) ? c.edits : []).some((e) => e && Array.isArray(e.changed) && e.changed.includes("name")) ? { renamed: true } : {}),
+        ...Object.fromEntries(["channel", "legacyChannel", "assistedChannel", "legacyCode", "beta", "code", "broken"].filter((k) => c[k] !== undefined).map((k) => [k, c[k]])),
+      };
+    });
 }
-// Who made a course, as the game credits it (its COURSE_AUTHOR): courses.json's credit, where it isn't just its by
-// ("Spiz & ballhallaa"), or else its by (a community course's author)
+// Who made a course, as the game credits it (its COURSE_AUTHOR): its Made by
 export const creditOf = (course) => course.credit || course.by;
 // The courses marked broken on ballkour.com (BROKEN), by number: { reason, at }. None when there's no file yet.
 function brokenMarks() {
@@ -96,31 +102,15 @@ function brokenMarks() {
     .map(([n, m]) => [n, { reason: m.reason, at: String(m.at || "") }]));
 }
 const marks = brokenMarks();
-// The name, Made by, and flag of Ballkour's own courses changed on ballkour.com (OWN), by number: { name, credit, flag }
-// (what's set; a flag only comes with a new map). None when there's no file yet.
-function ownChanges() {
-  let data;
-  try { data = JSON.parse(readData(OWN)); } catch { return {}; }
-  const list = data && data.courses && typeof data.courses === "object" && !Array.isArray(data.courses) ? data.courses : {};
-  return Object.fromEntries(Object.entries(list).filter(([n, x]) => /^\d+$/.test(n) && x && typeof x === "object").map(([n, x]) => [n, {
-    ...(typeof x.name === "string" && x.name.trim() ? { name: x.name.trim() } : {}),
-    ...(typeof x.author === "string" && x.author.trim() ? { credit: x.author.trim() } : {}),
-    ...(x.map && typeof x.flag === "string" && x.flag.trim() ? { flag: x.flag.trim() } : {}),
-  }]));
-}
-const changes = ownChanges();
-// The courses: courses.json's, with what was changed on ballkour.com (listedName: the name courses.json gives it), then
-// the community courses, each marked broken on ballkour.com with its brokenMark. A legacy board still credits its by
-// (card.mjs).
-export const COURSES = [...listed.courses.map((c) => ({ ...c, listedName: c.name, ...(changes[c.n] || {}) })), ...communityCourses(new Set(listed.courses.map((c) => c.n)))]
-  .map((c) => (marks[c.n] ? { ...c, brokenMark: marks[c.n] } : c));
-// Whether a course is broken now, as its board's picture and post say: marked broken on ballkour.com, or broken in
-// courses.json with no beta code that still works
+// The courses, each marked broken on ballkour.com with its brokenMark. A legacy board still credits its by (card.mjs).
+export const COURSES = listedCourses().map((c) => (marks[c.n] ? { ...c, brokenMark: marks[c.n] } : c));
+// Whether a course is broken now, as its board's picture and post say: marked broken on ballkour.com, or its line's
+// broken with no beta code that still works
 export const isBroken = (course) => !!course.brokenMark || (!!course.broken && !course.beta);
 // The community courses deleted on ballkour.com (see "Deleting a course" in its Worker): out of the game, so not
 // courses any more (no board posted, no rating), but the legacy board their runs went to counts in the Legacy rating
 // (see loadCourses), like on the website, where they stay on the list as retired
-export const RETIRED = communityCourses(new Set(listed.courses.map((c) => c.n)), "deleted").map((c) => ({ ...c, retired: true }));
+export const RETIRED = listedCourses("deleted").map((c) => ({ ...c, retired: true }));
 
 export const TIME = /^(\d{1,2}:)?\d{1,2}:\d{2}\.\d{2}$/;
 export const DISCORD_ID = /^\d{17,20}$/;
@@ -193,11 +183,11 @@ function jsonRuns(text) {
   if (!Array.isArray(runs)) return null;
   return runs.map(cleanRun).filter(Boolean).sort(byTime);
 }
-// A course's file, live (see liveFile). A community course whose files aren't added yet has an empty top 10, the same
-// as ballkour.com's (boardStub in its Worker).
+// A course's file, live (see liveFile). A course whose files aren't added yet has an empty top 10, the same as
+// ballkour.com's (boardStub in its Worker).
 function courseText(course) {
   const text = liveFile(course.file);
-  if (text !== null || !course.community) return text;
+  if (text !== null || !course.file.endsWith(".opy")) return text;
   const slug = path.basename(course.file, ".opy");
   return `#!mainFile "../src/courses/${slug}/${slug}.opy"\n\nrule "Leaderboard":\n    @Condition isEditorOn == false\n    lb = []\n    assistedLb = []\n`;
 }
@@ -247,7 +237,7 @@ export function loadCourses({ assisted = false, legacy = false } = {}) {
   }
   const { runs, removed } = extraData(assisted);
   const posted = assisted ? ASSISTED : "boards";
-  // Only the remakes (remaker in courses.json) have Assist Mode, as it's part of their Workshop script (src/engine), so
+  // Only the remakes (remaker, see listedCourses) have Assist Mode, as it's part of their Workshop script (src/engine), so
   // only they have assisted boards, and the assisted rating is over them alone
   return COURSES.filter((course) => !assisted || course.remaker).map((course) => {
     const text = assisted ? "" : courseText(course);
@@ -255,7 +245,7 @@ export function loadCourses({ assisted = false, legacy = false } = {}) {
     return {
       course,
       n: course.n,
-      // For rate(): a remake's broken in courses.json is only its latest code, but one marked broken on ballkour.com
+      // For rate(): a remake's broken (on its line) is only its latest code, but one marked broken on ballkour.com
       // isn't rated, whatever it is
       broken: (!!course.broken && !course.remaker) || !!course.brokenMark,
       ok: !!file,
