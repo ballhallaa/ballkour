@@ -3,9 +3,9 @@ Workshop code to paste. Used by tools/editor.py (import and new), which explains
 workflow.
 
 An export is everything the course is (src/engine/editor/export.opy), so an import
-needs nothing else: not the course's earlier files, nor the session's edits. One of our
-courses (its number in src/courses/) goes back into its own folder there; any other goes
-into my-courses/<name>/, made from scratch the first time.
+needs nothing else: not the course's earlier files, nor the session's edits. It goes into
+my-courses/<name>/, made from scratch the first time. One of Ballkour's courses (an export with
+its number) is changed on ballkour.com instead, with its Edit form.
 """
 
 import os
@@ -19,12 +19,11 @@ from types import SimpleNamespace
 
 import hints as hint_tool
 from inspector_log import LOG_NAME_RE, WORKSHOP_LOG_DIRS, read_text
-from overpy import SRC, compile_files, courses, find_overpy
+from overpy import SRC, compile_files, find_overpy
 from translations import write_packed_labels
 
 ROOT = SRC.parent
 MY_COURSES = ROOT / "my-courses"
-BUILDS = ROOT / "builds"
 EXPORT_RE = re.compile(r"\beditor export (\w+)\b ?(.*?)\s*$")
 # The lobby finder's Set and Reset (src/engine/lobby-finder.opy): the course's number, the
 # lobby's spot (a vector, or 0 for the usual one), its angle, its tilt, then the course's
@@ -639,11 +638,10 @@ BUILD_KINDS = {
 }
 
 
-def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
+def compile_builds(main, kinds=tuple(BUILD_KINDS)):
     """The course's Workshop code: to play, with the editor (+editor) and the lobby
-    finder (+lobby-finder), in its own folder for a course of the editor's, in builds/ for one of ours (src/courses/ being
-    in git). From copies of src/ (and the course's folder), as each build sets its own
-    VERSION."""
+    finder (+lobby-finder), in its own folder. From copies of src/ (and the course's folder),
+    as each build sets its own VERSION."""
     # The editor's labels up to date with the .po files first (labels-packed.opy)
     write_packed_labels()
     builds = {}
@@ -656,10 +654,7 @@ def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
             version.write_text(
                 re.sub(r'"([^"+]*)[^"]*"', rf'"\1{tags}"', version.read_text())
             )
-            if official:
-                shutil.copytree(ROOT / "leaderboards", root / "leaderboards")
-            else:
-                shutil.copytree(main.parent, root / "my-courses" / main.parent.name)
+            shutil.copytree(main.parent, root / "my-courses" / main.parent.name)
             mains.append(root / main.relative_to(ROOT))
             # Every editor build has bots (user, 2026-11-22)
             if tags == "+editor":
@@ -671,8 +666,7 @@ def compile_builds(main, official, kinds=tuple(BUILD_KINDS)):
             " the first time. Or import with --opy and compile the course in VS Code with"
             " the OverPy extension."
         )
-    folder = BUILDS if official else main.parent
-    folder.mkdir(exist_ok=True)
+    folder = main.parent
     for label, result in zip(kinds, results):
         suffix = BUILD_KINDS[label][1]
         if "error" in result:
@@ -710,20 +704,27 @@ def copy_to_clipboard(path):
     return False
 
 
+# Ballkour's courses (a number of their own) are on ballkour.com, which changes them on the live-data
+# branch: src/courses/ is only a copy of them here (tools/pull_courses.py), so a change written
+# there would never reach the game
+def on_the_site(n, what):
+    sys.exit(
+        f"Course {n} is one of Ballkour's courses, which are changed on ballkour.com now: {what}"
+        f" (https://ballkour.com/courses/{n})"
+    )
+
+
 def destination(export, args):
-    """Where the course's files are: one of our courses (its number in src/courses/),
-    else my-courses/<name>/, made now if it's new. Returns (main file, whether ours)."""
+    """Where the course's files are: my-courses/<name>/, made now if it's new (its main file)."""
     if export.course_id >= 0:
-        ours = [p for p in courses() if p.stem.split("-")[0] == str(export.course_id)]
-        if ours:
-            return ours[0], True
+        on_the_site(export.course_id, "paste this log in its Edit form there")
     name = args.name or export.name or "New Course"
     folder = MY_COURSES / slug(name)
     main = folder / f"{folder.name}.opy"
     if not main.exists():
         main = write_template(folder, name)
         print(f"New course: {folder.relative_to(ROOT)}")
-    return main, False
+    return main
 
 
 # The ring colors, in the game's order (ringColors, Checkpoint: Load Objects), by the names
@@ -771,16 +772,8 @@ def import_export(args):
         if color:
             export.defaults[3 + i] = names.index(color)
     print(f"Importing the export in {log.name}: {export.name or 'a new course'}")
-    main, official = destination(export, args)
-    if official and (
-        args.name or args.author or args.map or args.mode or args.team or args.point
-    ):
-        print(
-            f"{main.stem} is one of Ballkour's courses: its name, author, team and"
-            " settings stay as its file has them"
-        )
-    if not official:
-        update_main(main, export, args)
+    main = destination(export, args)
+    update_main(main, export, args)
     set_bots(main, export.cps)
     write_course(main, export, args)
     print(
@@ -789,9 +782,8 @@ def import_export(args):
     if args.opy:
         print(f"OverPy files written. Compile {os.path.relpath(main, ROOT)} with OverPy.")
         return
-    if not official:
-        copy_translations(main)
-    builds = compile_builds(main, official)
+    copy_translations(main)
+    builds = compile_builds(main)
     if copy_to_clipboard(builds["to play"]):
         print(
             "Copied the Workshop code to play to the clipboard: paste it in Workshop >"
@@ -822,7 +814,7 @@ def new_course(args):
         return
     copy_translations(main)
     # Only the editor's: a blank course has nothing to play
-    builds = compile_builds(main, official=False, kinds=("with the editor",))
+    builds = compile_builds(main, kinds=("with the editor",))
     if copy_to_clipboard(builds["with the editor"]):
         print(
             "Copied the editor build to the clipboard: paste it in Workshop > Workshop"
@@ -851,13 +843,15 @@ def set_lobby(args):
     course_id, spot, name = int(found[1]), found[2], found[5]
     spot = None if spot == "0" else tuple(round(c, 2) for c in numbers(spot))
     angle, tilt = round(float(found[3]), 2), round(float(found[4]), 2)
-    ours = [p for p in courses() if p.stem.split("-")[0] == str(course_id)]
-    if course_id >= 0 and ours:
-        main, official = ours[0], True
-    else:
-        main, official = MY_COURSES / slug(name) / f"{slug(name)}.opy", False
-        if not main.exists():
-            sys.exit(f"No course {name!r} in my-courses/ for the lobby in {log.name}")
+    if course_id >= 0:
+        on_the_site(
+            course_id,
+            "paste this log under To move the lobby on ballkour.com/editor, host the To keep"
+            " editing code it makes, Export Course, and paste that log in the course's Edit form",
+        )
+    main = MY_COURSES / slug(name) / f"{slug(name)}.opy"
+    if not main.exists():
+        sys.exit(f"No course {name!r} in my-courses/ for the lobby in {log.name}")
     write_lobby(main.with_name("checkpoints.opy"), (spot, angle, tilt))
     where = f"at {spot}" if spot else "at the usual spot"
     print(
@@ -867,9 +861,8 @@ def set_lobby(args):
     if args.opy:
         print(f"OverPy files written. Compile {os.path.relpath(main, ROOT)} with OverPy.")
         return
-    if not official:
-        copy_translations(main)
-    builds = compile_builds(main, official)
+    copy_translations(main)
+    builds = compile_builds(main)
     if copy_to_clipboard(builds["to play"]):
         print(
             "Copied the Workshop code to play to the clipboard: paste it in Workshop >"
