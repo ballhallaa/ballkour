@@ -16,21 +16,23 @@ something fixed.
 - `src/declarations.opy`: global/player variables, shared macros, and build tags.
 - `src/courses/<n>-<name>/<n>-<name>.opy`: one main file per course. It includes VERSION,
   game settings, declarations, its leaderboard, `checkpoints.opy`, `hints.opy`, and then
-  `ballkour.opy`. **Compile a course file, never an engine file.**
+  `ballkour.opy`. **Compile a course file, never an engine file.** The courses aren't in git
+  here: they live on `live-data`, and `python3 tools/pull_courses.py` copies them into
+  `src/courses/` and `leaderboards/` (both git-ignored). A change to a copy never reaches the
+  game: courses are changed on ballkour.com (Edit).
 - `src/courses/<n>-<name>/*.po`: symlinks to `src/translations/<lang>.po`, made by
   `tools/translations.py`. Writes go through the links.
 - `src/VERSION`: `macro VERSION = "..."`, set for releases only.
 - `src/minify.js`, `src/run-info.js`, `src/hint-pack.js`: OverPy post-compile hook and
   `__script__` macros. ballkour.com runs them in a browser as well, so keep them
   dependency-free.
-- `leaderboards/*.opy`: each course's in-game top 10. **The live copies are on the
-  `live-data` branch** and the bot rewrites them there. The ones on main/develop are
-  only seeds, so don't hand-edit them.
+- `leaderboards/*.opy`: each course's in-game top 10. **They're on the `live-data`
+  branch**, where the bot rewrites them; here they're copies from `tools/pull_courses.py`.
 - `tools/`: Python tooling (see below). `tools/leaderboard-bot/`: the Discord/leaderboard
   bot (Node).
 - `.github/workflows/`: the bot, run pictures, courses, and version check.
   **Every workflow checks out `main`**, so a bot change only runs after a release.
-- `my-courses/` and `builds/`: git-ignored output from `tools/editor.py`.
+- `my-courses/`: git-ignored output from `tools/editor.py`.
 
 ## Branches and releases
 
@@ -56,6 +58,8 @@ something fixed.
 
 ## Building
 
+- **First:** `python3 tools/pull_courses.py` copies the courses from `live-data` (again for
+  the newest).
 - **In VS Code:** with the OverPy extension, open a course file
   (`src/courses/<n>-<name>/<n>-<name>.opy`) and run **"Compile (OverPy -> Workshop)"**.
   That copies the build to the clipboard. Paste it in Workshop Settings > Paste Settings.

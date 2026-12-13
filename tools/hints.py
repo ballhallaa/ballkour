@@ -8,6 +8,10 @@ which CPs have one:
        python3 tools/hints.py clear <course>
        python3 tools/hints.py status [course]...
 Then recompile the course (OverPy: Compile).
+
+The courses here are copies of the live-data branch's (tools/pull_courses.py), so remove and
+clear only change this computer's copy: the game's courses are changed on ballkour.com, with a
+new export in their Edit form.
 """
 
 import argparse
