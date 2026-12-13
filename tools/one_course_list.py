@@ -4,7 +4,8 @@ published on ballkour.com (community/courses.json until now) and Ballkour's cour
 like theirs, and copies 1-15's folders there. The exports move from community/exports/ to exports/.
 The old files stay as they are until the switch is done (the site and the bot read them till then).
 
-    python3 tools/one_course_list.py --game <game repo checkout of main, before the switch> --data <live-data checkout>
+    python3 tools/one_course_list.py --game <game repo checkout of main, before the switch> --data <live-data checkout> \
+        [--private <ballkour-private checkout>]
 
 A one-time move (December 2026): it comes out again once the switch is done.
 
@@ -24,8 +25,14 @@ Folders: main's src/courses/<slug>/, with live-data's files from earlier changes
 original/. The translations stay links. In-game top 10s already on live-data stay as they are; a
 missing one is copied from main.
 
+With --private, the ballkour-private checkout's courses.json gets a line for each of 1-15 that had
+makers who could change it ("own", Senimar on 8-15): its first maker is its sender, so they can
+still change it. A line already there stays as it is. 1-5 had none, so only admins change them.
+"own" stays, as today's site still reads it until the switch; the switched Worker leaves it out the
+next time it writes the file (dumpPrivateCourses).
+
 Runs again just as well (it writes the same thing), to pick up changes made in between. It only
-writes the checkout: committing and pushing it is up to you.
+writes the checkouts: committing and pushing them is up to you.
 """
 
 import argparse
@@ -71,6 +78,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game", required=True)
     parser.add_argument("--data", required=True)
+    parser.add_argument("--private")
     args = parser.parse_args()
     game, data = Path(args.game), Path(args.data)
 
@@ -162,10 +170,30 @@ def main():
 
     courses = sorted(lines + others, key=lambda c: c.get("n") or 0)
     last = max([int(community.get("lastId") or 0)] + [int(c["id"]) for c in courses if str(c.get("id", "")).isdigit()])
-    # One course a line, like the Worker writes it (dumpCommunity)
+    # One course a line, like the Worker writes it (dumpList)
     body = ",\n".join("    " + json.dumps(c, ensure_ascii=False, separators=(",", ":")) for c in courses)
     list_file.write_text(f'{{\n  "lastId": {last},\n  "courses": [' + (f"\n{body}\n  " if courses else "") + "]\n}\n", "utf-8")
     print(f"Wrote {len(courses)} courses into {list_file} ({len(lines)} of them 1-15, lastId {last})")
+    if args.private:
+        senders(Path(args.private) / "courses.json")
+
+
+def senders(path):
+    """1-15's makers who could change them ("own") become their senders."""
+    data = json.loads(path.read_text("utf-8"))
+    courses = data.get("courses") or {}
+    for n, own in sorted((data.get("own") or {}).items(), key=lambda x: int(x[0])):
+        makers = [m for m in (own or {}).get("makers") or [] if re.fullmatch(r"\d{17,20}", str(m))]
+        if makers and n not in courses:
+            courses[n] = {"sender": makers[0]}
+            print(f"course {n}: sender {makers[0]}")
+    ids = sorted(courses, key=int)
+    compact = {"ensure_ascii": False, "separators": (",", ":")}
+    body = ",\n".join(f"    {json.dumps(i)}: {json.dumps(courses[i], **compact)}" for i in ids)
+    own = data.get("own")
+    path.write_text('{\n  "courses": {' + (f"\n{body}\n  " if ids else "") + "}"
+                    + (f',\n  "own": {json.dumps(own, **compact)}' if own else "") + "\n}\n", "utf-8")
+    print(f"Wrote {len(ids)} senders into {path}")
 
 
 if __name__ == "__main__":
