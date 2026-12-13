@@ -314,6 +314,7 @@ def write_files(entry, data, board_text):
         CHECKPOINTS_TEMPLATE.format(main=main.name), "utf-8"
     )
     (folder / "hints.opy").write_text(HINTS_TEMPLATE, "utf-8")
+    LEADERBOARDS.mkdir(exist_ok=True)
     (LEADERBOARDS / f"{slug}.opy").write_text(board_text, "utf-8")
     set_bots(main, export.cps)
     write_course(main, export, SimpleNamespace(tolerance=0.5, max_gap=1.0))
@@ -367,6 +368,13 @@ def update(args):
     if here.exists():
         shutil.rmtree(here)
     shutil.copytree(live, here, symlinks=True)
+    # And its in-game top 10, which its main file includes (an empty one if it has none yet)
+    board = data / "leaderboards" / f"{slug}.opy"
+    LEADERBOARDS.mkdir(exist_ok=True)
+    (LEADERBOARDS / board.name).write_text(
+        board.read_text("utf-8") if board.exists() else LEADERBOARD_TEMPLATE.format(slug=slug),
+        "utf-8",
+    )
     main = here / f"{slug}.opy"
     text = main.read_text("utf-8")
     was_point = course_point(text)
