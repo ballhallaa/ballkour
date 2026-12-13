@@ -1,6 +1,6 @@
 # Posts a leaderboard to Discord whenever it changes, then saves the board to leaderboards/history.json.
 # A board changes with leaderboards/runs.json (the runs sent from the website) on the live-data branch, whose own
-# workflow calls this one. history.json and the rest of the live data (the in-game top 10s, the community courses) are
+# workflow calls this one. history.json and the rest of the live data (the in-game top 10s, the courses) are
 # on that branch too, so the commits for every run stay off the code. The bot itself comes from main, like everything
 # players get: a change to it is live once it's released. Run it by hand (Actions → Leaderboard bot → Run workflow) for a dry run that
 # only draws the pictures, or to post courses' newest boards again (an empty top 10 for a course with no runs).
@@ -193,13 +193,14 @@ jobs:
           ref: main
           sparse-checkout: tools/leaderboard-bot
 
-      # The community courses, for their credits
+      # The courses, for their credits
       - name: Check out the live data
         uses: actions/checkout@v5
         with:
           ref: live-data
           path: live-data
-          sparse-checkout: community
+          sparse-checkout: courses.json
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v5
         with:
@@ -228,13 +229,14 @@ jobs:
           ref: main
           sparse-checkout: tools/leaderboard-bot
 
-      # The community courses, for their names in the posts' messages
+      # The courses, for their names in the posts' messages
       - name: Check out the live data
         uses: actions/checkout@v5
         with:
           ref: live-data
           path: live-data
-          sparse-checkout: community
+          sparse-checkout: courses.json
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v5
         with:

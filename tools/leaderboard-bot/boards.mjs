@@ -8,7 +8,7 @@ import { openIds } from "./refs.mjs";
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = process.env.REPO_ROOT ? path.resolve(process.env.REPO_ROOT) : path.resolve(HERE, "../..");
-// history.json, runs.json and the rest of the live data (the in-game top 10s, the community courses) live on the
+// history.json, runs.json and the rest of the live data (the in-game top 10s, the courses) live on the
 // live-data branch, not here, so the commits ballkour.com and the bot make for every run stay off the code.
 // DATA_ROOT is a checkout of that branch (the workflow makes one, and the bot saves history.json and the in-game top
 // 10s there). Without it, they're read from the branch as GitHub has it now, which is all the tools
@@ -30,7 +30,7 @@ export const JOIN_ROLES = "leaderboards/join-roles.json";
 export const ASSISTED = "assisted";
 // Every course, Ballkour's first ones (1–15) and the ones published from ballkour.com since: each one with "approved"
 // as its status is one of the courses (see listedCourses)
-export const COMMUNITY = "community/courses.json";
+export const LIST = "courses.json";
 // The courses marked broken on ballkour.com (see "Marking a course broken" in its Worker), by course number:
 //   { "courses": { "16": { "reason", "at", "by": "sender" or "admin" }, … } }
 // A course in it isn't rated (see loadCourses), like a broken one in courses.json, remakes too, and its runs can
@@ -50,7 +50,7 @@ function readRaw(file) {
   return execFileSync("git", ["show", `origin/${DATA_BRANCH}:${file}`], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
 }
 // The live copy of one of the courses' files: the in-game top 10s (leaderboards/*.opy), which the bot keeps up to date,
-// and the community courses' files are on the live-data branch, at the same paths as here. A file that isn't
+// and the courses' files are on the live-data branch, at the same paths as here. A file that isn't
 // there is read from here (main), or null if neither has it.
 export function liveFile(file) {
   try { return readData(file); } catch { /* not on live-data */ }
@@ -60,10 +60,10 @@ export function liveFile(file) {
 // The server, the Top-10 Run, Former Top-10 Run, Top-10 Rating (Unassisted), Former Top-10 Rating (Unassisted), Top-10
 // Rating (Assisted), Former Top-10 Rating (Assisted), Former Top-10 Rating (Global), Legacy Top-10 Rating, ratings
 // heading, and badges heading roles' IDs (roles.mjs gives them out), and the other badges' IDs. The courses are on
-// live-data (COMMUNITY).
+// live-data (LIST).
 const listed = JSON.parse(fs.readFileSync(path.join(HERE, "courses.json"), "utf8"));
 export const { guild: GUILD, roles: ROLES = {} } = listed;
-/* Every course in community/courses.json on live-data, as the bot uses it:
+/* Every course in courses.json on live-data, as the bot uses it:
      { n, id, name, flag, map, credit (its Made by, as the game credits it), by (who made the course it remakes, for its
        legacy board: Spiz on 1–5; else its Made by), remaker, file (its in-game top 10: leaderboards/<slug>.opy, or
        its line's file), difficulty, renamed (its name was changed on ballkour.com), and what its line has of channel,
@@ -71,11 +71,11 @@ export const { guild: GUILD, roles: ROLES = {} } = listed;
        (a Workshop code of its own), and broken (its code is) }
    A course on Ballkour's engine is a remake (remaker: the line's, or else its Made by): Assist Mode, an assisted
    board, and the ratings. One with a code of its own isn't (Paraíso, 8). One is a course as soon as it's published,
-   like on ballkour.com, before community-course.yml has added its files (an empty board until then, see courseText).
+   like on ballkour.com, before course.yml has added its files (an empty board until then, see courseText).
    status: "deleted" for the ones deleted on ballkour.com instead (see RETIRED). */
 function listedCourses(status = "approved") {
   let data;
-  try { data = JSON.parse(readData(COMMUNITY)); } catch { return []; }
+  try { data = JSON.parse(readData(LIST)); } catch { return []; }
   return (Array.isArray(data && data.courses) ? data.courses : [])
     .filter((c) => c && c.status === status && Number.isInteger(c.n) && /^\d+-[^\s/\\.]+$/u.test(c.slug || ""))
     .sort((a, b) => a.n - b.n)
@@ -107,7 +107,7 @@ export const COURSES = listedCourses().map((c) => (marks[c.n] ? { ...c, brokenMa
 // Whether a course is broken now, as its board's picture and post say: marked broken on ballkour.com, or its line's
 // broken with no beta code that still works
 export const isBroken = (course) => !!course.brokenMark || (!!course.broken && !course.beta);
-// The community courses deleted on ballkour.com (see "Deleting a course" in its Worker): out of the game, so not
+// The courses deleted on ballkour.com (see "Deleting a course" in its Worker): out of the game, so not
 // courses any more (no board posted, no rating), but the legacy board their runs went to counts in the Legacy rating
 // (see loadCourses), like on the website, where they stay on the list as retired
 export const RETIRED = listedCourses("deleted").map((c) => ({ ...c, retired: true }));
@@ -211,10 +211,10 @@ function extraData(assisted) {
 // regular runs) and the assisted boards posted before (history.json's "assisted"). legacy: the legacy boards instead
 // (history.json's "legacy", from before May 2026), for the Legacy rating: only the courses with one, each made of its
 // legacy board alone, and counted whether or not the course works now, as its board can't change any more. It's the
-// same as the website's (legacyOf in index.html). And each archive of a community course's runs, from before its
+// same as the website's (legacyOf in index.html). And each archive of a course's runs, from before its
 // layout or map changed (history.json's "archives", with its runs in runs.json's "archived", each with the "archive"
 // it's on: see "Archiving a course's runs" in ballkour.com's Worker), as a legacy board of its own, keyed "<n>.<i>"
-// (n), with its regular runs, like the website's archiveTwin. A deleted community course's archives count too
+// (n), with its regular runs, like the website's archiveTwin. A deleted course's archives count too
 // (RETIRED: the last one has the runs it had when it was deleted). legacy and assisted both: each archive's assisted
 // runs instead, as a board of its own keyed "<n>.<i>", for the Legacy Assisted rating, like the website's
 // archiveAssisted (the boards from before May 2026 have none).
