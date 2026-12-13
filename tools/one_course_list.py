@@ -113,10 +113,12 @@ def main():
         (live / "original").mkdir(exist_ok=True)
         for name in ("checkpoints.opy", "hints.opy"):
             shutil.copy2(src / name, live / "original" / name)
+        # Its in-game top 10, and a .json board's .opy beside it (Paraíso, 8), which names its main file
         board = c.get("file") or f"leaderboards/{slug}.opy"
-        if not (data / board).exists() and (game / board).exists():
-            (data / board).parent.mkdir(exist_ok=True)
-            shutil.copy2(game / board, data / board)
+        for each in {board, re.sub(r"\.json$", ".opy", board)}:
+            if not (data / each).exists() and (game / each).exists():
+                (data / each).parent.mkdir(exist_ok=True)
+                shutil.copy2(game / each, data / each)
 
         line = {"id": str(n), "status": "approved", "n": n, "slug": slug}
         for k in FIELDS:
