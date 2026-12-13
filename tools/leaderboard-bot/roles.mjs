@@ -7,7 +7,7 @@
 // The assisted boards (runs played in Assist Mode) have a rating of their own, with roles of their own, the same ones
 // with "(Assisted)" after them: Top 0.1% (Assisted) to Top 90% (Assisted), Rated (Assisted), and Unrated (Assisted)
 // for everyone else. Everyone has one of each set. And so do the legacy boards, from before May 2026 and the archives
-// of community courses' runs from before their layout changed (see loadCourses in boards.mjs): Top 0.1% (Legacy
+// of courses' runs from before their layout changed (see loadCourses in boards.mjs): Top 0.1% (Legacy
 // Unassisted) to Top 90% (Legacy Unassisted) and Rated (Legacy Unassisted), only for the players on them (there's no
 // Unrated (Legacy Unassisted)), and the assisted
 // runs on those archives: Top 0.1% (Legacy Assisted) to Top 90% (Legacy Assisted) and Rated (Legacy Assisted), the same

@@ -1,7 +1,7 @@
 // Checks every course answer in Onboarding ("Which Ball parkour maps do you play?"): each one should give its course's
 // role ("16 🇬🇮 …") and no other course's, no course forum (under Leaderboards and Courses, found by their number), and
 // credit who made it, as the game does: "Course by " and its credit in courses.json, or else its by ("Course by
-// Spiz & ballhallaa", "Course by Senimar"; a community course's author).
+// Spiz & ballhallaa", "Course by Senimar"; else its Made by).
 // A course answer is one giving a course's role or titled "… (Course 16)". Anything else an answer gives (a channel
 // that isn't a course forum, a role that isn't a course role) stays, but a channel that's been deleted goes. Lists each
 // answer that's off and how; a run that isn't a dry run fixes them, leaving their titles and emoji, and every other
