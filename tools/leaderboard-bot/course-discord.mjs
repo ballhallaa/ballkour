@@ -2,7 +2,8 @@
 //   1. Its role, "16 🇬🇮 Gibby Test" (number, flag, name), with the same permissions and look as the newest course's
 //      role, right under it.
 //   2. Its two forums, one in each category forumTags in courses.json lists (Leaderboards and Courses), named like
-//      theirs ("16-🇬🇮-gibby-test": number, flag, the name from its folder), with the same settings, permissions, tags,
+//      theirs ("16│🇬🇮-gibby-test": number, the line after it the newest course's forum has, flag, the name from its
+//      folder), with the same settings, permissions, tags,
 //      and default reaction as the newest course's forum there. A permission the newest course's role has on its forum
 //      is given to this course's role instead. A new one goes right under the forum of the course before it (placeAfter),
 //      not at the bottom of its category under the other channels there (#new-courses, #new-runs). The bot finds them
@@ -11,17 +12,17 @@
 //   3. Its answer in Onboarding: "Gibby Test (Course 16)", "Course by <author>" (creditOf), its flag, giving the role (and
 //      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
-// Each step keeps what's already there (a role named "16 …", a forum named "16-…", an answer giving the role or
+// Each step keeps what's already there (a role named "16 …", a forum named "16│…", an answer giving the role or
 // saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course published on
 // ballkour.com, once its files are on live-data. With RENAME=1 (community-course.yml's update, after its name, maker or
 // map changed there, and own-course.yml's, after one of Ballkour's own courses' name, Made by or map changed there),
 // what's there already is renamed to match the course as it is now: its role, its forums (and their descriptions, and
 // the general post's message, edited in place so its chat stays) and its Onboarding answer. A renamed course keeps its
 // folder, so its forums' names come from its name then, not its folder's: always for a community course, and for one of
-// Ballkour's own once its name isn't courses.json's (so King’s Row (Winter)'s forums stay "14-🇬🇧-kings-row"). With DELETE=1
+// Ballkour's own once its name isn't courses.json's (so King’s Row (Winter)'s forums stay "14│🇬🇧-kings-row"). With DELETE=1
 // (community-course.yml's delete, after it was deleted on ballkour.com), its Onboarding answer comes out (and its
 // question too, if that was its last answer), then its role is deleted. Its forums stay, with their posts, renamed with
-// "-retired" on the end ("16-🇬🇮-gibby-test-retired"), still starting with its number.
+// "-retired" on the end ("16│🇬🇮-gibby-test-retired"), still starting with its number.
 // The bot needs Manage Roles (and its own role above the course
 // roles), Manage Channels in both categories, Manage Threads and Send Messages under Courses, every permission the
 // forums' overwrites give, and Manage Server for Onboarding.
@@ -32,7 +33,7 @@
 //                   (see above)
 import { COURSES, RETIRED, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, RETIRED_SUFFIX, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, RETIRED_SUFFIX, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, separatorOf, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
 const RENAME = !!process.env.RENAME;
@@ -144,7 +145,6 @@ const placeAfter = async (forum, before, category) => {
   const moves = order.map((c, position) => ({ id: c.id, position })).filter((m, i) => order[i].position !== m.position);
   if (moves.length) await api("PATCH", `/guilds/${guild}/channels`, moves);
 };
-const forumName = `${n}-${course.flag}-${slug}`.toLowerCase().slice(0, 100);
 const forums = [];
 for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) => a.position - b.position)) {
   const key = bare(category.name);
@@ -156,6 +156,8 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   const like = inside.filter((c) => numberOf(c) > 0 && numberOf(c) !== n).sort((a, b) => numberOf(b) - numberOf(a))[0];
   // The forum of the course before it there (the highest number below its own), for a new one to go right after
   const before = inside.filter((c) => numberOf(c) > 0 && numberOf(c) < n).sort((a, b) => numberOf(b) - numberOf(a))[0];
+  // Named like the newest other course's forum there ("│" after the number), or else like its own, or with a hyphen
+  const forumName = `${n}${separatorOf(like) || separatorOf(have) || "-"}${course.flag}-${slug}`.toLowerCase().slice(0, 100);
   const likeCourse = like && courses.find((c) => c.n === numberOf(like));
   // Its description, with the other course's name swapped for this one's
   const topic = like && like.topic && likeCourse ? like.topic.split(likeCourse.name).join(course.name) : like && like.topic;
