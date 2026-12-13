@@ -145,7 +145,7 @@ rule "Shield Bounce Use":
     @Event eachPlayer
     @Condition eventPlayer.isHoldingButton(Button.ABILITY_2) == true
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
-    # Its push would float a player away from the lobby, which has no gravity
+    # Its push would move a player parked in the lobby
     @Condition eventPlayer.isInLobby == false
     # Not as part of the editor's chords, with Interact or Melee, while its wheel is closed
     # (Editor: Wheel)

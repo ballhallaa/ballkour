@@ -10,13 +10,78 @@
 # lobby there and logs it for `tools/editor.py lobby` to write into its checkpoints.opy,
 # Reload goes back to the usual spot, LOBBY_HEIGHT above CP 0, untilted, logged as the
 # lobby too, and Ability 1 previews the lobby as set, as Wrecking Ball, whose page stays
-# put.
+# put. The host starts in that preview (user, 2026-12-13).
 
 # The tilt for the way the host looks (Lobby: lobbyTilt): how far below LOOK_ANGLE, within
 # what the page can be seen at
 macro hostTilt = max(
     0, min(hostPlayer.getVerticalFacingAngle() - LOOK_ANGLE, LOBBY_TILT_MAX)
 )
+
+
+# Preview: the lobby as set (Set, Reset), as its players see it: Wrecking Ball's mech parked
+# under it with the lobby's camera there, looking where players arrive looking, the page
+# shown (Lobby: Load), and turned back toward it when looking too far away (Lobby: Pull Back).
+# Again, back to the cat where the camera was (user, 2026-11-29). The host starts in it (Start,
+# user, 2026-12-13).
+def toggleLobbyPreview():
+    @Name "Toggle Preview"
+
+    if isLobbyFinderOn:
+        if hostPlayer.getHero() == Hero.JETPACK_CAT:
+            lobbyCam = lobbySetSpot
+            lobbyAngle = lobbySetAngle
+            lobbyTilt = lobbySetTilt
+            placeLobby()
+            hostPlayer.lobbyPage = 1
+            hostPlayer.startForcingHero(Hero.WRECKING_BALL)
+            waitUntil(hostPlayer.getHero() == Hero.WRECKING_BALL, 1)
+            # Its abilities off, as in the lobby, the fires, Reload and Ability 1 still read
+            hostPlayer.disallowButton(Button.SECONDARY_FIRE)
+            hostPlayer.disallowButton(Button.ABILITY_1)
+            hostPlayer.disallowButton(Button.ABILITY_2)
+            hostPlayer.disallowButton(Button.CROUCH)
+            startLobbyCamera(hostPlayer)
+            hostPlayer.setMoveSpeed(0)
+            hostPlayer.setJumpVerticalSpeed(0)
+            # On the ground under the usual spot, CP 0 or where the host spawned on a blank
+            # course (Start), as the cat's floors are off
+            hostPlayer.enableEnvironmentCollision()
+            hostPlayer.teleport(lobbyFinderSpot - vect(0, LOBBY_HEIGHT, 0))
+            hostPlayer.applyImpulse(
+                hostPlayer.getVelocity() * -0.001,
+                0.001,
+                Relativity.TO_WORLD,
+                Impulse.CANCEL_CONTRARY_MOTION_XYZ
+            )
+            hostPlayer.setFacing(lobbyForward, Relativity.TO_WORLD)
+        else:
+            # The cat again, as Start makes it, its eyes where the camera was, no longer
+            # turned back toward the page (Lobby: Pull Back)
+            hostPlayer.stopFacing()
+            hostPlayer.isPulledToPage = false
+            hostPlayer.stopCamera()
+            hostPlayer.startForcingHero(Hero.JETPACK_CAT)
+            waitUntil(hostPlayer.getHero() == Hero.JETPACK_CAT, 1)
+            hostPlayer.setJumpVerticalSpeed(100)
+            hostPlayer.disableEnvironmentCollision(true)
+            hostPlayer.allowButton(Button.SECONDARY_FIRE)
+            hostPlayer.allowButton(Button.CROUCH)
+            hostPlayer.setAbility1Enabled(false)
+            hostPlayer.setAbility2Enabled(true)
+            hostPlayer.editorFreecamAt = [
+                null,
+                null,
+                null,
+                null,
+                false,
+                hostPlayer.isFiringSecondaryFire()
+                + 2 * hostPlayer.isHoldingButton(Button.ABILITY_2)
+            ]
+            hostPlayer.setMoveSpeed(FREECAM_SPEED)
+            hostPlayer.teleport(
+                lobbyCam - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
+            )
 
 
 def startLobbyFinder():
@@ -68,6 +133,9 @@ def startLobbyFinder():
         )
         eventPlayer.setFacing(lobbyForward, Relativity.TO_WORLD)
         eventPlayer.isLoading = false
+        # The host starts in Preview, the cat a press of Ability 1 away (user, 2026-12-13)
+        if eventPlayer == hostPlayer:
+            toggleLobbyPreview()
 
 
 # The page where the cat's eyes are, toward the way it faces, up and down too, each tick while it shows
@@ -158,70 +226,13 @@ rule "Reset Input":
     smallMessage(hostPlayer, _("Lobby Reset"))
 
 
-# Ability 1: the lobby as set (Set, Reset), as its players see it: Wrecking Ball's mech held
-# with their eyes there, looking where players arrive looking, the page shown (Lobby: Load),
-# and turned back toward it when looking too far away (Lobby: Pull Back).
-# Again, back to the cat where they are (user, 2026-11-29).
+# Ability 1: Preview on or off
 rule "Preview Input":
     @Condition isLobbyFinderOn == true
     @Condition hostPlayer.isInLobby == true
     @Condition hostPlayer.isHoldingButton(Button.ABILITY_1) == true
 
-    if hostPlayer.getHero() == Hero.JETPACK_CAT:
-        lobbyCam = lobbySetSpot
-        lobbyAngle = lobbySetAngle
-        lobbyTilt = lobbySetTilt
-        placeLobby()
-        hostPlayer.lobbyPage = 1
-        hostPlayer.startForcingHero(Hero.WRECKING_BALL)
-        waitUntil(hostPlayer.getHero() == Hero.WRECKING_BALL, 1)
-        # Its abilities off, as in the lobby, the fires, Reload and Ability 1 still read
-        hostPlayer.disallowButton(Button.SECONDARY_FIRE)
-        hostPlayer.disallowButton(Button.ABILITY_1)
-        hostPlayer.disallowButton(Button.ABILITY_2)
-        hostPlayer.disallowButton(Button.CROUCH)
-        hostPlayer.setGravity(0)
-        hostPlayer.setMoveSpeed(0)
-        hostPlayer.setJumpVerticalSpeed(0)
-        # Until the mech stands up, as its eyes are measured below (Lobby: Load)
-        wait(0.5)
-        hostPlayer.teleport(
-            lobbyCam - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
-        )
-        hostPlayer.applyImpulse(
-            hostPlayer.getVelocity() * -0.001,
-            0.001,
-            Relativity.TO_WORLD,
-            Impulse.CANCEL_CONTRARY_MOTION_XYZ
-        )
-        hostPlayer.setFacing(lobbyForward, Relativity.TO_WORLD)
-    else:
-        # The cat again, as Start makes it, where Wrecking Ball's eyes were, no longer turned
-        # back toward the page (Lobby: Pull Back)
-        hostPlayer.stopFacing()
-        hostPlayer.isPulledToPage = false
-        hostPlayer.startForcingHero(Hero.JETPACK_CAT)
-        waitUntil(hostPlayer.getHero() == Hero.JETPACK_CAT, 1)
-        hostPlayer.setGravity(100)
-        hostPlayer.setJumpVerticalSpeed(100)
-        hostPlayer.disableEnvironmentCollision(true)
-        hostPlayer.allowButton(Button.SECONDARY_FIRE)
-        hostPlayer.allowButton(Button.CROUCH)
-        hostPlayer.setAbility1Enabled(false)
-        hostPlayer.setAbility2Enabled(true)
-        hostPlayer.editorFreecamAt = [
-            null,
-            null,
-            null,
-            null,
-            false,
-            hostPlayer.isFiringSecondaryFire()
-            + 2 * hostPlayer.isHoldingButton(Button.ABILITY_2)
-        ]
-        hostPlayer.setMoveSpeed(FREECAM_SPEED)
-        hostPlayer.teleport(
-            lobbyCam - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
-        )
+    toggleLobbyPreview()
 
 
 # Its controls at the top left, where the course's Controls, FAQ and Hints lines go (hidden

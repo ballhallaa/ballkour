@@ -72,7 +72,7 @@ globalvar lastCp = -1
 # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
 # ring's light shaft's color, the colors as indexes of ringColors (cpDefaults[3 + PART],
 # PART as ringColorIndex). [9]lobbyCam [6]lobbyAngle [8]lobbyTilt: where the course's lobby
-# holds players' eyes, 0 for LOBBY_HEIGHT above CP 0, the horizontal angle they face, and how
+# puts players' cameras, 0 for LOBBY_HEIGHT above CP 0, the horizontal angle they face, and how
 # many degrees lower than usual they look, each 0 unless set (Lobby: Load Buttons; from the
 # lobby finder, user, 2026-11-29). [7] is the course's own CP colors, compressed, until
 # Expand Data unpacks them into the CPs (CP_COLOR_SLOT).
