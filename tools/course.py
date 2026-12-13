@@ -13,7 +13,7 @@ workflow), then commits what it wrote to live-data:
 
     python3 tools/course.py add <id> --data <live-data checkout>
 
-and with update, when its name, maker, map or layout changed on the website: its files are
+and with update, when its name, maker, map, layout or lobby changed on the website: its files are
 written again in place, from its line (it keeps the folder it was sent with, so its links stay
 where they are), and its in-game top 10 stays as it is. Every course is on that list, Ballkour's
 first ones (1-15) too, whose files were made by hand, so update only changes what the line says:
@@ -21,7 +21,8 @@ COURSE_NAME and COURSE_AUTHOR in its main file, its map in its courseSettings, a
 its layout (checkpoints.opy and hints.opy, as tools/editor.py import writes them, a hint with the
 same route keeping its keyframes) and where players start (its control point and team). One of
 1-15 without an export (its first layout, or a new one undone) gets the layout it was made with
-back, from original/ in its folder:
+back, from original/ in its folder. A lobby on its line (moved with the lobby finder, in its Edit
+form on the website) goes over the layout's own, in checkpoints.opy:
 
     python3 tools/course.py update <id> --data <live-data checkout>
 
@@ -68,6 +69,7 @@ from course_import import (
     set_bots,
     set_point,
     write_course,
+    write_lobby,
 )
 from overpy import SRC, compile_files
 
@@ -430,11 +432,30 @@ def update(args):
             f"Course {entry['n']}: {len(export.cps) - 1} CPs, {len(export.hints)} hints,"
             f" in {here.relative_to(ROOT)}"
         )
+    # Its lobby, where the lobby finder moved it on the website, over the layout's own
+    lobby = lobby_of(entry.get("lobby"))
+    if lobby:
+        write_lobby(here / "checkpoints.opy", lobby)
+        print(f"Course {entry['n']}: its lobby {'at ' + str(lobby[0]) if lobby[0] else 'at the usual spot'}")
     if not args.no_compile:
         check_compiles(main)
     shutil.rmtree(live)
     shutil.copytree(here, live, symlinks=True)
     print(f"Copied to {data}: src/courses/{slug}/ (its top 10 stays as it is)")
+
+
+def lobby_of(lobby):
+    """A line's lobby ({"spot": [x, y, z] or null, "angle", "tilt"}, see cleanLobby in ballkour.com's
+    worker.js) as write_lobby takes it, (spot or None, angle, tilt), or None without a good one."""
+    if not isinstance(lobby, dict):
+        return None
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) <= 100000
+    spot = lobby.get("spot")
+    if spot is not None and not (isinstance(spot, list) and len(spot) == 3 and all(map(num, spot))):
+        return None
+    if not num(lobby.get("angle")) or not num(lobby.get("tilt")):
+        return None
+    return (tuple(round(float(v), 2) for v in spot) if spot else None, round(float(lobby["angle"]), 2), round(float(lobby["tilt"]), 2))
 
 
 def check_compiles(main):
