@@ -13,13 +13,13 @@
 //      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16│…", an answer giving the role or
-// saying "(Course 16)"), so running it twice is safe. community-course.yml runs it for each course published on
-// ballkour.com, once its files are on live-data. With RENAME=1 (community-course.yml's update, after its name, maker or
+// saying "(Course 16)"), so running it twice is safe. course.yml runs it for each course published on
+// ballkour.com, once its files are on live-data. With RENAME=1 (course.yml's update, after its name, maker or
 // map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
 // descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer. A renamed
 // course keeps its folder, so once its name was changed on ballkour.com (renamed, see listedCourses), its forums' names
 // come from its name, not its folder's (so King’s Row (Winter)'s forums stay "14│🇬🇧-kings-row" until then). With DELETE=1
-// (community-course.yml's delete, after it was deleted on ballkour.com), its Onboarding answer comes out (and its
+// (course.yml's delete, after it was deleted on ballkour.com), its Onboarding answer comes out (and its
 // question too, if that was its last answer), then its role is deleted. Its forums stay, with their posts, renamed with
 // "-retired" on the end ("16│🇬🇮-gibby-test-retired"), still starting with its number.
 // The bot needs Manage Roles (and its own role above the course
@@ -57,7 +57,7 @@ const lists = tagLists(forumTags);
 const requireTag = requireTagIn(forumRequireTag);
 const courses = COURSES;
 const course = (DELETE ? RETIRED : courses).find((c) => c.n === n);
-if (!course) throw new Error(DELETE ? `There's no deleted course ${process.argv[2]}` : `There's no course ${process.argv[2]} (community/courses.json on live-data)`);
+if (!course) throw new Error(DELETE ? `There's no deleted course ${process.argv[2]}` : `There's no course ${process.argv[2]} (courses.json on live-data)`);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
 
 // Its folder's name without the number, or once its name was changed on ballkour.com, its name the way the website makes

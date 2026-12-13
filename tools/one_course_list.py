@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""One list of courses: writes Ballkour's courses 1-15 into community/courses.json on a live-data
-checkout, as lines like every other course's, and copies their folders there.
+"""One list of courses: writes every course into courses.json on a live-data checkout: the ones
+published on ballkour.com (community/courses.json until now) and Ballkour's courses 1-15, as lines
+like theirs, and copies 1-15's folders there. The exports move from community/exports/ to exports/.
+The old files stay as they are until the switch is done (the site and the bot read them till then).
 
-    python3 tools/one_course_list.py --game <game repo checkout at main> --data <live-data checkout>
+    python3 tools/one_course_list.py --game <game repo checkout of main, before the switch> --data <live-data checkout>
 
 A one-time move (December 2026): it comes out again once the switch is done.
 
@@ -75,9 +77,17 @@ def main():
     listed = json.loads((game / "tools" / "leaderboard-bot" / "courses.json").read_text("utf-8"))["courses"]
     own_file = data / "own-courses.json"
     own = json.loads(own_file.read_text("utf-8")).get("courses", {}) if own_file.exists() else {}
-    community_file = data / "community" / "courses.json"
-    community = json.loads(community_file.read_text("utf-8")) if community_file.exists() else {"lastId": 0, "courses": []}
-    others = [c for c in community.get("courses", []) if not (isinstance(c, dict) and str(c.get("id")) == str(c.get("n")) and c.get("n") in {x["n"] for x in listed})]
+    old_file = data / "community" / "courses.json"
+    community = json.loads(old_file.read_text("utf-8")) if old_file.exists() else {"lastId": 0, "courses": []}
+    others = [c for c in community.get("courses", []) if isinstance(c, dict)]
+    list_file = data / "courses.json"
+    # Their layouts, where the site and course.py look for them now
+    old_exports = data / "community" / "exports"
+    if old_exports.is_dir():
+        (data / "exports").mkdir(exist_ok=True)
+        for f in old_exports.glob("*.txt"):
+            if not (data / "exports" / f.name).exists():
+                shutil.copy2(f, data / "exports" / f.name)
     taken = {c.get("n") for c in others} | {str(c.get("id")) for c in others}
     lines = []
     for c in listed:
@@ -150,11 +160,10 @@ def main():
 
     courses = sorted(lines + others, key=lambda c: c.get("n") or 0)
     last = max([int(community.get("lastId") or 0)] + [int(c["id"]) for c in courses if str(c.get("id", "")).isdigit()])
-    community_file.parent.mkdir(exist_ok=True)
     # One course a line, like the Worker writes it (dumpCommunity)
     body = ",\n".join("    " + json.dumps(c, ensure_ascii=False, separators=(",", ":")) for c in courses)
-    community_file.write_text(f'{{\n  "lastId": {last},\n  "courses": [' + (f"\n{body}\n  " if courses else "") + "]\n}\n", "utf-8")
-    print(f"Wrote {len(lines)} of Ballkour's courses into {community_file} ({len(courses)} in all, lastId {last})")
+    list_file.write_text(f'{{\n  "lastId": {last},\n  "courses": [' + (f"\n{body}\n  " if courses else "") + "]\n}\n", "utf-8")
+    print(f"Wrote {len(courses)} courses into {list_file} ({len(lines)} of them 1-15, lastId {last})")
 
 
 if __name__ == "__main__":
