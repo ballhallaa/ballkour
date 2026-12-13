@@ -1,31 +1,31 @@
-name: Community course
+name: Course
 
-# Adds a community course: one published from ballkour.com (Submit your course, under Make your own). The website starts
-# this as it's published, with the submission's id; the submission itself (its line in community/courses.json, with the
-# number and folder it goes in, and its export in community/exports/) is on the live-data branch. With update, it writes
-# a course's files again once its name, maker, map or layout changed on the website (its folder and in-game top 10
-# stay), and renames its role, forums and Onboarding answer to match. With delete, after it was deleted on the website,
+# Adds a course: one published from ballkour.com (Submit your course, under Make your own). The website starts
+# this as it's published, with the submission's id; the submission itself (its line in courses.json, with the
+# number and folder it goes in, and its export in exports/) is on the live-data branch. With update, it writes
+# any course's files again once its name, maker, map or layout changed on the website (its folder and in-game top 10
+# stay; 1–15 too, which are on the same list), and renames its role, forums and Onboarding answer to match. With delete, after it was deleted on the website,
 # it takes its files off live-data (its folder, in-game top 10 and export) and its role and Onboarding answer off
 # Discord; its forums stay, renamed with "-retired" on the end, and so does the course on the website, retired, with
 # its runs on a legacy board.
-# tools/community_course.py writes the course's files and its empty in-game top 10, checks that it compiles and
+# tools/course.py writes the course's files and its empty in-game top 10, checks that it compiles and
 # pastes with main's engine, and copies them to live-data, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data,
 # like the in-game top 10s, so they're committed there, not to main: ballkour.com's Get code and the leaderboard bot
 # read those paths from live-data first, so the course is playable within minutes, with no release. The bot lists it
-# from its line in community/courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the
+# from its line in courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the
 # other courses: its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's
 # "Which Ball parkour maps do you play?", giving the role. If that fails, the course is added all the same, and it can
 # be run again by hand.
 # GitHub only starts a workflow_dispatch workflow that's on the default branch (main). Run it by hand (Actions →
-# Community course → Run workflow) to add one again after fixing what stopped it:
-#   gh workflow run community-course.yml --ref main -f id=3
-#   gh workflow run community-course.yml --ref main -f id=3 -f update=true
-#   gh workflow run community-course.yml --ref main -f id=3 -f delete=true
+# Course → Run workflow) to add one again after fixing what stopped it:
+#   gh workflow run course.yml --ref main -f id=3
+#   gh workflow run course.yml --ref main -f id=3 -f update=true
+#   gh workflow run course.yml --ref main -f id=3 -f delete=true
 on:
   workflow_dispatch:
     inputs:
       id:
-        description: "The submission's id (community/courses.json on live-data)"
+        description: "The submission's id (courses.json on live-data)"
         type: string
         required: true
       update:
@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 15
     # One at a time, so two courses (or changes) in a row each get their own commit on top of the other's
     concurrency:
-      group: community-course
+      group: course
       cancel-in-progress: false
     env:
       DATA_ROOT: ${{ github.workspace }}/live-data
@@ -79,7 +79,7 @@ jobs:
         env:
           ID: ${{ inputs.id }}
           COMMAND: ${{ inputs.delete && 'delete' || inputs.update && 'update' || 'add' }}
-        run: python3 tools/community_course.py "$COMMAND" "$ID" --data live-data
+        run: python3 tools/course.py "$COMMAND" "$ID" --data live-data
 
       # Pushed with the workflow's own token, like the bot's saves there, so it doesn't start the bot (which has nothing
       # to post for a course with no runs yet)
@@ -91,18 +91,18 @@ jobs:
           DELETE: ${{ inputs.delete }}
         run: |
           # With delete, what it took off (git add stages a path's removals too)
-          git add src/courses leaderboards community/exports
+          git add src/courses leaderboards exports
           # A change that wrote the same files (a maker's name changed and back, say) has nothing to commit
           if git diff --cached --quiet; then echo "The files didn't change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          line=$(python3 -c 'import json, sys; c = next(c for c in json.load(open("community/courses.json"))["courses"] if str(c.get("id")) == sys.argv[1]); print("%s %s by %s" % (c["n"], c["name"], c["author"]))' "$ID")
+          line=$(python3 -c 'import json, sys; c = next(c for c in json.load(open("courses.json"))["courses"] if str(c.get("id")) == sys.argv[1]); print("%s %s by %s" % (c["n"], c["name"], c["author"]))' "$ID")
           if [ "$DELETE" = "true" ]; then
-            git commit -m "chore(courses): delete community course $line" -m "Deleted on ballkour.com (submission $ID): its files come off; it stays on the website, retired."
+            git commit -m "chore(courses): delete course $line" -m "Deleted on ballkour.com (submission $ID): its files come off; it stays on the website, retired."
           elif [ "$UPDATE" = "true" ]; then
-            git commit -m "feat(courses): update community course $line" -m "Changed on ballkour.com (submission $ID)."
+            git commit -m "feat(courses): update course $line" -m "Changed on ballkour.com (submission $ID)."
           else
-            git commit -m "feat(courses): add community course $line" -m "Published from ballkour.com (submission $ID)."
+            git commit -m "feat(courses): add course $line" -m "Published from ballkour.com (submission $ID)."
           fi
           git pull --rebase --autostash origin live-data
           git push origin HEAD:live-data
@@ -119,4 +119,4 @@ jobs:
           RENAME: ${{ inputs.update && '1' || '' }}
           DELETE: ${{ inputs.delete && '1' || '' }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-        run: node course-discord.mjs "$(python3 -c 'import json, sys; print(next(c["n"] for c in json.load(open(sys.argv[1]))["courses"] if str(c.get("id")) == sys.argv[2]))' "$DATA_ROOT/community/courses.json" "$ID")"
+        run: node course-discord.mjs "$(python3 -c 'import json, sys; print(next(c["n"] for c in json.load(open(sys.argv[1]))["courses"] if str(c.get("id")) == sys.argv[2]))' "$DATA_ROOT/courses.json" "$ID")"

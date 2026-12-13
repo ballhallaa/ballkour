@@ -28,7 +28,7 @@ something fixed.
   only seeds, so don't hand-edit them.
 - `tools/`: Python tooling (see below). `tools/leaderboard-bot/`: the Discord/leaderboard
   bot (Node).
-- `.github/workflows/`: the bot, run pictures, community courses, and version check.
+- `.github/workflows/`: the bot, run pictures, courses, and version check.
   **Every workflow checks out `main`**, so a bot change only runs after a release.
 - `my-courses/` and `builds/`: git-ignored output from `tools/editor.py`.
 
@@ -37,7 +37,7 @@ something fixed.
 - Work goes in PRs into `develop`. `main` is the released code, and ballkour.com builds
   Get code from main.
 - `live-data` is an orphan branch for live data (runs, history, in-game boards,
-  community courses). It's protected against deletion and force-pushes. Don't route it
+  the courses). It's protected against deletion and force-pushes. Don't route it
   through PRs.
 - Releases go: merge main into a branch off develop (merge commit, keep develop's
   `src/VERSION`), bump VERSION, merge a develop → main PR with a merge commit, then tag a
@@ -214,11 +214,11 @@ something fixed.
   the Workshop Inspector log file (Options > Gameplay > General > Enable Workshop
   Inspector Log File). `python3 tools/editor.py import` turns that into course files. See
   `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
-- Community courses submitted on ballkour.com are added by `community-course.yml` /
-  `tools/community_course.py`, onto `live-data`, and written again (`update`) or taken off
-  (`delete`) the same way once they're changed or deleted there. A new layout, name, or Made
-  by for one of Ballkour's own courses (1–15), given there by an admin, is written onto
-  `live-data` by `own-course.yml` / `community_course.py own`; main's copy stays as it was.
+- Every course is on one list, `courses.json` on `live-data`, with its folder there
+  too: 1–15 as well as the ones published on ballkour.com. New ones are added by
+  `course.yml` / `tools/course.py`, and every course is written again
+  (`update`) or taken off (`delete`) the same way once it's changed or deleted there. 1–15
+  keep the layout they were made with in `original/`, for an undo back to it.
 - `src/courses/*/checkpoints.opy` and `hints.opy` are generated or laid out by hand, so
   don't reformat them.
 
