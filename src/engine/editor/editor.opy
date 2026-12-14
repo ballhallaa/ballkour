@@ -1011,6 +1011,52 @@ macro editorSaysNounOnCp(LABEL, NOUN, NUMBER):
     )
 
 
+# The step Say Step says (sayLater): hudPageTopRunsText, which only the lobby's HUD page
+# uses, and editor builds have none
+macro stepSaid = hudPageTopRunsText
+# What Say Step puts before it: 0 nothing, 1 Undo's word, 2 Redo's (lobbyAngle, the
+# lobby's)
+macro stepSaidAs = lobbyAngle
+# A second step said after it, or -1: a clear saves its hint and its recorded goal orbs in
+# the same tick (isHudPageReady, the HUD page's)
+macro stepSaidToo = isHudPageReady
+# When sayLater last started Say Step, to tell a second step that tick (lobbyStats, the
+# lobby's)
+macro stepSaidAt = lobbyStats
+
+
+# A step's message: its label, CP and noun (label + UNDO_CP * CP + UNDO_NOUN * noun), as
+# Undo says it
+macro stepMessage(SAID_STEP):
+    editorSaysNounOnCp(
+        SAID_STEP % UNDO_CP,
+        floor(SAID_STEP / UNDO_NOUN),
+        floor(SAID_STEP / UNDO_CP) % (UNDO_NOUN / UNDO_CP)
+    )
+
+
+# Every message that names an edit or a CP is said this way, 0.1 s later, from numbers the
+# server worked out at the press. Each player's game works a message out from its own copy
+# of the variables, which can be behind the server or already past the press: said at once,
+# a message read the page and pick from before (user, 2026-11-23: resizing CP 7's end ring
+# said "Export Course (CP 7)"), or from after (Hint Saved said "Delete Hint (CP 15)" for CP
+# 14, 2026-12-12), and Undo named the step before the one it took back. A tick later wasn't
+# always enough (placing an anti-orb said the hint recorded before it, user, 2026-11-24), so
+# 0.1 s (user's pick), and it reads only stepSaid and its two neighbours, numbers nothing
+# else writes: a player's copy of editorUndo, which holds whole CPs, can still lack the step
+# 0.1 s later (placing a bounce pad on CP 8 said "(CP 0)", user, 2026-11-28). Two saves in
+# different ticks within 0.1 s say the last one's; two in one tick say both (stepSaidToo).
+macro sayLater(STEP_SAID, SAID_AS):
+    if stepSaidAt == getTotalTimeElapsed():
+        stepSaidToo = STEP_SAID
+    else:
+        stepSaid = STEP_SAID
+        stepSaidAs = SAID_AS
+        stepSaidToo = -1
+        stepSaidAt = getTotalTimeElapsed()
+        startRule(sayStep, AsyncBehavior.RESTART)
+
+
 # The players Transfer Control can pass the editor to: everyone but the editor
 macro otherPlayers():
     getAllPlayers().filter(lambda other: other != editorPlayer)
