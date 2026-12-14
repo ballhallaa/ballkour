@@ -728,6 +728,8 @@ subroutine resetCpMistakes
 
 # Editor: Save Route saves an undo step too
 subroutine saveUndo
+# Editor: Save Route says Hint Saved itself, a tick before it saves
+subroutine sayHintSaved
 
 # Time Formatting
 subroutine formatTime

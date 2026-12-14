@@ -31,6 +31,14 @@ def sayStep():
 macro hintStepLabel = L_HINT_SAVED if editorPick == PICK_HINT else L_HINT_DELETE
 
 
+# Save Route's message, said before it saves (see there)
+def sayHintSaved():
+    @Name "Say Hint Saved"
+
+    if isEditorOn:
+        sayLater(L_HINT_SAVED + UNDO_CP * eventPlayer.runCurrentCp, 0)
+
+
 def saveUndo():
     @Name "Save Undo"
 
@@ -51,7 +59,9 @@ def saveUndo():
             editorRedo = L_HINT_DELETE + UNDO_CP * editorCp
         elif editorPage == EDITOR_START and editorItems[editorPick] == L_CP_ADD:
             editorRedo = L_CP_ADD_NAME + UNDO_CP * (editorCp + 1)
-        sayLater(editorRedo, 0)
+        # A hint's is said a tick ahead (Say Hint Saved)
+        if editorPick != PICK_HINT:
+            sayLater(editorRedo, 0)
         doneSound()
         if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:
             # The CP's hint as it was
