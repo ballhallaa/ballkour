@@ -142,18 +142,20 @@ rule "Touch Object":
                 )
                 if eventPlayer.cpData[26] == 1:
                     eventPlayer.cpData[26] = 0
-            elif (
-                not isObjectKept
-                and distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
+            elif not isObjectKept and (
+                eventPlayer.cpData[12]
+                or distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
                 > eventPlayer.cpData[1]
             ):
                 # An anti-orb: a mistake, none in Freemode. Missed Checkpoint reads it here
                 # rather than testing the anti-orbs itself (~48 elements a test), and its
-                # reset clears it (Checkpoint: Reset Player). Only outside the CP's ring, like
-                # Missed Checkpoint: the mark stays until that reset, so one touched on the CP
-                # reset the ball as it left the ring, out of the anti-orb by then (user,
-                # 2026-11-24: a start inside one). The rule polls every tick, so leaving the
-                # ring still inside one marks it then.
+                # reset clears it (Checkpoint: Reset Player). Anywhere, end ring included,
+                # once the ball has left the CP's ring this attempt ([12]; user, 2026-12-14:
+                # a piledrive into one in the end ring cleared the CP). Not before: the mark
+                # stays until that reset, so one touched on the CP reset the ball as it left
+                # the ring, out of the anti-orb by then (user, 2026-11-24: a start inside
+                # one). The rule polls every tick, so leaving the ring still inside one
+                # marks it then.
                 eventPlayer.cpData[26] = 2
     wait()
     if RULE_CONDITION:
