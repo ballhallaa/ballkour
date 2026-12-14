@@ -1046,7 +1046,7 @@ macro stepMessage(SAID_STEP):
 # player's copy of editorUndo, which holds whole CPs, can still lack the step 0.1 s later
 # (placing a bounce pad on CP 8 said "(CP 0)", user, 2026-11-28). Even stepSaid came 0.1-0.25 s
 # late after a hint save, which writes the big route globals in the same tick (lab, 2026-12-14;
-# 0.25 s was right at 280 ping). Two saves in different ticks within 0.25 s say the last one's;
+# 0.25 s was right at 280 ping, and still not always: Save Route says it a tick ahead now). Two saves in different ticks within 0.25 s say the last one's;
 # two in one tick say both (stepSaidToo).
 macro sayLater(STEP_SAID, SAID_AS):
     if stepSaidAt == getTotalTimeElapsed():
