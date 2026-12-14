@@ -12,8 +12,8 @@ macro stepCp = hudBoxTop
 def sayStep():
     @Name "Say Step"
 
-    # See sayLater: clients got stepSaid 0.1-0.25 s late after a hint save
-    wait(0.25)
+    # See sayLater: 0.25 s and 0.5 s were still sometimes wrong after a hint save
+    wait(1)
     if stepSaidAs:
         smallMessage(
             eventPlayer,
