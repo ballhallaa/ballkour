@@ -140,7 +140,7 @@ def deleteCp():
             # Undo step brings it all back: both CPs and blankCps, as a blank course's Place
             # keeps them (Checkpoint Option), then the hints (hintScratch).
             editorNearIds[1] = NEAR_EDITED
-            smallMessage(eventPlayer, editorSaysOnCp(L_CP_DELETE_NAME, editorCp))
+            sayLater(L_CP_DELETE_NAME + UNDO_CP * editorCp, 0)
             doneSound()
             editorUndo[len(editorUndo)] = [
                 STEP_CP,
@@ -384,9 +384,8 @@ def cpOption():
             # own: both CPs (STEP_CP on CP 1) and how far along the course was, [5]blankCps
             # (Undo or Redo), as Save Undo would take Add CP for adding one (user, 2026-11-21).
             # By its full name (CP Start's Create or Move, as CP End's Create is CP Start's)
-            # A constant label, as Drop Grab set editorPick just now and the message would
-            # read it as before: -1, so "Export Course" (user, 2026-11-21)
-            smallMessage(eventPlayer, editorSaysOnCp(L_CP_ADD_NAME, 2 - blankCps))
+            # Its CP worked out now (Say Step), as blankCps goes down below
+            sayLater(L_CP_ADD_NAME + UNDO_CP * (2 - blankCps), 0)
             editorUndo[len(editorUndo)] = [
                 STEP_CP,
                 editorChoice + L_CP_ADD_NAME - L_CP_ADD + UNDO_CP * (blankCps == 1),
