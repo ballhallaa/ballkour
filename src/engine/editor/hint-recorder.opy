@@ -205,6 +205,11 @@ def saveHintRoute():
             hintScratch[eventPlayer.runCurrentCp] = max(
                 len(hintRoutes), sorted(hintScratch).last() + 1
             )
+        # Hint Saved goes out a tick before the route globals and Undo's copy of them are
+        # written: written in the same tick, players' games got its number 0.1-0.25 s late
+        # and said "(CP 0)" for a first save (user, 2026-12-14; saylab.03 fixed it)
+        sayHintSaved()
+        wait()
         # Save Undo's message names the CP from editorCp (Record Goal Orbs sets it too)
         editorCp = eventPlayer.runCurrentCp
         editorPick = PICK_HINT
