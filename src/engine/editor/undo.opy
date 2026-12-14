@@ -4,38 +4,29 @@
 # The CP or hint an Undo or Redo step is on (Undo or Redo): hudBoxTop, which only the lobby
 # uses, and editor builds have none
 macro stepCp = hudBoxTop
-# The step Say Step says (Save Undo): hudPageTopRunsText, which only the lobby's HUD page
-# uses, and editor builds have none
-macro stepSaid = hudPageTopRunsText
 
 # Undo and Redo: each edit's step (Save Undo), and taking it back or doing it again
 
 
-# A step's message, said a tick after Save Undo from the step it put on Undo's stack (its
-# label, CP and noun, as Undo says it). A message reads its variables late, so said at
-# once, one worked out from what the edit set just now read the page and pick from before
-# (user, 2026-11-23: resizing CP 7's end ring said "Export Course (CP 7)"), and it took a
-# message per label and noun, ~1,000 elements (2026-11-24 trim). A tick later wasn't always
-# enough: placing an anti-orb said the hint recorded before it (user, 2026-11-24), so 0.1 s
-# (user's pick). Two saves in that time say the last one's. It reads the step from
-# stepSaid, one number: a player's copy of editorUndo, which holds whole CPs, can still lack
-# the step 0.1 s later, and placing a bounce pad on CP 8 said "(CP 0)" (user, 2026-11-28).
+# sayLater's message (Editor), with Undo's or Redo's word before it (stepSaidAs)
 def sayStep():
     @Name "Say Step"
 
     wait(0.1)
-    smallMessage(
-        eventPlayer,
-        editorSaysNounOnCp(
-            stepSaid % UNDO_CP,
-            floor(stepSaid / UNDO_NOUN),
-            floor(stepSaid / UNDO_CP) % (UNDO_NOUN / UNDO_CP)
+    if stepSaidAs:
+        smallMessage(
+            eventPlayer,
+            editorSays(L_UNDONE - 1 + stepSaidAs).replace(
+                atMark(0), stepMessage(stepSaid)
+            )
         )
-    )
+    else:
+        smallMessage(eventPlayer, stepMessage(stepSaid))
+    if stepSaidToo >= 0:
+        smallMessage(eventPlayer, stepMessage(stepSaidToo))
 
 
-# A hint's step: saved (the hint recorder's) or deleted (Delete Hint). Only for the undo
-# step, which the server keeps: a message reads editorPick late, once it's -1 again
+# A hint's step: saved (the hint recorder's) or deleted (Delete Hint)
 macro hintStepLabel = L_HINT_SAVED if editorPick == PICK_HINT else L_HINT_DELETE
 
 
@@ -52,32 +43,14 @@ def saveUndo():
         # Show Nearby CPs checks its drawn CPs for changes after this
         editorNearIds[1] = NEAR_EDITED
         # The label for the step, worked out once (editLabel is a macro) and kept in
-        # editorRedo, which is cleared below anyway
+        # editorRedo, which is cleared below anyway. Delete Hint's, and Add CP's on the CP it
+        # adds, by their own.
         editorRedo = editLabel() + UNDO_CP * editorCp + UNDO_NOUN * grabNoun()
-        # What was done is said from its step (Say Step), but a hint's and recorded goal
-        # orbs', which a clear can save both of in one tick, are said now by constant labels,
-        # and so is Delete Hint (Choose). Their CP is editorCp, set before: the message is
-        # read late, after the clear has moved runCurrentCp on, and a label picked from
-        # editorPick read it as -1 (Hint Saved said "Delete Hint (CP 15)" for CP 14, user,
-        # 2026-12-12)
-        if editorPick == PICK_HINT:
-            smallMessage(eventPlayer, editorSaysOnCp(L_HINT_SAVED, editorCp))
-        elif editorPick == PICK_HINT_DELETE:
-            smallMessage(eventPlayer, editorSaysOnCp(L_HINT_DELETE, editorCp))
-        elif editorPick == PICK_ORBS:
-            smallMessage(eventPlayer, editorSaysOnCp(L_ORBS_RECORDED, editorCp))
+        if editorPick == PICK_HINT_DELETE:
+            editorRedo = L_HINT_DELETE + UNDO_CP * editorCp
         elif editorPage == EDITOR_START and editorItems[editorPick] == L_CP_ADD:
-            # Add CP too: it rewrites every CP that tick, so a tick later the game's copy of
-            # the stack can still lack the step, and Say Step said "(CP 0)" for the first
-            # edit after a restart (user, 2026-11-24). editorCp was set before the press.
-            smallMessage(eventPlayer, editorSaysOnCp(L_CP_ADD_NAME, editorCp + 1))
-        elif editorPage == EDITOR_START and editorItems[editorPick] == L_CP_DELETE:
-            # Delete CP too, which rewrites every CP the same way: Say Step said just
-            # "(CP 80)", without its label (user, 2026-11-25)
-            smallMessage(eventPlayer, editorSaysOnCp(L_CP_DELETE_NAME, editorCp))
-        else:
-            stepSaid = editorRedo
-            startRule(sayStep, AsyncBehavior.NOOP)
+            editorRedo = L_CP_ADD_NAME + UNDO_CP * (editorCp + 1)
+        sayLater(editorRedo, 0)
         doneSound()
         if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:
             # The CP's hint as it was
@@ -263,26 +236,20 @@ def stepEdits():
     # again.
     if isEditorOn:
         editorNearIds[1] = NEAR_EDITED
-        if len(editorRedo if editorPick == PICK_REDO else editorUndo) == 0:
-            smallMessage(
-                eventPlayer, editorSays(L_NOTHING_UNDO + (editorPick == PICK_REDO))
-            )
+        # Which, branched on here: the message would read editorPick late, after the wheel
+        # has moved it with the aim
+        if editorPick == PICK_REDO and len(editorRedo) == 0:
+            smallMessage(eventPlayer, editorSays(L_NOTHING_UNDO + 1))
             refusedSound()
             return
-        # Said from the stack before it changes, as the game already has it (Save Undo). The
-        # step's label read once, mapping over a one-item array of it (2026-11-26 trim).
-        smallMessage(
-            eventPlayer,
-            editorSays(L_UNDONE + (editorPick == PICK_REDO)).replace(
-                atMark(0),
-                [(editorRedo if editorPick == PICK_REDO else editorUndo).last()[1]].map(
-                    lambda step: editorSaysNounOnCp(
-                        step % UNDO_CP,
-                        floor(step / UNDO_NOUN),
-                        floor(step / UNDO_CP) % (UNDO_NOUN / UNDO_CP)
-                    )
-                )[0]
-            )
+        if editorPick != PICK_REDO and len(editorUndo) == 0:
+            smallMessage(eventPlayer, editorSays(L_NOTHING_UNDO))
+            refusedSound()
+            return
+        # Said from the step's label, read here before it moves to the other stack (Say Step)
+        sayLater(
+            (editorRedo if editorPick == PICK_REDO else editorUndo).last()[1],
+            1 + (editorPick == PICK_REDO)
         )
         doneSound()
         # A paste's steps (pasteJoin) all at once (user, 2026-11-27): Undo goes on while the
