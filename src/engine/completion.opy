@@ -86,6 +86,10 @@ rule "Checkpoint (No Skipping)":
     @Condition eventPlayer.spectating[0] == false
     # Not during a landing's bhop grace (Mistake: Missed Checkpoint), or rolling in clears it
     @Condition (eventPlayer.cpData[17] if HAS_FREEWALK else false) == false
+    # Not after an anti-orb or a slow freewalk exit, which Missed Checkpoint resets
+    @Condition (
+        eventPlayer.cpData[26] == 2 if HAS_FREEWALK or HAS_OBJECTS else false
+    ) == false
     @Condition (
         distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
         <= eventPlayer.cpData[8]

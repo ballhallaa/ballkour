@@ -10,17 +10,33 @@ rule "Missed Checkpoint":
     # ground can be allowed (freewalk, a bounce pad), and touching an anti-orb or leaving a
     # freewalk CP's start ring too slowly is one too, as it counts in the air ([26] == 2).
     @Condition (
-        (
-            eventPlayer.isOnGround()
-            and not isGroundAllowed(eventPlayer)
-            or eventPlayer.cpData[9]
-            and eventPlayer.cpData[11] >= bhopLimit(eventPlayer)
-            or eventPlayer.cpData[26] == 2
+        (HAS_FREEWALK or HAS_OBJECTS)
+        and eventPlayer.cpData[26] == 2
+        or (
+            (
+                eventPlayer.isOnGround()
+                and not isGroundAllowed(eventPlayer)
+                or eventPlayer.cpData[9]
+                and eventPlayer.cpData[11] >= bhopLimit(eventPlayer)
+            )
+            if HAS_FREEWALK or HAS_OBJECTS
+            else (
+                eventPlayer.isOnGround()
+                or eventPlayer.cpData[9]
+                and eventPlayer.cpData[11]
+            )
         )
-        if HAS_FREEWALK or HAS_OBJECTS
-        else (
-            eventPlayer.isOnGround() or eventPlayer.cpData[9] and eventPlayer.cpData[11]
+        # Or, on the editor's finish, back in its own ring once Record Goal Orbs' route
+        # left it, for a next CP that ends where it starts (user, 2026-11-25)
+        and (
+            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
+            > eventPlayer.cpData[1]
+            or isEditorOn
+            and eventPlayer.runCurrentCp >= lastCp
+            and eventPlayer.cpData[12]
         )
+        and distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
+        > eventPlayer.cpData[8]
     ) == true
     @Condition (
         eventPlayer.hasSpawned()
@@ -29,25 +45,18 @@ rule "Missed Checkpoint":
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
     @Condition eventPlayer.spectating[0] == false
-    # Or, on the editor's finish, back in its own ring once Record Goal Orbs' route left it,
-    # for a next CP that ends where it starts (user, 2026-11-25)
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-        or isEditorOn
-        and eventPlayer.runCurrentCp >= lastCp
-        and eventPlayer.cpData[12]
-    ) == true
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        > eventPlayer.cpData[8]
-    )
     @Condition eventPlayer.isDummy() == false
 
     # Bhop grace: on a CP that allows more than one bhop, a jump from the ground within
     # BHOP_GRACE is a bhop, not a landing (Already Bhopped still judges it). Rolling into the
-    # end ring meanwhile doesn't clear it (cpData[17]; Completion), as without the grace.
-    if HAS_FREEWALK and eventPlayer.isOnGround() and bhopLimit(eventPlayer) >= 2:
+    # end ring meanwhile doesn't clear it (cpData[17]; Completion), as without the grace. An
+    # anti-orb's mark gets none: a jump doesn't take it back.
+    if (
+        HAS_FREEWALK
+        and eventPlayer.isOnGround()
+        and bhopLimit(eventPlayer) >= 2
+        and eventPlayer.cpData[26] != 2
+    ):
         eventPlayer.cpData[17] = true
         waitUntil(eventPlayer.isJumping(), BHOP_GRACE)
         # Or a reset or another CP (which unset [17]), a mode without mistakes, the lobby, or
