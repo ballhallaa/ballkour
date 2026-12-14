@@ -1035,19 +1035,19 @@ macro stepMessage(SAID_STEP):
     )
 
 
-# Every message that names an edit or a CP is said this way, 0.1 s later, from numbers the
+# Every message that names an edit or a CP is said this way, 1 s later, from numbers the
 # server worked out at the press. Each player's game works a message out from its own copy
 # of the variables, which can be behind the server or already past the press: said at once,
 # a message read the page and pick from before (user, 2026-11-23: resizing CP 7's end ring
 # said "Export Course (CP 7)"), or from after (Hint Saved said "Delete Hint (CP 15)" for CP
-# 14, 2026-12-12), and Undo named the step before the one it took back. A tick later wasn't
-# always enough (placing an anti-orb said the hint recorded before it, user, 2026-11-24), so
-# 0.25 s, and it reads only stepSaid and its two neighbours, numbers nothing else writes: a
-# player's copy of editorUndo, which holds whole CPs, can still lack the step 0.1 s later
-# (placing a bounce pad on CP 8 said "(CP 0)", user, 2026-11-28). Even stepSaid came 0.1-0.25 s
-# late after a hint save, which writes the big route globals in the same tick (lab, 2026-12-14;
-# 0.25 s was right at 280 ping, and still not always: Save Route says it a tick ahead now). Two saves in different ticks within 0.25 s say the last one's;
-# two in one tick say both (stepSaidToo).
+# 14, 2026-12-12), and Undo named the step before the one it took back. It reads only
+# stepSaid and its two neighbours, numbers nothing else writes: a player's copy of
+# editorUndo, which holds whole CPs, can still lack the step 0.1 s later (placing a bounce
+# pad on CP 8 said "(CP 0)", user, 2026-11-28). Even stepSaid can come late, most of all
+# after a hint save, which writes the big route globals: 0.25 s and 0.5 s were still
+# sometimes wrong, 1 s always right (saylab.04/.05, 2026-12-14, beside a HUD line the server
+# worked out). Two saves in different ticks within 1 s say the last one's; two in one tick
+# say both (stepSaidToo).
 macro sayLater(STEP_SAID, SAID_AS):
     if stepSaidAt == getTotalTimeElapsed():
         stepSaidToo = STEP_SAID
