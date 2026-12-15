@@ -261,7 +261,7 @@ def main():
     args = parser.parse_args()
 
     # And Load Labels, which tools/translations.py writes (checked below instead)
-    skipped = set(SRC.glob("courses/*/*.opy")) | {
+    skipped = set(SRC.glob("courses/**/*.opy")) | {
         SRC / "game-settings.opy",
         PACKED_LABELS,
     }
