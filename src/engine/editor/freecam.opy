@@ -84,6 +84,14 @@ def editorFreecam():
         # Out of Bounds toggle went for more CPs, 2026-11-27)
         eventPlayer.teleport(eventPlayer.editorFreecamAt[0])
         eventPlayer.setFacing(eventPlayer.editorFreecamAt[1], Relativity.TO_WORLD)
+        # Wrecking Ball came back with the grapple's CP cooldown from before the cat (user,
+        # 2026-12-15). Freemode has none, and every other way out resets the CP, which gives
+        # them back too, so both abilities come back off cooldown, a tick on so it sticks to
+        # the new hero.
+        if eventPlayer.getHero() == Hero.WRECKING_BALL:
+            wait()
+            eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
+            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
 
 
 # The editor's cat with the wheel closed: the height it had as Crouch went down, and when,

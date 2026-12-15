@@ -282,6 +282,11 @@ def disableSpectator():
             setCpAbilities()
             cpResetPlayer()
             cpTips()
+        else:
+            # Freemode has no cooldowns, but Wrecking Ball can come back with one from
+            # before spectating (Editor: Freecam), which the reset above clears otherwise
+            eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
+            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
         showCpNameplate()
         eventPlayer.isLoading = false
 
