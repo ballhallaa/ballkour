@@ -291,7 +291,8 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
     eventPlayer.cpData[10] = false
     eventPlayer.cpData[11] = false
     # The grapples come back on the checkpoint, one fired from it included (the user's pick for
-    # Senimar's courses, 2026-11-17), once slow enough and let go of. Cooldowns keep running.
+    # Senimar's courses, 2026-11-17), once slow enough and let go of. Off cooldown, as a reset
+    # gives them (Checkpoint: Reset Player), not after the CP's cooldown (user, 2026-12-15).
     if (
         eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
         and not eventPlayer.isFiringSecondaryFire()
@@ -299,16 +300,14 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
         eventPlayer.cpData[19] = 0
         if abilityCount(eventPlayer.cpData[2]):
             eventPlayer.setSecondaryFireEnabled(true)
+            eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
         wait()
         if abilityCount(eventPlayer.cpData[3]):
             eventPlayer.cpData[14] = 0
+            eventPlayer.cpData[13] = 0
             if not eventPlayer.isHoldingButton(Button.ABILITY_2):
                 eventPlayer.setAbility2Enabled(true)
-            # What's left of the CP's cooldown (cpData[13]), as the shield's own put the
-            # button on one
-            eventPlayer.setAbilityCooldown(
-                Button.ABILITY_2, max(0, eventPlayer.cpData[13] - getTotalTimeElapsed())
-            )
+            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
     # Too fast for the abilities above, but slow enough by now: the condition never read
     # false, so it wouldn't retrigger the rule (workshop-edge-triggered-sync)
     wait()
