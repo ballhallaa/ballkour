@@ -559,7 +559,7 @@ def write_defaults(path, defaults):
 # lobby finder (set_lobby), and kept by an import (parse_export).
 LOBBY_COMMENT = (
     "    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for\n"
-    "    # 100 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
+    "    # 200 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
     "    # lower than usual they look\n"
 )
 LOBBY_LINE_RE = re.compile(r"^\s*cpDefaults\[[689]\] = .*\n", re.M)
