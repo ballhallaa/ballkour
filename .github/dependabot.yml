@@ -1,0 +1,39 @@
+# Dependabot keeps the leaderboard bot's packages (tools/leaderboard-bot/package-lock.json) up to date. Once a month it
+# opens one pull request with every newer version, into main (which the bot's and run picture's workflows run from) and
+# the same into develop: merge both. Nothing changes until one is merged, since npm ci only installs what the lockfile
+# says.
+#
+# It waits until a version has been out for a week (cooldown), so a bad release is usually caught and taken down before
+# it gets here. Fixes for known security problems don't wait: Dependabot opens those into main as soon as it finds
+# them (Settings → Code security → Dependabot security updates).
+#
+# GitHub only reads this file from main.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /tools/leaderboard-bot
+    target-branch: main
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      leaderboard-bot:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: npm
+    directory: /tools/leaderboard-bot
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      leaderboard-bot:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
