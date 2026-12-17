@@ -67,6 +67,8 @@ rule "Load Wheel":
     editorRedo = []
     editorNearIdx = []
     editorNearCps = []
+    # An array from the start, as repeat mode writes it too (holdModeKeys)
+    forgetGrabButtons()
     # [0] and [4] unused (SET_ORB)
     editorSettings = [0, cpDefaults[1], cpDefaults[0], cpDefaults[2], 0, PAD_STRENGTH]
     # And what they start at, after them (SET_DEFAULTS), for Melee's reset (Reset Default),

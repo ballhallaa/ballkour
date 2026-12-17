@@ -84,6 +84,8 @@ def editorFreecam():
         # Out of Bounds toggle went for more CPs, 2026-11-27)
         eventPlayer.teleport(eventPlayer.editorFreecamAt[0])
         eventPlayer.setFacing(eventPlayer.editorFreecamAt[1], Relativity.TO_WORLD)
+        # Grab sends its keys again, as the swap changed Jump and Ability 2
+        forgetGrabButtons()
         # Wrecking Ball came back with the grapple's CP cooldown from before the cat (user,
         # 2026-12-15). Freemode has none, and every other way out resets the CP, which gives
         # them back too, so both abilities come back off cooldown, a tick on so it sticks to

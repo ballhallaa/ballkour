@@ -757,6 +757,21 @@ macro pressedKey(BUTTON, KEY):
     (eventPlayer.isHoldingButton(BUTTON) and not editorInteract[KEY])
 
 
+# What Grab last sent for Jump [0], the fires [1] and Ability 2 [2], as 1 + the state that
+# decided it, so it sends each only as that changes: Allow/Disallow Button for all four,
+# every tick, was most of Grab's own load (resize lab H, 2026-12-13). allTimeRunsText, the
+# lobby's, which editor builds don't show.
+macro grabButtonsSent = allTimeRunsText
+# This tick's state for one of them, worked out once (allTimeAssistedText, the lobby's too)
+macro grabButtonsNow = allTimeAssistedText
+
+
+# Grab sends them all again next tick: as it starts, and after anything else changes them
+# meanwhile (Controls: HUD Input, Freecam)
+macro forgetGrabButtons():
+    grabButtonsSent = []
+
+
 # Each tick in those modes: a key that's part of a chord stays off while its modifier is
 # held (Secondary Fire, which grapples, with Melee; Ability 2, which shield bounces, with
 # either), and Ultimate's HUD takes them away too. Primary Fire stays off throughout: it
@@ -799,29 +814,47 @@ def holdModeKeys():
         # Melee too, as Select's Melee + Secondary Fire cycles rather than grapples.
         # Primary Fire alike: on its own it does nothing in these modes, so it shoots
         # (user, 2026-11-22), and its edits all go with Melee, Interact or Ultimate.
-        if (
-            eventPlayer.isHoldingButton(Button.INTERACT)
-            or eventPlayer.isHoldingButton(Button.ULTIMATE)
-            or eventPlayer.isHoldingButton(Button.MELEE)
-        ):
-            eventPlayer.disallowButton(Button.PRIMARY_FIRE)
-            # Not one held first, which doesn't edit either (Grab Mode)
-            if not eventPlayer.grabHeld[1]:
-                eventPlayer.disallowButton(Button.SECONDARY_FIRE)
-        else:
-            # Not while Record Goal Orbs holds it back (isPrimaryHeldBack)
-            if not isPrimaryHeldBack(eventPlayer):
-                eventPlayer.allowButton(Button.PRIMARY_FIRE)
-            eventPlayer.allowButton(Button.SECONDARY_FIRE)
-        if (
-            eventPlayer.isHoldingButton(Button.MELEE)
-            or eventPlayer.isHoldingButton(Button.INTERACT)
-            or eventPlayer.isHoldingButton(Button.ULTIMATE)
-            or eventPlayer.grabHeld[0]
-        ):
-            eventPlayer.disallowButton(Button.ABILITY_2)
-        else:
-            allowAbility(Button.ABILITY_2)
+        # In Grab, only as what decides them changes (grabButtonsSent); repeat mode every
+        # tick. Each is even while a key that holds it back is down.
+        grabButtonsNow = (
+            1
+            + (
+                eventPlayer.isHoldingButton(Button.INTERACT)
+                or eventPlayer.isHoldingButton(Button.ULTIMATE)
+                or eventPlayer.isHoldingButton(Button.MELEE)
+            )
+            + 2 * eventPlayer.grabHeld[1]
+            + 4 * isPrimaryHeldBack(eventPlayer)
+        )
+        if editorPage != EDITOR_GRABBING or grabButtonsSent[1] != grabButtonsNow:
+            grabButtonsSent[1] = grabButtonsNow
+            if grabButtonsNow % 2 == 0:
+                eventPlayer.disallowButton(Button.PRIMARY_FIRE)
+                # Not one held first, which doesn't edit either (Grab Mode)
+                if not eventPlayer.grabHeld[1]:
+                    eventPlayer.disallowButton(Button.SECONDARY_FIRE)
+            else:
+                # Not while Record Goal Orbs holds it back (isPrimaryHeldBack)
+                if not isPrimaryHeldBack(eventPlayer):
+                    eventPlayer.allowButton(Button.PRIMARY_FIRE)
+                eventPlayer.allowButton(Button.SECONDARY_FIRE)
+        # The hero too, as allowAbility leaves the cat's alone
+        grabButtonsNow = (
+            1
+            + (
+                eventPlayer.isHoldingButton(Button.MELEE)
+                or eventPlayer.isHoldingButton(Button.INTERACT)
+                or eventPlayer.isHoldingButton(Button.ULTIMATE)
+                or eventPlayer.grabHeld[0]
+            )
+            + 2 * (eventPlayer.getHero() == Hero.JETPACK_CAT)
+        )
+        if editorPage != EDITOR_GRABBING or grabButtonsSent[2] != grabButtonsNow:
+            grabButtonsSent[2] = grabButtonsNow
+            if grabButtonsNow % 2 == 0:
+                eventPlayer.disallowButton(Button.ABILITY_2)
+            else:
+                allowAbility(Button.ABILITY_2)
         if (
             not eventPlayer.isHoldingButton(Button.CROUCH)
             and eventPlayer.getHero() == Hero.JETPACK_CAT
