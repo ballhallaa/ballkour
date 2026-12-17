@@ -406,7 +406,14 @@ jobs:
           sudo dpkg -i --skip-same-version ~/chromium-debs/*.deb
           retry npx playwright install chromium
           # The runner already has every library Chromium needs. If it ever doesn't, Playwright apt-installs them.
-          missing=$(ldd ~/.cache/ms-playwright/chromium{,_headless_shell}-*/chrome-linux/{chrome,headless_shell} | grep "not found" || true)
+          # Playwright's own folders for its Chrome for Testing builds: if an update moves them, the run says so with a
+          # warning, instead of checking nothing.
+          chromes=(~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome
+                   ~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell)
+          for f in "${chromes[@]}"; do
+            [ -f "$f" ] || echo "::warning::$f isn't there, so its libraries weren't checked: Playwright moved it"
+          done
+          missing=$(ldd "${chromes[@]}" 2>/dev/null | grep "not found" || true)
           if [ -n "$missing" ]; then
             echo "Chromium is missing libraries:"
             echo "$missing"
