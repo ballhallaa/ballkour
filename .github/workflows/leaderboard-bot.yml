@@ -282,7 +282,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          package-manager-cache: false # the bot has no lockfile to cache by
+          package-manager-cache: false # the bot's few packages download in seconds
 
       # The fonts the fonts-noto-cjk and fonts-noto-color-emoji packages install, downloaded from Noto's own releases
       # and kept in the cache, so the runner's Ubuntu mirror being down can't stop the boards. Saved to the cache as soon
@@ -401,7 +401,8 @@ jobs:
               sleep 30
             done
           }
-          npm install --no-audit --no-fund
+          # Exactly the versions in package-lock.json, so a newly published one never runs here with the bot's secrets
+          npm ci --no-audit --no-fund
           sudo dpkg -i --skip-same-version ~/chromium-debs/*.deb
           retry npx playwright install chromium
           # The runner already has every library Chromium needs. If it ever doesn't, Playwright apt-installs them.
