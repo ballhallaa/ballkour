@@ -30,9 +30,18 @@ def syncGrabHud():
 
     # What Grab's HUD lines show (editorHud), set where it changes: the same values again,
     # as when it's held still, don't count as a change. Size and strength go in their own
-    # globals (grabSizeShown), so a resize doesn't rewrite editorHud
+    # globals (grabSizeShown), so a resize doesn't rewrite editorHud. The size always has
+    # two decimals, so its width holds still while resizing (user, 2026-12-17: x.95, x,
+    # x.05 flickered). In steps of 1 / GRAB_ROUND, where Drop Grab puts it (a raw 2.47 was
+    # shown, 2026-12-17), counted as whole steps, which split exactly into digits. One
+    # write, so the HUD never reads a half-made value (the number blinked out with a step
+    # count written first and the text after, the same tick).
     if isEditorOn:
-        grabSizeShown = round(editorGrab[3] * GRAB_ROUND) / GRAB_ROUND
+        grabSizeShown = "{}.{}{}".format(
+            floor(round(editorGrab[3] * GRAB_ROUND) / GRAB_ROUND),
+            floor(round(editorGrab[3] * GRAB_ROUND) / (GRAB_ROUND / 10)) % 10,
+            round(editorGrab[3] * GRAB_ROUND) * (100 / GRAB_ROUND) % 10
+        )
         grabStrengthShown = round(editorGrab[8] * GRAB_ROUND) / GRAB_ROUND
         eventPlayer.editorHud = [
             null,
@@ -415,7 +424,11 @@ def grabMode():
         editorGrab[25] = true
         editorGrab[26] = grabShared()
         syncGrabHud()
+        forgetGrabButtons()
         while editorPage == EDITOR_GRABBING:
+            # Ultimate's Controls list takes the keys away itself (Controls: HUD Input)
+            if eventPlayer.isHoldingButton(Button.ULTIMATE):
+                forgetGrabButtons()
             holdModeKeys()
             # Adding, the next one goes on the CP you're on, as Prev./Next CP work
             # meanwhile (Controls: Ultimate Input; user, 2026-11-23)
@@ -429,14 +442,18 @@ def grabMode():
                 or eventPlayer.isHoldingButton(Button.INTERACT)
                 or eventPlayer.isHoldingButton(Button.MELEE)
             ) and eventPlayer.isHoldingButton(Button.JUMP)
-            if (
+            # Only as that changes (grabButtonsSent)
+            grabButtonsNow = 1 + (
                 editorGrab[14]
                 or eventPlayer.isHoldingButton(Button.INTERACT)
                 or eventPlayer.isHoldingButton(Button.MELEE)
-            ):
-                eventPlayer.disallowButton(Button.JUMP)
-            else:
-                eventPlayer.allowButton(Button.JUMP)
+            )
+            if grabButtonsSent[0] != grabButtonsNow:
+                grabButtonsSent[0] = grabButtonsNow
+                if grabButtonsNow == 2:
+                    eventPlayer.disallowButton(Button.JUMP)
+                else:
+                    eventPlayer.allowButton(Button.JUMP)
             # The cat flies on with its keys disallowed (Crouch flew it down, user,
             # 2026-11-19), so it's held where it is while editing, but only while a key of
             # an edit's chord is down: with Interact alone, it flies (user, 2026-11-24)

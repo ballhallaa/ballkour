@@ -19,6 +19,9 @@ rule "HUD Input":
     eventPlayer.disallowButton(Button.ABILITY_1)
     eventPlayer.disallowButton(Button.ABILITY_2)
     eventPlayer.disallowButton(Button.MELEE)
+    # Grab sends its keys again (grabButtonsSent)
+    if isEditorOn:
+        forgetGrabButtons()
     # Stays open through Lobby/Pause, since the lobby has controls too. Meanwhile Jump and
     # either fire turn the language back or forward (Prev./Next Language), so its controls
     # can be read in each one. Jump comes first, as Prev./Next CP leave it alone.
@@ -61,6 +64,10 @@ rule "HUD Input":
                 Math.INFINITY
             )
     eventPlayer.isViewingCtrlsHud = false
+    # And again for what's given back below, in this same tick, so Grab sends its keys
+    # after it
+    if isEditorOn:
+        forgetGrabButtons()
     # The FAQ keeps them until it closes (FAQ: Open), and the lobby until it's left
     # (Lobby: Leave), Melee too as it's their close key
     if eventPlayer.faqPage > 0 or eventPlayer.isInLobby:

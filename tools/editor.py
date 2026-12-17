@@ -118,7 +118,7 @@ Making a course:
      Freecam's Jetpack Cat (Secondary Fire held is faster, Ability 2 slows it down).
      Interact shows or hides the lobby's main page, which follows you: it's where your
      eyes are, toward the way you face, up and down too. Primary Fire sets the lobby there,
-     Reload goes back to the usual spot, 100 m above CP 0, at the usual height up. Ability 1 shows the lobby as players will, as Wrecking
+     Reload goes back to the usual spot, 500 m above CP 0, at the usual height up. Ability 1 shows the lobby as players will, as Wrecking
      Ball held there (again: back to the cat). Then
        python3 tools/editor.py lobby
      writes the newest one into the course's checkpoints.opy and compiles its builds again.
