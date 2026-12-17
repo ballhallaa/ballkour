@@ -30,9 +30,18 @@ def syncGrabHud():
 
     # What Grab's HUD lines show (editorHud), set where it changes: the same values again,
     # as when it's held still, don't count as a change. Size and strength go in their own
-    # globals (grabSizeShown), so a resize doesn't rewrite editorHud
+    # globals (grabSizeShown), so a resize doesn't rewrite editorHud. The size always has
+    # two decimals, so its width holds still while resizing (user, 2026-12-17: x.95, x,
+    # x.05 flickered). In steps of 1 / GRAB_ROUND, where Drop Grab puts it (a raw 2.47 was
+    # shown, 2026-12-17), counted as whole steps, which split exactly into digits. One
+    # write, so the HUD never reads a half-made value (the number blinked out with a step
+    # count written first and the text after, the same tick).
     if isEditorOn:
-        grabSizeShown = round(editorGrab[3] * GRAB_ROUND) / GRAB_ROUND
+        grabSizeShown = "{}.{}{}".format(
+            floor(round(editorGrab[3] * GRAB_ROUND) / GRAB_ROUND),
+            floor(round(editorGrab[3] * GRAB_ROUND) / (GRAB_ROUND / 10)) % 10,
+            round(editorGrab[3] * GRAB_ROUND) * (100 / GRAB_ROUND) % 10
+        )
         grabStrengthShown = round(editorGrab[8] * GRAB_ROUND) / GRAB_ROUND
         eventPlayer.editorHud = [
             null,
