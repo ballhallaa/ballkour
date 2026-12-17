@@ -415,7 +415,11 @@ def grabMode():
         editorGrab[25] = true
         editorGrab[26] = grabShared()
         syncGrabHud()
+        forgetGrabButtons()
         while editorPage == EDITOR_GRABBING:
+            # Ultimate's Controls list takes the keys away itself (Controls: HUD Input)
+            if eventPlayer.isHoldingButton(Button.ULTIMATE):
+                forgetGrabButtons()
             holdModeKeys()
             # Adding, the next one goes on the CP you're on, as Prev./Next CP work
             # meanwhile (Controls: Ultimate Input; user, 2026-11-23)
@@ -429,14 +433,18 @@ def grabMode():
                 or eventPlayer.isHoldingButton(Button.INTERACT)
                 or eventPlayer.isHoldingButton(Button.MELEE)
             ) and eventPlayer.isHoldingButton(Button.JUMP)
-            if (
+            # Only as that changes (grabButtonsSent)
+            grabButtonsNow = 1 + (
                 editorGrab[14]
                 or eventPlayer.isHoldingButton(Button.INTERACT)
                 or eventPlayer.isHoldingButton(Button.MELEE)
-            ):
-                eventPlayer.disallowButton(Button.JUMP)
-            else:
-                eventPlayer.allowButton(Button.JUMP)
+            )
+            if grabButtonsSent[0] != grabButtonsNow:
+                grabButtonsSent[0] = grabButtonsNow
+                if grabButtonsNow == 2:
+                    eventPlayer.disallowButton(Button.JUMP)
+                else:
+                    eventPlayer.allowButton(Button.JUMP)
             # The cat flies on with its keys disallowed (Crouch flew it down, user,
             # 2026-11-19), so it's held where it is while editing, but only while a key of
             # an edit's chord is down: with Interact alone, it flies (user, 2026-11-24)
