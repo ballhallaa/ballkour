@@ -10,7 +10,7 @@
 # (negative is up). In-world text stays about the same size on screen at any distance, so
 # the angles alone space the texts out, and every page is high enough above the horizon to
 # only have sky behind it, unless the course tilts the lobby down (lobbyTilt).
-macro LOBBY_HEIGHT = 200
+macro LOBBY_HEIGHT = 500
 # How many degrees lower than LOOK_ANGLE players look at the page: the course's (cpDefaults[8],
 # from the lobby finder, user, 2026-11-29), 0 unless set (Load Buttons). The whole lobby turns
 # down with it, about lobbyRight (placeLobby), so every look at the page, measured from
