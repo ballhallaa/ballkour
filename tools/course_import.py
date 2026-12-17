@@ -559,8 +559,12 @@ def write_defaults(path, defaults):
 # lobby finder (set_lobby), and kept by an import (parse_export).
 LOBBY_COMMENT = (
     "    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for\n"
-    "    # 200 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
+    "    # 500 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
     "    # lower than usual they look\n"
+)
+# The comment as any version wrote it, whatever height it gives.
+LOBBY_COMMENT_RE = re.compile(
+    re.escape(LOBBY_COMMENT).replace(re.escape("500 m"), r"\d+\ m")
 )
 LOBBY_LINE_RE = re.compile(r"^\s*cpDefaults\[[689]\] = .*\n", re.M)
 
@@ -569,7 +573,7 @@ def write_lobby(path, lobby):
     """The export's lobby (spot, angle, tilt) into checkpoints.opy, or none for the usual
     one."""
     spot, angle, tilt = lobby
-    text = LOBBY_LINE_RE.sub("", path.read_text().replace(LOBBY_COMMENT, ""))
+    text = LOBBY_LINE_RE.sub("", LOBBY_COMMENT_RE.sub("", path.read_text()))
     lines = ""
     if spot:
         import editor
