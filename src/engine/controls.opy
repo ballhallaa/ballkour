@@ -117,7 +117,11 @@ macro canResetCp(player):
 macro canToggleHints(player):
     (
         player.viewCp < lastCp
-        and (editorCounts[1] > 0 if isEditorOn else len(hintRoutes) > 0)
+        and (
+            editorCounts[1] > 0
+            if isEditorOn
+            else len(hintRoutes) > 0 or len(hintTexts[0]) > 0
+        )
     )
 
 

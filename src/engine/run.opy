@@ -259,6 +259,24 @@ rule "Load HUD":
         rgb(180, 180, 180),
         HudReeval.VISIBILITY_AND_STRING
     )
+    # Under it, the CP's text hint while hints are on (cpHint): one text for everyone, each
+    # seeing their own CP's. It stays up, as a Big Message went before it could be read, in
+    # the middle size, broken at 70 characters (user's pick, 2026-12-18 labs). Not in editor
+    # builds, whose courses have no text hints.
+    if not isEditorOn:
+        hudSubtext(
+            getAllPlayers().filter(
+                lambda localPlayer: localPlayer.isHintOn
+                and localPlayer.viewHasHint >= 2
+                and not localPlayer.isInLobby
+                and localPlayer.faqPage == 0
+            ),
+            hintTexts[1][localPlayer.viewHasHint - 2],
+            HudPosition.TOP,
+            0.7,
+            Color.WHITE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     hudSubtext(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.faqPage > 0
