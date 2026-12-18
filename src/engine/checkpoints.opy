@@ -288,7 +288,7 @@ def loadCpData():
         eventPlayer.cpRings[4] = eventPlayer.runCurrentCp
         showCpRings()
         resolveCpColors()
-        eventPlayer.viewHasHint = len(hintRoutes[hintCp(eventPlayer.runCurrentCp)]) > 1
+        eventPlayer.viewHasHint = cpHint(eventPlayer.runCurrentCp)
     eventPlayer.cpData[16] = 0
     eventPlayer.cpTime = 0
     eventPlayer.splitStart = eventPlayer.runTime
@@ -419,7 +419,7 @@ rule "Sync Viewed Checkpoint":
         eventPlayer.cpRings[4] = eventPlayer.viewCp
         showCpRings()
         resolveCpColors()
-        eventPlayer.viewHasHint = len(hintRoutes[hintCp(eventPlayer.viewCp)]) > 1
+        eventPlayer.viewHasHint = cpHint(eventPlayer.viewCp)
     # A change in the same tick as the sync (a restart right as a CP clears) doesn't retrigger
     # the rule, since its condition never reads false in between, so this rechecks a tick later.
     # Every tick during a Prev./Next CP hold too: pacing it to 0.1 s (lab R) lagged behind the

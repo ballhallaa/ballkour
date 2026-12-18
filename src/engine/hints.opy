@@ -93,8 +93,8 @@ rule "Decompress Routes":
         countHints()
     # Players who loaded their CP before its hint was decoded
     for hintDecodeIndex in range(len(getAllPlayers())):
-        getAllPlayers()[hintDecodeIndex].viewHasHint = (
-            len(hintRoutes[hintCp(getAllPlayers()[hintDecodeIndex].viewCp)]) > 1
+        getAllPlayers()[hintDecodeIndex].viewHasHint = cpHint(
+            getAllPlayers()[hintDecodeIndex].viewCp
         )
 
 

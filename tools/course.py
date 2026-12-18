@@ -13,7 +13,7 @@ workflow), then commits what it wrote to live-data:
 
     python3 tools/course.py add <id> --data <live-data checkout>
 
-and with update, when its name, maker, map, layout or lobby changed on the website: its files are
+and with update, when its name, maker, map, layout, lobby or hints changed on the website: its files are
 written again in place, from its line (it keeps the folder it was sent with, so its links stay
 where they are), and its in-game top 10 stays as it is. Every course is on that list, Ballkour's
 first ones (1-15) too, whose files were made by hand, so update only changes what the line says:
@@ -22,7 +22,9 @@ its layout (checkpoints.opy and hints.opy, as tools/editor.py import writes them
 same route keeping its keyframes) and where players start (its control point and team). One of
 1-15 without an export (its first layout, or a new one undone) gets the layout it was made with
 back, from original/ in its folder. A lobby on its line (moved with the lobby finder, in its Edit
-form on the website) goes over the layout's own, in checkpoints.opy:
+form on the website) goes over the layout's own, in checkpoints.opy. Its text hints (written in
+its Edit form, each on a CP) go in hint-texts.opy, which its main file includes after hints.opy,
+or neither without any:
 
     python3 tools/course.py update <id> --data <live-data checkout>
 
@@ -71,6 +73,7 @@ from course_import import (
     write_course,
     write_lobby,
 )
+import hints as hint_tool
 from overpy import SRC, compile_files
 
 LEADERBOARDS = ROOT / "leaderboards"
@@ -118,6 +121,118 @@ def difficulty_ok(d):
         and parts[1] in DIFFICULTIES
         and DIFFICULTIES.index(parts[1]) > DIFFICULTIES.index(parts[0])
     )
+
+
+# Text hints, from the course's Edit form on the website (its line's "hintTexts": [{"cp",
+# "text"}], see cleanHintTexts in ballkour.com's worker.js): the same characters as its name,
+# and line breaks. The game shows a CP's hint as a HUD text under the course's credit while hints
+# are on, which doesn't wrap, so the lines are broken here: at HINT_LINE characters, where it
+# stays well inside the screen (2026-12-18 labs), never inside a word, which is why a word is
+# up to HINT_WORD. The website breaks them the same way (hintLines in its editor/import.js),
+# for Preview changes.
+HINT_MOST = 200
+HINT_LINE = 70
+HINT_WORD = 30
+HINT_CHAR_RE = re.compile(r"[^\W_]|[ .,:;!?'’&()+/-]")
+HINT_TEXTS = "hint-texts.opy"
+HINTS_INCLUDE = '#!include "hints.opy"\n'
+HINT_TEXTS_INCLUDE = f'#!include "{HINT_TEXTS}"\n'
+# Hints per rule, so no one rule gets too big to paste
+HINTS_PER_RULE = 25
+
+
+def hint_lines(text):
+    """A hint's text as the game shows it: each of its lines' words, broken into lines of up
+    to HINT_LINE characters, with no blank lines (they make the text taller)."""
+    lines = []
+    for line in text.split("\n"):
+        row = ""
+        for word in line.split():
+            if row and len(row) + 1 + len(word) > HINT_LINE:
+                lines.append(row)
+                row = word
+            else:
+                row = f"{row} {word}" if row else word
+        if row:
+            lines.append(row)
+    return lines
+
+
+def hint_ok(text):
+    lines = hint_lines(text)
+    words = [w for line in lines for w in line.split()]
+    return (
+        bool(lines)
+        and len("\n".join(lines)) <= HINT_MOST
+        and all(len(w) <= HINT_WORD for w in words)
+        and all(
+            HINT_CHAR_RE.fullmatch(c) or unicodedata.category(c).startswith("M")
+            for c in "".join(words)
+        )
+    )
+
+
+def hints_of(entry, cps):
+    """The line's text hints as [(cp, lines)] by CP, checked: a CP the course has, before its
+    last (a hint is for the jump from it), once each."""
+    hints = entry.get("hintTexts") or []
+    if not isinstance(hints, list):
+        sys.exit(f"Submission {entry.get('id')}'s hints aren't a list")
+    out = {}
+    for hint in hints:
+        cp = hint.get("cp") if isinstance(hint, dict) else None
+        text = hint.get("text") if isinstance(hint, dict) else None
+        if not isinstance(cp, int) or isinstance(cp, bool) or not 0 <= cp < cps - 1:
+            sys.exit(f"Submission {entry.get('id')} has a hint on CP {cp!r}, which it hasn't")
+        if cp in out:
+            sys.exit(f"Submission {entry.get('id')} has two hints on CP {cp}")
+        if not isinstance(text, str) or not hint_ok(text):
+            sys.exit(f"Submission {entry.get('id')}'s hint on CP {cp} isn't one it can have")
+        out[cp] = hint_lines(text)
+    return sorted(out.items())
+
+
+def write_hint_texts(main, hints):
+    """The text hints into hint-texts.opy, which the main file includes after hints.opy, or
+    neither without any."""
+    path = main.with_name(HINT_TEXTS)
+    text = main.read_text("utf-8").replace(HINT_TEXTS_INCLUDE, "")
+    if not hints:
+        path.unlink(missing_ok=True)
+        main.write_text(text, "utf-8")
+        return
+    if HINTS_INCLUDE not in text:
+        sys.exit(f"{main.name} doesn't include hints.opy, which its hint texts go after")
+    main.write_text(
+        text.replace(HINTS_INCLUDE, HINTS_INCLUDE + HINT_TEXTS_INCLUDE, 1), "utf-8"
+    )
+    rules = []
+    for start in range(0, len(hints), HINTS_PER_RULE):
+        block = hints[start : start + HINTS_PER_RULE]
+        last = block[-1][0]
+        cps = ", ".join(str(cp) for cp, _ in block)
+        # Each line as OverPy reads it, with "\n" between them
+        texts = "".join(
+            '        "' + "\\n".join(opy_string(line)[1:-1] for line in lines) + '",\n'
+            for _, lines in block
+        )
+        # The first block sets them, the others add on (the rules run in this order)
+        cps_to = "hintTexts[0] = " if start == 0 else "hintTexts[0] = hintTexts[0].concat("
+        texts_to = "hintTexts[1] = " if start == 0 else "hintTexts[1] = hintTexts[1].concat("
+        end = "" if start == 0 else ")"
+        rules.append(
+            f'rule "Hint Texts (CPs {block[0][0]}-{last})":\n'
+            + (
+                "    # Written by tools/course.py from the course's Edit form on ballkour.com,\n"
+                "    # where its maker changes them. hintTexts[0]: the CPs with a text hint, and\n"
+                "    # hintTexts[1]: each one's text, its lines broken at 70 characters.\n"
+                if start == 0
+                else ""
+            )
+            + f"    {cps_to}[{cps}]{end}\n"
+            + f"    {texts_to}[\n{texts}    ]{end}\n"
+        )
+    path.write_text(f'#!mainFile "{main.name}"\n\n\n' + "\n\n".join(rules), "utf-8")
 
 
 MAIN_TEMPLATE = """#!include "../../VERSION"
@@ -320,6 +435,7 @@ def write_files(entry, data, board_text):
     (LEADERBOARDS / f"{slug}.opy").write_text(board_text, "utf-8")
     set_bots(main, export.cps)
     write_course(main, export, SimpleNamespace(tolerance=0.5, max_gap=1.0))
+    write_hint_texts(main, hints_of(entry, hint_tool.cp_count(main)))
     # Its translations, as the other courses have them: links to the shared ones
     for po in sorted((SRC / "translations").glob("*.po")):
         (folder / f"{slug}.{po.stem}.po").symlink_to(f"../../translations/{po.name}")
@@ -437,6 +553,11 @@ def update(args):
     if lobby:
         write_lobby(here / "checkpoints.opy", lobby)
         print(f"Course {entry['n']}: its lobby {'at ' + str(lobby[0]) if lobby[0] else 'at the usual spot'}")
+    # Its text hints, on whatever layout it has now (the website moves them to a new one's CPs)
+    hints = hints_of(entry, hint_tool.cp_count(main))
+    write_hint_texts(main, hints)
+    if hints:
+        print(f"Course {entry['n']}: text hints on CPs {', '.join(str(cp) for cp, _ in hints)}")
     if not args.no_compile:
         check_compiles(main)
     shutil.rmtree(live)

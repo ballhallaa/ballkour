@@ -170,6 +170,23 @@ globalvar hintRoutes
 globalvar hintTimes
 globalvar hintActions
 globalvar hintAnchors
+# The course's text hints, which its maker wrote in its Edit form on ballkour.com
+# (hint-texts.opy, written by tools/course.py): [0] the CPs with one, [1] each one's text,
+# its lines already broken, as a HUD text doesn't wrap (Run: Load HUD). Both empty without
+# any. One variable, as the script can't declare more than 128.
+globalvar hintTexts = [[], []]
+
+
+# What viewHasHint holds for CP_NUMBER: 2 + its text's place in hintTexts[1] when it has a
+# text hint, else whether it has a route (true or false)
+macro cpHint(CP_NUMBER):
+    (
+        hintTexts[0].index(CP_NUMBER) + 2
+        if CP_NUMBER in hintTexts[0]
+        else len(hintRoutes[hintCp(CP_NUMBER)]) > 1
+    )
+
+
 # The hint actions' colors (indexed by an action's kind, Hints: Playback): movement, grapple,
 # piledrive, shield bounce, jump (user, 2026-11-26): the piledrive pure red, as the
 # HUD's red (255, 70, 70) it shared read pink beside the movement's violet, and the shield
@@ -481,7 +498,9 @@ playervar cpMistakes
 playervar viewCp
 # cps[viewCp], which the checkpoint's effects read instead of cps (Load Objects)
 playervar viewCpData
-# Whether viewCp has a hint, which the hints line reads instead of the hint arrays
+# Whether viewCp has a hint, which the hints line reads instead of the hint arrays (cpHint): 0
+# or false for none, true for only a route, or 2 + its text's place in hintTexts[1] for a text
+# hint, which the hint text reads. Not a player variable of its own, as there's 1 left.
 playervar viewHasHint
 # Two pairs of start and end rings (Load Objects), so a ring never moves and resizes while
 # shown: [0] and [1] each [start position, start size, end position, end size, its CP + 1],
