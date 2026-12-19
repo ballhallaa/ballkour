@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "技能"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "關卡已匯出"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "更多"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "新建預設值"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "匯出關卡？"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "光球大小：@0"
 
@@ -562,14 +554,6 @@ msgstr "反抓鉤光球大小：@0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "大小：@0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "匯出關卡"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "確認"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0 顏色"
 msgid "Move @0"
 msgstr "移動@0"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "刪除CP"
 
@@ -696,10 +682,6 @@ msgstr "新關卡：<fgFFFFFFFF>檢查點 > 放置起點</fg>"
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "然後 <fgFFFFFFFF>放置落點</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "請先放置起點和終點"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "自由行走雲"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "圈大小"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "經過時間：@0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "記得匯出！"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "OW伺服器會在一段時間後自動關閉"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "關閉：@0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

@@ -40,6 +40,7 @@ def startBlankCourse():
             setCpSlotAt(0, 0, eventPlayer.getPosition())
             setCpSlotAt(0, 7, eventPlayer.getPosition())
             setCpSlotAt(1, 0, eventPlayer.getPosition())
+            liveMark(0, 1, false)
 
 
 def addCp():
@@ -321,6 +322,8 @@ def resetDefault():
             cpDefaults[3 + editorChoice - L_SET_COLOR] = editorSettings[
                 SET_COLORS + editorChoice - L_SET_COLOR
             ]
+            # The live export's defaults line (Choose)
+            liveMark(MAX_CPS, 0, false)
             resyncCpColors()
         # Not Record Goal Orbs' On/Off, beside its size
         elif editorChoice >= L_SET_ORB:

@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "アビリティ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "コースをエクスポートしました"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "その他"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "新規の初期値"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "コースをエクスポートしますか？"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "オーブのサイズ：@0"
 
@@ -562,14 +554,6 @@ msgstr "アンチグラップルオーブのサイズ：@0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "サイズ：@0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "コースをエクスポート"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "確定"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0 色"
 msgid "Move @0"
 msgstr "@0を移動"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "CPを削除"
 
@@ -696,10 +682,6 @@ msgstr "新しいコース：<fgFFFFFFFF>チェックポイント > スタート
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "次は <fgFFFFFFFF>着地点を置く</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "先にスタートとゴールを置いてください"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "フリーウォーククラウド"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "リングのサイズ"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "経過時間：@0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "エクスポートを忘れずに！"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "OWのサーバーはしばらくすると自動で閉じます"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "閉じる：@0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

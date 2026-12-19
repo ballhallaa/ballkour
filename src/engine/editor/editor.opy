@@ -6,7 +6,8 @@
 # the crosshair, turn toward one and click either fire to pick it. A group opens its own
 # wheel, the middle goes back a page, and letting go of Interact closes it. Grab
 # takes what's nearest the aim and moves it with the crosshair until it's dropped.
-# Export Course logs the whole course to the Inspector, for tools/editor.py import.
+# The course goes into the Inspector log as it's edited (export.opy), for tools/editor.py
+# import and ballkour.com.
 
 # The editor's files call each other's subroutines both ways (Repeat Mode runs Choose, which
 # the Wheel rule runs, as it does Repeat Mode), so they're declared here, before any file
@@ -34,10 +35,37 @@ subroutine resetDefault
 subroutine stepRoute
 subroutine stepEdits
 subroutine sayStep
-subroutine exportCourse
 subroutine readCpRow
 subroutine writeCpRow
 subroutine throttleCpEdit
+
+# The live export's own values, in lobby and leaderboard globals editor builds never use:
+# the CPs to log again, from liveFrom to liveTo (liveTo -1 for none), and whether their hints
+# go too (liveHints); the CP being logged (liveCp), a copy of its row (liveRow), the item it's
+# at (liveItem) and its hint's place in the hint arrays (liveHintAt)
+macro liveFrom = legacyLb
+macro liveTo = timeToBeat
+macro liveHints = timeToBeatFormatted
+macro liveCp = topRunsScratch
+macro liveRow = scorecardTime
+macro liveItem = scorecardRow
+macro liveHintAt = scorecardHasGround
+# Where the live export is (liveState): logging the course, LIVE_AGAIN as a CP came in or
+# went out meanwhile (Shift CPs), so it logs it all again, and LIVE_ON once it's logged,
+# then each edit
+macro LIVE_AGAIN = 1
+macro LIVE_ON = 2
+
+
+# Each edit's CPs, FROM to TO, after it (Live Edits), their hints too if HINTS. Marked before
+# or after an edit's writes, all in one tick, so FROM and TO are CP numbers as they are after
+# it: Live Edits waits a tick before reading them.
+macro liveMark(FROM, TO, HINTS):
+    liveFrom = min(liveFrom, FROM)
+    liveTo = max(liveTo, TO)
+    if HINTS:
+        liveHints = true
+
 
 # Pages, as editorPage. 1 was the DEDs page, gone with the DEDs (2026-11-23: Match: Fence
 # Breaker breaks every course's props).
@@ -56,8 +84,8 @@ macro EDITOR_SETTINGS = 8
 # Delete CP and Delete Endpoint (Select's). isAiming relies on them being 3 and 9.
 macro EDITOR_START = 3
 macro EDITOR_END = 9
-# Export Course's Confirm and Cancel (user, 2026-11-20)
-macro EDITOR_EXPORT = 10
+# 10 was Export Course's Confirm and Cancel, gone with it (user, 2026-12-19: the course is
+# logged as it's edited, export.opy)
 # Transfer Control: the other players, to pass the editor to (user, 2026-11-20)
 macro EDITOR_SWITCH = 11
 # Misc., the first page's top left (user, 2026-11-21: was DEDs): Show Nearby CPs and Spawn
@@ -174,11 +202,11 @@ macro isEditorChord(player):
 
 # Where Grab is on the first page, at the bottom (Load Wheel Page; user, 2026-11-21)
 macro ROOT_GRAB = 4
-# And Export Course, top right (user, 2026-11-21: swapped with DEDs), Record Hints, lower
-# right, and Transfer Control, at the top (Choose; user, 2026-11-21: swapped with DEDs)
-macro ROOT_EXPORT = 1
+# Record Hints, lower right (Choose; user, 2026-11-21: swapped with DEDs), and Transfer
+# Control, top right, where Export Course was (user, 2026-12-19: the course is logged as
+# it's edited, export.opy), the top slot blank.
 macro ROOT_HINTS = 3
-macro ROOT_SWITCH = 0
+macro ROOT_SWITCH = 1
 
 # How long Melee can be held and still place what Grab holds as it's let go (a tap)
 macro PLACE_TAP = 0.3
@@ -519,9 +547,8 @@ macro keepCrab():
 macro WHEEL_PAIR_CHARS = 21
 
 
-# How far the page's slots turn counterclockwise: half a slot on Export Course's page, so
-# Cancel and Confirm sit side by side, and on the Abilities and Defaults: Checkpoints pages,
-# so their 5 have Bhops at the bottom, on the Checkpoints page, so its 6 have Place End and
+# How far the page's slots turn counterclockwise: half a slot on the Abilities and Defaults:
+# Checkpoints pages, so their 5 have Bhops at the bottom, on the Checkpoints page, so its 6 have Place End and
 # Place Start level at the sides (user, 2026-12-12), and on the Colors pages, so their 4 sit in the
 # corners, the light shaft above the end ring (Load Wheel Page). Any other
 # page of two sits them side by side too, the first on the left (user, 2026-11-24), unless
@@ -533,8 +560,7 @@ macro wheelTurnFor():
     (
         180
         * (
-            editorPage == EDITOR_EXPORT
-            or editorPage == EDITOR_ABILITIES
+            editorPage == EDITOR_ABILITIES
             or editorPage == EDITOR_SET_CPS
             # The Checkpoints page's 6, so Place End and Place Start sit right and left
             or editorPage == EDITOR_CPS
@@ -1105,10 +1131,13 @@ macro editorReloads = lobbyPulled
 # an edit changed it. Their rule runs once the editor's has gone on to its next wait, so after
 # the edit's writes even when marked before them (Save Undo). Not bots, which play no CP.
 # A subroutine, as each copy of the filter cost ~30 elements.
+# Every edit of a CP comes here, so the live export logs the same CPs again after it, and the
+# one after them (liveMark): Add CP's new CP, which Save Undo marks before it comes in.
 def reloadOthers():
     @Name "Reload Others"
 
     if isEditorOn:
+        liveMark(editorReloads[0], editorReloads[1] + 1, false)
         getAllPlayers().filter(
             lambda other: other != editorPlayer
             and not other.isDummy()
@@ -1149,6 +1178,17 @@ def shiftCps():
             lambda other: other.runFurthestCp > min(editorReloads[0], lastCp)
         ).runFurthestCp += editorReloads[1]
         shiftAt = editorReloads[0] + (editorReloads[1] > 0)
+        # The live export's shift line, where the CP came in or went out (export.opy), so the
+        # importers move the CPs past it too. While it logs the course, it starts over.
+        if liveState == LIVE_ON:
+            enableInspector()
+            logToInspector(
+                "editor export shift {} {}".format(shiftAt, editorReloads[1])
+            )
+            if not isDebugOn:
+                disableInspector()
+        else:
+            liveState = LIVE_AGAIN
         shiftGap = [0] if editorReloads[1] > 0 else []
         shiftTail = editorReloads[0] + 1
         for index in range(len(getAllPlayers())):
@@ -1250,43 +1290,6 @@ rule "Keep Editor":
     wait()
     if RULE_CONDITION:
         loop()
-
-
-# Every 30 minutes, the editor is told to export (Export Course): Overwatch closes a custom
-# game's server by itself after a while, and the course goes with it (user, 2026-11-25, as
-# the 4-hour Auto-Restart was removed). Three warning beeps and a HUD text near the middle of
-# the screen (Load HUD), in the editor's language, until they export or close it: a Big and
-# Small Message went by too fast (user, 2026-11-25), and a 30-second one could go by unseen
-# (user, 2026-12-04). It still beeps every 30 minutes, closed or not (user, 2026-12-04).
-macro EXPORT_REMINDER_EVERY = 1800
-
-
-rule "Export Reminder":
-    @Condition isEditorOn == true
-
-    # Less the beeps' 0.6 s, so it comes every 30 minutes on the dot
-    wait(EXPORT_REMINDER_EVERY - 0.6)
-    isExportReminderOn = true
-    playEffect(editorPlayer, SOUND_REFUSED, null, editorPlayer, 100)
-    wait(0.3)
-    playEffect(editorPlayer, SOUND_REFUSED, null, editorPlayer, 100)
-    wait(0.3)
-    playEffect(editorPlayer, SOUND_REFUSED, null, editorPlayer, 100)
-    loop()
-
-
-# Interact closes Export Reminder's HUD text (user, 2026-11-25).
-# Only a fresh press, as Interact may already be held for the wheel as it shows up.
-rule "Close Export Reminder":
-    @Condition isEditorOn == true
-    @Condition isExportReminderOn == true
-
-    waitUntil(not editorPlayer.isHoldingButton(Button.INTERACT), Math.INFINITY)
-    waitUntil(
-        editorPlayer.isHoldingButton(Button.INTERACT) or not isExportReminderOn,
-        Math.INFINITY
-    )
-    isExportReminderOn = false
 
 
 # Keeps the start of editorText (editorLabel) in the editor's language, as the editor changes

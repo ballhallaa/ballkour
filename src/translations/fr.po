@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "Capacités"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Parcours exporté"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "Plus"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "Valeurs par défaut des nouveaux"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "Exporter le parcours ?"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "Taille d'orbe : @0"
 
@@ -562,14 +554,6 @@ msgstr "Taille d'orbe anti-grappin : @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "Taille : @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "Exporter le parcours"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "Confirmer"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0 : couleurs"
 msgid "Move @0"
 msgstr "Déplacer : @0"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "Supprimer le CP"
 
@@ -696,10 +682,6 @@ msgstr "Nouveau parcours : <fgFFFFFFFF>Points de passage > Placer le départ</fg
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "Puis <fgFFFFFFFF>Placer l'arrivée</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "Placez d'abord un départ et une arrivée"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "Nuage de passage libre"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Taille d'anneau"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "Temps écoulé : @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "PENSE À EXPORTER !"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "LES SERVEURS OW SE FERMENT D'EUX-MÊMES AU BOUT D'UN MOMENT"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "Fermer : @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
