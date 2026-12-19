@@ -84,11 +84,10 @@ rule "Start Elapsed Timer":
     chaseAtRate(elapsedTime, Math.INFINITY, 1)
 
 
-# For Lobby Stats, and for the editor's Export Reminder while it shows (Load HUD). Formats
-# before waiting, so Export Reminder's text doesn't open on the last one's time.
+# For Lobby Stats (+stats builds).
 rule "Format Elapsed Time":
     @Event eachPlayer
-    @Condition (isLobbyStatsOn and not isDebugOn or isExportReminderOn) == true
+    @Condition (isLobbyStatsOn and not isDebugOn) == true
     @Condition eventPlayer == hostPlayer
 
     eventPlayer.timeToFormat = elapsedTime

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Manage the hint routes compiled into each course (src/courses/<course>/hints.opy).
 
-They're recorded with the course editor's Record Hints and come in with its Export Course
+They're recorded with the course editor's Record Hints and come in with the course it logs
 (see tools/editor.py). This deletes a course's hints on some CPs or all of them, or shows
 which CPs have one:
        python3 tools/hints.py remove <course> <cp>...

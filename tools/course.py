@@ -39,8 +39,9 @@ copies it to the live-data checkout.
 
 The submission is on the live-data branch: its line in courses.json (name,
 author, map, difficulty, its number and folder name, which the website picked as it was
-published) and its Export Course in exports/<hash>.txt, which the website already
-cut down to the export's own lines. Only numbers from the export make it into the course files, the same
+published) and its export in exports/<hash>.txt, which the website already
+cut down to the export's own lines, with the editor's edits played onto it. Only numbers
+from the export make it into the course files, the same
 as tools/editor.py import, and the name and author come from the website's form, checked
 there and again here.
 

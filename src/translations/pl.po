@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "Umiejętności"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Trasa wyeksportowana"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "Więcej"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "Domyślne dla nowych"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "Eksportować trasę?"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "Rozmiar kuli: @0"
 
@@ -562,14 +554,6 @@ msgstr "Rozmiar kuli antyhakowej: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "Rozmiar: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "Eksportuj trasę"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "Potwierdź"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0: kolory"
 msgid "Move @0"
 msgstr "Przenieś: @0"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "Usuń CP"
 
@@ -696,10 +682,6 @@ msgstr "Nowa trasa: <fgFFFFFFFF>Punkty kontrolne > Umieść start</fg>"
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "Potem <fgFFFFFFFF>Umieść lądowanie</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "Najpierw postaw start i metę"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "Chmura swobodnego biegu"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Rozmiar pierścienia"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "Czas meczu: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "PAMIĘTAJ O EKSPORCIE!"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "SERWERY OW ZAMYKAJĄ SIĘ SAME PO JAKIMŚ CZASIE"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "Zamknij: @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

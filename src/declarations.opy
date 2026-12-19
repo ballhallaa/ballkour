@@ -339,8 +339,9 @@ globalvar nextHeldPick
 # Select's cycle (Editor: grabCycle)
 globalvar grabCycle
 globalvar grabCycleStep
-# Whether the editor sees Export Reminder's HUD text (Editor: Export Reminder)
-globalvar isExportReminderOn
+# Where the editor's live export is (Editor: Live Export): logging the course, logging it
+# again, or logging each edit (LIVE_*)
+globalvar liveState
 # What the next of each object gets (Editor: SET_*)
 globalvar editorSettings
 # The editor HUD's counts, [1]CPs with a hint [2]Undo steps [3]Redo steps, worked out on
@@ -684,20 +685,13 @@ playervar pickCp
 # writing them every tick woke all that reads editorGrab, and Select idled at 70% rather
 # than 50% (selectlab S4, 2026-11-25)
 playervar grabHeld
-# Export Course (Editor: Wheel): whether it's to run once the wheel shuts, and the CP and
-# item it's at, and that CP's hint's place in the hint arrays
-playervar editorExporting
-playervar editorExportCp
-playervar editorExportItem
-playervar editorExportHint
 # The run's slowest CPs, for the run completion text (Completion: Load Slowest CPs): during
 # the run, each cleared CP's [split, mistakes, ground time] by its number, and at the finish
-# the text's rows. Every player variable is taken, so it borrows editorExportItem, which only
-# the editor's export uses: eventPlayer.slowestCps. Normal builds only.
-#!define slowestCps editorExportItem
+# the text's rows. Normal builds only.
+playervar slowestCps
 # The run's ground time when the player got to the CP (Hints: Reset CP Mistakes), for its
-# ground time in slowestCps. Borrows editorExportCp the same way. Normal builds only.
-#!define cpStartGroundTime editorExportCp
+# ground time in slowestCps. Normal builds only.
+playervar cpStartGroundTime
 
 playervar index 127
 

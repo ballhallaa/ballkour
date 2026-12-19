@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "ความสามารถ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "ส่งออกด่านแล้ว"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "เพิ่มเติม"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "ค่าเริ่มต้นของอันใหม่"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "ส่งออกด่านไหม?"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "ขนาดออร์บ: @0"
 
@@ -562,14 +554,6 @@ msgstr "ขนาดออร์บกันตะขอ: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "ขนาด: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "ส่งออกด่าน"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "ยืนยัน"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "สี CP @0"
 msgid "Move @0"
 msgstr "ย้าย @0"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "ลบ CP"
 
@@ -696,10 +682,6 @@ msgstr "ด่านใหม่: <fgFFFFFFFF>เช็กพอยต์ > ว�
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "ต่อไป <fgFFFFFFFF>วางจุดลง</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "วางจุดเริ่มและจุดจบก่อน"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "เมฆเดินอิสระ"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "ขนาดวง"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "เวลาที่ผ่านไป: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "อย่าลืมส่งออก!"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "เซิร์ฟเวอร์ OW จะปิดเองหลังผ่านไปสักพัก"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "ปิด: @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

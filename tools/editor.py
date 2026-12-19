@@ -5,8 +5,8 @@ Needs Python 3 and Node.js (https://nodejs.org). The first compile installs Over
 into tools/.overpy, unless VS Code's OverPy extension is there. No VS Code needed.
 
 Making a course:
-  1. Once: in Overwatch, Options > Gameplay > General, turn on "Enable Workshop Inspector
-     Log File". The import reads what the editor logs there.
+  1. Once: in Overwatch, Options > Gameplay > General, turn on "Enable Workshop Inspector"
+     and "Enable Workshop Inspector Log File". The import reads what the editor logs there.
   2. A new course: python3 tools/editor.py new --name "My Course" --author You --map paraiso
      makes my-courses/my-course/ and its editor build, my-course (editor).txt there (copied
      to the clipboard). Add --team 2 to start on the map's other spawn, or --point 2 for a Control map's second point. Paste it in Workshop > Workshop Settings > Paste Settings, and
@@ -78,7 +78,7 @@ Making a course:
                      you another the same, Melee + Ability 2 removes the goal
                      orb or object marked red meanwhile, Melee + Reload (Done)
                      stops, throwing away only the unplaced one. On the last CP too,
-                     for the jump to the CP you add next: Export Course keeps them,
+                     for the jump to the CP you add next: the import keeps them,
                      and only editor builds load them until that CP exists.
        Defaults      What each new one gets, on two pages: Objects (orb sizes, bounce
                      pad size and strength) and Checkpoints (CP ring, end
@@ -90,12 +90,12 @@ Making a course:
                      Rainbow is None there) colors, every CP's without its own at
                      once: Primary Fire the color before, Secondary Fire the next.
                      Players start on these and can pick their own in the lobby.
-       Export Course Logs the whole course as it is now, for the import below. Wait
-                     for "Course exported". Export again after more edits: only the
-                     newest export counts, and Undo doesn't change one already made.
-  4. Import the newest export:
+     There's nothing to export: the editor logs the whole course as the match starts,
+     then each edit, Undo and Redo included, so the log always has the course as it is,
+     even if the game closes.
+  4. Import the course as the newest log leaves it:
        python3 tools/editor.py import
-     It needs nothing else, so it works on any computer: the export is the whole course
+     It needs nothing else, so it works on any computer: the log has the whole course
      (CPs, orbs, objects, hints), the map, mode and team it was made on, and its name.
      It writes the course's OverPy files into my-courses/<name>/, then compiles <name>.txt to
      play (copied to the clipboard), <name> (editor).txt to keep editing and <name> (lobby
@@ -113,7 +113,7 @@ Making a course:
                    rainbow, color-cycle
        --shaft-color   the end ring's light shaft's, the same but none for rainbow
        --opy       only write the OverPy files, to compile in VS Code yourself
-       file        an Inspector log to read, instead of the newest with an export
+       file        an Inspector log to read, instead of the newest with a course
   5. Where the lobby goes: host <name> (lobby finder).txt. You start in the sky where the lobby is, flying as
      Freecam's Jetpack Cat (Secondary Fire held is faster, Ability 2 slows it down).
      Interact shows or hides the lobby's main page, which follows you: it's where your
@@ -371,12 +371,12 @@ def main():
 
     import_parser = commands.add_parser(
         "import",
-        help="turn the newest Export Course into the course's files and Workshop code",
+        help="turn the course in the newest log into its files and Workshop code",
     )
     import_parser.add_argument(
         "file",
         nargs="?",
-        help="Inspector log file (default: the newest one with an Export Course)",
+        help="Inspector log file (default: the newest one with a course)",
     )
     course_options(import_parser)
     import_parser.add_argument(

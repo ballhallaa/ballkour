@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "Habilidades"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Recorrido exportado"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "Más"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "Valores por defecto para nuevos"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "¿Exportar recorrido?"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "Tamaño de orbe: @0"
 
@@ -562,14 +554,6 @@ msgstr "Tamaño de orbe antigarfio: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "Tamaño: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "Exportar recorrido"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "Confirmar"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0: colores"
 msgid "Move @0"
 msgstr "Mover: @0"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "Borrar CP"
 
@@ -696,10 +682,6 @@ msgstr "Nuevo recorrido: <fgFFFFFFFF>Puntos de control > Colocar inicio</fg>"
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "Luego <fgFFFFFFFF>Colocar final</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "Coloca primero una salida y una meta"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "Nube de paso libre"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Tamaño de anillo"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "Tiempo transcurrido: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "¡RECUERDA EXPORTAR!"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "LOS SERVIDORES DE OW SE CIERRAN SOLOS PASADO UN TIEMPO"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "Cerrar: @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

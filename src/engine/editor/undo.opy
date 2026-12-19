@@ -64,6 +64,8 @@ def saveUndo():
             sayLater(editorRedo, 0)
         doneSound()
         if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:
+            # Logged again after it, hint and all (Live Edits)
+            liveMark(eventPlayer.runCurrentCp, eventPlayer.runCurrentCp, true)
             # The CP's hint as it was
             editorUndo[len(editorUndo)] = [
                 STEP_HINT,
@@ -346,6 +348,12 @@ def stepEdits():
                     shiftCpsPast(stepCp, -1)
                     editorScratch[6] = hintScratch[stepCp]
                     del hintScratch[stepCp]
+            # Logged again after it, hints and all (Live Edits): a hint's step, its CP, by its
+            # hint's place, and the CPs of the others, which Reload Others marked, may bring a
+            # CP back with its hint
+            if editorScratch[0] == STEP_HINT:
+                liveMark(hintScratch.index(stepCp), hintScratch.index(stepCp), true)
+            liveHints = true
             if editorPick == PICK_UNDO:
                 editorRedo[len(editorRedo)] = editorScratch
             else:

@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "Fähigkeiten"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "Kurs exportiert"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "Mehr"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "Standardwerte für neue"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "Kurs exportieren?"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "Kugelgröße: @0"
 
@@ -562,14 +554,6 @@ msgstr "Anti-Greifhaken-Kugel-Größe: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "Größe: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "Kurs exportieren"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "Bestätigen"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0: Farben"
 msgid "Move @0"
 msgstr "Verschieben: @0"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "CP löschen"
 
@@ -696,10 +682,6 @@ msgstr "Neuer Kurs: <fgFFFFFFFF>Checkpoints > Start platzieren</fg>"
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "Dann <fgFFFFFFFF>Ende platzieren</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "Platziere zuerst einen Start und ein Ziel"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "Freilaufwolke"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Ringgröße"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "Verstrichene Zeit: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "DENK ANS EXPORTIEREN!"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "OW-SERVER SCHLIESSEN SICH NACH EINER WEILE VON SELBST"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "Schließen: @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
