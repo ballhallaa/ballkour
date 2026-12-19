@@ -214,9 +214,11 @@ something fixed.
 
 ## Courses and the editor
 
-- Courses are made in-game with the `+editor` build. Export Course writes the course to
-  the Workshop Inspector log file (Options > Gameplay > General > Enable Workshop
-  Inspector Log File). `python3 tools/editor.py import` turns that into course files. See
+- Courses are made in-game with the `+editor` build. It logs the whole course to the
+  Workshop Inspector log file as the match starts, then each edit (Options > Gameplay >
+  General > Enable Workshop Inspector and Enable Workshop Inspector Log File).
+  `python3 tools/editor.py import` plays the edits onto the course and turns it into course
+  files. See
   `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
 - Every course is on one list, `courses.json` on `live-data`, with its folder there
   too: 1–15 as well as the ones published on ballkour.com. New ones are added by

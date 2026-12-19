@@ -1,11 +1,12 @@
-"""Turns the in-game editor's Export Course into a course: its OverPy files, and its
+"""Turns the course the in-game editor logs into a course: its OverPy files, and its
 Workshop code to paste. Used by tools/editor.py (import and new), which explains the
 workflow.
 
-An export is everything the course is (src/engine/editor/export.opy), so an import
-needs nothing else: not the course's earlier files, nor the session's edits. It goes into
-my-courses/<name>/, made from scratch the first time. One of Ballkour's courses (an export with
-its number) is changed on ballkour.com instead, with its Edit form.
+The editor logs the whole course to the Inspector log as the match starts, then each edit
+(src/engine/editor/export.opy), and latest_export plays the edits onto it, so an import
+needs nothing else: not the course's earlier files. It goes into my-courses/<name>/, made from
+scratch the first time. One of Ballkour's courses (an export with its number) is changed on
+ballkour.com instead, with its Edit form.
 """
 
 import os
@@ -69,27 +70,197 @@ def inspector_logs(file=None):
     )
 
 
+VECTOR_RE = re.compile(r"\([^()]*\)")
+# The course's lines in their order, after start (src/engine/editor/export.opy)
+HEADER_KINDS = ("course", "author", "map", "mode", "team", "point", "lobby")
+# A hint's lines the importers read (an older export's "points" lines are left out)
+HINT_STEPS = ("point", "action")
+
+
+class LiveCp:
+    """One CP as the log has it: its cp or last line, its objects' lines (with their
+    kind, object or an older export's orb), its bot line, and its hint's lines (start to
+    end), each without its CP number."""
+
+    def __init__(self):
+        self.row, self.objects, self.bot, self.hint = None, [], None, None
+
+
+class LiveCourse:
+    """The course a log's newest export starts, with the edits the live export logged after
+    it played onto it (src/engine/editor/export.opy): each edit's defaults line, the CPs it
+    changed, and a shift line for a CP that came in or went out."""
+
+    def __init__(self):
+        self.header, self.cps, self.open = {}, [], {}
+        # Whether it has no start or finish placed yet (blankCps), from the whole course's
+        # end line and each edit's defaults line, as older builds' start lines had another
+        # number where blankCps goes
+        self.blank = False
+
+    def cp(self, rest):
+        n, _, tail = rest.partition(" ")
+        i = int(float(n))
+        if not 0 <= i < len(self.cps):
+            raise ValueError(f"CP {i} isn't in the course")
+        return i, tail
+
+    def apply(self, kind, rest, whole):
+        if kind in ("start", "defaults"):
+            if kind == "defaults" and int(numbers(rest)[0]) != len(self.cps) - 1:
+                raise ValueError(
+                    f"{len(self.cps) - 1} as the last CP, the game {int(numbers(rest)[0])}"
+                )
+            self.header["start"] = rest
+            if kind == "defaults":
+                self.blank = len(numbers(rest)) > 7 and numbers(rest)[7] > 0
+        elif kind == "end":
+            self.blank = bool(numbers(rest)) and numbers(rest)[0] > 0
+        elif kind in HEADER_KINDS:
+            self.header[kind] = rest
+        elif kind == "cp":
+            n, _, tail = rest.partition(" ")
+            if whole:
+                # The whole course's CPs come in order, then the last
+                while len(self.cps) <= int(float(n)):
+                    self.cps.append(LiveCp())
+            i, tail = self.cp(rest)
+            self.cps[i].row, self.cps[i].objects, self.cps[i].bot = ("cp", tail), [], None
+        elif kind == "last":
+            if whole:
+                self.cps.append(LiveCp())
+            last = self.cps[-1]
+            last.row, last.objects, last.bot = ("last", rest), [], None
+        elif kind in ("object", "orb"):
+            i, tail = self.cp(rest)
+            self.cps[i].objects.append((kind, tail))
+        elif kind == "bot":
+            i, tail = self.cp(rest)
+            self.cps[i].bot = tail
+        elif kind == "hint":
+            # By the number its lines carry, as a CP can come in or go out between them
+            n, step, tail = (rest.split(" ", 2) + ["", ""])[:3]
+            if step == "start":
+                i, _ = self.cp(rest)
+                self.open[n] = (self.cps[i], [f"start {tail}"])
+            elif step in HINT_STEPS and n in self.open:
+                self.open[n][1].append(f"{step} {tail}")
+            elif step == "end" and n in self.open:
+                cp, hint = self.open.pop(n)
+                cp.hint = hint + ["end"]
+            elif step == "none":
+                i, _ = self.cp(rest)
+                self.cps[i].hint = None
+                self.open.pop(n, None)
+        elif kind == "shift":
+            at, step = (int(float(v)) for v in numbers(rest)[:2])
+            if not 0 <= at <= len(self.cps) - (step < 0):
+                raise ValueError(f"a shift at CP {at} of {len(self.cps)}")
+            if step > 0:
+                self.cps.insert(at, LiveCp())
+            else:
+                del self.cps[at]
+
+    def export(self):
+        """The course as one export's lines, as Export Course logged it: a CP made the last
+        or no longer the last by an edit has its line written over as the other."""
+        if len(self.cps) < 2 or "start" not in self.header:
+            raise ValueError("it has no checkpoints")
+        if any(cp.row is None for cp in self.cps):
+            raise ValueError("a CP that came in was never logged")
+        defaults = numbers(self.header["start"])
+        start = f"{len(self.cps) - 1} " + self.header["start"].partition(" ")[2]
+        lines = [f"start {start}"]
+        lines += [f"{k} {self.header[k]}" for k in HEADER_KINDS if k in self.header]
+        for i, cp in enumerate(self.cps):
+            kind, tail = cp.row
+            vectors, scalars = VECTOR_RE.findall(tail), VECTOR_RE.sub(" ", tail).split()
+            if (kind == "last") == (i == len(self.cps) - 1):
+                lines.append(f"cp {i} {tail}" if kind == "cp" else f"last {tail}")
+            elif kind == "cp":
+                # cp: location, abilities, ring, end ring, landing, rules, colors
+                color = f"({numbers(vectors[3])[0]}, 0.00, 0.00)"
+                lines.append(
+                    f"last {vectors[0]} {scalars[0]} {color} {vectors[1]} {scalars[2]}"
+                )
+            else:
+                # last: location, ring, its ring color, abilities, rules. Its end ring at
+                # the course's size, and its jump landing on the next CP's ring.
+                next_loc = VECTOR_RE.findall(self.cps[i + 1].row[1])[0]
+                color = f"({numbers(vectors[1])[0]}, 0.00, 0.00)"
+                lines.append(
+                    f"cp {i} {vectors[0]} {vectors[2]} {scalars[0]} {defaults[3]}"
+                    f" {next_loc} {scalars[1]} {color}"
+                )
+            lines += [f"{kind} {i} {tail}" for kind, tail in cp.objects]
+            if cp.bot is not None:
+                lines.append(f"bot {i} {cp.bot}")
+            if cp.hint and i < len(self.cps) - 1:
+                lines += [f"hint {i} {line}" for line in cp.hint]
+        lines.append("end")
+        return [EXPORT_RE.search(f"editor export {line}") for line in lines]
+
+
+def replay_export(lines):
+    """The course the newest complete export in lines starts, with the edits logged
+    after it, as one export's lines (EXPORT_RE matches) from start to end; None without
+    one. Raises ValueError if the edits don't add up, BlankCourse for no start or finish."""
+    matches = [m for line in lines if (m := EXPORT_RE.search(line))]
+    found, current = None, None
+    for i, m in enumerate(matches):
+        if m[1] == "start":
+            current = i
+        elif m[1] == "end" and current is not None:
+            found, current = (current, i), None
+    if not found:
+        return None
+    edits = []
+    for m in matches[found[1] + 1 :]:
+        # The start of an export that never ended: what came before it is the course
+        if m[1] == "start":
+            break
+        edits.append(m)
+    course = LiveCourse()
+    for m in matches[found[0] : found[1] + 1]:
+        course.apply(m[1], m[2], whole=True)
+    for m in edits:
+        course.apply(m[1], m[2], whole=False)
+    if course.blank:
+        raise BlankCourse
+    # With no edits, the export as it is, as older builds' exports have their own lines
+    return course.export() if edits else matches[found[0] : found[1] + 1]
+
+
+class BlankCourse(Exception):
+    """The course has no start or finish placed yet (blankCps)."""
+
+
 def latest_export(file=None):
-    """The newest complete export (its lines, from start to end) and the log it's in:
-    the file given, else the newest Inspector log that has one."""
+    """The course as the newest Inspector log with one leaves it (the file given, else
+    the newest log), as one export's lines from start to end, and the log it's in. The
+    editor logs the whole course as the match starts, then each edit
+    (src/engine/editor/export.opy); builds from before 2026-12-19 logged it at each Export
+    Course."""
     for log in inspector_logs(file):
-        found, current = None, None
-        for line in read_text(log).splitlines():
-            if not (m := EXPORT_RE.search(line)):
-                continue
-            if m[1] == "start":
-                current = [m]
-            elif current is not None:
-                current.append(m)
-                if m[1] == "end":
-                    found, current = current, None
+        try:
+            found = replay_export(read_text(log).splitlines())
+        except BlankCourse:
+            sys.exit(
+                f"{log.name}: the course has no start and finish yet. In the editor, place"
+                " them first (Checkpoints > Place Start, then Place End)."
+            )
+        except (ValueError, IndexError) as e:
+            sys.exit(
+                f"{log.name}: the course's edits don't add up ({e}). Host the course's"
+                " editor build again: it logs the whole course as the match starts."
+            )
         if found:
             return found, log
     where = file or "any Workshop Inspector log"
     sys.exit(
-        f"No finished Export Course in {where}. In the editor, pick Export Course on the"
-        " wheel's first page and wait for \"Course exported\". If the log setting is off,"
-        ' turn on Options > Gameplay > General > "Enable Workshop Inspector Log File" first.'
+        f"No course in {where}. In the course's editor build, turn on Options > Gameplay >"
+        ' General > "Enable Workshop Inspector" and "Enable Workshop Inspector Log File"'
+        " (no need to restart the match): the editor logs the course there, then each edit."
     )
 
 
@@ -283,7 +454,7 @@ rule "Leaderboard":
     assistedLb = []
 """
 CHECKPOINTS_TEMPLATE = """#!mainFile "{main}"
-# Written by tools/editor.py import from the editor's Export Course.
+# Written by tools/editor.py import from the course the editor logged.
 # 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
 # freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
 #!define CP_OBJECTS 0
@@ -851,7 +1022,7 @@ def set_lobby(args):
         on_the_site(
             course_id,
             "paste this log under To move the lobby on ballkour.com/editor, host the To keep"
-            " editing code it makes, Export Course, and paste that log in the course's Edit form",
+            " editing code it makes, and pick that game's log in the course's Edit form",
         )
     main = MY_COURSES / slug(name) / f"{slug(name)}.opy"
     if not main.exists():

@@ -349,10 +349,6 @@ msgid "Abilities"
 msgstr "기술"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Course exported"
-msgstr "코스를 내보냈습니다"
-
-#. file labels.opy, rule "Label Sources"
 msgid "More"
 msgstr "더 보기"
 
@@ -544,10 +540,6 @@ msgid "Defaults for New Ones"
 msgstr "새 항목 기본값"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Export Course?"
-msgstr "코스를 내보낼까요?"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Orb Size: @0"
 msgstr "오브 크기: @0"
 
@@ -562,14 +554,6 @@ msgstr "안티 갈고리 오브 크기: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Size: @0"
 msgstr "크기: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Export Course"
-msgstr "코스 내보내기"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Confirm"
-msgstr "확인"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -637,7 +621,9 @@ msgstr "CP @0 색상"
 msgid "Move @0"
 msgstr "@0 이동"
 
-#. file labels.opy, rule "Label Sources"
+#. 2 occurrences:
+#.  - file labels.opy, rule "Label Sources"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Delete CP"
 msgstr "CP 삭제"
 
@@ -696,10 +682,6 @@ msgstr "새 코스: <fgFFFFFFFF>체크포인트 > 시작 배치</fg>"
 #. file labels.opy, rule "Label Sources"
 msgid "Then <fgFFFFFFFF>Place End</fg>"
 msgstr "다음은 <fgFFFFFFFF>착지점 배치</fg>"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Place a start and finish first"
-msgstr "먼저 출발점과 도착점을 배치하세요"
 
 # TODO: check if all occurrences have the same translation
 #. 2 occurrences:
@@ -866,22 +848,6 @@ msgstr "자유 이동 구름"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "링 크기"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Elapsed Time: @0"
-msgstr "경과 시간: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "REMEMBER TO EXPORT!"
-msgstr "내보내기를 잊지 마세요!"
-
-#. file labels.opy, rule "Label Sources"
-msgid "OW SERVERS AUTO CLOSE AFTER A WHILE"
-msgstr "OW 서버는 일정 시간이 지나면 자동으로 닫힙니다"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Close: @0"
-msgstr "닫기: @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

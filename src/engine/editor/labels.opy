@@ -131,12 +131,9 @@ macro L_SET_OPENERS = 164
 macro L_SET_CP_OPENERS = 176
 # One per page, in EDITOR_* order
 macro L_TITLES = 81
-# Export Course (the first page) and its message, in slots the old Orbs page left
-macro L_EXPORT = 105
-macro L_EXPORTED = 13
-# Export Course's page's options, Cancel left and Confirm right (wheelTurn); its title is
-# L_TITLES + EDITOR_EXPORT
-macro L_CONFIRM = 106
+# Cancel, for a CP ring being placed (Load HUD). 13, 91, 105 and 106 were Export Course's,
+# its message, its page's title and its Confirm (user, 2026-12-19: the course is logged as
+# it's edited, export.opy).
 macro L_CANCEL = 107
 # Add CP past MAX_CPS
 macro L_TOO_MANY_CPS = 108
@@ -149,11 +146,9 @@ macro L_SET_COLOR = 109
 # A blank slot, which picks nothing (Choose, Reset Default): the Colors pages' upper left, so
 # the light shaft sits right above the end ring (user, 2026-11-30)
 macro L_WHEEL_GAP = 112
-# A blank course's HUD line, for its start and for its finish, and Export Course before
-# they're placed (Blank Course)
+# A blank course's HUD line, for its start and for its finish (Blank Course)
 macro L_BLANK_START = 172
 macro L_BLANK_FINISH = 173
-macro L_BLANK_EXPORT = 174
 # Who has the editor, for anyone else opening it (Wheel), and as it's passed on (handEditor)
 macro L_IS_EDITOR = 150
 macro L_NOW_EDITOR = 136
@@ -209,12 +204,6 @@ macro L_RING_ONLY = 152
 # EDITOR_SET_COLORS on (the titles past L_TITLES were taken)
 macro L_COLORS = 154
 macro L_COLOR_TITLES = 155
-# Every 30 minutes, to export (Export Reminder): Big Message, then its Small Message, past
-# the rest as L_NOUNS + 11 is the freewalk cloud's noun
-macro L_EXPORT_REMINDER = 180
-# Then the match's elapsed time under it, so the editor knows how long the server has run
-# (user, 2026-11-26)
-macro L_EXPORT_ELAPSED = 179
 
 
 # Every label at its index (L_*), where tools/translations.py reads them to write Load Labels.
@@ -245,7 +234,7 @@ rule "Label Sources":
         _("Delete CP"),  # 10 L_CP_DELETE
         _("Delete Hint"),  # 11 L_HINT_DELETE
         _("Abilities"),  # 12 L_ABILITIES
-        _("Course exported"),  # 13 L_EXPORTED
+        null,  # 13 unused
         _("Misc."),  # 14 L_MISC
         _("Transfer Control"),  # 15 L_SWITCH
         null,  # 16 unused
@@ -332,7 +321,7 @@ rule "Label Sources":
         null,  # 88 unused
         _("Defaults for New Ones"),  # 89 L_TITLES + EDITOR_SETTINGS
         null,  # 90 unused
-        _("Export Course?"),  # 91 L_TITLES + EDITOR_EXPORT
+        null,  # 91 unused
         _("Orb Size: @0"),  # 92 L_REC_ORB_SIZE
         _("Misc. | CP @0"),  # 93 L_TITLES + EDITOR_MISC
         _("CP @0 Grapple"),  # 94 L_TITLES + EDITOR_GRAPPLE
@@ -347,8 +336,8 @@ rule "Label Sources":
         _("Size: @0"),  # 102 L_SET_PAD_SIZE
         null,  # 103 unused
         null,  # 104 unused
-        _("Export Course"),  # 105 L_EXPORT
-        _("Confirm"),  # 106 L_CONFIRM
+        null,  # 105 unused
+        null,  # 106 unused
         _("Cancel"),  # 107 L_CANCEL
         _("A course can have up to 250 CPs"),  # 108 L_TOO_MANY_CPS
         _("CP Ring Color: @0"),  # 109 L_SET_COLOR
@@ -435,15 +424,10 @@ rule "Label Sources":
             "New course: <fgFFFFFFFF>Checkpoints > Place Start</fg>"
         ),  # 172 L_BLANK_START
         _("Then <fgFFFFFFFF>Place End</fg>"),  # 173 L_BLANK_FINISH
-        _("Place a start and finish first"),  # 174 L_BLANK_EXPORT
+        null,  # 174 unused
         null,  # 175 unused
         # Defaults: Checkpoints' pages (user, 2026-11-26), their openers and titles
         _("Grapple"),  # 176 L_SET_CP_OPENERS
         _("Shield Bounce"),  # 177 L_SET_CP_OPENERS + 1
-        _("Ring Size"),  # 178 L_SET_CP_OPENERS + 2
-        _("Elapsed Time: @0"),  # 179 L_EXPORT_ELAPSED
-        # Export Reminder's HUD texts: its header, its subheader, then the key that closes it
-        _("REMEMBER TO EXPORT!"),  # 180 L_EXPORT_REMINDER
-        _("OW SERVERS AUTO CLOSE AFTER A WHILE"),  # 181 L_EXPORT_REMINDER + 1
-        _("Close: @0")  # 182 L_EXPORT_REMINDER + 2
+        _("Ring Size")  # 178 L_SET_CP_OPENERS + 2
     ]

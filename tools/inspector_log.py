@@ -1,5 +1,5 @@
-"""Finds and reads the Workshop Inspector log files, which Export Course writes the course
-to (tools/editor.py import)."""
+"""Finds and reads the Workshop Inspector log files, which the editor logs the course to as
+it's edited (tools/editor.py import)."""
 
 import re
 

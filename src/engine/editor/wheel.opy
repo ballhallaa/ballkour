@@ -3,7 +3,7 @@
 
 # The wheel: its texts (Load Wheel) and effects, its pages and what picking an option does
 # (Choose), and the Wheel rule that opens it, runs Grab and repeat mode (grab.opy,
-# repeat.opy) and exports the course (export.opy) once it closes
+# repeat.opy)
 
 
 # Whether an ability option is the shield bounce's (else the grapple's): Shield Bounces, or
@@ -471,13 +471,14 @@ def loadWheelPage():
     if isEditorOn:
         editorCp = eventPlayer.runCurrentCp
         if editorPage == EDITOR_ROOT:
-            # Clockwise from the top: Transfer Control (ROOT_SWITCH), gray with nobody else
-            # here (user, 2026-11-21: always there, so it's found), Export Course
-            # (ROOT_EXPORT), Objects, Record Hints (ROOT_HINTS), Select at the bottom
-            # (ROOT_GRAB), Defaults, Checkpoints, Misc
+            # Clockwise from the top: a blank slot (user, 2026-12-19: Transfer Control moved
+            # to the top right, where Export Course was, as the course is logged as it's
+            # edited, export.opy), Transfer Control (ROOT_SWITCH), gray with nobody else
+            # here (user, 2026-11-21: always there, so it's found), Objects, Record Hints
+            # (ROOT_HINTS), Select at the bottom (ROOT_GRAB), Defaults, Checkpoints, Misc
             editorItems = [
+                L_WHEEL_GAP,
                 L_SWITCH if len(otherPlayers()) else L_SWITCH_OFF,
-                L_EXPORT,
                 L_OBJECTS,
                 L_HINTS_ON if isRecordingHints else L_HINTS_OFF,
                 L_GRAB,
@@ -582,15 +583,10 @@ def loadWheelPage():
             # the rest each one on clockwise, Freewalk Cloud staying). Picks go by label
             # (Object Option), not by place.
             editorItems = [L_ANTI_GRAPPLE, L_ORB_ADD, L_WALK_CLOUD, L_PAD, L_ANTI_ORB]
-        elif editorPage == EDITOR_SETTINGS:
-            # Clockwise from the top: Colors, Objects, Checkpoints, each its own page (user,
-            # 2026-11-23)
-            editorItems = [L_COLORS, L_OBJECTS, L_CPS]
         else:
-            # Export Course's: Cancel left, Confirm right (wheelTurn), on the side Export
-            # Course is on the first page, so it's where the crosshair already is (user,
-            # 2026-11-21)
-            editorItems = [L_CANCEL, L_CONFIRM]
+            # Defaults (EDITOR_SETTINGS), clockwise from the top: Colors, Objects,
+            # Checkpoints, each its own page (user, 2026-11-23)
+            editorItems = [L_COLORS, L_OBJECTS, L_CPS]
         wheelTurn = wheelTurnFor()
 
 
@@ -731,15 +727,6 @@ def chooseOption():
                 else:
                     smallMessage(eventPlayer, editorSays(L_HINTS_OFF))
                 doneSound()
-            elif editorPick == ROOT_EXPORT:
-                # Confirm or Cancel first (EDITOR_EXPORT). Not a blank course's hidden CPs,
-                # though (Blank Course).
-                if blankCps:
-                    smallMessage(eventPlayer, editorSays(L_BLANK_EXPORT))
-                    refusedSound()
-                else:
-                    editorPage = EDITOR_EXPORT
-                    loadWheelPage()
             elif editorPick == ROOT_SWITCH:
                 # Gray, with nobody else here: nothing to pick
                 if editorChoice == L_SWITCH_OFF:
@@ -895,13 +882,14 @@ def chooseOption():
                 editorPage = EDITOR_SET_OPENED + editorChoice - L_SET_OPENERS
                 loadWheelPage()
         elif editorPage >= EDITOR_SET_OBJECTS and editorChoice >= L_SET_COLOR:
-            # The course's color, which every CP without its own shows at once and Export
-            # Course saves: Primary Fire's click the color before, Secondary Fire's the next,
-            # around the wheel (Checkpoint: Load Objects). Not an edit, like the rest of the
-            # page.
+            # The course's color, which every CP without its own shows at once and the live
+            # export logs (its defaults line, with no CP past MAX_CPS): Primary Fire's click
+            # the color before, Secondary Fire's the next, around the wheel (Checkpoint: Load
+            # Objects). Not an edit, like the rest of the page.
             cpDefaults[3 + editorChoice - L_SET_COLOR] = (
                 cpDefaults[3 + editorChoice - L_SET_COLOR] + wheelStep() + RING_COLORS
             ) % RING_COLORS
+            liveMark(MAX_CPS, 0, false)
             resyncCpColors()
             doneSound()
         elif editorPage >= EDITOR_SET_OBJECTS:
@@ -1010,14 +998,6 @@ def chooseOption():
             if editorPage != EDITOR_GRABBING:
                 editorPage = EDITOR_CPS
                 loadWheelPage()
-        elif editorPage == EDITOR_EXPORT:
-            if editorChoice == L_CONFIRM:
-                # Closes the wheel, which exports once shut (Wheel)
-                eventPlayer.editorExporting = true
-                editorPage = -1
-            else:
-                editorPage = EDITOR_ROOT
-                loadWheelPage()
         else:
             cpOption()
 
@@ -1035,14 +1015,10 @@ rule "Wheel":
     # Not part of an Ultimate input
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
 
-    # Everyone sees its keys (Controls). The host takes the editor back while it's closed
-    # and not exporting; anyone else is told who has it.
+    # Everyone sees its keys (Controls). The host takes the editor back while it's closed;
+    # anyone else is told who has it.
     if eventPlayer != editorPlayer:
-        if (
-            eventPlayer == hostPlayer
-            and editorPage == -1
-            and not editorPlayer.editorExporting
-        ):
+        if eventPlayer == hostPlayer and editorPage == -1:
             handEditor(editorPlayer, eventPlayer)
         else:
             smallMessage(
@@ -1246,8 +1222,6 @@ rule "Wheel":
     if eventPlayer.grabHeld[0]:
         waitUntil(not eventPlayer.isHoldingButton(Button.ABILITY_2), Math.INFINITY)
         eventPlayer.grabHeld[0] = false
-    if eventPlayer.editorExporting:
-        exportCourse()
     # Opened again while the ball came back (Interact stopped it): a rule only starts as its
     # keys go down, and these went down while it still ran, so it starts over itself. Pressed
     # twice at once, the second press was lost and left a crab (user, 2026-11-19). Only
