@@ -6,7 +6,7 @@
 // - Builds also lose their indentation, and their variables and subroutines get the shortest
 //   names, unless VERSION has +no-minify (declarations.opy), for reading them in the Workshop
 //   editor or Inspector.
-// ballkour.com/editor runs this file itself, in a browser, so it must end on content.
+// ballkour.com/make-course runs this file itself, in a browser, so it must end on content.
 
 var STRING_OR_NAME = /"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_]*/g;
 var COMMENT = /^\s*(?:"(?:[^"\\]|\\.)*"|\/\/.*)\s*$/;
