@@ -6,7 +6,7 @@
 # all stacked on the one spot, to boop (user, 2026-11-22; bot goal orbs went, 2026-11-26).
 # Its owner's boop is the task: it needn't go off the map (user, 2026-11-26). Players deal
 # no damage (Player: Joins), so it's full health and only falls. Anyone else's boop snaps it
-# back. The editor's Misc. > Spawn Bot
+# back. The editor's Spawn Bot
 # places a CP's spot, and Select moves or removes it.
 macro BOT_MAX = 12
 macro BOT_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]

@@ -346,8 +346,8 @@ def deletePick():
             editorPick = 0
             objectOption()
         elif editorPlayer.editorHud[6] == 4:
-            # The CP's bot spot: Remove Bot, as if picked on the Misc. page
-            editorPage = EDITOR_MISC
+            # The CP's bot spot: Remove Bot, as if picked on the first page, with Spawn Bot
+            editorPage = EDITOR_ROOT
             editorItems = [L_BOT_REMOVE]
             editorPick = 0
             saveUndo()

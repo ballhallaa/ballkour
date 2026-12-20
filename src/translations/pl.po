@@ -742,10 +742,6 @@ msgid "Add Freewalk Cloud"
 msgstr "Dodaj chmurę swobodnego biegu"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Różne | CP @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0: hak"
 
@@ -848,6 +844,10 @@ msgstr "Chmura swobodnego biegu"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Rozmiar pierścienia"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Różne | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

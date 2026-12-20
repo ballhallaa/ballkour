@@ -742,10 +742,6 @@ msgid "Add Freewalk Cloud"
 msgstr "자유 이동 구름 추가"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "기타 | CP @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0 갈고리 발사"
 
@@ -848,6 +844,10 @@ msgstr "자유 이동 구름"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "링 크기"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "기타 | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
