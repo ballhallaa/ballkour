@@ -1021,7 +1021,7 @@ def set_lobby(args):
     if course_id >= 0:
         on_the_site(
             course_id,
-            "paste this log under To move the lobby on ballkour.com/editor, host the To keep"
+            "paste this log under To move the lobby on ballkour.com/make-course, host the To keep"
             " editing code it makes, and pick that game's log in the course's Edit form",
         )
     main = MY_COURSES / slug(name) / f"{slug(name)}.opy"
