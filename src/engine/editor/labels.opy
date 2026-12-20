@@ -14,8 +14,7 @@ macro editorLabel(LABEL):
 
 
 # editorText: every option's label, then each page's title, then the HUD's lines
-macro L_MISC = 14
-# Misc.'s toggle, Off then On
+# The first page's Show Nearby CPs, Off then On
 macro L_NEAR_OFF = 129
 macro L_CPS = 1
 macro L_HINTS_OFF = 2
@@ -99,7 +98,7 @@ macro L_WALK_OFF = 40
 # Bhops: @0, even so its edits say L_BHOPS + 1, Bhops (grabOrOptionLabel)
 macro L_BHOPS = 138
 macro L_TOO_MANY_OBJECTS = 72
-# Misc.'s Spawn Bot, which places the CP's boop-practice bot spot, and Select's Remove Bot
+# The first page's Spawn Bot, which places the CP's boop-practice bot spot, and Select's Remove Bot
 # (src/engine/bots.opy)
 macro L_BOT_SPAWN = 57
 macro L_BOT_REMOVE = 58
@@ -235,7 +234,7 @@ rule "Label Sources":
         _("Delete Hint"),  # 11 L_HINT_DELETE
         _("Abilities"),  # 12 L_ABILITIES
         null,  # 13 unused
-        _("Misc."),  # 14 L_MISC
+        null,  # 14 unused
         _("Transfer Control"),  # 15 L_SWITCH
         null,  # 16 unused
         _("More"),  # 17 L_MORE
@@ -323,7 +322,7 @@ rule "Label Sources":
         null,  # 90 unused
         null,  # 91 unused
         _("Orb Size: @0"),  # 92 L_REC_ORB_SIZE
-        _("Misc. | CP @0"),  # 93 L_TITLES + EDITOR_MISC
+        null,  # 93 unused
         _("CP @0 Grapple"),  # 94 L_TITLES + EDITOR_GRAPPLE
         _("CP @0 Shield Bounce"),  # 95 L_TITLES + EDITOR_SHIELD
         _("Defaults: Objects"),  # 96 L_TITLES + EDITOR_SET_OBJECTS

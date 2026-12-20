@@ -742,10 +742,6 @@ msgid "Add Freewalk Cloud"
 msgstr "Aggiungi nuvola di passaggio libero"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Varie | CP @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0: rampino"
 
@@ -848,6 +844,10 @@ msgstr "Nuvola di passaggio libero"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Dimensione anello"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Varie | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

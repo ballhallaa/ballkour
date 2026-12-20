@@ -88,13 +88,11 @@ macro EDITOR_END = 9
 # logged as it's edited, export.opy)
 # Transfer Control: the other players, to pass the editor to (user, 2026-11-20)
 macro EDITOR_SWITCH = 11
-# Misc., the first page's top left (user, 2026-11-21: was DEDs): Show Nearby CPs and Spawn
-# Bot. Server Load and Location went to fit 250 CPs, and Out of Bounds (Freecam's exit,
-# now always out of bounds) for more CPs (user, 2026-11-27).
-# Its Go Out of Bounds page went (user, 2026-11-21): a CP placed out there from Freecam, then
-# Reset CP and Freemode, reaches any area. So did Clear Course: a new course is
-# tools/editor.py new's build, pasted.
-macro EDITOR_MISC = 12
+# 12 was Misc., whose Show Nearby CPs and Spawn Bot are on the first page now (user,
+# 2026-12-19). Its Server Load and Location went to fit 250 CPs, Out of Bounds (Freecam's
+# exit, now always out of bounds) for more CPs (user, 2026-11-27), and Go Out of Bounds
+# (user, 2026-11-21): a CP placed out there from Freecam, then Reset CP and Freemode,
+# reaches any area. So did Clear Course: a new course is tools/editor.py new's build, pasted.
 # The Abilities page's Grapples and Shield Bounces: how many the CP gives each attempt and
 # the cooldown between them (user, 2026-11-23). The last pages, so editorPage >=
 # EDITOR_GRAPPLE is either.
@@ -157,7 +155,7 @@ macro repeatPage = lbRunCount
 # the pick follows the crosshair, and the step a press asked for, which Find Grab takes from
 # the pick in the crosshair's order. The pick then stays put as the aim moves on (user,
 # 2026-11-21), until Select starts again.
-# Misc.'s Show Nearby CPs, on or off: lbObj, which editor builds never use (as blankCps)
+# The first page's Show Nearby CPs, on or off: lbObj, which editor builds never use (as blankCps)
 macro isShowingNearCps = lbObj
 # The option picked (editorItems[editorPick]), read once as Choose, Checkpoint Option, Object
 # Option and Reset Default start (Step Ability reads its callers'): each read of it cost 5
@@ -204,9 +202,12 @@ macro isEditorChord(player):
 macro ROOT_GRAB = 4
 # Record Hints, lower right (Choose; user, 2026-11-21: swapped with DEDs), and Transfer
 # Control, top right, where Export Course was (user, 2026-12-19: the course is logged as
-# it's edited, export.opy), the top slot blank.
+# it's edited, export.opy). Show Nearby CPs on top and Spawn Bot top left, where Misc. was
+# (user, 2026-12-19: Misc.'s two options moved onto the first page).
 macro ROOT_HINTS = 3
 macro ROOT_SWITCH = 1
+macro ROOT_NEAR = 0
+macro ROOT_BOT = 7
 
 # How long Melee can be held and still place what Grab holds as it's let go (a tap)
 macro PLACE_TAP = 0.3

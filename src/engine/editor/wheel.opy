@@ -471,27 +471,23 @@ def loadWheelPage():
     if isEditorOn:
         editorCp = eventPlayer.runCurrentCp
         if editorPage == EDITOR_ROOT:
-            # Clockwise from the top: a blank slot (user, 2026-12-19: Transfer Control moved
-            # to the top right, where Export Course was, as the course is logged as it's
-            # edited, export.opy), Transfer Control (ROOT_SWITCH), gray with nobody else
-            # here (user, 2026-11-21: always there, so it's found), Objects, Record Hints
-            # (ROOT_HINTS), Select at the bottom (ROOT_GRAB), Defaults, Checkpoints, Misc
+            # Clockwise from the top: Show Nearby CPs (ROOT_NEAR), Transfer Control
+            # (ROOT_SWITCH), top right where Export Course was (user, 2026-12-19: the course
+            # is logged as it's edited, export.opy), gray with nobody else here (user,
+            # 2026-11-21: always there, so it's found), Objects, Record Hints (ROOT_HINTS),
+            # Select at the bottom (ROOT_GRAB), Defaults, Checkpoints, and Spawn Bot
+            # (ROOT_BOT), top left where Misc. was (user, 2026-12-19: Misc.'s two options
+            # moved here, its page gone)
             editorItems = [
-                L_WHEEL_GAP,
+                L_NEAR_OFF + isShowingNearCps,
                 L_SWITCH if len(otherPlayers()) else L_SWITCH_OFF,
                 L_OBJECTS,
                 L_HINTS_ON if isRecordingHints else L_HINTS_OFF,
                 L_GRAB,
                 L_SETTINGS,
                 L_CPS,
-                L_MISC
+                L_BOT_SPAWN
             ]
-        elif editorPage == EDITOR_MISC:
-            # Clockwise from the top: Show Nearby CPs and Spawn Bot (user, 2026-11-22;
-            # Disruptive Environment Destructors went with the DEDs, 2026-11-23, Server Load
-            # and Location to fit 250 CPs, 2026-11-27, and Out of Bounds, now always on, for
-            # more CPs, 2026-11-27). Picks go by label.
-            editorItems = [L_NEAR_OFF + isShowingNearCps, L_BOT_SPAWN]
         elif editorPage == EDITOR_GOAL_ORBS:
             # Place on the left, Record Goal Orbs on the right (wheelTurn; user's screenshot,
             # 2026-11-24)
@@ -735,6 +731,21 @@ def chooseOption():
                 else:
                     editorPage = EDITOR_SWITCH
                     loadWheelPage()
+            elif editorPick == ROOT_NEAR:
+                isShowingNearCps = not isShowingNearCps
+                editorItems[ROOT_NEAR] = L_NEAR_OFF + isShowingNearCps
+                # Sync Nearby CPs draws them, or takes them down, a few at a time
+                if isShowingNearCps:
+                    smallMessage(eventPlayer, editorSays(L_NEAR_OFF + 1))
+                else:
+                    smallMessage(eventPlayer, editorSays(L_NEAR_OFF))
+                doneSound()
+            elif editorPick == ROOT_BOT:
+                # Spawn Bot: Grab holds the CP's bot spot to place (one a CP, so placing
+                # moves it), as an add, so canceling leaves the CP be. The last CP too, like
+                # objects, for the next CP's jump (user, 2026-11-23; its Bots page went with
+                # bot goal orbs, 2026-11-26).
+                startAddGrab(GRAB_BOT, [editorAim, BOT_RING, -1, 0], L_BOT_SPAWN)
             elif editorPick == ROOT_GRAB:
                 # Closes the wheel into select mode (EDITOR_REPEAT), where what's nearest the
                 # crosshair is marked and Primary Fire selects it: picking Select took what
@@ -744,16 +755,9 @@ def chooseOption():
                 editorPage = EDITOR_REPEAT
                 doneSound()
             else:
-                editorPage = [
-                    0,
-                    0,
-                    EDITOR_OBJECTS,
-                    0,
-                    0,
-                    EDITOR_SETTINGS,
-                    EDITOR_CPS,
-                    EDITOR_MISC
-                ][editorPick]
+                editorPage = [0, 0, EDITOR_OBJECTS, 0, 0, EDITOR_SETTINGS, EDITOR_CPS][
+                    editorPick
+                ]
                 loadWheelPage()
         elif editorPage == EDITOR_GOAL_ORBS:
             # Place: Add Goal Orb's add (Object Option), which goes by the option's label,
@@ -786,22 +790,6 @@ def chooseOption():
             else:
                 smallMessage(eventPlayer, editorSays(L_ORB_REC_OFF))
             doneSound()
-        elif editorPage == EDITOR_MISC:
-            # Spawn Bot: Grab holds the CP's bot spot to place (one a CP, so placing moves
-            # it), as an add, so canceling leaves the CP be. The last CP too, like objects,
-            # for the next CP's jump (user, 2026-11-23; its Bots page went with bot goal
-            # orbs, 2026-11-26). Before the toggle, whose labels it'd pass for.
-            if editorChoice == L_BOT_SPAWN:
-                startAddGrab(GRAB_BOT, [editorAim, BOT_RING, -1, 0], L_BOT_SPAWN)
-            else:
-                isShowingNearCps = not isShowingNearCps
-                editorItems[editorPick] = L_NEAR_OFF + isShowingNearCps
-                # Sync Nearby CPs draws them, or takes them down, a few at a time
-                if isShowingNearCps:
-                    smallMessage(eventPlayer, editorSays(L_NEAR_OFF + 1))
-                else:
-                    smallMessage(eventPlayer, editorSays(L_NEAR_OFF))
-                doneSound()
         elif editorPage == EDITOR_SWITCH:
             if editorChoice == L_MORE:
                 # The rest, which fit (a lobby holds 12)

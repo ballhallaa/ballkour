@@ -742,10 +742,6 @@ msgid "Add Freewalk Cloud"
 msgstr "Adicionar nuvem de caminho livre"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Diversos | CP @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0: gancho"
 
@@ -848,6 +844,10 @@ msgstr "Nuvem de caminho livre"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Tamanho do anel"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Diversos | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
