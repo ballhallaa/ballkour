@@ -742,10 +742,6 @@ msgid "Add Freewalk Cloud"
 msgstr "Freilaufwolke hinzufügen"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Sonstiges | CP @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0: Greifhaken"
 
@@ -848,6 +844,10 @@ msgstr "Freilaufwolke"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Ringgröße"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Sonstiges | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"

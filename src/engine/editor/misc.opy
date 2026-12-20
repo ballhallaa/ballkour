@@ -1,7 +1,7 @@
 #!mainFile "../../main.opy"
 #!rulePrefix "Editor"
 
-# The Misc. page's Show Nearby CPs (Choose turns it on and off). Its Server Load and
+# The first page's Show Nearby CPs (Choose turns it on and off). Its Server Load and
 # Location went to fit 250 CPs, and Out of Bounds for more CPs (user, 2026-11-27).
 
 

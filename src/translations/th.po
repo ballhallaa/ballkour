@@ -742,10 +742,6 @@ msgid "Add Freewalk Cloud"
 msgstr "เพิ่มเมฆเดินอิสระ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "อื่น ๆ | CP @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "ตะขอเกี่ยว CP @0"
 
@@ -848,6 +844,10 @@ msgstr "เมฆเดินอิสระ"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "ขนาดวง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "อื่น ๆ | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
