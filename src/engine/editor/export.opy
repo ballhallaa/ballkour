@@ -1,6 +1,12 @@
 #!mainFile "../../main.opy"
 #!rulePrefix "Editor"
 
+# How many of a hint's points go on one line. Each line costs the server about the same
+# whatever its length, so a hint's points one to a line stuttered a CP clear with Record
+# Hints on for about a second, and a wait between lines didn't help; 5 a line was smooth
+# (user, 2026-12-21). A line over ~500 characters (20 points) stopped the logging for the
+# rest of the match, so keep lines short: 5 points are ~200 characters at most.
+macro HINT_LINE_POINTS = 5
 # How many hint lines are logged between waits
 macro EXPORT_LINES = 10
 
@@ -35,8 +41,9 @@ macro liveLog(TEXT):
 #   for the last CP last <location> <ring> <vect(its own ring color, 0, 0)> <vect(abilities)>
 #   <rules> (its abilities and rules, for its next CP's jump); then its goal orbs and objects,
 #   object <cp> <kind> <size> <size again, once a bounce pad's strength> <location>, and,
-#   but for the last CP, its hint: hint <cp> start/point/action/end (read by tools/hints.py's
-#   recordings_from_log), or hint <cp> none for none. An edit's CPs log their hints only
+#   but for the last CP, its hint: hint <cp> start/points/action/end, points with
+#   HINT_LINE_POINTS <time> <location> pairs (read by tools/hints.py's recordings_from_log),
+#   or hint <cp> none for none. An edit's CPs log their hints only
 #   when a hint changed or Undo or Redo ran (liveHints): the importers keep each CP's hint
 #   through its other edits and shifts. The last line's zeroes were the light shafts' colors,
 #   kept so every number stays where the importers read it.
@@ -140,16 +147,26 @@ def logCp():
         liveLog(
             "editor export hint {} start {}".format(liveCp, len(hintRoutes[liveHintAt]))
         )
+        # Its points HINT_LINE_POINTS to a line, gathered in liveRow, which the CP's lines
+        # are done with
+        liveRow = ""
         for liveItem in range(len(hintRoutes[liveHintAt])):
-            liveLog(
-                "editor export hint {} point {} {}".format(
-                    liveCp,
-                    hintTimes[liveHintAt][liveItem],
-                    hintRoutes[liveHintAt][liveItem]
-                )
+            liveRow = "{} {} {}".format(
+                liveRow,
+                hintTimes[liveHintAt][liveItem],
+                hintRoutes[liveHintAt][liveItem]
             )
-            # A wait every EXPORT_LINES points, as a hint just recorded has one a tick
-            if liveItem % EXPORT_LINES == EXPORT_LINES - 1:
+            if (
+                liveItem % HINT_LINE_POINTS == HINT_LINE_POINTS - 1
+                or liveItem == len(hintRoutes[liveHintAt]) - 1
+            ):
+                liveLog("editor export hint {} points{}".format(liveCp, liveRow))
+                liveRow = ""
+            # A wait every EXPORT_LINES lines, as a hint just recorded has one a tick
+            if (
+                liveItem % (EXPORT_LINES * HINT_LINE_POINTS)
+                == EXPORT_LINES * HINT_LINE_POINTS - 1
+            ):
                 liveWait()
         for liveItem in range(len(hintActions[liveHintAt])):
             liveLog(

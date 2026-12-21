@@ -82,8 +82,9 @@ def inspector_logs(file=None):
 VECTOR_RE = re.compile(r"\([^()]*\)")
 # The course's lines in their order, after start (src/engine/editor/export.opy)
 HEADER_KINDS = ("course", "author", "map", "mode", "team", "point", "lobby")
-# A hint's lines the importers read (an older export's "points" lines are left out)
-HINT_STEPS = ("point", "action")
+# A hint's lines the importers read (points lines, or point lines from builds before
+# 2026-12-21's)
+HINT_STEPS = ("point", "points", "action")
 
 
 class LiveCp:
