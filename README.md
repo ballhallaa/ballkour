@@ -108,7 +108,7 @@ Every run is also posted in the runs channels on our [Discord](https://ballkour.
 
 ## Features
 
-- **Checkpoint rules:** Some checkpoints block or utilize only Grapple, Shield Bounce, and/or Piledriver.
+- **Checkpoint rules:** Some checkpoints block or utilize only Grapple and/or Piledriver.
 - **Skip, go back, freemode:** Practice any checkpoint, or roam the map with the clock paused.
 - **Quality of life:** A cleaner HUD with easier menu controls. Hold to restart a checkpoint or your whole run, pause anytime and resume later, and get a bhop of grace on every checkpoint.
 - **Lobby leaderboard:** The top-10 times hang in the lobby and the finish screen shows the time to beat.

@@ -165,16 +165,6 @@ rule "Record Piledrive":
         eventPlayer.hintActionStarts[2] = 0
 
 
-# Each shield bounce the attempt counts (Movement: Shield Bounce Use), as cpData[14] is a count
-# now, which a condition on it would only catch the first of
-macro recordShieldBounce():
-    if isEditorOn and eventPlayer == editorPlayer:
-        eventPlayer.hintRecordActions.append(
-            vect(getTotalTimeElapsed(), getTotalTimeElapsed() + 0.4, 3)
-        )
-        eventPlayer.hintRecordAnchors.append(0)
-
-
 rule "Record Jump":
     @Event eachPlayer
     @Condition isEditorOn == true

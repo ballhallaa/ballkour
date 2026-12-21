@@ -261,7 +261,8 @@ def disableSpectator():
         eventPlayer.allowButton(Button.ABILITY_1)
         eventPlayer.setAbility1Enabled(true)
         eventPlayer.allowButton(Button.ABILITY_2)
-        eventPlayer.setAbility2Enabled(true)
+        # Adaptive Shield stays off, as on every CP (Checkpoint: Set Abilities)
+        eventPlayer.setAbility2Enabled(false)
         wait()
         eventPlayer.stopForcingPosition()
         eventPlayer.spectating[0] = false
@@ -286,7 +287,6 @@ def disableSpectator():
             # Freemode has no cooldowns, but Wrecking Ball can come back with one from
             # before spectating (Editor: Freecam), which the reset above clears otherwise
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
         showCpNameplate()
         eventPlayer.isLoading = false
 

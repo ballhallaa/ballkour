@@ -23,7 +23,7 @@ macro EXPORT_LINES = 10
 #   lands> <rules> <vect(its own ring, end ring and light shaft colors)> (CP_COLOR_SLOT), or
 #   for the last CP last <location> <ring> <vect(its own ring color, 0, 0)> <vect(abilities)>
 #   <rules> (its abilities and rules, for its next CP's jump); then its goal orbs and objects,
-#   object <cp> <kind> <size> <strength> <location>, its bot spot, bot <cp> <location>, and,
+#   object <cp> <kind> <size> <size again, once a bounce pad's strength> <location>, and,
 #   but for the last CP, its hint: hint <cp> start/point/action/end (read by tools/hints.py's
 #   recordings_from_log), or hint <cp> none for none. An edit's CPs log their hints only
 #   when a hint changed or Undo or Redo ran (liveHints): the importers keep each CP's hint
@@ -119,9 +119,6 @@ def logCp():
                     )
                 )
             )
-        # Its boop-practice bot spot, if it has one
-        if liveRow[BOT_SPOT]:
-            logToInspector("editor export bot {} {}".format(liveCp, liveRow[BOT_SPOT]))
         if liveCp == lastCp:
             return
         liveHintAt = hintScratch[liveCp]

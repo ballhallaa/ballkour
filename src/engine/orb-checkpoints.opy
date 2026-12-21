@@ -7,15 +7,8 @@
 # (Completion: Checkpoint (No Skipping)).
 
 
-# While the editor's Grab holds something (placing, moving or adding), orbs and objects
-# aren't used up: one placed where the ball is would be, and Reset CP leaves the host be
-# until it's dropped (user, 2026-11-22). They still play their sound and do what they do.
-macro isHostHolding = (
-    isEditorOn and eventPlayer == editorPlayer and editorPage == EDITOR_GRABBING
-)
-# Objects in Freemode work the same way (user, 2026-11-24): there to practice on, but not
-# used up, as Freemode doesn't touch the attempt it goes back to
-macro isObjectKept = isHostHolding or eventPlayer.isInFreemode
+# Orbs and objects aren't used up while the editor's Grab holds something, nor in Freemode
+# (isObjectKept, Movement)
 
 
 # Goal orbs and freewalk clouds are grabbed where the ball looks touching them (orbGap).
@@ -41,9 +34,9 @@ macro orbGap(player, orb):
 
 
 # The things (cpData[5]) the ball touches: goal orbs and freewalk clouds not used
-# yet (orbGap), and anti-orbs and bounce pads where their sphere (0.6 of their size) touches
-# the ball, whose centre is 0.7 m up from its position. Not anti-grapple orbs, which the ball
-# goes through. Filtered as themselves, not by index, as each
+# yet (orbGap), and anti-orbs where their sphere (0.6 of their size) touches
+# the ball, whose centre is 0.7 m up from its position. Not grapple orbs or anti-grapple
+# orbs, which the ball goes through. Filtered as themselves, not by index, as each
 # cpData[5][i] cost ~9 elements, each with its place in [4] (thing.concat): .index() of an
 # array in an array of arrays gave -1, so a goal orb took 2^(place+1) grabs to count (the
 # 2026-11-22 lab's video).
@@ -56,8 +49,9 @@ macro objectsTouched(player):
         )
         or (
             isUsable(thing[2])
-            # Anti-grapple orbs only stop the grapple (Movement: Grapple Use)
-            and thing[2] != OBJECT_ANTI_GRAPPLE
+            # Grapple orbs (10) and anti-grapple orbs (11) are only for the grapple
+            # (Movement: Grapple Use)
+            and abs(thing[2] - 10.5) > 1
             and not hasUsedObject(player, thing[4])
             and orbGap(player, thing[0]) <= thing[1] * 0.6 + 0.7
         )
@@ -113,50 +107,25 @@ rule "Touch Object":
                     > (eventPlayer.touched[1] * 0.6 + 0.7) * 1.16,
                     Math.INFINITY
                 )
-        elif HAS_OBJECTS:
-            # A bounce pad, as the anti-orb is the other kind left
-            if eventPlayer.touched[2]:
-                # The ground around it isn't a mistake while it's touched (isGroundAllowed),
-                # read here once for the rules that check it (user's lab, 2026-11-20:
-                # landings held up), unless a freewalk cloud's safe ground (3) or an
-                # anti-orb's mistake mark (2) is there already
-                eventPlayer.cpData[26] = max(eventPlayer.cpData[26], 1)
-                # Up at its strength, whatever the ball was falling at, and once until it's
-                # left (directional pads went, user, 2026-11-27: didn't like their bounce)
-                eventPlayer.applyImpulse(
-                    Vector.UP,
-                    eventPlayer.touched[3],
-                    Relativity.TO_WORLD,
-                    Impulse.CANCEL_CONTRARY_MOTION_XYZ
-                )
-                playEffect(
-                    eventPlayer, DynamicEffect.EXPLOSION_SOUND, null, eventPlayer, 100
-                )
-                waitUntil(
-                    distance(
-                        eventPlayer.getPosition() + vect(0, 0.7, 0),
-                        eventPlayer.touched[0]
-                    )
-                    > eventPlayer.touched[1] * 0.6 + 0.7,
-                    1
-                )
-                if eventPlayer.cpData[26] == 1:
-                    eventPlayer.cpData[26] = 0
-            elif not isObjectKept and (
+        elif (
+            HAS_OBJECTS
+            and not isObjectKept
+            and (
                 eventPlayer.cpData[12]
                 or distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
                 > eventPlayer.cpData[1]
-            ):
-                # An anti-orb: a mistake, none in Freemode. Missed Checkpoint reads it here
-                # rather than testing the anti-orbs itself (~48 elements a test), and its
-                # reset clears it (Checkpoint: Reset Player). Anywhere, end ring included,
-                # once the ball has left the CP's ring this attempt ([12]; user, 2026-12-14:
-                # a piledrive into one in the end ring cleared the CP). Not before: the mark
-                # stays until that reset, so one touched on the CP reset the ball as it left
-                # the ring, out of the anti-orb by then (user, 2026-11-24: a start inside
-                # one). The rule polls every tick, so leaving the ring still inside one
-                # marks it then.
-                eventPlayer.cpData[26] = 2
+            )
+        ):
+            # An anti-orb: a mistake, none in Freemode. Missed Checkpoint reads it here
+            # rather than testing the anti-orbs itself (~48 elements a test), and its
+            # reset clears it (Checkpoint: Reset Player). Anywhere, end ring included,
+            # once the ball has left the CP's ring this attempt ([12]; user, 2026-12-14:
+            # a piledrive into one in the end ring cleared the CP). Not before: the mark
+            # stays until that reset, so one touched on the CP reset the ball as it left
+            # the ring, out of the anti-orb by then (user, 2026-11-24: a start inside
+            # one). The rule polls every tick, so leaving the ring still inside one
+            # marks it then.
+            eventPlayer.cpData[26] = 2
     wait()
     if RULE_CONDITION:
         loop()

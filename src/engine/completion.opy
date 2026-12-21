@@ -4,16 +4,16 @@
 
 # The CP's goal orbs not all grabbed this attempt (hasAllOrbs holds for a CP without any),
 # except for the editor recording them, as the route's own replace them (user, 2026-11-24)
-macro missingOrbs(player):
+macro missingGoalOrbs(player):
     (
         not hasAllOrbs(player)
         and not (isEditorOn and isRecordingOrbs and player == editorPlayer)
     )
 
 
-# The CP's bot not booped by its owner this attempt (Bot: Knockback)
-macro missingBoop(player):
-    (isBotsOn and player.cpData[BOT_SPOT] and not player.cpData[BOT_BOOPED])
+# Or its grapple orbs not all grappled (user, 2026-12-20), even while recording goal orbs
+macro missingOrbs(player):
+    (missingGoalOrbs(player) or hasGrappleOrbsLeft(player))
 
 
 # What a CP asks for, said when the player gets to it (after Load Data) and on each of its
@@ -23,7 +23,8 @@ macro missingBoop(player):
 #   (user, 2026-12-01: was every 3rd landing, to the player only). Not On, whose ground is
 #   all safe.
 # - Its goal orbs not all grabbed, to the player. None are on getting to it, so every goal
-#   orb CP says it then (user, 2026-12-09: was only on a mistake).
+#   orb CP says it then (user, 2026-12-09: was only on a mistake). Its grapple orbs the same
+#   way (user, 2026-12-20).
 # The freewalk tip comes first, as goal orbs often go with Grapple/Fireball freewalk.
 def cpTips():
     @Name "CP Tips"
@@ -52,19 +53,19 @@ def cpTips():
                 )
             )
         )
-    if missingOrbs(eventPlayer):
+    if missingGoalOrbs(eventPlayer):
         smallMessage(eventPlayer, _("Collect orange orbs"))
+    if hasGrappleOrbsLeft(eventPlayer):
+        smallMessage(eventPlayer, _("Grapple blue orbs"))
 
 
-# What a mistake left to do: the CP's tips, then the bot (user, 2026-12-01). On every
-# mistake that resets the CP (Mistake: Missed Checkpoint), not only a landing on the end
-# ring. Before the reset, which clears what it checks.
+# What a mistake left to do: the CP's tips (user, 2026-12-01). On every mistake that resets
+# the CP (Mistake: Missed Checkpoint), not only a landing on the end ring. Before the reset,
+# which clears what it checks.
 def missMessages():
     @Name "Miss Messages"
 
     cpTips()
-    if missingBoop(eventPlayer):
-        smallMessage(eventPlayer, _("Boop the bot"))
 
 
 rule "Checkpoint (No Skipping)":
@@ -102,11 +103,10 @@ rule "Checkpoint (No Skipping)":
         > eventPlayer.cpData[1]
     ) == true
 
-    # An orb checkpoint only clears with all its orbs, so landing here without them is a
-    # mistake, but not for the editor recording goal orbs, as the route's own replace them
-    # (user, 2026-11-24). So is a CP with a bot its owner hasn't booped this attempt (Bot:
-    # Knockback; user, 2026-11-26: a hit counts, it needn't go off the map).
-    if missingOrbs(eventPlayer) or missingBoop(eventPlayer):
+    # An orb checkpoint only clears with all its orbs, grapple orbs too, so landing here
+    # without them is a mistake, but not for the editor recording goal orbs, as the route's own replace them
+    # (user, 2026-11-24)
+    if missingOrbs(eventPlayer):
         eventPlayer.isLoading = true
         addMistake()
         missMessages()
@@ -142,11 +142,9 @@ rule "Checkpoint (No Skipping)":
     # The new CP's tips, as on every other way onto a CP (#1029 left this one out)
     cpTips()
     setCpAbilities()
-    # The new CP starts with its grapple and shield bounce off cooldown, as a reset does
-    # (Reset Player): loading it cleared their counts and cpData[13], but not the buttons'
-    # own cooldowns (user, 2026-11-30)
+    # The new CP starts with its grapple off cooldown, as a reset does (Reset Player):
+    # loading it cleared its count, but not the button's own cooldown (user, 2026-11-30)
     eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-    eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
     # Onto the finish too, whose ring an editor course can put away from the last jump's
     # end ring (user, 2026-11-24)
     if (

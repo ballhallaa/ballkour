@@ -244,15 +244,12 @@ rule "Load HUD":
         "\non a checkpoint they skipped to <fgFF4646FF>»</fg>, which turns into <fgFF4646FF>×</fg> once they leave it."
         "\nFinished runs are marked <fg00E092FF>√</fg> until the player starts a new run."
     )
-    faqHudText[13] = (
-        "\n\n<fg80D0FFFF>What is a </fg><fg00EAEAFF>shield bounce</fg><fg80D0FFFF>?</fg>"
-        "\nAdaptive Shield (Button: @0) bounces you up and forward. The faster you're going,"
-        "\nthe less it lifts you. You get one each time you leave the checkpoint, on checkpoints"
-        "\nthat allow it, and as many as you like in <fgCB87FFFF>Freemode</fg>."
-    )
+    # Page 3's third slot, empty since "What is a shield bounce?" went with the shield
+    # bounce (user, 2026-12-20), like page 4's last
+    faqHudText[13] = ""
     faqHudText[14] = (
         "\n\n<fg80D0FFFF>What do the hint colors mean?</fg>"
-        "\n<fgCB87FFFF>Movement</fg>   <fgFFFFFFFF>Jump</fg>   <fgFFD200FF>Grapple</fg>   <fgFF4646FF>Piledrive</fg>   <fg00EAEAFF>Shield Bounce</fg>"
+        "\n<fgCB87FFFF>Movement</fg>   <fgFFFFFFFF>Jump</fg>   <fgFFD200FF>Grapple</fg>   <fgFF4646FF>Piledrive</fg>"
         "\nHints turn on by themselves after 10 mistakes on one checkpoint,"
         "\nand off again when you move on to another, until you turn them off yourself."
     )
@@ -330,21 +327,11 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     # A page is one HUD text, as separate HUD texts center against each other while the
-    # lines of one left-align. The shield bounce answer (faqHudText[13], page 3's third)
-    # names the player's Adaptive Shield key, which only a HUD can read, in place of its
-    # @0. String Replace cuts off long strings, so it only runs on that answer.
+    # lines of one left-align.
     hudSubheader(
         getAllPlayers().filter(lambda localPlayer: localPlayer.faqPage > 0),
         "{}{}{}{}{}".format(
-            faqAnswer(1),
-            faqAnswer(2),
-            (
-                faqAnswer(3).replace(atMark(0), inputBindingString(Button.ABILITY_2))
-                if localPlayer.faqPage == 3
-                else faqAnswer(3)
-            ),
-            faqAnswer(4),
-            faqAnswer(5)
+            faqAnswer(1), faqAnswer(2), faqAnswer(3), faqAnswer(4), faqAnswer(5)
         ),
         HudPosition.TOP,
         3.3,

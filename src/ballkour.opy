@@ -35,7 +35,6 @@
 #!include "engine/movement.opy"
 #!include "engine/mistakes.opy"
 #!include "engine/orb-checkpoints.opy"
-#!include "engine/bots.opy"
 #!include "engine/completion.opy"
 #!include "engine/controls.opy"
 #!include "engine/lobby-finder.opy"

@@ -158,9 +158,9 @@ msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
 msgid "Collect orange orbs"
 msgstr "Turuncu küreleri topla"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "Botu it"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "Mavi kürelere kanca at"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "Anti-küre ekle"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Zıplama pedi ekle"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Nesne kaldır"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "Nesne sınırına ulaşıldı"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1: Zayıflat / Güçlendir (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "Varsayılanlar"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "Hedef küre boyutu: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "Güç: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "Anti-küre boyutu: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "Anti-kanca küresi boyutu: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "Boyut: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "Yeniden boyutlandır: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "Gücü değiştir: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "Taşı ve yeniden boyutlandır: @0"
 
@@ -701,20 +681,6 @@ msgstr "İpucunu sil"
 msgid "Grapple"
 msgstr "Kanca"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "Kalkan sekmesi"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "Bot oluştur"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "Botu kaldır"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "Hedef küre kaydı: kapalı"
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "Serbest yürüyüş bulutu ekle"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "CP @0 kancası"
+msgid "Add Grapple Orb"
+msgstr "Kanca küresi ekle"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "CP @0 kalkan sekmesi"
+msgid "CP @0 Grapple"
+msgstr "CP @0 kancası"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "Varsayılanlar: Nesneler"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "Varsayılanlar: Kontrol noktaları"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "Kanca küresi boyutu: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "Serbest yürüyüş bulutu boyutu: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "Kancalar: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "Kalkan sekmeleri: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "Bekleme süresi: @0 sn"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "Bitiş halkası"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "Bot"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "Anti-küre"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "Zıplama pedi"
+msgid "Grapple Orb"
+msgstr "Kanca küresi"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "Serbest yürüyüş bulutu"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Halka boyutu"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Diğer | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "Daha fazla bilgi için bir denemeye tıkla"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "Basılı tut"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "Diğer"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "Bas"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "Basılı tut"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"

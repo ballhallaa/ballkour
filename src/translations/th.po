@@ -158,9 +158,9 @@ msgstr "แตะพื้นได้ขณะใช้ตะขอเกี่
 msgid "Collect orange orbs"
 msgstr "เก็บออร์บสีส้ม"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "ผลักบอท"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "เกี่ยวตะขอใส่ออร์บสีฟ้า"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "เพิ่มแอนตี้ออร์บ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "เพิ่มแผ่นเด้ง"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "ลบวัตถุ"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "วัตถุเต็มแล้ว"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1: เบาลง / แรงขึ้น (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "ค่าเริ่มต้น"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "ขนาดออร์บเป้าหมาย: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "ความแรง: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "ขนาดแอนตี้ออร์บ: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "ขนาดออร์บกันตะขอ: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "ขนาด: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "ปรับขนาด @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "เปลี่ยนความแรง @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "ย้ายและปรับขนาด @0"
 
@@ -701,20 +681,6 @@ msgstr "ลบคำใบ้"
 msgid "Grapple"
 msgstr "ตะขอเกี่ยว"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "เด้งโล่"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "เพิ่มบอท"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "ลบบอท"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "บันทึกออร์บเป้าหมาย: ปิด"
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "เพิ่มเมฆเดินอิสระ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "ตะขอเกี่ยว CP @0"
+msgid "Add Grapple Orb"
+msgstr "เพิ่มออร์บตะขอ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "เด้งโล่ CP @0"
+msgid "CP @0 Grapple"
+msgstr "ตะขอเกี่ยว CP @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "ค่าเริ่มต้น: วัตถุ"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "ค่าเริ่มต้น: เช็กพอยต์"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "ขนาดออร์บตะขอ: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "ขนาดเมฆเดินอิสระ: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "ตะขอเกี่ยว: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "เด้งโล่: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "คูลดาวน์: @0 วินาที"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "วงปลายทาง"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "บอท"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "แอนตี้ออร์บ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "แผ่นเด้ง"
+msgid "Grapple Orb"
+msgstr "ออร์บตะขอ"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "เมฆเดินอิสระ"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "ขนาดวง"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "อื่น ๆ | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "คลิกที่สถิติเพื่อดูข้อมูลเพิ่มเติม"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "กดค้าง"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "อื่นๆ"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "กด"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "กดค้าง"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"

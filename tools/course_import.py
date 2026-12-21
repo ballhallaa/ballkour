@@ -41,10 +41,19 @@ SAME = 0.006
 RECORD_STEP = 0.1
 # A goal orb's kind in the editor's export, which keeps them with the objects (OBJECT_ORB)
 OBJECT_ORB = 12
+# A bounce pad's kind, gone (2026-12-20): an older log's are left out
+OBJECT_BOUNCE_PAD = 9
 
 
 def numbers(text):
     return [float(n) for n in NUMBER_RE.findall(text)]
+
+
+def abilities_of(values):
+    """A CP's (grapples, 0, piledriver) from its logged abilities. The 0 was its shield
+    bounces, gone (2026-12-20), which an older log can still have."""
+    grapples, _, piledriver = (int(round(a)) for a in values)
+    return grapples, 0, piledriver
 
 
 def close(a, b):
@@ -79,11 +88,11 @@ HINT_STEPS = ("point", "action")
 
 class LiveCp:
     """One CP as the log has it: its cp or last line, its objects' lines (with their
-    kind, object or an older export's orb), its bot line, and its hint's lines (start to
-    end), each without its CP number."""
+    kind, object or an older export's orb), and its hint's lines (start to end), each
+    without its CP number."""
 
     def __init__(self):
-        self.row, self.objects, self.bot, self.hint = None, [], None, None
+        self.row, self.objects, self.hint = None, [], None
 
 
 class LiveCourse:
@@ -125,18 +134,15 @@ class LiveCourse:
                 while len(self.cps) <= int(float(n)):
                     self.cps.append(LiveCp())
             i, tail = self.cp(rest)
-            self.cps[i].row, self.cps[i].objects, self.cps[i].bot = ("cp", tail), [], None
+            self.cps[i].row, self.cps[i].objects = ("cp", tail), []
         elif kind == "last":
             if whole:
                 self.cps.append(LiveCp())
             last = self.cps[-1]
-            last.row, last.objects, last.bot = ("last", rest), [], None
+            last.row, last.objects = ("last", rest), []
         elif kind in ("object", "orb"):
             i, tail = self.cp(rest)
             self.cps[i].objects.append((kind, tail))
-        elif kind == "bot":
-            i, tail = self.cp(rest)
-            self.cps[i].bot = tail
         elif kind == "hint":
             # By the number its lines carry, as a CP can come in or go out between them
             n, step, tail = (rest.split(" ", 2) + ["", ""])[:3]
@@ -193,8 +199,6 @@ class LiveCourse:
                     f" {next_loc} {scalars[1]} {color}"
                 )
             lines += [f"{kind} {i} {tail}" for kind, tail in cp.objects]
-            if cp.bot is not None:
-                lines.append(f"bot {i} {cp.bot}")
             if cp.hint and i < len(self.cps) - 1:
                 lines += [f"hint {i} {line}" for line in cp.hint]
         lines.append("end")
@@ -278,7 +282,7 @@ def parse_export(lines):
         point=0,
         lobby=None,
     )
-    cp_lines, orbs, objects, bots, hint_text, last = {}, {}, {}, {}, [], None
+    cp_lines, orbs, objects, hint_text, last = {}, {}, {}, [], None
     for m in lines:
         kind, rest = m[1], m[2]
         if kind == "start":
@@ -322,9 +326,12 @@ def parse_export(lines):
             orbs.setdefault(int(values[0]), []).append(
                 (tuple(round(c, 2) for c in values[4:7]), round(values[2], 2))
             )
+        elif kind == "object" and int(numbers(rest)[1]) == OBJECT_BOUNCE_PAD:
+            # Bounce pads are gone (2026-12-20), so an older log's are left out
+            print(f"skipped a bounce pad on CP {int(numbers(rest)[0])}")
         elif kind == "object":
             values = numbers(rest)
-            # kind, size, strength, location
+            # kind, size, strength (its size again, once a bounce pad's), location
             objects.setdefault(int(values[0]), []).append(
                 (
                     int(values[1]),
@@ -333,10 +340,6 @@ def parse_export(lines):
                     round(values[3], 2),
                 )
             )
-        elif kind == "bot":
-            # Its boop-practice bot spot's location
-            values = numbers(rest)
-            bots[int(values[0])] = tuple(round(c, 2) for c in values[1:4])
         elif kind == "hint":
             hint_text.append("hint " + rest)
         elif kind == "last":
@@ -354,7 +357,7 @@ def parse_export(lines):
         cps.append(
             {
                 "loc": locs[i],
-                "abilities": tuple(int(round(a)) for a in values[3:6]),
+                "abilities": abilities_of(values[3:6]),
                 "orbs": [
                     (pos, 0.0 if close(orb_size, defaults.get(1, 1)) else orb_size)
                     for pos, orb_size in orbs.get(i, [])
@@ -364,8 +367,6 @@ def parse_export(lines):
                 "landing": None if close(landing, locs[i + 1]) else landing,
                 "rules": int(round(values[11])) if len(values) > 11 else 0,
                 "objects": objects.get(i, []),
-                # Its boop-practice bot spot's location, or None
-                "bot": bots.get(i),
                 # Its own ring, end ring and light shaft colors (CP_COLOR_SLOT), each a
                 # ringColors index + 1, 0 for the course's
                 "colors": tuple(int(round(v)) for v in values[12:15])
@@ -388,12 +389,9 @@ def parse_export(lines):
                 for pos, orb_size in orbs.get(len(cp_lines), [])
             ],
             "objects": objects.get(len(cp_lines), []),
-            "bot": bots.get(len(cp_lines)),
             # Its abilities and rules (freewalk...), for its next CP's jump, which only editor
             # builds load, or None from an export made before them
-            "abilities": tuple(int(round(a)) for a in last[7:10])
-            if len(last) > 9
-            else None,
+            "abilities": abilities_of(last[7:10]) if len(last) > 9 else None,
             "rules": int(round(last[10])) if len(last) > 10 else 0,
         }
     )
@@ -472,15 +470,15 @@ rule "Checkpoints":
     cpDefaults[4] = 16
     cpDefaults[5] = 13
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
-    # its location, vect(grapples, shield bounces, isPiledriverAllowed), and its
+    # its location, vect(grapples, 0, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. The final checkpoint only has its location,
-    # then its abilities for editor builds unless they're a new CP's (vect(7, 1, 1)).
-    # Grapples and shield bounces: how many each attempt gets (0 to 5, 7 for any number), + 8
-    # times the seconds between them (0 to 5).
+    # then its abilities for editor builds unless they're a new CP's (vect(7, 0, 1)).
+    # Grapples: how many each attempt gets (0 to 5, 7 for any number), + 8 times the seconds
+    # between them (0 to 5). The 0 was the shield bounces', gone.
     # Sizes come from cpDefaults. hintPack() keeps 2 decimals.
     cps = hintPack(
         [
-            vect(0, 0, 0), vect(7, 1, 1), vect(0, 0, 0),
+            vect(0, 0, 0), vect(7, 0, 1), vect(0, 0, 0),
             vect(0, 0, 0)
         ]
     )
@@ -617,43 +615,6 @@ TEAM_2 = """# Players start on team 2, the map's other spawn (tools/editor.py --
 #!define TEAM_SLOTS "team1Slots": 0, "team2Slots": 12
 """
 GAME_SETTINGS_INCLUDE = '#!include "../../src/game-settings.opy"\n'
-# Boop-practice bots (BOTS, src/engine/bots.opy): every editor build, and a course with a
-# bot spot. They take the Spawn More Dummy Bots extension, whose 2 extension points the
-# lobby only has with 11 player slots, not 12. Right before the settings line, which reads
-# TEAM_SLOTS, so after a team 2 course's own.
-BOTS_LINES = """# Boop-practice bots: bot spots on its CPs (tools/editor.py import), so the Spawn More Dummy
-# Bots extension, and a player slot less for its 2 extension points
-#!allowMacroRedeclaration
-#!define BOTS 1
-#!define TEAM_SLOTS {slots}
-#!extension spawnMoreDummyBots
-"""
-BOTS_RE = re.compile(r"# Boop-practice bots: .*?#!extension spawnMoreDummyBots\n", re.S)
-
-
-def with_bots(text, on=True):
-    """A course file's text with BOTS_LINES right before its settings line, or without."""
-    text = BOTS_RE.sub("", text)
-    if on:
-        team_2 = "#!define PLAYER_TEAM Team.2" in text
-        slots = (
-            '"team1Slots": 0, "team2Slots": 11'
-            if team_2
-            else '"team1Slots": 11, "team2Slots": 0'
-        )
-        lines = BOTS_LINES.format(slots=slots)
-        text = re.sub(r"^settings ", lambda m: lines + m[0], text, count=1, flags=re.M)
-    return text
-
-
-def set_bots(main, cps):
-    """BOTS_LINES in the course file when one of its CPs has a bot spot, else none."""
-    text = main.read_text()
-    new = with_bots(text, any(cp.get("bot") for cp in cps[:-1]))
-    if new != text:
-        main.write_text(new)
-
-
 def set_team(text, team):
     """The course file's text, starting players on team `team` (1 or 2)."""
     text = text.replace(TEAM_2, "")
@@ -831,9 +792,6 @@ def compile_builds(main, kinds=tuple(BUILD_KINDS)):
             )
             shutil.copytree(main.parent, root / "my-courses" / main.parent.name)
             mains.append(root / main.relative_to(ROOT))
-            # Every editor build has bots (user, 2026-11-22)
-            if tags == "+editor":
-                mains[-1].write_text(with_bots(mains[-1].read_text()))
         results = compile_files(mains, install=True)
     if results is None:
         sys.exit(
@@ -949,7 +907,6 @@ def import_export(args):
     print(f"Importing the export in {log.name}: {export.name or 'a new course'}")
     main = destination(export, args)
     update_main(main, export, args)
-    set_bots(main, export.cps)
     write_course(main, export, args)
     print(
         f"{main.stem}: {len(export.cps) - 1} CPs, {len(export.hints)} hints"

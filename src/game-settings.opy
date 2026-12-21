@@ -9,11 +9,6 @@
 # Control Points: 1 first, 2 second, 3 third), which Export Course logs so an import keeps
 # it. 0 on every other map. A course on one defines it again (tools/editor.py --point).
 #!define CONTROL_POINT 0
-# 1 in builds with boop-practice bots (src/engine/bots.opy): every editor build, and a course
-# with a bot spot, which tools/editor.py import marks (BOTS_LINES). They take the Spawn More
-# Dummy Bots extension, whose 2 extension points the lobby only has with a player slot less:
-# 11, not 12 (user, 2026-11-22). Those lines define this and TEAM_SLOTS again.
-#!define BOTS 0
 # Text arguments go in without quotes, as #!define swaps them into the strings below.
 # GAMEMODE is the course's game mode entry: "skirmish" with its map, or "practiceRange".
 # Every entry turns perks off ("enablePerks": false): Overwatch keeps that per mode, not in

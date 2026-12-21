@@ -158,9 +158,9 @@ msgstr "Il terreno è sicuro col rampino o da 15 m/s di velocità"
 msgid "Collect orange orbs"
 msgstr "Raccogli le sfere arancioni"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "Spingi il bot"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "Aggancia le sfere blu"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "Aggiungi anti-sfera"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Aggiungi pedana di rimbalzo"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Rimuovi oggetto"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "Limite di oggetti raggiunto"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1: Più debole / Più forte (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "Predefiniti"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "Dimensione sfera obiettivo: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "Forza: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "Dimensione anti-sfera: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "Dimensione sfera anti-rampino: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "Dimensione: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "Ridimensiona: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "Cambia forza: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "Sposta e ridimensiona: @0"
 
@@ -701,20 +681,6 @@ msgstr "Elimina suggerimento"
 msgid "Grapple"
 msgstr "Rampino"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "Rimbalzo con scudo"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "Genera bot"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "Rimuovi bot"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "Registra sfere obiettivo: no"
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "Aggiungi nuvola di passaggio libero"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "CP @0: rampino"
+msgid "Add Grapple Orb"
+msgstr "Aggiungi sfera rampino"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "CP @0: rimbalzo con scudo"
+msgid "CP @0 Grapple"
+msgstr "CP @0: rampino"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "Predefiniti: Oggetti"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "Predefiniti: Checkpoint"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "Dimensione sfera rampino: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "Dimensione nuvola di passaggio libero: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "Rampini: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "Rimbalzi con scudo: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "Ricarica: @0 s"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "Anello d'arrivo"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "Bot"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "Anti-sfera"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "Pedana di rimbalzo"
+msgid "Grapple Orb"
+msgstr "Sfera rampino"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "Nuvola di passaggio libero"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Dimensione anello"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Varie | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "Clicca su una partita per altre info"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "Tieni premuto"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "Varie"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "Premi"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "Tieni premuto"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"

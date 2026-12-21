@@ -68,13 +68,13 @@ def editorFreecam():
         else:
             eventPlayer.startForcingHero(Hero.WRECKING_BALL)
             waitUntil(eventPlayer.getHero() == Hero.WRECKING_BALL, 1)
-            # Wrecking Ball's roll and shield bounce, once the cat's gone (as the cat, an
-            # Ability 1 still down from Ultimate + Ability 1 would fire its own), and
+            # Wrecking Ball's roll, and Ability 2 for its chords, once the cat's gone (as the
+            # cat, an Ability 1 still down from Ultimate + Ability 1 would fire its own), and
             # not while the Controls list holds them back (it gives them back as it closes)
             if not eventPlayer.isViewingCtrlsHud:
                 eventPlayer.allowButton(Button.ABILITY_1)
                 eventPlayer.allowButton(Button.ABILITY_2)
-            # The roll, which the cat had off
+            # The roll, which the cat had off. Set Abilities below turns Adaptive Shield off.
             eventPlayer.setAbility1Enabled(true)
             eventPlayer.enableEnvironmentCollision()
             eventPlayer.setMoveSpeed(100)
@@ -88,12 +88,11 @@ def editorFreecam():
         forgetGrabButtons()
         # Wrecking Ball came back with the grapple's CP cooldown from before the cat (user,
         # 2026-12-15). Freemode has none, and every other way out resets the CP, which gives
-        # them back too, so both abilities come back off cooldown, a tick on so it sticks to
-        # the new hero.
+        # it back too, so the grapple comes back off cooldown, a tick on so it sticks to the
+        # new hero.
         if eventPlayer.getHero() == Hero.WRECKING_BALL:
             wait()
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
 
 
 # The editor's cat with the wheel closed: the height it had as Crouch went down, and when,

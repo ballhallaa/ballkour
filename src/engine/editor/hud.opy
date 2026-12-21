@@ -102,14 +102,9 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     # Under it while Grab holds something, its size, with Reset (Melee + Jump) once it
-    # would change something (grabNeedsReset), again by label. Not for the bot, which
-    # can't be resized (user, 2026-11-23): added (Spawn Bot) or selected (editorHud[6]).
+    # would change something (grabNeedsReset), again by label.
     hudSubtext(
-        editorSees(
-            editorPage == EDITOR_GRABBING
-            and editorPlayer.editorHud[3] != L_BOT_SPAWN
-            and editorPlayer.editorHud[6] != 4
-        ),
+        editorSees(editorPage == EDITOR_GRABBING),
         editorLabel(
             (L_HUD_GRAB_SIZE_RESET if editorPlayer.editorHud[4] else L_HUD_GRAB_SIZE)
         )
@@ -121,21 +116,6 @@ rule "Load HUD":
         .replace(atMark(5), white(inputBindingString(Button.MELEE))),
         HudPosition.TOP,
         2.01,
-        EDITOR_VIOLET,
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # Then while it's a bounce pad: its strength (user, 2026-11-19: Jump goes
-    # with how high)
-    hudSubtext(
-        editorSees(editorPage == EDITOR_GRABBING and editorPlayer.editorHud[5]),
-        editorLabel(L_HUD_GRAB_STRENGTH)
-        .replace(atMark(0), white(inputBindingString(Button.PRIMARY_FIRE)))
-        .replace(atMark(1), white(inputBindingString(Button.SECONDARY_FIRE)))
-        .replace(atMark(2), white(inputBindingString(Button.INTERACT)))
-        .replace(atMark(7), white(inputBindingString(Button.ABILITY_2)))
-        .replace(atMark(8), white(grabStrengthShown)),
-        HudPosition.TOP,
-        2.015,
         EDITOR_VIOLET,
         HudReeval.VISIBILITY_AND_STRING
     )
@@ -255,11 +235,7 @@ rule "Load HUD":
     hudSubtext(
         editorSees(
             (
-                (
-                    editorPage == EDITOR_GRABBING
-                    and editorPlayer.editorHud[3]
-                    and editorPlayer.editorHud[3] != L_BOT_SPAWN
-                )
+                (editorPage == EDITOR_GRABBING and editorPlayer.editorHud[3])
                 or (
                     (
                         editorPage == EDITOR_GRABBING
@@ -277,13 +253,9 @@ rule "Load HUD":
         .replace(
             atMark(2),
             editorLabel(
-                [
-                    L_OBJECT_REMOVE,
-                    L_CP_DELETE,
-                    L_END_DELETE_NAME,
-                    L_OBJECT_REMOVE,
-                    L_BOT_REMOVE
-                ][editorPlayer.editorHud[6]]
+                [L_OBJECT_REMOVE, L_CP_DELETE, L_END_DELETE_NAME, L_OBJECT_REMOVE][
+                    editorPlayer.editorHud[6]
+                ]
             )
         ),
         HudPosition.TOP,

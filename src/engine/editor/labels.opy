@@ -32,16 +32,14 @@ macro L_SWITCH = 15
 # Transfer Control grayed out, with nobody else here to take it (Load Wheel Page)
 macro L_SWITCH_OFF = 25
 macro L_MORE = 17
-# The grapple's and shield bounce's names, which their pages' edits say (editLabel), and the
-# piledriver's Off, then On
+# The grapple's name, which its page's edits say (editLabel), and the piledriver's Off, then
+# On. 20 was the shield bounce's (gone, user, 2026-12-20).
 macro L_GRAPPLE = 18
-macro L_SHIELD_BOUNCE = 20
 macro L_PILEDRIVER_OFF = 22
-# How many grapples and shield bounces a CP has, and its cooldown
-# for them, each with its value as @0 (Load Wheel), and the value for any number. Load Wheel
-# takes every label from L_GRAPPLES up for one of these.
+# How many grapples a CP has, and its cooldown for them, each with its value as @0 (Load
+# Wheel), and the value for any number. Load Wheel takes every label from L_GRAPPLES up for
+# one of these. 145 was Shield Bounces (gone, user, 2026-12-20).
 macro L_GRAPPLES = 144
-macro L_SHIELD_BOUNCES = 145
 macro L_COOLDOWN = 146
 macro L_UNLIMITED = 147
 macro L_ORB_ADD = 24
@@ -85,7 +83,9 @@ macro L_OBJECTS = 62
 macro L_ANTI_ORB = 63
 # Below L_SET_COLOR, as a wheel option's label from there up shows a value (Load Wheel)
 macro L_ANTI_GRAPPLE = 6
-macro L_PAD = 66
+# The grapple orb's (OBJECT_GRAPPLE_ORB, user, 2026-12-20), the same way
+macro L_GRAPPLE_ORB = 64
+# 66 was Add Bounce Pad (gone, user, 2026-12-20)
 # The freewalk cloud's (OBJECT_FREEWALK_CLOUD), the same way
 macro L_WALK_CLOUD = 19
 macro L_OBJECT_REMOVE = 67
@@ -98,10 +98,7 @@ macro L_WALK_OFF = 40
 # Bhops: @0, even so its edits say L_BHOPS + 1, Bhops (grabOrOptionLabel)
 macro L_BHOPS = 138
 macro L_TOO_MANY_OBJECTS = 72
-# The first page's Spawn Bot, which places the CP's boop-practice bot spot, and Select's Remove Bot
-# (src/engine/bots.opy)
-macro L_BOT_SPAWN = 57
-macro L_BOT_REMOVE = 58
+# 57 and 58 were Spawn Bot and Remove Bot (boop-practice bots, gone; user, 2026-12-20)
 # The Goal Orb page's Record Goal Orbs, Off then On, and its message on a clear (Record Goal
 # Orbs)
 macro L_ORB_REC_OFF = 59
@@ -110,23 +107,23 @@ macro L_ORBS_RECORDED = 61
 macro L_ORB_PLACE_OFF = 30
 # Its page's Orb Size, the recorded goal orbs' own (SET_REC_ORB, user, 2026-11-24)
 macro L_REC_ORB_SIZE = 92
-macro L_HUD_GRAB_STRENGTH = 74
+# 74 was Grab's bounce pad strength line (gone, user, 2026-12-20)
 # The Settings page and its options, in editorSettings order from SET_ORB
 macro L_SETTINGS = 75
 macro L_SET_ORB = 76
-# Defaults: Objects' anti-orb and anti-grapple orb sizes (user, 2026-11-26), past the titles
-# as the slots after L_SET_ORB were taken: setOf puts each at its editorSettings slot
-# (SET_ANTI_ORB_SIZE on), and as it's past L_TITLES it steps as Orb Size does (setKind). The
-# bounce pad's is on its own page (EDITOR_SET_PAD), where setOf puts it at SET_PAD_SIZE,
-# beside its strength (L_SET_ORB + 4).
+# Defaults: Objects' anti-orb and anti-grapple orb sizes (user, 2026-11-26), then the grapple
+# orb's (+ 2, 2026-12-20) and the freewalk cloud's (+ 3, 2026-12-21), past the titles as the slots after L_SET_ORB were taken: setOf
+# puts each at its editorSettings slot (SET_ANTI_ORB_SIZE on), and as it's past L_TITLES it
+# steps as Orb Size does (setKind). 80 and 102 were the bounce pad's strength and size
+# (gone, user, 2026-12-20).
 macro L_SET_ANTI_ORB = 98
-macro L_SET_PAD_SIZE = 102
-# Defaults: Objects' Bounce Pad (L_SET_OPENERS + 2), which opens its page: its noun
-# (L_NOUNS + 7), whose title is the same label. The two before it were the refresh orb's and
-# jump cloud's (user, 2026-11-29).
+# Where openers' labels are counted from, for their pages (EDITOR_SET_OPENED). Defaults:
+# Objects' were the refresh orb's, jump cloud's and bounce pad's, all gone (user,
+# 2026-11-29 and 2026-12-20).
 macro L_SET_OPENERS = 164
-# Defaults: Checkpoints' Grapple, Shield Bounce and Ring Size, which open their pages
-# (EDITOR_SET_GRAPPLE on), whose titles are the same labels
+# Defaults: Checkpoints' Grapple and Ring Size (+ 2), which open their pages
+# (EDITOR_SET_GRAPPLE on), whose titles are the same labels. + 1 was Shield Bounce (gone,
+# user, 2026-12-20).
 macro L_SET_CP_OPENERS = 176
 # One per page, in EDITOR_* order
 macro L_TITLES = 81
@@ -168,7 +165,7 @@ macro L_NEXT = 119
 # (user, 2026-11-21: "Placed" for a resize made no sense). Each names what was dropped as
 # @0 (user, 2026-11-22: "Move (CP 5)" didn't say what moved): L_NOUNS + grabNoun.
 macro L_RESIZE = 120
-macro L_CHANGE_STRENGTH = 121
+# 121 was Change @0 Strength (gone, user, 2026-12-20)
 macro L_MOVE_RESIZE = 122
 macro L_NOUNS = 159
 # An Undo step's label also holds the CP it was made on, and what a drop moved, as label +
@@ -180,7 +177,6 @@ macro UNDO_NOUN = 1000000
 # What Select's drop changed since it was picked up ([22] onward, Wheel)
 macro grabMoved = distance(editorGrab[4], editorGrab[22]) > 0.01
 macro grabResized = abs(editorGrab[3] - editorGrab[23]) > 0.02
-macro grabRestrengthened = abs(editorGrab[8] - editorGrab[24]) > 0.02
 # The closed wheel's key lines (Load HUD): one chord, a chord for two options (Select's
 # cycle), and Grab's Place and Discard
 macro L_HUD_KEY_ONE = 151
@@ -240,7 +236,7 @@ rule "Label Sources":
         _("More"),  # 17 L_MORE
         _("Grapple"),  # 18 L_GRAPPLE
         _("Add Freewalk Cloud"),  # 19 L_WALK_CLOUD
-        _("Shield Bounce"),  # 20 L_SHIELD_BOUNCE
+        null,  # 20 unused
         null,  # 21 unused
         _("Piledriver: Off"),  # 22 L_PILEDRIVER_OFF
         _("Piledriver: On"),  # 23 L_PILEDRIVER_OFF + 1
@@ -269,8 +265,7 @@ rule "Label Sources":
         _("Goal orb limit reached"),  # 45 L_TOO_MANY_ORBS
         _("Select"),  # 46 L_GRAB
         # Grab's keys, a line each, as a text shows at most 4 key icons
-        # Crouch held edits (isEditing): the fires move it, with Jump its size, with Melee its
-        # strength
+        # Interact held edits (isEditing): the fires move it, with Jump its size
         _("@2 + @0 / @1: Closer / Farther"),  # 47 L_HUD_GRAB
         _("Undo"),  # 48 L_UNDO
         _("Redo"),  # 49 L_REDO
@@ -283,16 +278,16 @@ rule "Label Sources":
         _("Redo: @0"),  # 54 L_REDONE
         _("Nothing to undo"),  # 55 L_NOTHING_UNDO
         _("Nothing to redo"),  # 56 L_NOTHING_REDO
-        _("Spawn Bot"),  # 57 L_BOT_SPAWN
-        _("Remove Bot"),  # 58 L_BOT_REMOVE
+        null,  # 57 unused
+        null,  # 58 unused
         _("Record Goal Orbs: Off"),  # 59 L_ORB_REC_OFF
         _("Record Goal Orbs: On"),  # 60 L_ORB_REC_OFF + 1
         _("Goal Orbs Recorded"),  # 61 L_ORBS_RECORDED
         _("Objects"),  # 62 L_OBJECTS
         _("Add Anti-Orb"),  # 63 L_ANTI_ORB
-        null,  # 64 unused
+        _("Add Grapple Orb"),  # 64 L_GRAPPLE_ORB
         null,  # 65 unused
-        _("Add Bounce Pad"),  # 66 L_PAD
+        null,  # 66 unused
         _("Remove Object"),  # 67 L_OBJECT_REMOVE
         _("Place"),  # 68 L_PLACE
         _("This CP has no objects"),  # 69 L_NO_OBJECTS
@@ -301,15 +296,14 @@ rule "Label Sources":
         null,  # 71 unused
         _("Object limit reached"),  # 72 L_TOO_MANY_OBJECTS
         null,  # 73 unused
-        _("@2 + @7 + @0 / @1: Weaker / Stronger (@8)"),  # 74 L_HUD_GRAB_STRENGTH
+        null,  # 74 unused
         _("Defaults"),  # 75 L_SETTINGS
         # The goal orbs' (user, 2026-11-26: was Orb Size, for every orb; + Size, 2026-11-27)
         _("Goal Orb Size: @0"),  # 76 L_SET_ORB
         _("CP Ring: @0"),  # 77 L_SET_ORB + 1
         _("End Ring: @0"),  # 78 L_SET_ORB + 2
         null,  # 79 unused
-        # On the bounce pad's page, whose title says which
-        _("Strength: @0"),  # 80 L_SET_ORB + 4
+        null,  # 80 unused
         _("Editor | CP @0"),  # 81 L_TITLES + EDITOR_ROOT
         _("Goal Orb"),  # 82 L_TITLES + EDITOR_GOAL_ORBS
         _("CP @0 of @1"),  # 83 L_TITLES + EDITOR_CPS
@@ -324,15 +318,14 @@ rule "Label Sources":
         _("Orb Size: @0"),  # 92 L_REC_ORB_SIZE
         null,  # 93 unused
         _("CP @0 Grapple"),  # 94 L_TITLES + EDITOR_GRAPPLE
-        _("CP @0 Shield Bounce"),  # 95 L_TITLES + EDITOR_SHIELD
+        null,  # 95 unused
         _("Defaults: Objects"),  # 96 L_TITLES + EDITOR_SET_OBJECTS
         _("Defaults: Checkpoints"),  # 97 L_TITLES + EDITOR_SET_CPS
         _("Anti-Orb Size: @0"),  # 98 L_SET_ANTI_ORB
         _("Anti-Grapple Orb Size: @0"),  # 99 L_SET_ANTI_ORB + 1
-        null,  # 100 unused
-        null,  # 101 unused
-        # The bounce pad's, on its own page
-        _("Size: @0"),  # 102 L_SET_PAD_SIZE
+        _("Grapple Orb Size: @0"),  # 100 L_SET_ANTI_ORB + 2
+        _("Freewalk Cloud Size: @0"),  # 101 L_SET_ANTI_ORB + 3
+        null,  # 102 unused
         null,  # 103 unused
         null,  # 104 unused
         null,  # 105 unused
@@ -352,7 +345,7 @@ rule "Label Sources":
         _("Previous"),  # 118 L_PREVIOUS
         _("Next"),  # 119 L_NEXT
         _("Resize @0"),  # 120 L_RESIZE
-        _("Change @0 Strength"),  # 121 L_CHANGE_STRENGTH
+        null,  # 121 unused
         _("Move & Resize @0"),  # 122 L_MOVE_RESIZE
         _("Lock Location"),  # 123 L_LOCK
         _("Unlock Location"),  # 124 L_UNLOCK
@@ -381,7 +374,7 @@ rule "Label Sources":
         _("@2 + @4 + @0 / @1: Smaller / Bigger (@3)"),  # 143 L_HUD_GRAB_SIZE
         # The Abilities pages' values (Load Wheel), and any number's
         _("Grapples: @0"),  # 144 L_GRAPPLES
-        _("Shield Bounces: @0"),  # 145 L_SHIELD_BOUNCES
+        null,  # 145 unused
         _("Cooldown: @0s"),  # 146 L_COOLDOWN
         _("Unlimited"),  # 147 L_UNLIMITED
         # The Defaults page's cooldowns were here, now on their own pages as Cooldown
@@ -406,13 +399,13 @@ rule "Label Sources":
         # object (user, 2026-11-23: bot goal orbs)
         _("CP Ring"),  # 159 L_NOUNS
         _("End Ring"),  # 160 L_NOUNS + 1
-        _("Bot"),  # 161 L_NOUNS + 2
+        null,  # 161 unused
         _("Goal Orb"),  # 162 L_NOUNS + 3
         _("Anti-Orb"),  # 163 L_NOUNS + 4
         null,  # 164 unused
         null,  # 165 unused
-        _("Bounce Pad"),  # 166 L_NOUNS + 7
-        null,  # 167 unused
+        null,  # 166 unused
+        _("Grapple Orb"),  # 167 L_NOUNS + 8
         _("Anti-Grapple Orb"),  # 168 L_NOUNS + 9
         null,  # 169 unused
         # The freewalk cloud's noun, at its grabNoun (its kind, 13, puts it 11 past L_NOUNS)
@@ -427,6 +420,6 @@ rule "Label Sources":
         null,  # 175 unused
         # Defaults: Checkpoints' pages (user, 2026-11-26), their openers and titles
         _("Grapple"),  # 176 L_SET_CP_OPENERS
-        _("Shield Bounce"),  # 177 L_SET_CP_OPENERS + 1
+        null,  # 177 unused
         _("Ring Size")  # 178 L_SET_CP_OPENERS + 2
     ]
