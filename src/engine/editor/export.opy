@@ -186,7 +186,8 @@ def logCp():
 # starts it over: its end line never comes, so the importers read the next one. Again with
 # liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new host (Log For
 # New Host) and the editor passed on (handEditor), as their game's log may have none of it.
-# The importers take the newest whole course and the edits after it.
+# The importers take the newest whole course and the edits after it. After Live Edits is
+# done, as they share liveCp and the others (liveBusy): what it's logging comes again here.
 rule "Live Export":
     @Condition isEditorOn == true
     @Condition liveState != LIVE_ON
@@ -198,7 +199,8 @@ rule "Live Export":
         hintData == null
         and hostPlayer.hasSpawned()
         and not hostPlayer.isLoading
-        and fenceBreaker == null,
+        and fenceBreaker == null
+        and not liveBusy,
         Math.INFINITY
     )
     # After the wait, so a LIVE_AGAIN from the start (Log For New Host) doesn't start it over
@@ -251,6 +253,8 @@ rule "Live Edits":
     @Condition liveState == LIVE_ON
     @Condition liveTo >= 0
 
+    # Before its wait, so a Live Export from now on waits for it
+    liveBusy = true
     wait()
     logDefaults()
     while liveFrom <= min(liveTo, lastCp):
@@ -260,6 +264,7 @@ rule "Live Edits":
     liveTo = -1
     liveFrom = MAX_CPS + 1
     liveHints = false
+    liveBusy = false
     # Edge-triggered: an edit while it logged needs a second look
     if RULE_CONDITION:
         loop()
