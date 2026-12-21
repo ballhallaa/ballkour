@@ -50,6 +50,9 @@ macro liveCp = topRunsScratch
 macro liveRow = scorecardTime
 macro liveItem = scorecardRow
 macro liveHintAt = scorecardHasGround
+# Whether Live Edits is logging, as Live Export waits for it: the two share liveCp and the
+# others above, so a whole course logged while an edit's hint lines waited mixed them
+macro liveBusy = assistedLb
 # Where the live export is (liveState): logging the course, LIVE_AGAIN as a CP came in or
 # went out meanwhile (Shift CPs), so it logs it all again, and LIVE_ON once it's logged,
 # then each edit
