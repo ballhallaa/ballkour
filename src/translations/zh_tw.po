@@ -712,6 +712,10 @@ msgid "Add Grapple Orb"
 msgstr "新增抓鉤光球"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "其他 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0 抓鉤"
 
@@ -750,6 +754,22 @@ msgstr "顯示附近CP：關"
 #. file labels.opy, rule "Label Sources"
 msgid "Show Nearby CPs: On"
 msgstr "顯示附近CP：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: Off"
+msgstr "顯示位置：關"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: On"
+msgstr "顯示位置：開"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Log Course"
+msgstr "記錄關卡"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Logging the course to the Inspector"
+msgstr "正在將關卡記錄到 Inspector"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"
@@ -905,7 +925,9 @@ msgstr "返回"
 msgid "Click on a Run to View More Info"
 msgstr "點擊紀錄查看詳情"
 
-#. file lobby.opy, rule "Load Ring Colors"
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "其他"
 

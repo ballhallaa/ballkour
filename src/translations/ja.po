@@ -712,6 +712,10 @@ msgid "Add Grapple Orb"
 msgstr "グラップルオーブを追加"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "その他 | CP @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0 グラップリング・クロー"
 
@@ -750,6 +754,22 @@ msgstr "近くのCPを表示：OFF"
 #. file labels.opy, rule "Label Sources"
 msgid "Show Nearby CPs: On"
 msgstr "近くのCPを表示：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: Off"
+msgstr "位置を表示：OFF"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: On"
+msgstr "位置を表示：ON"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Log Course"
+msgstr "コースを記録"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Logging the course to the Inspector"
+msgstr "Inspectorにコースを記録中"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"
@@ -905,7 +925,9 @@ msgstr "戻る"
 msgid "Click on a Run to View More Info"
 msgstr "記録をクリックで詳細を表示"
 
-#. file lobby.opy, rule "Load Ring Colors"
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "その他"
 

@@ -276,6 +276,15 @@ rule "Load HUD":
         EDITOR_VIOLET,
         HudReeval.VISIBILITY_AND_STRING
     )
+    # Misc.'s Location (user, 2026-12-21): where the editor is, in white, at the bottom
+    hudSubtext(
+        editorSees(isShowingLocation),
+        white(editorPlayer.getPosition()),
+        HudPosition.TOP,
+        2.06,
+        EDITOR_VIOLET,
+        HudReeval.VISIBILITY_AND_STRING
+    )
     # A blank course's next step: where its start, then its finish, come from (Blank Course),
     # in the editor's purple with the options to pick in white, as the editor line shows its
     # values (user, 2026-11-21: white, it read as the course's)
