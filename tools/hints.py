@@ -33,7 +33,7 @@ VECT_RE = re.compile(r"vect\(([^,]+),([^,]+),([^)]+)\)")
 RULE_RE = re.compile(r'^rule "(.*?)(?: \(CPs \d+-\d+\))?":\s*$', re.M)
 CP_RE = re.compile(r"^\s*vect\(", re.M)
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
-LOG_LINE_RE = re.compile(r"\bhint (\d+) (start|point|action|end)\b(.*)")
+LOG_LINE_RE = re.compile(r"\bhint (\d+) (start|points?|action|end)\b(.*)")
 
 
 def hints_path(course):
@@ -290,12 +290,18 @@ def recordings_from_log(text):
             current[cp] = int(numbers[0]), [], [], [], []
         elif cp not in current:
             continue
-        elif kind == "point":
-            if len(numbers) != 4:
+        elif kind in ("point", "points"):
+            # A point is <time> <location>, one a line in builds before 2026-12-21's
+            if (
+                not numbers
+                or len(numbers) % 4
+                or (kind == "point" and len(numbers) != 4)
+            ):
                 del current[cp]
                 continue
-            current[cp][1].append(numbers[0])
-            current[cp][2].append(tuple(numbers[1:]))
+            for i in range(0, len(numbers), 4):
+                current[cp][1].append(numbers[i])
+                current[cp][2].append(tuple(numbers[i + 1 : i + 4]))
         elif kind == "action":
             current[cp][3].append(tuple(numbers[:3]))
             current[cp][4].append(tuple(numbers[3:6]) if len(numbers) >= 6 else None)
