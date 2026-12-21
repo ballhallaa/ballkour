@@ -158,9 +158,9 @@ msgstr "Na haku lub od prędkości 15 m/s ziemia jest bezpieczna"
 msgid "Collect orange orbs"
 msgstr "Zbierz pomarańczowe kule"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "Odepchnij bota"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "Złap hakiem niebieskie kule"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "Dodaj antykulę"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Dodaj platformę odbijającą"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Usuń obiekt"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "Osiągnięto limit obiektów"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1: Słabiej / Mocniej (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "Domyślne"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "Rozmiar kuli celu: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "Siła: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "Rozmiar antykuli: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "Rozmiar kuli antyhakowej: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "Rozmiar: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "Zmień rozmiar: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "Zmień siłę: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "Przenieś i zmień rozmiar: @0"
 
@@ -701,20 +681,6 @@ msgstr "Usuń podpowiedź"
 msgid "Grapple"
 msgstr "Hak"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "Odbicie od tarczy"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "Dodaj bota"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "Usuń bota"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "Nagrywanie kul celu: wył."
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "Dodaj chmurę swobodnego biegu"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "CP @0: hak"
+msgid "Add Grapple Orb"
+msgstr "Dodaj kulę hakową"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "CP @0: odbicie od tarczy"
+msgid "CP @0 Grapple"
+msgstr "CP @0: hak"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "Domyślne: Obiekty"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "Domyślne: Punkty kontrolne"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "Rozmiar kuli hakowej: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "Rozmiar chmury swobodnego biegu: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "Haki: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "Odbicia od tarczy: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "Odnowienie: @0 s"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "Pierścień końcowy"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "Bot"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "Antykula"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "Platforma odbijająca"
+msgid "Grapple Orb"
+msgstr "Kula hakowa"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "Chmura swobodnego biegu"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Rozmiar pierścienia"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Różne | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "Kliknij podejście, aby zobaczyć więcej"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "Przytrzymaj"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "Inne"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "Naciśnij"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "Przytrzymaj"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"

@@ -49,10 +49,7 @@ rule "Joins":
     eventPlayer.disableGamemodeHud()
     eventPlayer.disableKillFeed()
     eventPlayer.disableGamemodeInWorldUi()
-    # Not with boop-practice bots around, which the ball has to hit (allies pass through each
-    # other anyway)
-    if not isBotsOn:
-        eventPlayer.disablePlayerCollision()
+    eventPlayer.disablePlayerCollision()
     eventPlayer.setDamageDealt(false)
     eventPlayer.disableNameplatesFor(getAllPlayers())
     getAllPlayers().disableNameplatesFor(eventPlayer)

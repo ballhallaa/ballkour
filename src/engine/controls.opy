@@ -1166,7 +1166,6 @@ def freemodeInput():
         pauseRun()
         eventPlayer.isInPracticeMode = false
         eventPlayer.setSecondaryFireEnabled(true)
-        eventPlayer.setAbility2Enabled(true)
         eventPlayer.allowButton(Button.CROUCH)
         eventPlayer.isInFreemode = true
         showCpNameplate()

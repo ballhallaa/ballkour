@@ -29,8 +29,8 @@ def syncGrabHud():
     @Name "Sync Grab HUD"
 
     # What Grab's HUD lines show (editorHud), set where it changes: the same values again,
-    # as when it's held still, don't count as a change. Size and strength go in their own
-    # globals (grabSizeShown), so a resize doesn't rewrite editorHud. The size always has
+    # as when it's held still, don't count as a change. The size goes in its own global
+    # (grabSizeShown), so a resize doesn't rewrite editorHud. The size always has
     # two decimals, so its width holds still while resizing (user, 2026-12-17: x.95, x,
     # x.05 flickered). In steps of 1 / GRAB_ROUND, where Drop Grab puts it (a raw 2.47 was
     # shown, 2026-12-17), counted as whole steps, which split exactly into digits. One
@@ -42,14 +42,14 @@ def syncGrabHud():
             floor(round(editorGrab[3] * GRAB_ROUND) / (GRAB_ROUND / 10)) % 10,
             round(editorGrab[3] * GRAB_ROUND) * (100 / GRAB_ROUND) % 10
         )
-        grabStrengthShown = round(editorGrab[8] * GRAB_ROUND) / GRAB_ROUND
         eventPlayer.editorHud = [
             null,
             null,
             editorGrab[10],
             editorGrab[6],
             grabNeedsReset(),
-            editorGrab[0] == GRAB_OBJECT and editorGrab[5] == OBJECT_BOUNCE_PAD,
+            # [5] was whether it's a bounce pad, for its strength (gone, user, 2026-12-20)
+            null,
             # Select holding a CP's ring (1), for Delete CP, or an end ring placed apart
             # (2), for Delete Endpoint, or a goal orb or object (3), for Remove Object
             # (Wheel). An end ring on the next CP's start is Delete CP for that CP with
@@ -78,9 +78,7 @@ def syncGrabHud():
                     > ROUTE_SAME_SPOT
                 )
             )
-            + 3 * (grabFloats() and not editorGrab[6])
-            # The CP's bot spot (4), for Remove Bot
-            + 4 * (editorGrab[0] == GRAB_BOT and not editorGrab[6]),
+            + 3 * (grabFloats() and not editorGrab[6]),
             # Which of the CP's own rings goes gray where it stood (Resolve Colors), so the
             # held one stands apart from it (user, 2026-11-22): its ring (1) or end ring
             # (2) as Select holds it, and the end ring while placing, as Place End moves
@@ -108,13 +106,13 @@ macro nearbyStart():
 def findGrab():
     @Name "Find Grab"
 
-    # What Grab would take: of the CP's ring, its end ring (the last CP has none), its bot
-    # spot, its goal orbs and objects (one list, cps[i][5]) and the rings Show Nearby CPs draws
+    # What Grab would take: of the CP's ring, its end ring (the last CP has none), its goal
+    # orbs and objects (one list, cps[i][5]) and the rings Show Nearby CPs draws
     # (GRAB_NEARBY_CP), the one the least
     # off the view. One on the same spot as another (an end ring on the next CP) loses to
     # the one before it.
     # editorGrab: [0]kind (GRAB_*) [1]index [2]distance from the eye [3]size [4]location
-    # [5]an object's kind, -1 for the rest [8]a bounce pad's strength
+    # [5]an object's kind, -1 for the rest
     # Worked out in its own variables (pickCp, pickResult, pickOrder), and into editorGrab
     # and editorPick only when it changed in Select, which looks again as the view moves
     # (Repeat Mode): reading cps ~15 times a search and rewriting editorGrab, which the
@@ -128,13 +126,9 @@ def findGrab():
         editorScratch = (
             [eventPlayer.pickCp[0]]
             # Its end ring, but the last CP's slot 7 is 0 once its later slots are set (its
-            # colors, its bot), which took the place of what came after (user, 2026-11-23:
-            # Select took the bot as an anti-orb)
+            # colors), which took the place of what came after (user, 2026-11-23: Select
+            # took a bot spot, since gone, as an anti-orb)
             .concat(eventPlayer.pickCp.slice(7, editorCp < lastCp))
-            # The CP's bot spot, if it has one
-            .concat(
-                [eventPlayer.pickCp[BOT_SPOT]] if eventPlayer.pickCp[BOT_SPOT] else []
-            )
             .concat(
                 eventPlayer.pickCp[5].map(lambda thing: thing[0])
                 if eventPlayer.pickCp[5]
@@ -194,18 +188,12 @@ def findGrab():
             if grabCycle < 0 or grabCycle >= len(editorScratch)
             else grabCycle
         )
-        # Its kind from where it is in the list: where each kind starts (CP, end ring, bot
-        # spot, goal orbs and objects, nearby CPs), the last at or before it. An empty kind
-        # starts where the next does.
+        # Its kind from where it is in the list: where each kind starts (CP, end ring, the
+        # bot spot's unused GRAB 2, goal orbs and objects, nearby CPs), the last at or before
+        # it. An empty kind starts where the next does.
         pickResult = [
             0,
-            [
-                0,
-                1,
-                1 + (editorCp < lastCp),
-                1 + (editorCp < lastCp) + (eventPlayer.pickCp[BOT_SPOT] != null),
-                nearbyStart()
-            ]
+            [0, 1, 1 + (editorCp < lastCp), 1 + (editorCp < lastCp), nearbyStart()]
         ]
         pickResult[0] = len(pickResult[1].filter(lambda start: start <= pickOrder)) - 1
         pickResult[1] = pickOrder - pickResult[1][pickResult[0]]
@@ -213,7 +201,7 @@ def findGrab():
         pickResult[3] = [
             eventPlayer.pickCp[1],
             eventPlayer.pickCp[8],
-            BOT_RING,
+            0,
             eventPlayer.pickCp[5][pickResult[1]][1],
             editorNearCps[pickResult[1]][1]
         ][pickResult[0]]
@@ -223,7 +211,6 @@ def findGrab():
             if pickResult[0] == GRAB_OBJECT
             else -1
         )
-        pickResult[8] = eventPlayer.pickCp[5][pickResult[1]][3]
         # Always as the wheel opens, and as Select starts or after its Delete (pickShown 0),
         # each a clean editorGrab, whose later slots Grab used (Delete Checkpoint reads [25]
         # and [26])
@@ -259,7 +246,7 @@ def dropGrab():
             cpOption()
             return
         # Picked up and put back as it was: nothing to undo (user, 2026-11-21: no "Placed")
-        if not editorGrab[6] and not (grabMoved or grabResized or grabRestrengthened):
+        if not editorGrab[6] and not (grabMoved or grabResized):
             doneSound()
             return
         saveUndo()
@@ -273,24 +260,18 @@ def dropGrab():
                     if editorGrab[5] == OBJECT_ORB
                     else len(editorScratch)
                 )
-            editorGrab[8] = round(editorGrab[8] * GRAB_ROUND) / GRAB_ROUND
-            # In its place, or an add put in before what follows it
+            # In its place, or an add put in before what follows it, its size in [3] too, as
+            # Expand Data puts it (it was a bounce pad's strength, gone, user, 2026-12-20)
             setCpSlot(
                 5,
                 editorScratch.slice(0, editorGrab[1])
-                .concat([[editorGrab[4], editorGrab[3], editorGrab[5], editorGrab[8]]])
+                .concat([[editorGrab[4], editorGrab[3], editorGrab[5], editorGrab[3]]])
                 .concat(
                     editorScratch.slice(
                         editorGrab[1] + (not editorGrab[6]), Math.INFINITY
                     )
                 )
             )
-        elif editorGrab[0] == GRAB_BOT:
-            # The CP's bot spot (one a CP, so Spawn Bot moves it), which each player's bot
-            # goes to (Bot: Sync)
-            readCpRow()
-            cpOrbScratch[BOT_SPOT] = editorGrab[4]
-            writeCpRow()
         else:
             if editorGrab[0] == GRAB_END:
                 # Picked up on the next CP's start, that ring goes with it unless Melee
@@ -345,13 +326,6 @@ def deletePick():
             editorItems = [L_OBJECT_REMOVE]
             editorPick = 0
             objectOption()
-        elif editorPlayer.editorHud[6] == 4:
-            # The CP's bot spot: Remove Bot, as if picked on the first page, with Spawn Bot
-            editorPage = EDITOR_ROOT
-            editorItems = [L_BOT_REMOVE]
-            editorPick = 0
-            saveUndo()
-            setCpSlot(BOT_SPOT, 0)
         else:
             # A CP's ring: Delete CP, or its end ring's Delete Endpoint, as the CP Start
             # and CP End pages had (user, 2026-11-21). An end ring placed apart goes back
@@ -370,7 +344,7 @@ def deletePick():
 
 # Adding, whether the CP has as many goal orbs and objects, together, as the editor shows
 macro isAddFull():
-    (editorGrab[0] != GRAB_BOT and len(cps[editorCp][5]) >= EDITOR_OBJECT_SLOTS)
+    (len(cps[editorCp][5]) >= EDITOR_OBJECT_SLOTS)
 
 
 # Whether Grab holds a goal orb or object (grabFloats), set as Grab Mode starts, as it reads
@@ -403,22 +377,15 @@ def grabMode():
         editorGrab[10] = not editorGrab[6] and not isAiming
         # What it holds doesn't change until it ends (grabHoldsObject)
         grabHoldsObject = editorGrab[0] == GRAB_OBJECT
-        # What Reset puts back (grabNeedsReset): strength only a bounce pad's, the rest
-        # keeping theirs
+        # What Reset puts back (grabNeedsReset)
         editorGrab[18] = grabDefaultSize()
         # Something just added starts at it too, as Object Option leaves its size to this
         # (each orb its kind's, Defaults: Objects)
         if editorGrab[6]:
             editorGrab[3] = editorGrab[18]
-        editorGrab[19] = (
-            grabDefaultStrength()
-            if grabHoldsObject and editorGrab[5] == OBJECT_BOUNCE_PAD
-            else editorGrab[8]
-        )
-        # Where it was, its size and strength, so the drop says what changed (editLabel)
+        # Where it was and its size, so the drop says what changed (editLabel)
         editorGrab[22] = editorGrab[4]
         editorGrab[23] = editorGrab[3]
-        editorGrab[24] = editorGrab[8]
         # A shared spot's rings go together until Melee + Interact (grabShared), worked
         # out once here as each copy of it cost ~100 elements
         editorGrab[25] = true
@@ -500,8 +467,7 @@ def grabMode():
                 # Fire's more, Primary Fire's less: GRAB_TAP once, then nothing until
                 # HOLD_DELAY, GRAB_TAP again (like Prev./Next CP's second step; user,
                 # 2026-11-28: the ramp's first ticks barely moved, which read as a long
-                # wait), then the ramp, slower for sizes and strengths (Jump,
-                # Ability 2)
+                # wait), then the ramp, slower for sizes (Jump)
                 editorGrab[12] = (
                     1 if eventPlayer.isHoldingButton(Button.SECONDARY_FIRE) else -1
                 ) * (
@@ -511,28 +477,17 @@ def grabMode():
                     * (
                         GRAB_FINE_SCALE
                         if eventPlayer.isHoldingButton(Button.JUMP)
-                        or eventPlayer.isHoldingButton(Button.ABILITY_2)
                         else 1
                     )
                 )
                 if eventPlayer.isHoldingButton(Button.JUMP):
-                    # Not the bot's, which is always its hero's own size (user,
-                    # 2026-11-23)
-                    if editorGrab[0] != GRAB_BOT:
-                        editorGrab[3] = min(
-                            max(
-                                editorGrab[3] + editorGrab[12],
-                                (ORB_SIZE_MIN if grabHoldsObject else SIZE_MIN)
-                            ),
-                            (OBJECT_SIZE_MAX if grabHoldsObject else GRAB_SIZE_MAX)
-                        )
-                elif eventPlayer.isHoldingButton(Button.ABILITY_2):
-                    # A bounce pad's strength, and nothing for the rest
-                    if grabHoldsObject and editorGrab[5] == OBJECT_BOUNCE_PAD:
-                        editorGrab[8] = min(
-                            max(editorGrab[8] + editorGrab[12], STRENGTH_MIN),
-                            STRENGTH_MAX
-                        )
+                    editorGrab[3] = min(
+                        max(
+                            editorGrab[3] + editorGrab[12],
+                            (ORB_SIZE_MIN if grabHoldsObject else SIZE_MIN)
+                        ),
+                        (OBJECT_SIZE_MAX if grabHoldsObject else GRAB_SIZE_MAX)
+                    )
                 elif not editorGrab[10] and grabHoldsObject:
                     # Unlocked, an orb or object goes closer or farther along the aim
                     editorGrab[2] = min(
@@ -582,8 +537,7 @@ def grabMode():
                                 false
                             ).getHitPosition()
             else:
-                # Only a fire pressed after Interact, and Jump or Ability 2 for a size
-                # or strength, edits: one held before, or while the others changed,
+                # Only a fire pressed after Interact, and Jump for a size, edits: one held before, or while the others changed,
                 # does nothing until let go of (-1) (user, 2026-11-23: Secondary Fire
                 # then Interact moved it)
                 editorGrab[7] = -(
@@ -591,8 +545,8 @@ def grabMode():
                     or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
                 )
             if not editorGrab[10]:
-                # Orbs and objects in the air, bounce pads too (the user, 2026-11-19: every object
-                # spawns and moves alike), rings on surfaces
+                # Orbs and objects in the air (the user, 2026-11-19: every object spawns
+                # and moves alike), rings on surfaces
                 if grabHoldsObject:
                     editorGrab[4] = (
                         eventPlayer.getEyePosition()
@@ -646,8 +600,7 @@ def grabMode():
                         smallMessage(eventPlayer, editorLabel(L_CANCELED))
                     editorPage = -1
             elif eventPlayer.isHoldingButton(Button.MELEE):
-                # Adding, what Melee + Ability 2 would remove, marked meanwhile (not
-                # for a bot spot, which has no Remove Object)
+                # Adding, what Melee + Ability 2 would remove, marked meanwhile
                 if editorGrab[6] and grabHoldsObject:
                     editorEye = eventPlayer.getEyePosition()
                     editorDir = eventPlayer.getFacingDirection()
@@ -688,11 +641,9 @@ def grabMode():
                         )
                     doneSound()
                 elif pressedKey(Button.JUMP, KEY_JUMP):
-                    # Reset: its size and strength back to what a new one gets
-                    # (Defaults)
+                    # Reset: its size back to what a new one gets (Defaults)
                     editorGrab[9] = false
                     editorGrab[3] = editorGrab[18]
-                    editorGrab[8] = editorGrab[19]
                 elif editorPlayer.editorHud[8] and pressedKey(
                     Button.PRIMARY_FIRE, KEY_PRIMARY
                 ):
@@ -747,10 +698,9 @@ def grabMode():
             elif editorGrab[9]:
                 editorGrab[9] = false
                 dropGrab()
-                # An add hands you the next of its kind right away, at the size and
-                # strength just placed, until Done (user, 2026-11-19). A CP has one bot
-                # spot, so that one's done.
-                if editorGrab[6] and editorGrab[0] != GRAB_BOT:
+                # An add hands you the next of its kind right away, at the size just
+                # placed, until Done (user, 2026-11-19)
+                if editorGrab[6]:
                     if isAddFull():
                         smallMessage(eventPlayer, editorLabel(L_TOO_MANY_OBJECTS))
                         refusedSound()

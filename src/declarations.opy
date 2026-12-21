@@ -114,10 +114,10 @@ macro rainbowRings = ringColors[3]
 # Effects that show only now and then, made while someone sees them and destroyed after, as
 # effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
 # [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
-# Lobby Eye), [3] the ring size Checkpoint: Freewalk Effects is making effects for, [4] how
-# many bot slots have their arrow and pointer (Bot: Sync), kept for the next bot in them,
-# [5] the sparkles in Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start
-# rings and the clouds in On ones' (Checkpoint: Freewalk Effects)
+# Lobby Eye), [3] the ring size Checkpoint: Freewalk Effects is making effects for, [4]
+# unused (the boop-practice bots' arrows, gone; user, 2026-12-20), [5] the sparkles in
+# Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the clouds in
+# On ones' (Checkpoint: Freewalk Effects)
 globalvar onDemandFx = [null, null, null, null, 0, []]
 # Seconds an on-demand effect is kept once nobody sees it, so it isn't remade at every turn
 macro FX_KEEP = 5
@@ -139,8 +139,8 @@ globalvar effectSlots = [0, 0, false]
 # CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
 globalvar cpRules
 # Each checkpoint's other objects, as pairs: vect(checkpoint, value, kind), then where it is.
-# Kinds (OBJECT_*): an anti-orb, a bounce pad, an anti-grapple orb or a freewalk cloud. The
-# value is a bounce pad's strength, or the others' size.
+# Kinds (OBJECT_*): an anti-orb, an anti-grapple orb or a freewalk cloud. The value is its
+# size.
 globalvar cpObjects
 # A grapple as it's fired (Movement: Grapple Use): where the claw pulls from, and from
 # there to where it's aimed
@@ -188,9 +188,9 @@ macro cpHint(CP_NUMBER):
 
 
 # The hint actions' colors (indexed by an action's kind, Hints: Playback): movement, grapple,
-# piledrive, shield bounce, jump (user, 2026-11-26): the piledrive pure red, as the
-# HUD's red (255, 70, 70) it shared read pink beside the movement's violet, and the shield
-# bounce aqua, shield-blue but apart from the movement. Then the HUD's custom colors, read
+# piledrive, then the shield bounce's (gone, user, 2026-12-20), which old hints still hold,
+# drawn as movement, then jump (user, 2026-11-26): the piledrive pure red, as the HUD's red
+# (255, 70, 70) it shared read pink beside the movement's violet. Then the HUD's custom colors, read
 # from here as each rgb() written out cost 9 elements and a read 5. Set here, so in the
 # first rule, before any text takes its color.
 macro allColors():
@@ -198,7 +198,7 @@ macro allColors():
         Color.VIOLET,
         rgb(255, 210, 0),
         Color.RED,
-        Color.AQUA,
+        Color.VIOLET,
         Color.WHITE,
         rgb(230, 151, 0),
         Color.LIGHT_VIOLET,
@@ -662,9 +662,6 @@ macro editorNearNext = lobbyUp
 macro editorNearPick = lobbyRight
 # Sync Nearby CPs' drawn CP to take down this tick, by its place in editorNearIdx
 macro editorNearAt = hudRightPos
-# A boop-practice bot's [0]owner [1]spot (src/engine/bots.opy). Its owner's own: [its CP's
-# spot, its bot, whether it's the editor's preview] (Bot: Sync).
-playervar botSpawn
 # Whether the host was in ball form while the wheel was open, which it switches to mech
 # (crab) form and back (Editor: Wheel): when it last pressed Ability 1 for that, 0 once
 # the ball is back (or it never took it)
@@ -939,7 +936,7 @@ macro isFreePlay(player):
     (isLobbyFinderOn or player.isInFreemode or player.isInAssistMode)
 
 
-# A CP's grapples and shield bounces (cps[i][2] and [3]): how many each attempt gets, 0 for
+# A CP's grapples (cps[i][2]): how many each attempt gets, 0 for
 # none, 1 to 5, or ABILITY_ANY for any number, plus ABILITY_COOLDOWN times the seconds
 # (0 to 5) between them (user, 2026-11-23: set in the editor's Abilities page). Courses from
 # the Giga parkour editor count grapples the same way, with no cooldown of their own.
@@ -987,9 +984,13 @@ macro withBhops(RULES):
 # cpObjects' kinds. 1 to 7 were refresh orbs and 8 the jump cloud, gone (user, 2026-11-29:
 # their elements); the rest keep their numbers, which isUsable reads.
 macro OBJECT_ANTI_ORB = 0
-macro OBJECT_BOUNCE_PAD = 9
-# Kind 10 was a bot goal orb's, gone (user, 2026-11-26). An
-# anti-grapple orb, which the ball can't grapple into or through (Movement: Grapple
+# Kind 9 was a bounce pad's (gone, user, 2026-12-20). A grapple orb (user, 2026-12-20), sky
+# blue: the claw fired through it grapples it, which the CP needs like its goal orbs
+# (Movement: Grapple Use), and the ball goes through it. 10 was a bot goal orb's (gone,
+# user, 2026-11-26), in no course's data since. In the course file its value is its size,
+# like an anti-orb's.
+macro OBJECT_GRAPPLE_ORB = 10
+# An anti-grapple orb, which the ball can't grapple into or through (Movement: Grapple
 # Use; user, 2026-11-25). Nothing happens on touching it. In the course file its value is
 # its size, like an anti-orb's.
 macro OBJECT_ANTI_GRAPPLE = 11
@@ -999,7 +1000,7 @@ macro OBJECT_ANTI_GRAPPLE = 11
 macro OBJECT_ORB = 12
 # A freewalk cloud, a white cloud (user, 2026-11-26): touched, the ground is safe like
 # freewalk On's until the attempt's reset (cpData[26] 3, isGroundAllowed), and it's used up
-# like a goal orb. 13 as it passes isUsable (% OBJECT_BOUNCE_PAD 4). In the course file its
+# like a goal orb. In the course file its
 # value is its size, like an anti-grapple orb's.
 macro OBJECT_FREEWALK_CLOUD = 13
 # How far Wrecking Ball's grappling claw reaches, in meters
@@ -1007,28 +1008,9 @@ macro GRAPPLE_RANGE = 20
 # In the course file (cpObjects), every object's kind and size are one code, its z:
 # (kind + OBJECT_CODE_KINDS * size * OBJECT_SIZE_STEPS) / 100, so a 100 m object (OBJECT_SIZE_MAX)
 # still fits hintPack's ±1230 (user, 2026-11-27: was kind + 200 * size, capped at 24 m by
-# compress()). Its value (y) is a bounce pad's strength and the other
-# kinds' size, as before (Expand Data). A bot spot's z is OBJECT_BOT.
+# compress()). Its value (y) is its size (Expand Data), which was a bounce pad's strength.
 macro OBJECT_CODE_KINDS = 14
 macro OBJECT_SIZE_STEPS = 20
-# Boop-practice bots (BOTS, src/engine/bots.opy): cps[cp][BOT_SPOT] is where the CP's bot
-# stands, 0 for none (one a CP), past the CP's own colors (CP_COLOR_SLOT). In the course
-# file, a cpObjects pair of kind OBJECT_BOT (Expand Data). Every bot is BOT_HERO, the most
-# average-sized hero, at its own size, which the editor's ring for it shows as BOT_RING
-# (user, 2026-11-23: picking a hero per CP and resizing cost too many elements).
-macro isBotsOn = BOTS
-macro BOT_SPOT = 31
-macro BOT_HERO = Hero.SOLDIER
-macro BOT_RING = 1
-macro OBJECT_BOT = -1
-# Bots are on the other team, which has no player slots (the extension lets them in), so
-# the ball can boop them
-macro BOT_TEAM = getOppositeTeam(PLAYER_TEAM)
-# A player's own bot
-macro myBot = getPlayers(BOT_TEAM).filter(lambda bot: bot.botSpawn[0] == eventPlayer)[0]
-# The bot's task on its owner's CP this attempt, past the CP's slots in cpData: whether it
-# was booped by its owner (Bot: Knockback). Cleared each attempt (Checkpoint: Reset Player).
-macro BOT_BOOPED = 35
 
 
 # Every mistake also ends an attempt at the CP. Practice Mode's don't count toward the run,
