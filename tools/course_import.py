@@ -263,8 +263,9 @@ def latest_export(file=None):
     where = file or "any Workshop Inspector log"
     sys.exit(
         f"No course in {where}. In the course's editor build, turn on Options > Gameplay >"
-        ' General > "Enable Workshop Inspector" and "Enable Workshop Inspector Log File"'
-        " (no need to restart the match): the editor logs the course there, then each edit."
+        ' General > "Enable Workshop Inspector" and "Enable Workshop Inspector Log File",'
+        " then pick Misc. > Log Course on the editor's wheel (no need to restart the"
+        " match): the editor logs the course there, then each edit."
     )
 
 

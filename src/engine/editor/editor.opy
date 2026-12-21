@@ -88,12 +88,14 @@ macro EDITOR_END = 9
 # logged as it's edited, export.opy)
 # Transfer Control: the other players, to pass the editor to (user, 2026-11-20)
 macro EDITOR_SWITCH = 11
-# 12 was Misc., whose Show Nearby CPs is on the first page now (user, 2026-12-19), as was
-# its Spawn Bot (boop-practice bots, gone; user, 2026-12-20). Its Server Load and Location
+# Misc., the first page's top right (user, 2026-12-21: back, with Transfer Control and
+# Location). Its Show Nearby CPs stays on the first page (user, 2026-12-19), and its Spawn
+# Bot went with boop-practice bots (user, 2026-12-20). Its Server Load and old Location
 # went to fit 250 CPs, Out of Bounds (Freecam's exit, now always out of bounds) for more CPs
 # (user, 2026-11-27), and Go Out of Bounds (user, 2026-11-21): a CP placed out there from
 # Freecam, then Reset CP and Freemode, reaches any area. So did Clear Course: a new course is
 # tools/editor.py new's build, pasted.
+macro EDITOR_MISC = 12
 # The Abilities page's Grapples: how many the CP gives each attempt and the cooldown between
 # them (user, 2026-11-23). 14 was the Shield Bounces page, gone with the shield bounce
 # (user, 2026-12-20).
@@ -154,6 +156,10 @@ macro repeatPage = lbRunCount
 # 2026-11-21), until Select starts again.
 # The first page's Show Nearby CPs, on or off: lbObj, which editor builds never use (as blankCps)
 macro isShowingNearCps = lbObj
+# Misc.'s Location, on or off (user, 2026-12-21): the editor's position on a HUD
+# line (Load HUD). hudPageAllTimeText, which only the lobby's HUD page uses (not in editor
+# builds).
+macro isShowingLocation = hudPageAllTimeText
 # The option picked (editorItems[editorPick]), read once as Choose, Checkpoint Option, Object
 # Option and Reset Default start (Step Ability reads its callers'): each read of it cost 5
 # elements, and they read it ~90 times (−270, 2026-11-24). hudBoxAcross, which only the
@@ -197,14 +203,15 @@ macro isEditorChord(player):
 
 # Where Grab is on the first page, at the bottom (Load Wheel Page; user, 2026-11-21)
 macro ROOT_GRAB = 4
-# Record Hints, lower right (Choose; user, 2026-11-21: swapped with DEDs), and Transfer
-# Control, top right, where Export Course was (user, 2026-12-19: the course is logged as
-# it's edited, export.opy). Show Nearby CPs on top (user, 2026-12-19: Misc.'s options moved
+# Record Hints, lower right (Choose; user, 2026-11-21: swapped with DEDs), and Misc., top
+# right, where Transfer Control was (user, 2026-12-21: Transfer Control and Location in
+# it), and before that Export Course (user, 2026-12-19: the course is logged as it's
+# edited, export.opy). Show Nearby CPs on top (user, 2026-12-19: Misc.'s options moved
 # onto the first page). Spawn Bot, top left where Misc. was, went with boop-practice bots
 # (user, 2026-12-20), so the 7 left turn half a slot (wheelTurnFor) to keep Select at the
-# bottom, Show Nearby CPs and Transfer Control either side of the top.
+# bottom, Show Nearby CPs and Misc. either side of the top.
 macro ROOT_HINTS = 3
-macro ROOT_SWITCH = 1
+macro ROOT_MISC = 1
 macro ROOT_NEAR = 0
 
 # How long Melee can be held and still place what Grab holds as it's let go (a tap)
@@ -1242,6 +1249,9 @@ macro handEditor(FROM, TO):
         FROM.allowButton(Button.PRIMARY_FIRE)
         TO.disallowButton(Button.PRIMARY_FIRE)
     editorPlayer = TO
+    # The whole course in the Inspector log again (Live Export), in case only the new
+    # editor's game is writing one (user, 2026-12-21)
+    liveState = LIVE_AGAIN
 
 
 # The setting a wheel slot's label stands for (Settings page), and what the editor starts

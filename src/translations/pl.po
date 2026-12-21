@@ -712,6 +712,10 @@ msgid "Add Grapple Orb"
 msgstr "Dodaj kulę hakową"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Różne | CP @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0: hak"
 
@@ -750,6 +754,22 @@ msgstr "Pokaż pobliskie CP: wył."
 #. file labels.opy, rule "Label Sources"
 msgid "Show Nearby CPs: On"
 msgstr "Pokaż pobliskie CP: wł."
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: Off"
+msgstr "Pozycja: wył."
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: On"
+msgstr "Pozycja: wł."
+
+#. file labels.opy, rule "Label Sources"
+msgid "Log Course"
+msgstr "Zapisz trasę"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Logging the course to the Inspector"
+msgstr "Zapisywanie trasy w Inspectorze"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"
@@ -905,7 +925,9 @@ msgstr "Wróć"
 msgid "Click on a Run to View More Info"
 msgstr "Kliknij podejście, aby zobaczyć więcej"
 
-#. file lobby.opy, rule "Load Ring Colors"
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "Inne"
 

@@ -4,6 +4,17 @@
 # How many hint lines are logged between waits
 macro EXPORT_LINES = 10
 
+
+# One line, with the Inspector recording only for it: on for a whole CP, it also recorded
+# every other action, liveRow's copy of the CP's row and all, which lagged the game even at
+# one CP each 0.05 s (user, 2026-12-21: one CP a tick with this).
+macro liveLog(TEXT):
+    enableInspector()
+    logToInspector(TEXT)
+    if not isDebugOn:
+        disableInspector()
+
+
 # The live export (user, 2026-12-19: Export Course's tens of thousands of Inspector lines
 # crashed the game as the Inspector opened): the course goes into the Inspector log as it's
 # edited, for tools/editor.py import and ballkour.com, so there's nothing to export and
@@ -31,13 +42,11 @@ macro EXPORT_LINES = 10
 #   kept so every number stays where the importers read it.
 
 
-# A wait between lines, the Inspector's recording off meanwhile: on, it records every action
-# of every rule, which is what filled it with tens of thousands of lines
+# A wait between lines. The Inspector's recording is only on for each line (liveLog): on,
+# it records every action of every rule, which is what filled it with tens of thousands of
+# lines.
 macro liveWait():
-    if not isDebugOn:
-        disableInspector()
     wait()
-    enableInspector()
 
 
 # The defaults line, start in the course's and defaults in an edit's. Its last CP checks the
@@ -47,7 +56,7 @@ def logDefaults():
     @Name "Log Defaults"
 
     if isEditorOn:
-        logToInspector(
+        liveLog(
             "editor export {} {} {}".format(
                 "start" if liveState != LIVE_ON else "defaults",
                 lastCp,
@@ -71,7 +80,7 @@ def logCp():
     if isEditorOn:
         liveRow = cps[liveCp]
         if liveCp < lastCp:
-            logToInspector(
+            liveLog(
                 "editor export cp {} {} {}".format(
                     liveCp,
                     liveRow[0],
@@ -94,7 +103,7 @@ def logCp():
                 )
             )
         else:
-            logToInspector(
+            liveLog(
                 "editor export last {} {} {}".format(
                     liveRow[0],
                     liveRow[1],
@@ -108,7 +117,7 @@ def logCp():
         # Its goal orbs and objects, one line each, goal orbs as kind OBJECT_ORB, which
         # the import puts back on the CP's line and cpExtraOrbs (tools/editor.py)
         for liveItem in range(len(liveRow[5])):
-            logToInspector(
+            liveLog(
                 "editor export object {} {} {}".format(
                     liveCp,
                     liveRow[5][liveItem][2],
@@ -123,16 +132,16 @@ def logCp():
             return
         liveHintAt = hintScratch[liveCp]
         if liveHintAt < 0 or len(hintRoutes[liveHintAt]) < 2:
-            logToInspector("editor export hint {} none".format(liveCp))
+            liveLog("editor export hint {} none".format(liveCp))
             return
         # The whole course's hints, but an edit's only with liveHints
         if liveState == LIVE_ON and not liveHints:
             return
-        logToInspector(
+        liveLog(
             "editor export hint {} start {}".format(liveCp, len(hintRoutes[liveHintAt]))
         )
         for liveItem in range(len(hintRoutes[liveHintAt])):
-            logToInspector(
+            liveLog(
                 "editor export hint {} point {} {}".format(
                     liveCp,
                     hintTimes[liveHintAt][liveItem],
@@ -143,28 +152,31 @@ def logCp():
             if liveItem % EXPORT_LINES == EXPORT_LINES - 1:
                 liveWait()
         for liveItem in range(len(hintActions[liveHintAt])):
-            logToInspector(
+            liveLog(
                 "editor export hint {} action {} {}".format(
                     liveCp,
                     hintActions[liveHintAt][liveItem],
                     hintAnchors[liveHintAt][liveItem]
                 )
             )
-        logToInspector("editor export hint {} end".format(liveCp))
+        liveLog("editor export hint {} end".format(liveCp))
 
 
 # The whole course, once the match has started, as Inspector After Startup waits: after
 # Decompress Routes has decoded the hints, the host has joined (a blank course's CPs go where
 # they stand, Blank Course) and the Fence Breaker is done. One CP a tick, as one tick of it
-# all could close the server. A CP coming in or going out meanwhile (LIVE_AGAIN) starts it
-# over: its end line never comes, so the importers read the next one.
+# all could close the server. A CP coming in or going out meanwhile (LIVE_AGAIN)
+# starts it over: its end line never comes, so the importers read the next one. Again with
+# liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new host (Log For
+# New Host) and the editor passed on (handEditor), as their game's log may have none of it.
+# The importers take the newest whole course and the edits after it.
 rule "Live Export":
     @Condition isEditorOn == true
+    @Condition liveState != LIVE_ON
 
     liveTo = -1
     liveFrom = MAX_CPS + 1
     liveHints = false
-    liveState = 0
     waitUntil(
         hintData == null
         and hostPlayer.hasSpawned()
@@ -172,20 +184,23 @@ rule "Live Export":
         and fenceBreaker == null,
         Math.INFINITY
     )
-    enableInspector()
+    # After the wait, so a LIVE_AGAIN from the start (Log For New Host) doesn't start it over
+    liveState = 0
+    # So they know it's going (user, 2026-12-21). None as it ends, which showed late.
+    smallMessage(editorPlayer, editorSays(L_LOGGING))
     logDefaults()
-    logToInspector("editor export course {} {}".format(COURSE_ID, COURSE_NAME))
-    logToInspector("editor export author {}".format(COURSE_AUTHOR))
-    logToInspector("editor export map {}".format(getCurrentMap()))
-    logToInspector("editor export mode {}".format(getCurrentGamemode()))
+    liveLog("editor export course {} {}".format(COURSE_ID, COURSE_NAME))
+    liveLog("editor export author {}".format(COURSE_AUTHOR))
+    liveLog("editor export map {}".format(getCurrentMap()))
+    liveLog("editor export mode {}".format(getCurrentGamemode()))
     # The team players start on (PLAYER_TEAM), which the import keeps
-    logToInspector("editor export team {}".format(TEAM_NUMBER))
+    liveLog("editor export team {}".format(TEAM_NUMBER))
     # The control point it's on (CONTROL_POINT, 0 for none), which the import keeps
-    logToInspector("editor export point {}".format(CONTROL_POINT))
+    liveLog("editor export point {}".format(CONTROL_POINT))
     # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
     # eyes, 0 for the usual spot above CP 0, the horizontal angle they face and how far
     # down it's tilted (cpDefaults[9], [6] and [8]), so an import keeps it
-    logToInspector(
+    liveLog(
         "editor export lobby {} {} {}".format(
             cpDefaults[9], cpDefaults[6], cpDefaults[8]
         )
@@ -195,11 +210,21 @@ rule "Live Export":
         liveWait()
         if liveState == LIVE_AGAIN:
             loop()
-    logToInspector("editor export end {}".format(blankCps))
-    if not isDebugOn:
-        disableInspector()
+    liveLog("editor export end {}".format(blankCps))
     # Edits made meanwhile are logged again (Live Edits)
     liveState = LIVE_ON
+
+
+# The whole course again for a new host, as the one before left (Live Export), each host
+# once. The first host's is at the start, before Live Export has logged any of it. The mark
+# is lbInfoRow, which only the lobby uses (not in editor builds).
+rule "Log For New Host":
+    @Condition isEditorOn == true
+    @Condition entityExists(hostPlayer) == true
+    @Condition hostPlayer.lbInfoRow == 0
+
+    hostPlayer.lbInfoRow = 1
+    liveState = LIVE_AGAIN
 
 
 # Each edit's CPs (liveMark), a tick after it, so after its writes. One CP at a time from
@@ -210,7 +235,6 @@ rule "Live Edits":
     @Condition liveTo >= 0
 
     wait()
-    enableInspector()
     logDefaults()
     while liveFrom <= min(liveTo, lastCp):
         liveCp = max(0, liveFrom)
@@ -219,8 +243,6 @@ rule "Live Edits":
     liveTo = -1
     liveFrom = MAX_CPS + 1
     liveHints = false
-    if not isDebugOn:
-        disableInspector()
     # Edge-triggered: an edit while it logged needs a second look
     if RULE_CONDITION:
         loop()

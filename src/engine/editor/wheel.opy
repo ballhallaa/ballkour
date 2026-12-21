@@ -455,22 +455,30 @@ def loadWheelPage():
     if isEditorOn:
         editorCp = eventPlayer.runCurrentCp
         if editorPage == EDITOR_ROOT:
-            # Clockwise from the top: Show Nearby CPs (ROOT_NEAR), Transfer Control
-            # (ROOT_SWITCH), top right where Export Course was (user, 2026-12-19: the course
-            # is logged as it's edited, export.opy), gray with nobody else here (user,
-            # 2026-11-21: always there, so it's found), Objects, Record Hints (ROOT_HINTS),
-            # Select at the bottom (ROOT_GRAB), Defaults, and Checkpoints, turned half a
-            # slot (wheelTurnFor). Spawn Bot was top left, where Misc. was (user,
-            # 2026-12-19: Misc.'s options moved here, its page gone), till it went with
-            # boop-practice bots (user, 2026-12-20).
+            # Clockwise from the top: Show Nearby CPs (ROOT_NEAR), Misc. (ROOT_MISC) top
+            # right, where Transfer Control was (user, 2026-12-21), and Export Course before
+            # it (user, 2026-12-19: the course is logged as it's edited, export.opy),
+            # Objects, Record Hints (ROOT_HINTS), Select at the bottom (ROOT_GRAB),
+            # Defaults, and Checkpoints, turned half a slot (wheelTurnFor). Spawn Bot was
+            # top left, where Misc. was (user, 2026-12-19: Misc.'s options moved here, its
+            # page gone), till it went with boop-practice bots (user, 2026-12-20).
             editorItems = [
                 L_NEAR_OFF + isShowingNearCps,
-                L_SWITCH if len(otherPlayers()) else L_SWITCH_OFF,
+                L_MISC,
                 L_OBJECTS,
                 L_HINTS_ON if isRecordingHints else L_HINTS_OFF,
                 L_GRAB,
                 L_SETTINGS,
                 L_CPS
+            ]
+        elif editorPage == EDITOR_MISC:
+            # Clockwise from the top: Log Course (user, 2026-12-21), Transfer Control lower
+            # right, gray with nobody else here (user, 2026-11-21: always there, so it's
+            # found), and Location lower left (user, 2026-12-21). Picks go by label.
+            editorItems = [
+                L_LOG_COURSE,
+                L_SWITCH if len(otherPlayers()) else L_SWITCH_OFF,
+                L_LOCATION_OFF + isShowingLocation
             ]
         elif editorPage == EDITOR_GOAL_ORBS:
             # Place on the left, Record Goal Orbs on the right (wheelTurn; user's screenshot,
@@ -675,7 +683,8 @@ def chooseOption():
                         EDITOR_ROOT,
                         EDITOR_ROOT,
                         EDITOR_ROOT,
-                        EDITOR_ROOT,
+                        # Transfer Control's back to Misc.
+                        EDITOR_MISC,
                         EDITOR_ROOT,
                         EDITOR_ABILITIES,
                         EDITOR_ABILITIES,
@@ -700,14 +709,6 @@ def chooseOption():
                 else:
                     smallMessage(eventPlayer, editorSays(L_HINTS_OFF))
                 doneSound()
-            elif editorPick == ROOT_SWITCH:
-                # Gray, with nobody else here: nothing to pick
-                if editorChoice == L_SWITCH_OFF:
-                    smallMessage(eventPlayer, editorSays(L_NO_OTHERS))
-                    refusedSound()
-                else:
-                    editorPage = EDITOR_SWITCH
-                    loadWheelPage()
             elif editorPick == ROOT_NEAR:
                 isShowingNearCps = not isShowingNearCps
                 editorItems[ROOT_NEAR] = L_NEAR_OFF + isShowingNearCps
@@ -726,9 +727,15 @@ def chooseOption():
                 editorPage = EDITOR_REPEAT
                 doneSound()
             else:
-                editorPage = [0, 0, EDITOR_OBJECTS, 0, 0, EDITOR_SETTINGS, EDITOR_CPS][
-                    editorPick
-                ]
+                editorPage = [
+                    0,
+                    EDITOR_MISC,
+                    EDITOR_OBJECTS,
+                    0,
+                    0,
+                    EDITOR_SETTINGS,
+                    EDITOR_CPS
+                ][editorPick]
                 loadWheelPage()
         elif editorPage == EDITOR_GOAL_ORBS:
             # Place: Add Goal Orb's add (Object Option), which goes by the option's label,
@@ -761,6 +768,28 @@ def chooseOption():
             else:
                 smallMessage(eventPlayer, editorSays(L_ORB_REC_OFF))
             doneSound()
+        elif editorPage == EDITOR_MISC:
+            if editorChoice == L_SWITCH_OFF:
+                # Gray, with nobody else here: nothing to pick
+                smallMessage(eventPlayer, editorSays(L_NO_OTHERS))
+                refusedSound()
+            elif editorChoice == L_SWITCH:
+                editorPage = EDITOR_SWITCH
+                loadWheelPage()
+            elif editorChoice == L_LOG_COURSE:
+                # The whole course in the Inspector log again (Live Export), for Inspector
+                # settings turned on late (user, 2026-12-21). It says so as it starts.
+                liveState = LIVE_AGAIN
+                doneSound()
+            else:
+                # Location: Load HUD's Location line shows or hides with it
+                isShowingLocation = not isShowingLocation
+                editorItems[editorPick] = L_LOCATION_OFF + isShowingLocation
+                if isShowingLocation:
+                    smallMessage(eventPlayer, editorSays(L_LOCATION_OFF + 1))
+                else:
+                    smallMessage(eventPlayer, editorSays(L_LOCATION_OFF))
+                doneSound()
         elif editorPage == EDITOR_SWITCH:
             if editorChoice == L_MORE:
                 # The rest, which fit (a lobby holds 12)

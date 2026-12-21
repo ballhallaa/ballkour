@@ -712,6 +712,10 @@ msgid "Add Grapple Orb"
 msgstr "Añadir orbe de garfio"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Misc. | CP @0"
+msgstr "Varios | CP @0"
+
+#. file labels.opy, rule "Label Sources"
 msgid "CP @0 Grapple"
 msgstr "CP @0: garfio"
 
@@ -750,6 +754,22 @@ msgstr "Mostrar CP cercanos: no"
 #. file labels.opy, rule "Label Sources"
 msgid "Show Nearby CPs: On"
 msgstr "Mostrar CP cercanos: sí"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: Off"
+msgstr "Posición: no"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Location: On"
+msgstr "Posición: sí"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Log Course"
+msgstr "Registrar recorrido"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Logging the course to the Inspector"
+msgstr "Registrando el recorrido en el Inspector"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"
@@ -905,7 +925,9 @@ msgstr "Volver"
 msgid "Click on a Run to View More Info"
 msgstr "Haz clic en una partida para ver más info"
 
-#. file lobby.opy, rule "Load Ring Colors"
+#. 2 occurrences:
+#.  - file lobby.opy, rule "Load Ring Colors"
+#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "Otros"
 
