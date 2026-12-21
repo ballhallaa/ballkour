@@ -39,18 +39,13 @@ rule "Bhopping":
         > eventPlayer.cpData[8]
     )
 
-    # Not a bounce pad's landing, so the ball can jump on from it. Freewalk's ground
-    # still counts: it only makes touching the ground safe, or the ball could bhop on at 15+ m/s
-    # forever and keep its speed (user, 2026-11-26)
+    # Freewalk's ground still counts: it only makes touching the ground safe, or the ball
+    # could bhop on at 15+ m/s forever and keep its speed (user, 2026-11-26)
     # cpData[11] counts them, up to what the CP allows (bhopLimit), never for any number
     if eventPlayer.cpData[11] < bhopLimit(eventPlayer) % 7:
         waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
         if (
             distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-            and not eventPlayer.cpData[26] == 1
-            if HAS_OBJECTS
-            else distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
             > eventPlayer.cpData[1]
         ):
             eventPlayer.cpData[11] += 1
@@ -66,48 +61,99 @@ rule "Bhopping":
                     loop()
 
 
+# While the editor's Grab holds something (placing, moving or adding), orbs and objects
+# aren't used up: one placed where the ball is would be, and Reset CP leaves the host be
+# until it's dropped (user, 2026-11-22). They still play their sound and do what they do.
+macro isHostHolding = (
+    isEditorOn and eventPlayer == editorPlayer and editorPage == EDITOR_GRABBING
+)
+# Objects in Freemode work the same way (user, 2026-11-24): there to practice on, but not
+# used up, as Freemode doesn't touch the attempt it goes back to. Here, as Grapple Use's
+# grapple orbs read it too (Orb Checkpoint: Touch Object's things)
+macro isObjectKept = isHostHolding or eventPlayer.isInFreemode
+
+
+# How far past a grapple orb's sphere the crosshair's line may pass and still grapple it
+# (Grapple Use). With none, aims at an orb's edge up close missed by 0.1-0.2 m, as the line
+# drifts a little from the crosshair with distance (user's labs, 2026-12-21).
+macro GRAPPLE_ORB_SLACK = 0.2
+
+# How far above the eyes the ball's camera looks from, rolling (Grapple Use: grapple orbs
+# and anti-grapple orbs): a line from there along the facing sat on the crosshair at ~15 m
+# (user's lab, 2026-12-20). The mech's view is first-person, from the eyes.
+macro GRAPPLE_ORB_RISE = 0.9
+
+
+# How far a thing at POINT is from the grapple's line, grappleFrom to grappleFrom +
+# grappleRay (Grapple Use): from the line's nearest point to it
+macro grappleGap(POINT):
+    distance(
+        POINT,
+        grappleFrom
+        + grappleRay
+        * min(
+            max(
+                dotProduct((POINT) - grappleFrom, grappleRay)
+                / dotProduct(grappleRay, grappleRay),
+                0
+            ),
+            1
+        )
+    )
+
+
 rule "Grapple Use":
     @Event eachPlayer
     @Condition eventPlayer.isFiringSecondaryFire() == true
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
     @Condition eventPlayer.spectating[0] == false
 
-    # An anti-grapple orb (OBJECT_ANTI_GRAPPLE) stops it as it's fired: the claw goes where
-    # the view points from the eyes, up to GRAPPLE_RANGE, and pulls from the ball's centre
-    # (0.7 m up), so a line from there to that spot through the orb's sphere (0.6 of its
-    # size), or ending in it, or starting in it, lets go at once. Only as it's fired, and
-    # not counted, so the grapple's back once the button is let go of (user, 2026-11-25).
-    # In Freemode too, but not as the editor's Freecam cat.
+    # The claw goes where the crosshair is, up to GRAPPLE_RANGE. Rolling, the crosshair is
+    # on the ball's camera, which can't be read, but looks along the facing from about
+    # GRAPPLE_ORB_RISE above the eyes; the mech's view is from the eyes. In Freemode too,
+    # but not as the editor's Freecam cat.
     if HAS_OBJECTS and not (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT):
-        grappleFrom = eventPlayer.getPosition() + vect(0, 0.7, 0)
+        grappleFrom = eventPlayer.getEyePosition() + vect(
+            0, GRAPPLE_ORB_RISE * eventPlayer.isUsingAbility1(), 0
+        )
         grappleRay = (
             raycast(
-                eventPlayer.getEyePosition(),
-                eventPlayer.getEyePosition()
-                + eventPlayer.getFacingDirection() * GRAPPLE_RANGE,
+                grappleFrom,
+                grappleFrom + eventPlayer.getFacingDirection() * GRAPPLE_RANGE,
                 null,
                 null,
                 false
             ).getHitPosition()
             - grappleFrom
         )
-        # Each orb's distance from the line's nearest point to it
+        # A grapple orb (OBJECT_GRAPPLE_ORB) is grappled by aiming at it (user, 2026-12-20):
+        # the crosshair's line, up to its first wall, passes within GRAPPLE_ORB_SLACK of its
+        # sphere. The line stops at its own wall hit, as an orb sunk into a wall shows only
+        # a cap; run past it, the line took aims well off the orb (user's labs,
+        # 2026-12-20/21). The first not grappled yet, its place carried in [4] (Orb
+        # Checkpoint: objectsTouched). touched is Touch Object's, which writes it again next
+        # tick.
+        eventPlayer.touched = (
+            eventPlayer.cpData[5]
+            .map(lambda thing, i: thing.concat([i]))
+            .filter(
+                lambda thing: thing[2] == OBJECT_GRAPPLE_ORB
+                and not hasUsedObject(eventPlayer, thing[4])
+                and grappleGap(thing[0]) <= thing[1] * 0.6 + GRAPPLE_ORB_SLACK
+            )[0]
+        )
+        # An anti-grapple orb (OBJECT_ANTI_GRAPPLE) stops it as it's fired: the claw pulls
+        # from the ball's centre (0.7 m up), so a line from there to where the crosshair's
+        # line hits, through the orb's sphere (0.6 of its size), or ending in it, or
+        # starting in it, lets go at once, and grapples no grapple orb. Only as it's fired,
+        # and not counted, so the grapple's back once the button is let go of (user,
+        # 2026-11-25).
+        grappleRay += grappleFrom
+        grappleFrom = eventPlayer.getPosition() + vect(0, 0.7, 0)
+        grappleRay -= grappleFrom
         if eventPlayer.cpData[5].any(
             lambda thing: thing[2] == OBJECT_ANTI_GRAPPLE
-            and distance(
-                thing[0],
-                grappleFrom
-                + grappleRay
-                * min(
-                    max(
-                        dotProduct(thing[0] - grappleFrom, grappleRay)
-                        / dotProduct(grappleRay, grappleRay),
-                        0
-                    ),
-                    1
-                )
-            )
-            <= thing[1] * 0.6
+            and grappleGap(thing[0]) <= thing[1] * 0.6
         ):
             eventPlayer.setSecondaryFireEnabled(false)
             playEffect(
@@ -116,6 +162,14 @@ rule "Grapple Use":
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
             enableGrappleLater()
             return
+        # The grapple orb found above goes into its bit in cpData[16] like a goal orb's,
+        # unless the editor's Grab holds something or in Freemode (isObjectKept).
+        if eventPlayer.touched:
+            if not isObjectKept:
+                eventPlayer.cpData[16] += 2 ** eventPlayer.touched[4]
+            playEffect(
+                eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100
+            )
     # Each attempt gets the CP's grapples (abilityCount of cpData[2]), counted in cpData[19]
     # until the next attempt (Checkpoint: Reset Player), or until back on the checkpoint's
     # ground.
@@ -136,88 +190,8 @@ rule "Grapple Use":
         eventPlayer.cpData[2], eventPlayer.cpData[19]
     ):
         # Back on the next attempt: a reset or another checkpoint (Checkpoint: Enable Grapple
-        # Later) or being on the checkpoint's ground (Reset Useless Jump/Grapple/Shield
-        # Bounce/Bhop)
+        # Later) or being on the checkpoint's ground (Reset Useless Jump/Grapple/Bhop)
         eventPlayer.setSecondaryFireEnabled(false)
-
-
-rule "Shield Bounce Use":
-    @Event eachPlayer
-    @Condition eventPlayer.isHoldingButton(Button.ABILITY_2) == true
-    @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
-    # Its push would move a player parked in the lobby
-    @Condition eventPlayer.isInLobby == false
-    # Not as part of the editor's chords, with Interact or Melee, while its wheel is closed
-    # (Editor: Wheel)
-    @Condition isEditorChord(eventPlayer) == false
-    # Nor as the editor's Freecam cat, whose Ability 2 boosts (Editor: Freecam Speed)
-    @Condition (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT) == false
-    # One of the attempt's shield bounces left, off the CP's cooldown
-    # (cpData[13], when it ends)
-    @Condition (
-        isFreePlay(eventPlayer)
-        or (
-            hasUsesLeft(eventPlayer.cpData[3], eventPlayer.cpData[14])
-            and getTotalTimeElapsed() >= eventPlayer.cpData[13]
-        )
-    ) == true
-
-    eventPlayer.applyImpulse(
-        Vector.UP,
-        (
-            (10 - 1.25 * max(0, eventPlayer.getSpeed() - 10))
-            if eventPlayer.getSpeed() < 18
-            else 0
-        ),
-        Relativity.TO_WORLD,
-        Impulse.CANCEL_CONTRARY_MOTION_XYZ
-    )
-    eventPlayer.applyImpulse(
-        normalize(vect(eventPlayer.getVelocity().x, 0, eventPlayer.getVelocity().z)),
-        min(
-            distance(
-                vect(0, 0, 0),
-                vect(eventPlayer.getVelocity().x, 0, eventPlayer.getVelocity().z)
-            ),
-            10
-        )
-        * 0.5
-        + max(
-            0,
-            min(
-                distance(
-                    vect(0, 0, 0),
-                    vect(eventPlayer.getVelocity().x, 0, eventPlayer.getVelocity().z)
-                ),
-                20
-            )
-            - 10
-        )
-        * 0.2,
-        Relativity.TO_WORLD,
-        Impulse.INCORPORATE_CONTRARY_MOTION
-    )
-    eventPlayer.setHealth(575)
-    if isFreePlay(eventPlayer):
-        eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
-        eventPlayer.setAbility2Enabled(true)
-        # Holding the button bounces again every 0.5s. Releasing aborts the wait, so taps
-        # still bounce right away
-        wait(0.5, Wait.ABORT_WHEN_FALSE)
-        loop()
-    else:
-        # Counted like the grapple (cpData[14]), then the CP's cooldown, which the condition
-        # waits out (cpData[13]) and the button shows
-        eventPlayer.cpData[14]++
-        recordShieldBounce()
-        eventPlayer.cpData[13] = getTotalTimeElapsed() + abilityCooldown(
-            eventPlayer.cpData[3]
-        )
-        eventPlayer.setAbilityCooldown(
-            Button.ABILITY_2, abilityCooldown(eventPlayer.cpData[3])
-        )
-        if not hasUsesLeft(eventPlayer.cpData[3], eventPlayer.cpData[14]):
-            eventPlayer.setAbility2Enabled(false)
 
 
 rule "Piledriving":
@@ -254,18 +228,18 @@ rule "Piledriving":
     eventPlayer.cpData[15] = false
 
 
-# The 3D speed (m/s) below which the start ring gives back used grapples and shield bounces
+# The 3D speed (m/s) below which the start ring gives back used grapples
 macro ABILITY_REFUND_SPEED = 2
 
 
-rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
+rule "Reset Useless Jump/Grapple/Bhop":
     @Event eachPlayer
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    # Grapples and shield bounces used, once below ABILITY_REFUND_SPEED, so one used in the
+    # Grapples used, once below ABILITY_REFUND_SPEED, so one used in the
     # start ring doesn't come straight back while the ball still has its speed (user,
     # 2026-11-30). Not grabbed orbs, which only come back at rest in the start ring (Timer:
     # Restart Checkpoint Timer), as a route can pass back through it (user, 2026-11-26).
@@ -275,7 +249,7 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
         eventPlayer.cpData[10]
         or eventPlayer.cpData[11]
         or (
-            (eventPlayer.cpData[14] or eventPlayer.cpData[19])
+            eventPlayer.cpData[19]
             and eventPlayer.getSpeed() < ABILITY_REFUND_SPEED
             and not eventPlayer.isFiringSecondaryFire()
         )
@@ -301,13 +275,6 @@ rule "Reset Useless Jump/Grapple/Shield Bounce/Bhop":
         if abilityCount(eventPlayer.cpData[2]):
             eventPlayer.setSecondaryFireEnabled(true)
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-        wait()
-        if abilityCount(eventPlayer.cpData[3]):
-            eventPlayer.cpData[14] = 0
-            eventPlayer.cpData[13] = 0
-            if not eventPlayer.isHoldingButton(Button.ABILITY_2):
-                eventPlayer.setAbility2Enabled(true)
-            eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
     # Too fast for the abilities above, but slow enough by now: the condition never read
     # false, so it wouldn't retrigger the rule (workshop-edge-triggered-sync)
     wait()

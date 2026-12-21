@@ -141,11 +141,11 @@ def repeatMode():
                     editorPage = EDITOR_GRABBING
                     doneSound()
                 elif repeatPage == EDITOR_COPY:
-                    # Copy: the goal orb, object, bot spot or ring picked (not a nearby
+                    # Copy: the goal orb, object or ring picked (not a nearby
                     # CP's or a blank course's hidden one; user, 2026-11-26) goes on the
                     # clipboard, or off it if it's on it already (by where it is), marked
                     # meanwhile (a rose sphere, below). As in cps[i][5], from what Find Grab read of
-                    # it: a bot spot's kind OBJECT_BOT (Find Grab's -1 for the rest). A
+                    # it. A
                     # ring is its CP, OBJECT_CP with its row, at its start: the end ring
                     # the CP it leads to (user, 2026-11-27: it refused end rings), so
                     # picked from either CP it's the same clipboard entry.
@@ -163,20 +163,20 @@ def repeatMode():
                                 editorGrab[4],
                                 editorGrab[3],
                                 editorGrab[5],
-                                editorGrab[8]
+                                editorGrab[3]
                             ]
                         # Its rose sphere a little bigger than it (green's opposite, apart
                         # from Select's green pick; user, 2026-11-26), made or taken down
                         # alone: making them all again each time flashed them all, as a new
                         # effect grows in (user's video, 2026-11-27). Past Show Pick's in
-                        # editorWheelIds ([9] on, in clipboard order), so Hide Wheel takes
+                        # editorWheelIds ([8] on, in clipboard order), so Hide Wheel takes
                         # them down with the rest.
                         if editorScratch[0] in editorClip.map(lambda thing: thing[0]):
                             pasteAt = editorClip.map(lambda thing: thing[0]).index(
                                 editorScratch[0]
                             )
-                            destroyEffect(eventPlayer.editorWheelIds[9 + pasteAt])
-                            del eventPlayer.editorWheelIds[9 + pasteAt]
+                            destroyEffect(eventPlayer.editorWheelIds[8 + pasteAt])
+                            del eventPlayer.editorWheelIds[8 + pasteAt]
                             del editorClip[pasteAt]
                         else:
                             editorClip.append([editorScratch])

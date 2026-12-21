@@ -25,7 +25,7 @@ Making a course:
      aimed as you opened the wheel. Undo (far left) and Redo (far right) are on every
      page: they take back or bring back an edit, a hint recorded included, up to 100.
      With the wheel closed, Select stays on until Melee + Reload (Done). Melee and Interact are their modifiers, so on its
-     own every key is the game's (the ball grapples and shield bounces, the cat boosts,
+     own every key is the game's (the ball grapples, the cat boosts,
      Reload resets the CP); hold the modifier first. Melee doesn't punch meanwhile.
        Select        Marks what's nearest your crosshair in green: this CP's ring, its
                      end ring, one of its orbs or an object. Interact +
@@ -35,10 +35,9 @@ Making a course:
                      Hold Interact to edit it: Secondary / Primary Fire move it farther /
                      closer (unlocked), or the way you look / the other way (locked).
                      Rings slide along the ground, and lock as you edit them.
-                     Interact + Jump + fire: bigger / smaller. Interact + Ability 2 + fire:
-                     stronger / weaker (bounce pads). Melee + Jump
-                     resets size and strength to what a new one gets (shown once
-                     either differs).
+                     Interact + Jump + fire: bigger / smaller. Melee + Jump
+                     resets the size to what a new one gets (shown once it
+                     differs).
                      Melee tapped on its own places it, Melee + Reload (Discard)
                      puts it back. Reload held alone resets the CP meanwhile. With
                      Ultimate held it ignores these, so Ultimate + Interact turns
@@ -53,8 +52,8 @@ Making a course:
                      end ring and end ring light shaft colors, stepped like the Defaults'
                      below, Course Default among them for the course's; Melee puts one
                      back to it) and
-                     Abilities: Grapples and Shield Bounces each
-                     open a page of how many each attempt gets (0 to 5, then
+                     Abilities: Grapples
+                     opens a page of how many each attempt gets (0 to 5, then
                      Unlimited) and the cooldown between them (0 to 5 s), Primary
                      Fire a step less, Secondary Fire a step more, wrapping around
                      at either end; Piledriver turns on and off.
@@ -71,8 +70,8 @@ Making a course:
        Record Hints  On, completing a CP saves the path you took as its hint, as with
                      tools/hints.py.
        Objects       Add Goal Orb (the orbs a CP needs grabbed), Anti-Orb, Anti-Grapple
-                     Orb (the grapple can't be fired into it or through it), Bounce Pad
-                     and Freewalk Cloud at aim. Select
+                     Orb (the grapple can't be fired into it or through it) and
+                     Freewalk Cloud at aim. Select
                      removes them (Melee + Ability 2). Adds hold the new one like
                      Select, unlocked: Melee places it and hands
                      you another the same, Melee + Ability 2 removes the goal
@@ -80,9 +79,9 @@ Making a course:
                      stops, throwing away only the unplaced one. On the last CP too,
                      for the jump to the CP you add next: the import keeps them,
                      and only editor builds load them until that CP exists.
-       Defaults      What each new one gets, on two pages: Objects (orb sizes, bounce
-                     pad size and strength) and Checkpoints (CP ring, end
-                     ring, and the grapples and shield bounces with their cooldowns,
+       Defaults      What each new one gets, on two pages: Objects (orb sizes) and
+                     Checkpoints (CP ring, end ring, and the grapples with their
+                     cooldown,
                      which Place Start gives the CP it adds). Primary Fire a step
                      less, Secondary Fire a step more, past the most back to the
                      least and the other way round. A third page, Colors, has the
@@ -136,16 +135,11 @@ import course_import
 # up to 100 m
 OBJECT_CODE_KINDS = 14
 OBJECT_SIZE_STEPS = 20
-# A boop-practice bot spot's code in cpObjects (declarations.opy's OBJECT_BOT)
-OBJECT_BOT = -1
-# The kinds whose value is their size: anti-orb, anti-grapple orb, freewalk cloud. The
-# bounce pad has its strength there.
-SIZE_VALUE_KINDS = {0, 11, 13}
 VECT_RE = re.compile(r"vect\(([^,()]+),([^,()]+),([^,()]+)\)")
 NO_ORB = (0.0, 0.0, 0.0)
 # The last CP's abilities when its cps line has none (Checkpoint: Expand Data): a new CP's,
-# any grapples, a shield bounce and the piledriver
-LAST_ABILITIES = (7, 1, 1)
+# any grapples and the piledriver (the 0 was a shield bounce, gone)
+LAST_ABILITIES = (7, 0, 1)
 # The blocks Expand Data unpacks, in the order checkpoints.opy has them, with the comment
 # each gets when the import adds it
 BLOCKS = {
@@ -168,9 +162,8 @@ BLOCKS = {
     ),
     "cpObjects": (
         "# Other objects, as pairs: vect(checkpoint, value, code), then where it is. The code is",
-        "# (kind + 14 * size * 20) / 100. Kinds: 0 anti-orb, 9 bounce pad, 11 anti-grapple orb,",
-        "# 13 freewalk cloud. The value is a bounce pad's strength, or the others' size. Code -1 is",
-        "# a boop-practice bot's spot.",
+        "# (kind + 14 * size * 20) / 100. Kinds: 0 anti-orb, 10 grapple orb, 11 anti-grapple orb,",
+        "# 13 freewalk cloud. The value is its size.",
     ),
     "cpDefaults[7]": (
         "# Checkpoints' own colors: vect(checkpoint, which, color), which 0 its ring, 1 its end ring,",
@@ -273,12 +266,9 @@ def write_cps(path, cps, defaults):
             rows["cpLandings"].append([((i + 1, 0, 0), False), (cp["landing"], fixed)])
         if cp.get("rules"):
             rows["cpRules"].append([((i, cp["rules"], 0), False)])
-        if cp.get("bot"):
-            rows["cpObjects"].append([((i, 0, OBJECT_BOT), False), (cp["bot"], fixed)])
-        for kind, size, pos, strength in cp.get("objects", []):
-            value = size if kind in SIZE_VALUE_KINDS else strength
+        for kind, size, pos, _ in cp.get("objects", []):
             code = (kind + OBJECT_CODE_KINDS * round(size * OBJECT_SIZE_STEPS)) / 100
-            rows["cpObjects"].append([((i, value, code), False), (pos, fixed)])
+            rows["cpObjects"].append([((i, size, code), False), (pos, fixed)])
     sizes = []
     for i, cp in enumerate(cps):
         size = cp["size"] if cp["size"] not in (None, defaults.get(0)) else 0

@@ -23,9 +23,8 @@ macro BHOP_GRACE = 0.048
 
 
 # Every object is drawn (Load Objects) and touched at 0.6 of its size, like the checkpoint
-# orbs. A new freewalk cloud's and bounce pad's size, until Grab changes it (user, 2026-11-19).
+# orbs. A new freewalk cloud's size, until Grab changes it (user, 2026-11-19).
 macro CLOUD_SIZE = 1
-macro PAD_SIZE = 2
 
 
 # A checkpoint's orbs from cpExtraOrbs (Expand Data), their checkpoint in [3] (strength) put
@@ -38,8 +37,9 @@ macro orbsOnCp(cp):
 
 rule "Expand Data":
     # Unpacks each map's cps and fills in what it leaves out, so cps[i] becomes:
-    # [0]cpLocation [1]cpSize [2]grapples [3]shieldBounces [4]isPiledriverAllowed [5]things [7]nextCpLocation [8]nextCpSize
-    # grapples and shieldBounces each count + ABILITY_COOLDOWN * cooldown (ABILITY_ANY)
+    # [0]cpLocation [1]cpSize [2]grapples [3]0, was the shield bounces (gone, user, 2026-12-20)
+    # [4]isPiledriverAllowed [5]things [7]nextCpLocation [8]nextCpSize
+    # grapples count + ABILITY_COOLDOWN * cooldown (ABILITY_ANY)
     # and the final checkpoint becomes [0]cpLocation [1]cpSize
     # things are its goal orbs and objects, each [location, size, kind, strength], or null
     # without any: the goal orbs first (OBJECT_ORB), the line's orb then the map's cpExtraOrbs
@@ -93,10 +93,11 @@ rule "Expand Data":
         cps[index] = [
             hintScratch[index * 3],
             cpDefaults[0],
-            # How many grapples and shield bounces each attempt gets, and their cooldowns
-            # (ABILITY_ANY), rounded so they compare exactly
+            # How many grapples each attempt gets, and their cooldown (ABILITY_ANY),
+            # rounded so they compare exactly. The line's shield bounces are left out (gone,
+            # user, 2026-12-20), so the editor logs 0 for them.
             round(hintScratch[index * 3 + 1].x),
-            round(hintScratch[index * 3 + 1].y),
+            0,
             hintScratch[index * 3 + 1].z != 0,
             cps[index] if len(cps[index]) > 0 else null,
             null,
@@ -108,20 +109,20 @@ rule "Expand Data":
     # its next CP will take, before that CP exists (user, 2026-11-23): all in cpExtraOrbs,
     # which editor builds read here and play builds leave out, as a run ends on the last CP.
     # Its abilities too, which play out on it in the editor, to plan that jump (user,
-    # 2026-11-23): its line's second vector, or a new CP's without one (any grapples, a
-    # shield bounce, the piledriver; Load Wheel's SET_GRAPPLE and SET_SHIELD).
+    # 2026-11-23): its line's second vector, or a new CP's without one (any grapples and
+    # the piledriver; Load Wheel's SET_GRAPPLE).
     if isEditorOn:
         editorScratch = (
             hintScratch[lastCp * 3 + 1]
             if len(hintScratch) > lastCp * 3 + 1
-            else vect(ABILITY_ANY, 1, 1)
+            else vect(ABILITY_ANY, 0, 1)
         )
         hintScratch = orbsOnCp(lastCp)
         cps[lastCp] = [
             cps[lastCp][0],
             cpDefaults[0],
             round(editorScratch.x),
-            round(editorScratch.y),
+            0,
             editorScratch.z != 0,
             hintScratch if len(hintScratch) else null
         ]
@@ -135,10 +136,10 @@ rule "Expand Data":
                 cpOrbScratch = cps[hintScratch[index].x]
                 cpOrbScratch[18] = hintScratch[index].y
                 cps[hintScratch[index].x] = cpOrbScratch
-    if HAS_OBJECTS or isBotsOn:
+    if HAS_OBJECTS:
         # Then the objects, after the orbs in [5] (cpObjects). Each one's kind and size come
-        # out of its code (OBJECT_CODE_KINDS), and its value goes in [3]: a bounce pad's
-        # strength, the other kinds' size.
+        # out of its code (OBJECT_CODE_KINDS), and its value goes in [3]: its size, which
+        # was a bounce pad's strength (gone, user, 2026-12-20).
         if cpObjects:
             hintScratch = cpObjects
             decompressScratch()
@@ -152,11 +153,6 @@ rule "Expand Data":
                 if not isEditorOn and editorScratch.x >= lastCp:
                     continue
                 cpOrbScratch = cps[editorScratch.x]
-                # A bot spot (OBJECT_BOT, the only code under 0): its location, in its own slot
-                if editorScratch.z < 0:
-                    cpOrbScratch[BOT_SPOT] = hintScratch[index + 1]
-                    cps[editorScratch.x] = cpOrbScratch
-                    continue
                 # A freewalk cloud's cloud effects are made only once a CP has one
                 if (
                     round(editorScratch.z * 100) % OBJECT_CODE_KINDS
@@ -261,10 +257,10 @@ def showCpRings():
 def loadCpData():
     @Name "Load Data"
 
-    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]shieldBounces [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13]when the shield bounce's cooldown ends [14]shieldBouncesUsed [15]isPiledriving [16]grabbedOrbs [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
+    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]0 [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13] and [14] unused (the shield bounce's, gone) [15]isPiledriving [16]grabbedOrbs [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
     # [19]grapplesUsed; with HAS_FREEWALK,
-    # [18]rules; with HAS_OBJECTS, [22]usedObjects (freewalk clouds) [26]1 while on a bounce
-    # pad, 3 once a freewalk cloud is touched, 2 once an anti-orb is touched (Orb Checkpoint:
+    # [18]rules; with HAS_OBJECTS, [22]usedObjects (freewalk clouds) [26]3 once a freewalk
+    # cloud is touched, 2 once an anti-orb is touched (Orb Checkpoint:
     # Touch Object) or, with HAS_FREEWALK, a freewalk CP's start ring is left too slowly
     # (Timer: Start Checkpoint Timer), until the reset.
     # Copying the checkpoint leaves [9] onwards unset, which reads as false. [16] starts at 0
@@ -309,8 +305,8 @@ def loadCpData():
     loadPace()
 
 
-# A CP's grapples or shield bounces (cpData[2] or [3]): how many each attempt gets, and the
-# seconds between them (ABILITY_ANY)
+# A CP's grapples (cpData[2]): how many each attempt gets, and the seconds between them
+# (ABILITY_ANY)
 macro abilityCount(value):
     (value % ABILITY_COOLDOWN)
 
@@ -319,7 +315,7 @@ macro abilityCooldown(value):
     floor(value / ABILITY_COOLDOWN)
 
 
-# Whether the attempt has one left, with USED of them used (cpData[19] or [14])
+# Whether the attempt has one left, with USED of them used (cpData[19])
 macro hasUsesLeft(value, used):
     (abilityCount(value) == ABILITY_ANY or used < abilityCount(value))
 
@@ -362,9 +358,9 @@ def setCpAbilities():
             abilityCount(eventPlayer.cpData[2]) == ABILITY_ANY
         )
         startRule(enableGrappleLater, AsyncBehavior.NOOP)
-        eventPlayer.setAbility2Enabled(
-            hasUsesLeft(eventPlayer.cpData[3], eventPlayer.cpData[14])
-        )
+        # Adaptive Shield's off, as the shield bounce it was went (user, 2026-12-20). Its
+        # button still reads as held, for Ultimate + Ability 2 and the editor's chords.
+        eventPlayer.setAbility2Enabled(false)
         if not eventPlayer.cpData[4]:
             eventPlayer.disallowButton(Button.CROUCH)
         else:
@@ -381,7 +377,9 @@ def setCpAbilities():
             and eventPlayer.getHero() == Hero.JETPACK_CAT
         ):
             eventPlayer.allowButton(Button.CROUCH)
-        eventPlayer.setAbility2Enabled(true)
+        # Off for the ball, as above, but there for the editor's Freecam cat, whose Ability
+        # 2 changes its speed (Editor: Freecam)
+        eventPlayer.setAbility2Enabled(eventPlayer.getHero() == Hero.JETPACK_CAT)
 
 
 macro viewedCp(player):
@@ -459,9 +457,25 @@ macro isViewingStart(player):
 
 
 # cpData[16] keeps one bit per orb of the checkpoint, the first things in [5]: 1 for the
-# first, 2 for the second... cpData[6] has them all (Load Data).
+# first, 2 for the second... cpData[6] has them all (Load Data). Only the goal orbs' low
+# bits, as grapple orbs' bits sit above them (hasGrappleOrbsLeft): compared whole, a
+# grappled grapple orb made its CP a mistake to land on (2026-12-20).
 macro hasAllOrbs(player):
-    (player.cpData[16] == player.cpData[6])
+    (player.cpData[16] % (player.cpData[6] + 1) == player.cpData[6])
+
+
+# A grapple orb (OBJECT_GRAPPLE_ORB) the attempt hasn't grappled yet: its bit is in
+# cpData[16] too, by its place in [5], past the goal orbs' (Movement: Grapple Use), so a
+# reset or coming to rest back on the CP brings it back like a goal orb. Not in [6], which
+# would need a loop to work out, and whose goal orbs alone turn off Mistake: Jumping.
+macro hasGrappleOrbsLeft(player):
+    (
+        HAS_OBJECTS
+        and player.cpData[5].any(
+            lambda thing, i: thing[2] == OBJECT_GRAPPLE_ORB
+            and floor(player.cpData[16] / 2**i) % 2 == 0
+        )
+    )
 
 
 # The checkpoint's rules (cpRules: CP_FREEWALK, CP_WALK, CP_BHOPS)
@@ -469,24 +483,23 @@ macro hasCpRule(player, rule):
     (floor(player.cpData[18] / rule) % 2 == 1)
 
 
-# A thing used this attempt: a goal orb grabbed (its bit in cpData[16]), a freewalk cloud
-# touched ([22]), by its place in [5], one bit each
+# A thing used this attempt: a goal orb grabbed or grapple orb grappled (its bit in
+# cpData[16]), a freewalk cloud touched ([22]), by its place in [5], one bit each
 macro hasUsedObject(player, objectIndex):
     (floor((player.cpData[16] + player.cpData[22]) / 2**objectIndex) % 2 == 1)
 
 
 # Whether a thing of a kind is used up when touched (a goal orb or freewalk cloud): not an
-# anti-orb (0) or a bounce pad (9), in one check. Anti-grapple orbs (11) pass it, but the
-# ball never touches them (Orb Checkpoint: objectsTouched).
+# anti-orb (0). Grapple orbs (10) and anti-grapple orbs (11) pass it, but the ball never
+# touches them (Orb Checkpoint: objectsTouched).
 macro isUsable(kind):
-    (kind % OBJECT_BOUNCE_PAD != 0)
+    (kind != OBJECT_ANTI_ORB)
 
 
 # The ground outside a checkpoint that isn't a Missed Checkpoint (freewalkOf): any of it
 # with freewalk On; at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
 # while the grapple is out too, so the ball can spin up to it on the ground outside the
-# ring; a bounce pad, which launches the ball (Orb Checkpoint: Touch Object); and any of it
-# once a freewalk cloud is touched this attempt (cpData[26] 1 or 3, in one test)
+# ring; and any of it once a freewalk cloud is touched this attempt (cpData[26] 3)
 macro isGroundAllowed(player):
     (
         (
@@ -501,7 +514,7 @@ macro isGroundAllowed(player):
                 )
             )
         )
-        or (HAS_OBJECTS and player.cpData[26] % 2 == 1)
+        or (HAS_OBJECTS and player.cpData[26] == 3)
     )
 
 
@@ -513,8 +526,7 @@ macro editorSeesAll(player):
 
 
 # A goal orb or object while it's there for the runner being viewed (the player, unless
-# spectating): goal orbs and freewalk clouds until used. Anti-orbs and bounce pads
-# always: Touch Object never marks them used, so the same check keeps them. A disconnected
+# spectating): goal orbs, grapple orbs and freewalk clouds until used. Anti-orbs always: Touch Object never marks them used, so the same check keeps them. A disconnected
 # spectator still has the runner they left for Reattach, but views another CP, so every one
 # shows.
 macro isViewingObject(player, objectIndex):
@@ -683,8 +695,8 @@ def addEffectSlots():
     # that many: each effect costs frames even while it shows nothing, and the editor's 6 spare
     # orbs and 8 spare objects took 360 FPS down to 120 (2026-11-19 lab), so the editor adds
     # one when an edit needs it (Editor: Drop Grab, Undo or Redo). Goal orbs orange, anti-orbs
-    # red, bounce pads green, anti-grapple orbs purple (user, 2026-11-25). Freewalk clouds have
-    # a cloud instead (below).
+    # red, anti-grapple orbs purple (user, 2026-11-25), grapple orbs sky blue (2026-12-20).
+    # Freewalk clouds have a cloud instead (below).
     while effectSlots[0] < sorted(cps.map(lambda cp: len(cp[5]))).last():
         createEffect(
             getAllPlayers().filter(
@@ -699,8 +711,8 @@ def addEffectSlots():
             ),
             Effect.SPHERE,
             (
-                # By kind (OBJECT_*): anti-orb, the gone kinds (refresh orbs, jump cloud),
-                # bounce pad, the bot goal orb's gone kind, anti-grapple orb, goal orb
+                # By kind (OBJECT_*): anti-orb, the gone kinds (refresh orbs, jump cloud,
+                # bounce pad), grapple orb, anti-grapple orb, goal orb
                 [
                     Color.RED,
                     null,
@@ -711,8 +723,8 @@ def addEffectSlots():
                     null,
                     null,
                     null,
-                    Color.GREEN,
                     null,
+                    Color.SKY_BLUE,
                     Color.PURPLE,
                     Color.ORANGE
                 ][localPlayer.viewCpData[5][evalOnce(effectSlots[0])][2]]
@@ -725,12 +737,20 @@ def addEffectSlots():
         )
         # A goal orb's orange arrow down, 0.8 m over its sphere, kept at the screen's edge while
         # it's off screen, so a long CP's orbs are found, until the runner grabs it (user,
-        # 2026-11-26). Not isViewingObject, whose spectator and editor cases only matter for
+        # 2026-11-26), and a grapple orb's sky blue one until it's grappled (user,
+        # 2026-12-20). Not isViewingObject, whose spectator and editor cases only matter for
         # spheres.
         createIcon(
             getAllPlayers().filter(
                 lambda localPlayer: isViewingCpObjects(localPlayer)
-                and localPlayer.viewCpData[5][evalOnce(effectSlots[0])][2] == OBJECT_ORB
+                and (
+                    # Kinds 10 and 12, either side of the anti-grapple orb's 11
+                    abs(localPlayer.viewCpData[5][evalOnce(effectSlots[0])][2] - 11)
+                    == 1
+                    if HAS_OBJECTS
+                    else localPlayer.viewCpData[5][evalOnce(effectSlots[0])][2]
+                    == OBJECT_ORB
+                )
                 and floor(
                     localPlayer.viewRunner.cpData[16] / 2 ** evalOnce(effectSlots[0])
                 )
@@ -742,8 +762,17 @@ def addEffectSlots():
                 lambda thing: thing[0] + vect(0, thing[1] * 0.6 + 0.8, 0)
             )[0],
             Icon.ARROW_DOWN,
-            IconReeval.VISIBILITY_AND_POSITION,
-            Color.ORANGE
+            IconReeval.VISIBILITY_POSITION_AND_COLOR,
+            (
+                (
+                    Color.SKY_BLUE
+                    if localPlayer.viewCpData[5][evalOnce(effectSlots[0])][2]
+                    == OBJECT_GRAPPLE_ORB
+                    else Color.ORANGE
+                )
+                if HAS_OBJECTS
+                else Color.ORANGE
+            )
         )
         effectSlots[0] += 1
     # A freewalk cloud's white cloud (user, 2026-11-26), at its sphere's size, in every slot
@@ -1156,14 +1185,10 @@ def cpResetPlayer():
     eventPlayer.setStatusEffect(null, Status.ROOTED, 0.3)
     # The editor's finish too, as its abilities count per attempt (Load Data)
     if isEditorOn or eventPlayer.runCurrentCp < lastCp:
-        # A new attempt gets its grapples and shield bounces back, off cooldown: on
-        # Senimar's courses too (GRAPPLE_COOLDOWN), unlike his original (the user's pick,
-        # 2026-11-17)
+        # A new attempt gets its grapples back, off cooldown: on Senimar's courses too
+        # (GRAPPLE_COOLDOWN), unlike his original (the user's pick, 2026-11-17)
         eventPlayer.cpData[19] = 0
-        eventPlayer.cpData[14] = 0
-        eventPlayer.cpData[13] = 0
         eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-        eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
         eventPlayer.cpData[16] = false
         eventPlayer.cpData[10] = false
         eventPlayer.cpData[11] = false
@@ -1178,10 +1203,4 @@ def cpResetPlayer():
         # And the bhop grace of the landing the reset cut short (Mistake: Missed Checkpoint)
         if HAS_FREEWALK:
             eventPlayer.cpData[17] = false
-        # The bot's task starts over, with the bot back on its spot (user, 2026-11-23)
-        if isBotsOn:
-            eventPlayer.cpData[BOT_BOOPED] = false
-            eventPlayer.botSpawn = myBot
-            eventPlayer.botSpawn.resurrect()
-            eventPlayer.botSpawn.teleport(eventPlayer.botSpawn.botSpawn[1])
         setCpAbilities()

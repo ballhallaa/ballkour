@@ -7,7 +7,7 @@ rule "Missed Checkpoint":
     @Condition isFreePlay(eventPlayer) == false
     # The ground, orb checkpoints' too (user, 2026-11-22: a goal orb doesn't allow it; their
     # rolling is freewalk's now), and a second bhop. With HAS_FREEWALK or HAS_OBJECTS, the
-    # ground can be allowed (freewalk, a bounce pad), and touching an anti-orb or leaving a
+    # ground can be allowed (freewalk, a freewalk cloud), and touching an anti-orb or leaving a
     # freewalk CP's start ring too slowly is one too, as it counts in the air ([26] == 2).
     @Condition (
         (HAS_FREEWALK or HAS_OBJECTS)
@@ -109,7 +109,7 @@ rule "Ground Time":
     @Condition eventPlayer.isInAssistMode == true
     @Condition (eventPlayer.isRunPaused or eventPlayer.isInFreemode) == false
     @Condition eventPlayer.runCurrentCp < lastCp
-    # Not the ground Missed Checkpoint allows (freewalk, a bounce pad)
+    # Not the ground Missed Checkpoint allows (freewalk, a freewalk cloud)
     @Condition (
         eventPlayer.isOnGround() and not isGroundAllowed(eventPlayer)
         if HAS_FREEWALK or HAS_OBJECTS
@@ -181,8 +181,6 @@ rule "Already Bhopped":
 
 rule "Environment Death":
     @Event playerDied
-    # Players only: boop-practice bots come back their own way (Bot: Respawn)
-    @Team PLAYER_TEAM
     @Condition (
         eventPlayer.isHoldingButton(Button.ULTIMATE)
         and eventPlayer.isHoldingButton(Button.ABILITY_1)

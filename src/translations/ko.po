@@ -158,9 +158,9 @@ msgstr "갈고리 발사 중이거나 속도 15 m/s 이상이면 땅에 닿아�
 msgid "Collect orange orbs"
 msgstr "주황색 오브를 모으세요"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "봇을 밀어내세요"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "파란색 오브에 갈고리를 거세요"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "안티 오브 추가"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "점프대 추가"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "오브젝트 제거"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "오브젝트 한도 도달"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1: 약하게 / 강하게 (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "기본값"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "목표 오브 크기: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "강도: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "안티 오브 크기: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "안티 갈고리 오브 크기: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "크기: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "@0 크기 조절"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "@0 강도 변경"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "@0 이동 및 크기 조절"
 
@@ -701,20 +681,6 @@ msgstr "힌트 삭제"
 msgid "Grapple"
 msgstr "갈고리 발사"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "방벽 튕기기"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "봇 생성"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "봇 제거"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "목표 오브 녹화: 끔"
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "자유 이동 구름 추가"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "CP @0 갈고리 발사"
+msgid "Add Grapple Orb"
+msgstr "갈고리 오브 추가"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "CP @0 방벽 튕기기"
+msgid "CP @0 Grapple"
+msgstr "CP @0 갈고리 발사"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "기본값: 오브젝트"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "기본값: 체크포인트"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "갈고리 오브 크기: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "자유 이동 구름 크기: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "갈고리 발사: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "방벽 튕기기: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "재사용 대기시간: @0초"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "도착 링"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "봇"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "안티 오브"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "점프대"
+msgid "Grapple Orb"
+msgstr "갈고리 오브"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "자유 이동 구름"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "링 크기"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "기타 | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "기록을 클릭해 자세히 보기"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "길게 누르기"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "기타"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "누르기"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "길게 누르기"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"

@@ -69,7 +69,6 @@ from course_import import (
     latest_export,
     opy_string,
     parse_export,
-    set_bots,
     set_point,
     write_course,
     write_lobby,
@@ -434,7 +433,6 @@ def write_files(entry, data, board_text):
     (folder / "hints.opy").write_text(HINTS_TEMPLATE, "utf-8")
     LEADERBOARDS.mkdir(exist_ok=True)
     (LEADERBOARDS / f"{slug}.opy").write_text(board_text, "utf-8")
-    set_bots(main, export.cps)
     write_course(main, export, SimpleNamespace(tolerance=0.5, max_gap=1.0))
     write_hint_texts(main, hints_of(entry, hint_tool.cp_count(main)))
     # Its translations, as the other courses have them: links to the shared ones
@@ -543,7 +541,6 @@ def update(args):
             )
     main.write_text(text, "utf-8")
     if export:
-        set_bots(main, export.cps)
         write_course(main, export, SimpleNamespace(tolerance=0.5, max_gap=1.0))
         print(
             f"Course {entry['n']}: {len(export.cps) - 1} CPs, {len(export.hints)} hints,"

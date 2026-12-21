@@ -47,8 +47,7 @@ def addCp():
     @Name "Add Checkpoint"
 
     # A new CP where Grab put it (editorAim), at its size, after the current one, whose jump
-    # now goes to it. It gets the Defaults page's grapples and shield bounces (user,
-    # 2026-11-23) and the current CP's piledriver, and its own jump goes where the current
+    # now goes to it. It gets the Defaults page's grapples (user, 2026-11-23) and the current CP's piledriver, and its own jump goes where the current
     # one's did.
     if isEditorOn:
         if lastCp >= MAX_CPS:
@@ -68,7 +67,7 @@ def addCp():
                 editorAim,
                 editorGrab[3],
                 editorSettings[SET_GRAPPLE],
-                editorSettings[SET_SHIELD],
+                0,
                 true
             ]
         else:
@@ -76,7 +75,7 @@ def addCp():
                 editorAim,
                 editorGrab[3],
                 editorSettings[SET_GRAPPLE],
-                editorSettings[SET_SHIELD],
+                0,
                 cps[editorCp][4],
                 null,
                 null,
@@ -162,7 +161,7 @@ def deleteCp():
                     eventPlayer.getPosition(),
                     cps[0][1],
                     editorSettings[SET_GRAPPLE],
-                    editorSettings[SET_SHIELD],
+                    0,
                     true,
                     null,
                     [],
@@ -173,7 +172,7 @@ def deleteCp():
                     eventPlayer.getPosition(),
                     cps[1][1],
                     editorSettings[SET_GRAPPLE],
-                    editorSettings[SET_SHIELD],
+                    0,
                     true
                 ]
             ]
@@ -217,12 +216,11 @@ def deleteCp():
                 # hint for the jump that went here (user, 2026-11-23: it still counted, 8/7
                 # hints). Undo puts it back (Save Undo's [7]). It keeps its own ring color,
                 # which a finish has too (CP_COLOR_SLOT), and its orbs,
-                # objects, bot spot, abilities and rules (cpRules), as the last CP can
+                # objects, abilities and rules (cpRules), as the last CP can
                 # have them for the next CP added (user, 2026-11-23).
                 cpOrbScratch = editorScratch.slice(0, 7)
                 cpOrbScratch[18] = editorScratch[18]
                 cpOrbScratch[CP_COLOR_SLOT] = editorScratch[CP_COLOR_SLOT]
-                cpOrbScratch[BOT_SPOT] = editorScratch[BOT_SPOT]
                 cps[editorCp - 1] = cpOrbScratch
                 hintScratch[editorCp - 1] = -1
             elif (
@@ -255,11 +253,11 @@ def deleteCp():
 def stepAbility():
     @Name "Step Ability"
 
-    # editorScratch, grapples or shield bounces as a CP holds them (ABILITY_ANY), a step less
+    # editorScratch, grapples as a CP holds them (ABILITY_ANY), a step less
     # with Primary Fire, more with Secondary Fire (wheelStep): how many, 0 to ABILITY_MAX then
     # any number, or for a cooldown option the seconds between them, 0 to ABILITY_MAX. Each
     # wraps around, past its most back to 0 and below 0 to its most (user, 2026-11-23). For a
-    # CP's Grapples and Shield Bounces pages (Checkpoint Option) and Defaults: Checkpoints
+    # CP's Grapples page (Checkpoint Option) and Defaults: Checkpoints
     # (Choose).
     if isEditorOn:
         if editorChoice == L_COOLDOWN:
@@ -288,14 +286,13 @@ def resetDefault():
     @Name "Reset Default"
 
     # The Defaults option looked at back to what it started at (Wheel's Melee; user,
-    # 2026-11-23): a size or strength (SET_DEFAULTS), a color (SET_COLORS), or new CPs'
-    # grapples or shield bounces, how many back to any number of grapples or one shield
-    # bounce and a cooldown to 0. Not an edit, like the rest of the page, except on CP
-    # Colors.
+    # 2026-11-23): a size (SET_DEFAULTS), a color (SET_COLORS), or new CPs' grapples, how
+    # many back to any number and a cooldown to 0. Not an edit, like the rest of the page,
+    # except on CP Colors.
     if isEditorOn:
         editorChoice = editorItems[editorPick]
-        # Not the options that only open their pages: Defaults: Objects' Bounce Pad,
-        # Checkpoints' Grapple, Shield Bounce, Ring Size and Freewalk, nor a blank slot
+        # Not the options that only open their pages: Defaults: Checkpoints' Grapple and
+        # Ring Size, nor a blank slot
         if editorChoice >= L_SET_OPENERS or editorChoice == L_WHEEL_GAP:
             return
         if editorPage == EDITOR_CP_COLORS:
@@ -306,14 +303,12 @@ def resetDefault():
             loadCpData()
             resyncCpColors()
         elif editorChoice >= L_GRAPPLES:
-            cpOrbScratch = SET_GRAPPLE + isShieldItem(editorChoice)
-            editorSettings[cpOrbScratch] = (
-                abilityCount(editorSettings[cpOrbScratch])
+            editorSettings[SET_GRAPPLE] = (
+                abilityCount(editorSettings[SET_GRAPPLE])
                 if editorChoice == L_COOLDOWN
-                else editorSettings[cpOrbScratch]
-                - abilityCount(editorSettings[cpOrbScratch])
+                else editorSettings[SET_GRAPPLE]
+                - abilityCount(editorSettings[SET_GRAPPLE])
                 + ABILITY_ANY
-                - (ABILITY_ANY - 1) * isShieldItem(editorChoice)
             )
         # New CPs' bhops back to one
         elif editorChoice == L_BHOPS:
@@ -459,12 +454,12 @@ def cpOption():
             if editorScratch:
                 loadWheelPage()
         elif editorPage >= EDITOR_GRAPPLE:
-            # The Grapples or Shield Bounces page (user, 2026-11-23): how many or the cooldown
-            # between them, a step (Step Ability)
-            editorScratch = cps[editorCp][2 + (editorPage == EDITOR_SHIELD)]
+            # The Grapples page (user, 2026-11-23): how many or the cooldown between them, a
+            # step (Step Ability)
+            editorScratch = cps[editorCp][2]
             stepAbility()
             saveUndo()
-            setCpSlot(2 + (editorPage == EDITOR_SHIELD), editorScratch)
+            setCpSlot(2, editorScratch)
         elif editorPage == EDITOR_ABILITIES:
             # The piledriver's On or Off, its new label first, which Save Undo says
             editorItems[editorPick] += 1 - (editorChoice % 2) * 2
@@ -525,8 +520,9 @@ def objectOption():
                 smallMessage(eventPlayer, editorLabel(L_TOO_MANY_OBJECTS))
                 refusedSound()
                 return
-            # [location, size, kind, strength] (Checkpoint: Expand Data), where below. Its
-            # size is Grab's to give, by its kind (grabDefaultSize, Grab Mode).
+            # [location, size, kind] (Checkpoint: Expand Data's, whose [3] Drop Grab adds),
+            # where below. Its size is Grab's to give, by its kind (grabDefaultSize, Grab
+            # Mode).
             editorScratch = [
                 0,
                 0,
@@ -540,15 +536,13 @@ def objectOption():
                             OBJECT_ANTI_GRAPPLE
                             if editorChoice == L_ANTI_GRAPPLE
                             else (
-                                OBJECT_BOUNCE_PAD
-                                if editorChoice == L_PAD
+                                OBJECT_GRAPPLE_ORB
+                                if editorChoice == L_GRAPPLE_ORB
                                 else OBJECT_FREEWALK_CLOUD
                             )
                         )
                     )
-                ),
-                # A bounce pad starts at the Defaults page's strength (the others have none)
-                editorSettings[SET_PAD]
+                )
             ]
         # Either add, one call, as startAddGrab is a macro (its copies cost elements). A
         # freewalk cloud's cloud effects come with the first (Add Effect Slots).

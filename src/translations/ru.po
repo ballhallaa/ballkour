@@ -158,9 +158,9 @@ msgstr "На крюке или от скорости 15 м/с земля без�
 msgid "Collect orange orbs"
 msgstr "Соберите оранжевые сферы"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "Оттолкните бота"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "Зацепите крюком синие сферы"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "Добавить антисферу"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "Добавить батут"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "Убрать объект"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "Достигнут предел объектов"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1: Слабее / Сильнее (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "По умолчанию"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "Размер целевой сферы: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "Сила: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "Размер антисферы: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "Размер антикрюковой сферы: @0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "Размер: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "Изменить размер: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "Изменить силу: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "Переместить и изменить размер: @0"
 
@@ -701,20 +681,6 @@ msgstr "Удалить подсказку"
 msgid "Grapple"
 msgstr "Крюк"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "Отскок от щита"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "Создать бота"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "Убрать бота"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "Запись целевых сфер: выкл."
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "Добавить облако свободного хода"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "CP @0: крюк"
+msgid "Add Grapple Orb"
+msgstr "Добавить крюковую сферу"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "CP @0: отскок от щита"
+msgid "CP @0 Grapple"
+msgstr "CP @0: крюк"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "По умолчанию: Объекты"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "По умолчанию: Чекпоинты"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "Размер крюковой сферы: @0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "Размер облака свободного хода: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "Крюки: @0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "Отскоки от щита: @0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "Перезарядка: @0 с"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "Финишное кольцо"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "Бот"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "Антисфера"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "Батут"
+msgid "Grapple Orb"
+msgstr "Крюковая сфера"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "Облако свободного хода"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "Размер кольца"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "Разное | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "Нажми на забег, чтобы узнать больше"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "Удерживать"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "Прочее"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "Нажать"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "Удерживать"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"

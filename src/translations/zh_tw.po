@@ -158,9 +158,9 @@ msgstr "使用抓鉤時或速度達到15 m/s時可以觸地"
 msgid "Collect orange orbs"
 msgstr "收集橙色光球"
 
-#. file completion.opy, rule "Subroutine missMessages"
-msgid "Boop the bot"
-msgstr "撞擊機器人"
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orbs"
+msgstr "用抓鉤抓住藍色光球"
 
 #. file controls.opy, rule "Load Freemode HUD"
 msgid "Freemode On"
@@ -461,10 +461,6 @@ msgid "Add Anti-Orb"
 msgstr "新增反光球"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Add Bounce Pad"
-msgstr "新增彈跳板"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Remove Object"
 msgstr "移除物件"
 
@@ -520,20 +516,12 @@ msgid "Object limit reached"
 msgstr "物件已達上限"
 
 #. file labels.opy, rule "Label Sources"
-msgid "@2 + @7 + @0 / @1: Weaker / Stronger (@8)"
-msgstr "@2 + @7 + @0 / @1：減弱 / 增強 (@8)"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Defaults"
 msgstr "預設值"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Goal Orb Size: @0"
 msgstr "目標光球大小：@0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Strength: @0"
-msgstr "強度：@0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
@@ -550,10 +538,6 @@ msgstr "反光球大小：@0"
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb Size: @0"
 msgstr "反抓鉤光球大小：@0"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Size: @0"
-msgstr "大小：@0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Cancel"
@@ -664,10 +648,6 @@ msgid "Resize @0"
 msgstr "調整@0大小"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Change @0 Strength"
-msgstr "調整@0強度"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "移動並調整@0大小"
 
@@ -701,20 +681,6 @@ msgstr "刪除提示"
 msgid "Grapple"
 msgstr "抓鉤"
 
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Shield Bounce"
-msgstr "護盾彈跳"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Spawn Bot"
-msgstr "生成機器人"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Remove Bot"
-msgstr "移除機器人"
-
 #. file labels.opy, rule "Label Sources"
 msgid "Record Goal Orbs: Off"
 msgstr "錄製目標光球：關"
@@ -742,12 +708,12 @@ msgid "Add Freewalk Cloud"
 msgstr "新增自由行走雲"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Grapple"
-msgstr "CP @0 抓鉤"
+msgid "Add Grapple Orb"
+msgstr "新增抓鉤光球"
 
 #. file labels.opy, rule "Label Sources"
-msgid "CP @0 Shield Bounce"
-msgstr "CP @0 護盾彈跳"
+msgid "CP @0 Grapple"
+msgstr "CP @0 抓鉤"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Objects"
@@ -756,6 +722,14 @@ msgstr "預設值：物件"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults: Checkpoints"
 msgstr "預設值：檢查點"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Grapple Orb Size: @0"
+msgstr "抓鉤光球大小：@0"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Freewalk Cloud Size: @0"
+msgstr "自由行走雲大小：@0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Light Shaft Color: @0"
@@ -794,10 +768,6 @@ msgid "Grapples: @0"
 msgstr "抓鉤：@0"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Shield Bounces: @0"
-msgstr "護盾彈跳：@0"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Cooldown: @0s"
 msgstr "冷卻：@0秒"
 
@@ -822,16 +792,12 @@ msgid "End Ring"
 msgstr "終點圈"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bot"
-msgstr "機器人"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
 msgstr "反光球"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Bounce Pad"
-msgstr "彈跳板"
+msgid "Grapple Orb"
+msgstr "抓鉤光球"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Grapple Orb"
@@ -844,10 +810,6 @@ msgstr "自由行走雲"
 #. file labels.opy, rule "Label Sources"
 msgid "Ring Size"
 msgstr "圈大小"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Misc. | CP @0"
-msgstr "其他 | CP @0"
 
 #. file lobby-finder.opy, rule "Load HUD"
 msgid "Show/Hide Lobby: <fgFFFFFFFF>@0</fg>"
@@ -944,18 +906,16 @@ msgid "Click on a Run to View More Info"
 msgstr "點擊紀錄查看詳情"
 
 #. file lobby.opy, rule "Load Ring Colors"
-msgid "Hold"
-msgstr "長按"
-
-#. 2 occurrences:
-#.  - file lobby.opy, rule "Load Ring Colors"
-#.  - file labels.opy, rule "Label Sources"
 msgid "Misc."
 msgstr "其他"
 
 #. file lobby.opy, rule "Load Ring Colors"
 msgid "Press"
 msgstr "按下"
+
+#. file lobby.opy, rule "Load Ring Colors"
+msgid "Hold"
+msgstr "長按"
 
 #. 2 occurrences:
 #.  - file lobby.opy, rule "Load Ring Colors"
