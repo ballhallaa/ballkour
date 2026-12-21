@@ -16,6 +16,15 @@ macro editorLabel(LABEL):
 # editorText: every option's label, then each page's title, then the HUD's lines
 # The first page's Show Nearby CPs, Off then On
 macro L_NEAR_OFF = 129
+# Misc. (user, 2026-12-21: back, for Transfer Control and Location), and its Location, Off
+# then On
+macro L_MISC = 14
+macro L_LOCATION_OFF = 131
+# Misc.'s Log Course, which logs the whole course to the Inspector again (Live Export), and
+# Live Export's message as it starts (user, 2026-12-21:
+# for a new host, or Inspector settings turned on late)
+macro L_LOG_COURSE = 133
+macro L_LOGGING = 134
 macro L_CPS = 1
 macro L_HINTS_OFF = 2
 macro L_HINTS_ON = 3
@@ -230,7 +239,7 @@ rule "Label Sources":
         _("Delete Hint"),  # 11 L_HINT_DELETE
         _("Abilities"),  # 12 L_ABILITIES
         null,  # 13 unused
-        null,  # 14 unused
+        _("Misc."),  # 14 L_MISC
         _("Transfer Control"),  # 15 L_SWITCH
         null,  # 16 unused
         _("More"),  # 17 L_MORE
@@ -316,7 +325,7 @@ rule "Label Sources":
         null,  # 90 unused
         null,  # 91 unused
         _("Orb Size: @0"),  # 92 L_REC_ORB_SIZE
-        null,  # 93 unused
+        _("Misc. | CP @0"),  # 93 L_TITLES + EDITOR_MISC
         _("CP @0 Grapple"),  # 94 L_TITLES + EDITOR_GRAPPLE
         null,  # 95 unused
         _("Defaults: Objects"),  # 96 L_TITLES + EDITOR_SET_OBJECTS
@@ -355,10 +364,10 @@ rule "Label Sources":
         null,  # 128 unused
         _("Show Nearby CPs: Off"),  # 129 L_NEAR_OFF
         _("Show Nearby CPs: On"),  # 130 L_NEAR_OFF + 1
-        null,  # 131 unused
-        null,  # 132 unused
-        null,  # 133 unused
-        null,  # 134 unused
+        _("Location: Off"),  # 131 L_LOCATION_OFF
+        _("Location: On"),  # 132 L_LOCATION_OFF + 1
+        _("Log Course"),  # 133 L_LOG_COURSE
+        _("Logging the course to the Inspector"),  # 134 L_LOGGING
         null,  # 135 unused
         _("@0 is now editing"),  # 136 L_NOW_EDITOR
         null,  # 137 unused
