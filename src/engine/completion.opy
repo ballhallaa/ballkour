@@ -26,6 +26,8 @@ macro missingOrbs(player):
 #   orb CP says it then (user, 2026-12-09: was only on a mistake). Its grapple orbs the same
 #   way (user, 2026-12-20).
 # The freewalk tip comes first, as goal orbs often go with Grapple/Fireball freewalk.
+# Each only to those who haven't turned Checkpoint Messages off on the HUD page
+# (isCpMessagesOn).
 def cpTips():
     @Name "CP Tips"
 
@@ -36,8 +38,11 @@ def cpTips():
     if HAS_FREEWALK and hasCpRule(eventPlayer, CP_FREEWALK):
         smallMessage(
             getAllPlayers().filter(
-                lambda p: p == eventPlayer
-                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+                lambda p: (
+                    p == eventPlayer
+                    or (p.spectating[0] and p.spectating[1] == eventPlayer)
+                )
+                and isCpMessagesOn(p)
             ),
             (
                 (
@@ -53,9 +58,9 @@ def cpTips():
                 )
             )
         )
-    if missingGoalOrbs(eventPlayer):
+    if isCpMessagesOn(eventPlayer) and missingGoalOrbs(eventPlayer):
         smallMessage(eventPlayer, _("Collect orange orbs"))
-    if hasGrappleOrbsLeft(eventPlayer):
+    if isCpMessagesOn(eventPlayer) and hasGrappleOrbsLeft(eventPlayer):
         smallMessage(eventPlayer, _("Grapple blue orbs"))
 
 
