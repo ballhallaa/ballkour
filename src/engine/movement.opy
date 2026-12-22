@@ -202,9 +202,10 @@ rule "Piledriving":
 
     # A CP without the piledriver says so each time Crouch goes down in the air, where Set
     # Abilities turned it off, to the player and everyone spectating them (user,
-    # 2026-12-01). The rule ends there, without the piledrive Record Piledrive waits for, so
-    # the next press runs it again. Not the editor's Interact Crouch (Wheel) or its keys
-    # while a page is open, nor Freecam's cat.
+    # 2026-12-01), apart from those with Checkpoint Messages off (HUD page). The rule ends
+    # there, without the piledrive Record Piledrive waits for, so the next press runs it again.
+    # Not the editor's Interact Crouch (Wheel) or its keys while a page is open, nor Freecam's
+    # cat.
     if (
         not eventPlayer.cpData[4]
         and not eventPlayer.isOnGround()
@@ -217,8 +218,11 @@ rule "Piledriving":
     ):
         smallMessage(
             getAllPlayers().filter(
-                lambda p: p == eventPlayer
-                or (p.spectating[0] and p.spectating[1] == eventPlayer)
+                lambda p: (
+                    p == eventPlayer
+                    or (p.spectating[0] and p.spectating[1] == eventPlayer)
+                )
+                and isCpMessagesOn(p)
             ),
             _("Piledriver Disabled")
         )

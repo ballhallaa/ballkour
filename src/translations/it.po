@@ -973,6 +973,10 @@ msgstr "Reset partita: @0"
 msgid "Scores"
 msgstr "Punteggi"
 
+#. file lobby.opy, rule "Show HUD Page"
+msgid "Checkpoint Messages"
+msgstr "Messaggi del checkpoint"
+
 # TODO: check if all occurrences have the same translation
 #. 4 occurrences:
 #.  - file lobby.opy, rule "Subroutine loadLobby"

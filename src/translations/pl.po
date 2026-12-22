@@ -973,6 +973,10 @@ msgstr "Reset podejścia: @0"
 msgid "Scores"
 msgstr "Wyniki"
 
+#. file lobby.opy, rule "Show HUD Page"
+msgid "Checkpoint Messages"
+msgstr "Komunikaty punktu kontrolnego"
+
 # TODO: check if all occurrences have the same translation
 #. 4 occurrences:
 #.  - file lobby.opy, rule "Subroutine loadLobby"
