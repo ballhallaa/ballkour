@@ -973,6 +973,10 @@ msgstr "Reiniciar partida: @0"
 msgid "Scores"
 msgstr "Marcador"
 
+#. file lobby.opy, rule "Show HUD Page"
+msgid "Checkpoint Messages"
+msgstr "Mensajes de puntos de control"
+
 # TODO: check if all occurrences have the same translation
 #. 4 occurrences:
 #.  - file lobby.opy, rule "Subroutine loadLobby"

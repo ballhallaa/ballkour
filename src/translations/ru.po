@@ -973,6 +973,10 @@ msgstr "Сброс забега: @0"
 msgid "Scores"
 msgstr "Результаты"
 
+#. file lobby.opy, rule "Show HUD Page"
+msgid "Checkpoint Messages"
+msgstr "Сообщения чекпоинтов"
+
 # TODO: check if all occurrences have the same translation
 #. 4 occurrences:
 #.  - file lobby.opy, rule "Subroutine loadLobby"

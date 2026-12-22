@@ -973,6 +973,10 @@ msgstr "런 초기화: @0"
 msgid "Scores"
 msgstr "점수"
 
+#. file lobby.opy, rule "Show HUD Page"
+msgid "Checkpoint Messages"
+msgstr "체크포인트 메시지"
+
 # TODO: check if all occurrences have the same translation
 #. 4 occurrences:
 #.  - file lobby.opy, rule "Subroutine loadLobby"

@@ -1410,7 +1410,7 @@ macro hudBoxText(box, text, color):
 rule "Load HUD Page":
     @Condition hasSettingsPage == true
     # hudBoxLines[i]: the HUD_ numbers of box i's lines. [0] ballkour.com and the credit,
-    # [1] to [5] the left column's, [6] to [9] the right column's.
+    # [1] to [5] the left column's, [6] Checkpoint Messages, [7] to [10] the right column's.
     hudBoxLines = [
         [HUD_SITE, HUD_CREDIT],
         [HUD_CONTROLS, HUD_FAQ, HUD_HINTS],
@@ -1418,6 +1418,7 @@ rule "Load HUD Page":
         [HUD_SPECTATORS, HUD_SPECTATING],
         [HUD_FREECAM, HUD_DISCONNECTED],
         [HUD_SCORECARD],
+        [HUD_CP_MESSAGES],
         [HUD_RUNS, HUD_ATTEMPTS, HUD_CP_MISTAKES],
         [HUD_CP, HUD_TIME, HUD_MISTAKES],
         [
@@ -1439,6 +1440,7 @@ rule "Load HUD Page":
         HUD_LEFT_AIM,
         HUD_LEFT_AIM,
         HUD_LEFT_AIM,
+        0,
         HUD_ACROSS,
         HUD_ACROSS,
         HUD_ACROSS,
@@ -1447,7 +1449,9 @@ rule "Load HUD Page":
     # hudBoxTop[i]: the page angle of box i's first line. ballkour.com stays at TITLE_ANGLE,
     # with the credit under it. The left column's boxes start on its 1st, 4th, 7th, 9th and
     # 11th lines, and the right column's on its 1st, 4th, 7th and 13th, each a line's gap
-    # further down than the one above.
+    # further down than the one above. Checkpoint Messages is in the middle at the bottom,
+    # about where the game shows them (user, 2026-12-22), a line's gap under the right
+    # column's last line, so a long translation doesn't run into it.
     hudBoxTop = [
         TITLE_ANGLE,
         ROW_ANGLE,
@@ -1455,6 +1459,7 @@ rule "Load HUD Page":
         ROW_ANGLE + HUD_LINE_GAP * 8,
         ROW_ANGLE + HUD_LINE_GAP * 11,
         ROW_ANGLE + HUD_LINE_GAP * 14,
+        ROW_ANGLE + HUD_LINE_GAP * 19,
         ROW_ANGLE,
         ROW_ANGLE + HUD_LINE_GAP * 4,
         ROW_ANGLE + HUD_LINE_GAP * 8,
@@ -1469,6 +1474,7 @@ rule "Load HUD Page":
             hudBoxTop[index] + HUD_LINE_GAP * (len(hudBoxLines[index]) - 1),
             HUD_LEFT_ACROSS
         )
+    hudBoxPos[6] = lobbyAt(hudBoxTop[6])
     # The right column's rows, by language row: Speed is under the 12th, its own text (Show
     # HUD Page), so the Top 3s are a line lower. Its 3 boxes that are one text on the HUD sit
     # at HUD_RIGHT_ACROSS, so they line up (Load Languages).
@@ -1525,7 +1531,7 @@ rule "Show HUD Page":
     # Its texts only exist while someone's on it, as every text's definition adds to the
     # server's load, like an open run's info (lbRunInfo). The HUD itself shows around the
     # page (isCourseHudShown), lines that only show sometimes too, so turning a row off shows
-    # what goes and what moves up. Its own texts are all made in one tick (7 of them), as
+    # what goes and what moves up. Its own texts are all made in one tick (8 of them), as
     # the main page's texts it borrows wait for them (isLobbyPageShown). Its ballkour.com row
     # is the leaderboard's first tab (Load Leaderboard).
     hudPageTexts = []
@@ -1684,6 +1690,18 @@ rule "Show HUD Page":
                 hudBoxLine(HUD_SCORECARD, v[1], v[1], isLookAtBoxLine(v, 0))
             )
         )[0],
+        HUD_ORANGE
+    )
+    # The small messages about the CP, which only show for a moment, so they get a name too
+    lobbyHudText[27] = _("Checkpoint Messages")
+    hudBoxText(
+        6,
+        hudBoxLine(
+            HUD_CP_MESSAGES,
+            _(lobbyHudText[27]),
+            _(lobbyHudText[27]),
+            localPlayer.hudAim == HUD_CP_MESSAGES
+        ),
         HUD_ORANGE
     )
     # Speed, under Pace, the one right column row that isn't a language's
@@ -1990,7 +2008,7 @@ rule "Lobby Aim":
         # instead of each working out the look every frame. A box's line nearest the look if
         # it's within half a line, or a right column row's.
         eventPlayer.hudAimNext = -1
-        for eventPlayer.index in range(6):
+        for eventPlayer.index in range(7):
             eventPlayer.hudAimLine = (
                 len(hudBoxLines[eventPlayer.index])
                 - 1

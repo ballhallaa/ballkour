@@ -973,6 +973,10 @@ msgstr "重置本轮：@0"
 msgid "Scores"
 msgstr "成绩"
 
+#. file lobby.opy, rule "Show HUD Page"
+msgid "Checkpoint Messages"
+msgstr "检查点消息"
+
 # TODO: check if all occurrences have the same translation
 #. 4 occurrences:
 #.  - file lobby.opy, rule "Subroutine loadLobby"

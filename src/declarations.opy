@@ -828,7 +828,10 @@ macro HUD_CREDIT = 25
 macro HUD_ASSIST = 26
 # The speedometer, under Pace
 macro HUD_SPEED = 27
-macro HUD_LINES = 28
+# Not a line of the HUD: the small messages about the CP (CP Tips, Piledriving), in the
+# middle at the bottom of the HUD page (user, 2026-12-22)
+macro HUD_CP_MESSAGES = 28
+macro HUD_LINES = 29
 # The lobby page that turns them on and off (lobbyPage)
 macro HUD_PAGE = 3
 # The lobby page with Customize HUD (the HUD page) and the ring colors (Lobby: Load Ring Colors)
@@ -883,6 +886,12 @@ macro isCourseHudShown(player):
 
 macro isHudLineOn(player, line):
     (not player.hudHidden[line])
+
+
+# Whether a player gets the small messages about the CP they're on or spectating
+# (HUD_CP_MESSAGES). Builds without the HUD page (hasSettingsPage) always show them.
+macro isCpMessagesOn(player):
+    (isHudLineOn(player, HUD_CP_MESSAGES) if hasSettingsPage else true)
 
 
 # Whether every line that can be turned off is: all but Disqualified
