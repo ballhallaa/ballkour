@@ -119,8 +119,8 @@ export function message(course, runs, fresh, assisted = false, congrats = true) 
 }
 // Text for screen readers (Discord's image description)
 export const altText = (course, board, runs, legacy, assisted) => runs.length
-  ? `${course.name} ${legacy ? "legacy top 10, before May 2026" : `${assisted ? "assisted " : ""}top 10, board ${board}`}: ` + runs.map((r, i) => offText(r) ? `${i + 1}. ${offText(r)}` : `${i + 1}. ${r.name} ${r.time}, ${Number.isInteger(r.ground) ? `${groundText(r.ground)} on the ground` : `${r.mistakes} mistakes`}`).join("; ")
-  : `${course.name} top 10: no times yet`;
+  ? `Course ${course.n} ${course.name} ${legacy ? "legacy top 10, before May 2026" : `${assisted ? "assisted " : ""}top 10, board ${board}`}: ` + runs.map((r, i) => offText(r) ? `${i + 1}. ${offText(r)}` : `${i + 1}. ${r.name} ${r.time}, ${Number.isInteger(r.ground) ? `${groundText(r.ground)} on the ground` : `${r.mistakes} mistakes`}`).join("; ")
+  : `Course ${course.n} ${course.name} top 10: no times yet`;
 
 /* ---------- Fonts for the picture ---------- */
 export function fonts() {
