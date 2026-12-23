@@ -439,6 +439,16 @@ jobs:
           BOARDS: ${{ inputs.boards }}
         run: node bot.mjs
 
+      # A run taken back, fixed, or taken off on ballkour.com is blanked out of the pictures posted before, and one put back
+      # is drawn again. After the new boards, which history.json (saved below) has by now.
+      - name: Blank out the runs that were taken off
+        if: ${{ !cancelled() && !inputs.legacy && !inputs.course }}
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node redact.mjs
+
       # One rating role per rated player (Top 0.1% … Top 90%, or Rated), even when no board changed. Not for legacy boards.
       - name: Give out the rating roles
         if: ${{ !cancelled() && !inputs.legacy }}

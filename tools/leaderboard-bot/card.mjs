@@ -1,7 +1,7 @@
 // The leaderboard picture: a course's top 10 in two columns, in the website's look.
 // bot.mjs fills it in and screenshots the .card element.
 
-import { groundText, isBroken } from "./boards.mjs";
+import { groundText, isBroken, offText } from "./boards.mjs";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -32,7 +32,7 @@ function fontFaces(fonts) {
 /**
  * course: { name, flag, code, by, credit, remaker, legacyCode } from courses.json, board: board number, date: "YYYY-MM-DD",
  * runs: [{ name, time, mistakes, date }] (up to 10, an assisted board's with ground instead of mistakes: see
- * groundText in boards.mjs), fresh: Set of the runs that are new,
+ * groundText in boards.mjs, and one with "off" is blanked out: see offText there), fresh: Set of the runs that are new,
  * people: Map of run → { name, avatar } from Discord, ratings: Map of run → its player's rating over every course
  * ({ rating, points, share, tier }: the rating, their course ratings (course number → points), their actual Top % in
  * it, and their tier, see topShare in ratings.mjs),
@@ -50,6 +50,11 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
     // A spot nobody has taken yet, as in the lobby. Nobody can take one on a legacy board, or on a broken course (isBroken)
     if (!r) {
       return `<li class="run empty"><span class="rank">${i + 1}</span><span class="line"><span class="name">${legacy || isBroken(course) ? "---" : "Open Spot"}</span></span>` +
+        `<span class="time">${BOLT}-:--.--</span><span class="miss"></span></li>`;
+    }
+    // One that's been taken off the boards since: its place, and what happened, without the player or their time
+    if (offText(r)) {
+      return `<li class="run empty"><span class="rank">${i + 1}</span><span class="line"><span class="name">${esc(offText(r))}</span></span>` +
         `<span class="time">${BOLT}-:--.--</span><span class="miss"></span></li>`;
     }
     const isNew = fresh.has(r);
@@ -76,7 +81,7 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
   const slots = Array.from({ length: 10 }, (_, i) => runs[i] || null);
   // The mistakes column is as wide as the widest mistakes or ground time on the board (its icon, the gap, and a 9.6px
   // character each in JetBrains Mono at 16px), so the times line up close beside them and the names get the rest
-  const missChars = Math.max(1, ...slots.filter(Boolean).map((r) => String(Number.isInteger(r.ground) ? groundText(r.ground) : r.mistakes).length));
+  const missChars = Math.max(1, ...slots.filter((r) => r && !offText(r)).map((r) => String(Number.isInteger(r.ground) ? groundText(r.ground) : r.mistakes).length));
   // Two lines under the title: which board this is, then who made the course, as the game credits it (credit in
   // courses.json, the COURSE_AUTHOR in its .opy file, where it isn't just by). There's no code, as Get code on
   // ballkour.com is how to play them now. A legacy board was set on the original course, so it shows that course's code
