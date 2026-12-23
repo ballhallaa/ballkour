@@ -123,6 +123,10 @@ rule "Checkpoint (No Skipping)":
     # Not a route played in Assist Mode, which the CP's own rules might not allow. Goal
     # orbs first, before the hint adds the clear's spot to the route.
     if isEditorOn and eventPlayer == editorPlayer and not eventPlayer.isInAssistMode:
+        # That they've cleared it as it is now, for ballkour.com (Live Export)
+        liveLog(
+            "editor cleared {} {}".format(eventPlayer.runCurrentCp, isRecordingOrbs)
+        )
         if isRecordingOrbs:
             recordGoalOrbs()
         if isRecordingHints:
