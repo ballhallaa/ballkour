@@ -47,6 +47,11 @@ macro liveLog(TEXT):
 #   when a hint changed or Undo or Redo ran (liveHints): the importers keep each CP's hint
 #   through its other edits and shifts. The last line's zeroes were the light shafts' colors,
 #   kept so every number stays where the importers read it.
+# A line of its own for each CP the editor clears outside Assist Mode, editor cleared <cp>
+#   <whether goal orbs were being recorded> (Checkpoint (No Skipping)), and editor cleared
+#   none before each whole course, so ballkour.com can tell its maker which CPs they haven't
+#   cleared since they last changed them (clearedCps in its editor/import.js). The importers
+#   skip both.
 
 
 # A wait between lines. The Inspector's recording is only on for each line (liveLog): on,
@@ -207,6 +212,8 @@ rule "Live Export":
     liveState = 0
     # So they know it's going (user, 2026-12-21). None as it ends, which showed late.
     smallMessage(editorPlayer, editorSays(L_LOGGING))
+    # That this build logs the CPs the editor clears
+    liveLog("editor cleared none")
     logDefaults()
     liveLog("editor export course {} {}".format(COURSE_ID, COURSE_NAME))
     liveLog("editor export author {}".format(COURSE_AUTHOR))
