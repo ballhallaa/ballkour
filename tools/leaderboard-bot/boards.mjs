@@ -132,6 +132,10 @@ export function groundText(cs) {
   const m = Math.floor(cs / 6000), s = ((cs % 6000) / 100).toFixed(2);
   return m ? `${m}:${s.padStart(5, "0")}` : s;
 }
+// A run on a posted board in history.json that's been taken off since has "off": how (redact.mjs adds it, and blanks the
+// run out of the board's picture and message). → what its row says instead, or "" for every other run
+const OFF = { back: "Taken back", off: "Taken off", fixed: "Fixed since" };
+export const offText = (r) => (r && OFF[r.off]) || "";
 const byTime = (a, b) => toSeconds(a.time) - toSeconds(b.time) || score(a) - score(b);
 
 // lb[i] = "NAME, M:SS.cc, MISTAKES"  # discord: ID

@@ -34,10 +34,11 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { cardHtml } from "./card.mjs";
-import { HERE, HISTORY, DATA_ROOT, readData, GUILD, COURSES, DISCORD_ID, ASSISTED, loadCourses, groundText, isBroken } from "./boards.mjs";
-import { TOKEN, api } from "./discord.mjs";
+import { HERE, HISTORY, DATA_ROOT, readData, COURSES, DISCORD_ID, ASSISTED, loadCourses, isBroken } from "./boards.mjs";
+import { api } from "./discord.mjs";
 import { sealIds, hideIds } from "./refs.mjs";
-import { CATEGORY, FORUM, bare, numberOf, same } from "./forums.mjs";
+import { same } from "./forums.mjs";
+import { altText, boardDate, boardForums, dataUri, dumpHistory, fonts, freshRuns, message, person, postTitle, sameBoard } from "./post.mjs";
 import { standings, rate, playerKey, topShare } from "./ratings.mjs";
 
 const OUT = path.join(HERE, "out");
@@ -71,116 +72,7 @@ if (!["both", "unassisted", "assisted"].includes(BOARDS)) {
   process.exit(1);
 }
 
-/* ---------- History ---------- */
-// The player is their Discord ID when both runs have one, and their name otherwise
-const samePlayer = (a, b) => (a.discord && b.discord ? a.discord === b.discord : a.name.toUpperCase() === b.name.toUpperCase());
-// The runs that weren't on the board before: each old run matches one new run with the same player, time and
-// mistakes (or ground time, on an assisted board), so a new run that ties an old one exactly still counts
-function freshRuns(runs, before) {
-  const left = [...before];
-  return new Set(runs.filter((r) => {
-    const i = left.findIndex((b) => b.time === r.time && b.mistakes === r.mistakes && b.ground === r.ground && samePlayer(b, r));
-    if (i >= 0) left.splice(i, 1);
-    return i < 0;
-  }));
-}
-const sameBoard = (a, b) => a.length === b.length && !freshRuns(a, b).size;
-const boardDate = (runs) => runs.map((r) => r.date).filter(Boolean).sort().pop() || "";
-// One run per line, so boards stay easy to read and edit by hand
-function dumpHistory(data) {
-  const run = (r) => "{" + Object.entries(r).filter(([, v]) => v !== "" && v !== undefined)
-    .map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ") + "}";
-  const entry = (e) => Object.entries(e).map(([k, v]) => {
-    if (k === "legacy" && Array.isArray(v)) return `    "legacy": [\n${v.map((r) => "      " + run(r)).join(",\n")}\n    ]`;
-    if ((k === "boards" || k === ASSISTED) && Array.isArray(v)) return `    ${JSON.stringify(k)}: [\n${v.map((b) => `      [\n${b.map((r) => "        " + run(r)).join(",\n")}\n      ]`).join(",\n")}\n    ]`;
-    // Each archive of a course's runs (see loadCourses) on a line, then its boards, one run per line, as ballkour.com's
-    // Worker writes it (dumpHistory in its cloudflare/worker.js): keep the two in step
-    if (k === "archives" && Array.isArray(v)) return `    "archives": [\n${v.map((a) => {
-      const { boards = [], [ASSISTED]: assisted = [], ...meta } = a;
-      const list = (b) => `[${b.length ? `\n${b.map((x) => `          [\n${x.map((r) => "            " + run(r)).join(",\n")}\n          ]`).join(",\n")}\n        ` : ""}]`;
-      return `      {\n${Object.entries(meta).map(([mk, mv]) => `        ${JSON.stringify(mk)}: ${JSON.stringify(mv)}`).join(",\n")},\n        "boards": ${list(boards)},\n        ${JSON.stringify(ASSISTED)}: ${list(assisted)}\n      }`;
-    }).join(",\n")}\n    ]`;
-    return `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`;
-  }).join(",\n");
-  return `{\n${Object.entries(data).map(([k, e]) => `  ${JSON.stringify(k)}: {\n${entry(e)}\n  }`).join(",\n")}\n}\n`;
-}
-
-/* ---------- Discord ---------- */
-async function dataUri(url) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return "";
-    return `data:${res.headers.get("content-type") || "image/png"};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
-  } catch {
-    return "";
-  }
-}
-// The name people see in the server (server nickname, then Discord display name, then username) and their picture
-const personCache = new Map();
-async function person(id) {
-  if (!TOKEN || !id) return null;
-  if (personCache.has(id)) return personCache.get(id);
-  let member = null, user = null;
-  try {
-    member = await api("GET", `/guilds/${GUILD}/members/${id}`);
-    user = member.user;
-  } catch (e) {
-    try { user = await api("GET", `/users/${id}`); } catch (e2) { // left the server, or Discord refused both lookups
-      user = null;
-      console.warn(`Couldn't look up Discord user ${id}, so their name and picture are left out:\n  ${e.message}\n  ${e2.message}`);
-    }
-  }
-  let found = null;
-  if (user) {
-    const avatar = member && member.avatar ? `https://cdn.discordapp.com/guilds/${GUILD}/users/${id}/avatars/${member.avatar}.png?size=64`
-      : user.avatar ? `https://cdn.discordapp.com/avatars/${id}/${user.avatar}.png?size=64`
-      : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(id) >> 22n) % 6n)}.png`;
-    found = { name: (member && member.nick) || user.global_name || user.username, avatar: await dataUri(avatar) };
-  }
-  personCache.set(id, found);
-  return found;
-}
-
-// Each course's leaderboard forum, by its number: its leaderboardForum in courses.json, or the forum under the
-// Leaderboards category named for it. Without the bot's token (a dry run), none are known.
-async function boardForums() {
-  const found = new Map();
-  if (!TOKEN) return found;
-  const channels = await api("GET", `/guilds/${GUILD}/channels`);
-  const boardsCategory = channels.find((c) => c.type === CATEGORY && bare(c.name) === "leaderboards");
-  for (const course of COURSES) {
-    const forum = channels.find((c) => c.type === FORUM && (course.leaderboardForum
-      ? c.id === course.leaderboardForum : boardsCategory && c.parent_id === boardsCategory.id && numberOf(c) === course.n));
-    if (forum) found.set(course.n, forum);
-  }
-  return found;
-}
-// A board's post title: the day of its newest run (today for a board with none)
-const postTitle = (runs) => `Top 10 · ${boardDate(runs).slice(0, 10) || new Date().toISOString().slice(0, 10)}`;
-
 /* ---------- The message ---------- */
-const mdEscape = (s) => String(s).replace(/([\\*_~`|>#-])/g, "\\$1");
-// The course's board on the website: ballkour.com/courses/1/leaderboard opens Watchpoint: Gibraltar's top 10, and
-// ballkour.com/courses/1/leaderboard/assisted its assisted top 10
-const boardLink = (course, assisted = false) => `ballkour.com/courses/${course.n}/leaderboard${assisted ? "/assisted" : ""}`;
-// assisted: an assisted board
-function message(course, runs, fresh, assisted = false) {
-  const newRuns = NO_CONGRATS ? [] : runs.filter((r) => fresh.has(r));
-  const users = [];
-  const names = newRuns.map((r) => {
-    const id = DISCORD_ID.test(r.discord) ? r.discord : "";
-    if (!id) return `**${mdEscape(r.name)}**`;
-    if (!users.includes(id)) users.push(id);
-    return `<@${id}>`;
-  });
-  const lines = [];
-  if (names.length) {
-    const list = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(names);
-    lines.push(`Congrats ${list} for the new ${assisted ? "assisted " : ""}top-10 time${names.length > 1 ? "s" : ""}!`);
-  }
-  lines.push(`-# Watch every run: [${boardLink(course, assisted)}](https://${boardLink(course, assisted)})`);
-  return { content: lines.join("\n"), users };
-}
 // A legacy board: nobody is new on it, so it's posted as just the picture, with no text
 const legacyMessage = () => ({ content: "", users: [] });
 // A course with no runs yet: no congrats, no pings, and an invitation instead of the link to watch runs. While the
@@ -197,27 +89,6 @@ const emptyMessage = (course) => ({
     : "No times yet. Be the first to set one!",
   users: [],
 });
-// Text for screen readers (Discord's image description)
-const altText = (course, board, runs, legacy, assisted) => runs.length
-  ? `${course.name} ${legacy ? "legacy top 10, before May 2026" : `${assisted ? "assisted " : ""}top 10, board ${board}`}: ` + runs.map((r, i) => `${i + 1}. ${r.name} ${r.time}, ${Number.isInteger(r.ground) ? `${groundText(r.ground)} on the ground` : `${r.mistakes} mistakes`}`).join("; ")
-  : `${course.name} top 10: no times yet`;
-
-/* ---------- Fonts and logo for the picture ---------- */
-function fonts() {
-  const file = (pkg, name) => {
-    const p = path.join(HERE, "node_modules", pkg, "files", name);
-    return fs.existsSync(p) ? pathToFileURL(p).href : "";
-  };
-  return {
-    "Barlow-500-normal": file("@fontsource/barlow", "barlow-latin-500-normal.woff2"),
-    "Barlow-600-normal": file("@fontsource/barlow", "barlow-latin-600-normal.woff2"),
-    "Barlow-700-normal": file("@fontsource/barlow", "barlow-latin-700-normal.woff2"),
-    "Barlow Condensed-800-italic": file("@fontsource/barlow-condensed", "barlow-condensed-latin-800-italic.woff2"),
-    "JetBrains Mono-400-normal": file("@fontsource/jetbrains-mono", "jetbrains-mono-latin-400-normal.woff2"),
-    "JetBrains Mono-600-normal": file("@fontsource/jetbrains-mono", "jetbrains-mono-latin-600-normal.woff2"),
-    "JetBrains Mono-700-normal": file("@fontsource/jetbrains-mono", "jetbrains-mono-latin-700-normal.woff2"),
-  };
-}
 
 /* ---------- Main ---------- */
 const history = JSON.parse(readData(HISTORY));
@@ -310,7 +181,7 @@ for (const { course, list, at, isNew, legacy, forum, channel, kind } of jobs) {
     await page.goto(pathToFileURL(htmlFile).href, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     const png = await page.locator(".card").screenshot({ path: path.join(OUT, filename) });
-    const { content, users } = legacy ? legacyMessage() : runs.length ? message(course, runs, fresh, assisted) : emptyMessage(course);
+    const { content, users } = legacy ? legacyMessage() : runs.length ? message(course, runs, fresh, assisted, !NO_CONGRATS) : emptyMessage(course);
     fs.writeFileSync(path.join(OUT, `${base}.txt`), hideIds(content) + "\n");
     const tag = forum && (forum.available_tags || []).find((t) => same(t.name, assisted ? "Assisted" : "Unassisted"));
     console.log(`\n${label}${forum ? ` → #${forum.name}: "${postTitle(runs)}"${tag ? `, tagged ${tag.name}` : ", no tag"}` : ""}\n${content}`);
