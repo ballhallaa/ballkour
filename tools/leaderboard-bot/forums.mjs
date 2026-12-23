@@ -71,7 +71,7 @@ async function postsIn(guild, forum) {
 
 // Gives a course's forum in generalPost's category (Courses) its general post, as courses.json's generalPost says:
 // named "💬│general", with its tags (📌 Pinned and 💬 Discussion), pinned, and starting with its message ("General chat
-// for 9 🇪🇬 Temple of Anubis": {course} is the course's number, flag, and name, like its role). A post already named
+// for Course 9 🇪🇬 Temple of Anubis": {course} is the course's number, flag, and name). A post already named
 // general ("💬│general", "general", in any case) is kept, and given the name, tags, and pin it's missing, so running it
 // twice is safe. One the bot made whose message isn't generalPost's any more is deleted and made again, so changing the
 // message and running it again changes every post. The forum gets the tags first if it doesn't have them. Discord lets
@@ -84,7 +84,7 @@ export async function ensureGeneralPost(forum, { course, dryRun = false, say = c
   if (!generalPost) return;
   const n = numberOf(forum);
   const message = generalPost.message
-    .replaceAll("{course}", course ? `${course.n} ${course.flag} ${course.name}` : `Course ${n}`)
+    .replaceAll("{course}", course ? `Course ${course.n} ${course.flag} ${course.name}` : `Course ${n}`)
     .replaceAll("{n}", String(n));
   const where = `#${forum.name}`;
   // The tags it needs: the forum's own, once it has its category's tags from forumTags
