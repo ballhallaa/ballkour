@@ -2,10 +2,9 @@
 //   1. Its role, "16 🇬🇮 Gibby Test" (number, flag, name), with the same permissions and look as the newest course's
 //      role, right under it.
 //   2. Its two forums, one in each category forumTags in courses.json lists (Leaderboards and Courses), named like
-//      theirs ("16│🇬🇮-gibby-test": number, the line after it the newest course's forum has, flag, the name from its
-//      folder), with the same settings, permissions, tags,
-//      and default reaction as the newest course's forum there. A permission the newest course's role has on its forum
-//      is given to this course's role instead. A new one goes right under the forum of the course before it (placeAfter),
+//      theirs ("16│🇬🇮-gibby-test": number, flag, and the course's name, not its map's or its folder's), with the same
+//      settings, permissions, tags, and default reaction as the newest course's forum there. A permission the newest
+//      course's role has on its forum is given to this course's role instead. A new one goes right under the forum of the course before it (placeAfter),
 //      not at the bottom of its category under the other channels there (#new-courses, #new-runs). The bot finds them
 //      by their number, like the others' (bot.mjs boardForums).
 //      The one under Courses gets its pinned general post, "💬│general" (generalPost; forums.mjs ensureGeneralPost).
@@ -16,12 +15,10 @@
 // saying "(Course 16)"), so running it twice is safe. course.yml runs it for each course published on
 // ballkour.com, once its files are on live-data. With RENAME=1 (course.yml's update, after its name, maker or
 // map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
-// descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer. A renamed
-// course keeps its folder, so once its name was changed on ballkour.com (renamed, see listedCourses), its forums' names
-// come from its name, not its folder's (so King’s Row (Winter)'s forums stay "14│🇬🇧-kings-row" until then). With DELETE=1
-// (course.yml's delete, after it was deleted on ballkour.com), its Onboarding answer comes out (and its
-// question too, if that was its last answer), then its role is deleted. Its forums stay, with their posts, renamed with
-// "-retired" on the end ("16│🇬🇮-gibby-test-retired"), still starting with its number.
+// descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer.
+// leaderboard-bot.yml's rename_courses does that for every course at once. With DELETE=1 (course.yml's delete, after it
+// was deleted on ballkour.com), its Onboarding answer comes out (and its question too, if that was its last answer), then
+// its role is deleted. Its forums stay, with their posts, renamed with "-retired" on the end ("16│🇬🇮-gibby-test-retired"), still starting with its number.
 // The bot needs Manage Roles (and its own role above the course
 // roles), Manage Channels in both categories, Manage Threads and Send Messages under Courses, every permission the
 // forums' overwrites give, and Manage Server for Onboarding.
@@ -32,7 +29,7 @@
 //                   (see above)
 import { COURSES, RETIRED, creditOf } from "./boards.mjs";
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, RETIRED_SUFFIX, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, separatorOf, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, RETIRED_SUFFIX, REQUIRE_TAG, bare, config, ensureGeneralPost, numberOf, requireTagIn, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = !!process.env.DRY_RUN;
 const RENAME = !!process.env.RENAME;
@@ -60,11 +57,8 @@ const course = (DELETE ? RETIRED : courses).find((c) => c.n === n);
 if (!course) throw new Error(DELETE ? `There's no deleted course ${process.argv[2]}` : `There's no course ${process.argv[2]} (courses.json on live-data)`);
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
 
-// Its folder's name without the number, or once its name was changed on ballkour.com, its name the way the website makes
-// a folder's (courseSlug)
-const nameSlug = (name) => String(name).toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "course";
-const renamed = RENAME && !!course.renamed;
-const slug = renamed ? nameSlug(course.name) : String(course.file || "").replace(/^leaderboards\//, "").replace(/\.[a-z]+$/, "").replace(/^\d+-/, "");
+// Its name the way Discord writes a forum's: "King’s Row (Winter)" → "kings-row-winter"
+const nameSlug = (name) => String(name).toLowerCase().replace(/['‘’]/g, "").replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "course";
 const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
 
 /* ---------- Deleted: its Onboarding answer, then its role, then its forums' names ---------- */
@@ -155,18 +149,18 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   const like = inside.filter((c) => numberOf(c) > 0 && numberOf(c) !== n).sort((a, b) => numberOf(b) - numberOf(a))[0];
   // The forum of the course before it there (the highest number below its own), for a new one to go right after
   const before = inside.filter((c) => numberOf(c) > 0 && numberOf(c) < n).sort((a, b) => numberOf(b) - numberOf(a))[0];
-  // Named like the newest other course's forum there ("│" after the number), or else like its own, or with a hyphen
-  const forumName = `${n}${separatorOf(like) || separatorOf(have) || "-"}${course.flag}-${slug}`.toLowerCase().slice(0, 100);
+  const forumName = `${n}│${course.flag}-${nameSlug(course.name)}`.toLowerCase().slice(0, 100);
   const likeCourse = like && courses.find((c) => c.n === numberOf(like));
   // Its description, with the other course's name swapped for this one's
   const topic = like && like.topic && likeCourse ? like.topic.split(likeCourse.name).join(course.name) : like && like.topic;
   if (have) {
     const changes = RENAME ? {
       ...(have.name !== forumName ? { name: forumName } : {}),
-      ...(topic && have.topic !== topic ? { topic } : {}),
+      // Only one that names its course: without the name in it, there's nothing to swap
+      ...(topic && likeCourse && like.topic.includes(likeCourse.name) && have.topic !== topic ? { topic } : {}),
     } : {};
     if (Object.keys(changes).length) {
-      say(`${category.name}: ${changes.name ? `renaming #${have.name} to #${forumName}` : `#${have.name}`}${changes.topic ? ", with its description for the new name" : ""}`);
+      say(`${category.name}: ${changes.name ? `renaming #${have.name} to #${forumName}` : `#${have.name}`}${changes.topic ? `, changing its description from ${JSON.stringify(have.topic || "")} to ${JSON.stringify(topic)}` : ""}`);
       if (!DRY_RUN) Object.assign(have, await api("PATCH", `/channels/${have.id}`, changes));
     } else say(`${category.name}: already has #${have.name}`);
     forums.push(have.id);
