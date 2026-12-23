@@ -29,10 +29,8 @@ export const same = (a, b) => {
 export const RETIRED_SUFFIX = "-retired";
 // A course's forum is named for it, starting with its number and a line: "16│🇬🇮-gibby-test". Until December 2026 it was
 // a hyphen ("16-🇬🇮-gibby-test"), so that's still read as one, and so is a plain "|".
-const NUMBERED = /^(\d+)([│|｜-])/u;
+const NUMBERED = /^(\d+)[│|｜-]/u;
 export const numberOf = (channel) => Number((NUMBERED.exec(channel.name) || [])[1]);
-// What comes after a forum's number ("│"), for a course's forums to be named like the others (course-discord.mjs)
-export const separatorOf = (channel) => (channel && (NUMBERED.exec(channel.name) || [])[2]) || "";
 export const show = (t) => `${t.emoji_name ? `${t.emoji_name} ` : ""}${t.name}`;
 export const tagKey = (t) => JSON.stringify([t.id || "", t.name, !!t.moderated, t.emoji_id || null, t.emoji_name || null]);
 

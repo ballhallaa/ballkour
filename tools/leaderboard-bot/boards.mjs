@@ -66,9 +66,9 @@ export const { guild: GUILD, roles: ROLES = {} } = listed;
 /* Every course in courses.json on live-data, as the bot uses it:
      { n, id, name, flag, map, credit (its Made by, as the game credits it), by (who made the course it remakes, for its
        legacy board: Spiz on 1–5; else its Made by), remaker, file (its in-game top 10: leaderboards/<slug>.opy, or
-       its line's file), difficulty, renamed (its name was changed on ballkour.com), and what its line has of channel,
-       legacyChannel, assistedChannel (its Discord channels, from before the leaderboard forums), legacyCode, beta, code
-       (a Workshop code of its own), and broken (its code is) }
+       its line's file), difficulty, and what its line has of channel, legacyChannel, assistedChannel (its
+       Discord channels, from before the leaderboard forums), legacyCode, beta, code (a Workshop code of its own), and
+       broken (its code is) }
    A course on Ballkour's engine is a remake (remaker: the line's, or else its Made by): Assist Mode, an assisted
    board, and the ratings. One with a code of its own isn't (Paraíso, 8). One is a course as soon as it's published,
    like on ballkour.com, before course.yml has added its files (an empty board until then, see courseText).
@@ -86,7 +86,6 @@ function listedCourses(status = "approved") {
         credit, by: String(c.by || credit), ...(c.code ? {} : { remaker: String(c.remaker || credit) }),
         file: typeof c.file === "string" && /^leaderboards\/[^/]+\.(opy|json)$/u.test(c.file) ? c.file : `leaderboards/${c.slug}.opy`,
         ...(c.difficulty ? { difficulty: c.difficulty } : {}),
-        ...((Array.isArray(c.edits) ? c.edits : []).some((e) => e && Array.isArray(e.changed) && e.changed.includes("name")) ? { renamed: true } : {}),
         ...Object.fromEntries(["channel", "legacyChannel", "assistedChannel", "legacyCode", "beta", "code", "broken"].filter((k) => c[k] !== undefined).map((k) => [k, c[k]])),
       };
     });
