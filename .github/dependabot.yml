@@ -1,5 +1,6 @@
-# Dependabot keeps the leaderboard bot's packages (tools/leaderboard-bot/package-lock.json) up to date. Once a month it
-# opens one pull request with every newer version, into main (which the bot's and run picture's workflows run from) and
+# Dependabot keeps the leaderboard bot's packages (tools/leaderboard-bot/package-lock.json) and the workflows' actions
+# (pinned to exact commits in .github/workflows/) up to date. Once a month it opens one pull request for each with every
+# newer version, into main (which the bot's and run picture's workflows run from) and
 # the same into develop: merge both. Nothing changes until one is merged, since npm ci only installs what the lockfile
 # says.
 #
@@ -33,6 +34,34 @@ updates:
       default-days: 7
     groups:
       leaderboard-bot:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
         patterns: ["*"]
     commit-message:
       prefix: chore
