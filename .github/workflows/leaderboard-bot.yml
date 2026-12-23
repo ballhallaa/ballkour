@@ -46,6 +46,10 @@
 # 💬 Discussion (general-posts.mjs; a new course's forum gets one as it's made), and posts no boards. A dry run says
 # what it would do:
 #   gh workflow run leaderboard-bot.yml --ref main -f general_posts=true -f dry_run=false
+# With rename_courses, it only names every course's role ("13 🇯🇵 Neon Junction"), forums ("13│🇯🇵-neon-junction"), and
+# Onboarding answer for its number, flag, and name, like course.yml does for one course after a change
+# (course-discord.mjs with RENAME=1), and posts no boards. A dry run says what it would rename:
+#   gh workflow run leaderboard-bot.yml --ref main -f rename_courses=true -f dry_run=false
 name: Leaderboard bot
 
 on:
@@ -101,6 +105,10 @@ on:
         default: false
       general_posts:
         description: "Only give each course's forum under Courses its pinned general post; no boards"
+        type: boolean
+        default: false
+      rename_courses:
+        description: "Only name every course's role, forums, and Onboarding answer for its number, flag, and name; no boards"
         type: boolean
         default: false
 
@@ -250,8 +258,49 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: node general-posts.mjs
 
+  rename-courses:
+    if: ${{ inputs.rename_courses }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DATA_ROOT: ${{ github.workspace }}/live-data
+      # Players on live-data can be refs, not Discord IDs (tools/leaderboard-bot/refs.mjs)
+      REF_SECRET: ${{ secrets.REF_SECRET }}
+      DATA_REFS: ${{ vars.DATA_REFS }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: tools/leaderboard-bot
+
+      # The courses, for their numbers, flags, and names
+      - name: Check out the live data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: live-data
+          path: live-data
+          sparse-checkout: courses.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Name the courses' roles and forums
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          RENAME: "1"
+        run: |
+          for n in $(jq -r '.courses | map(select(.status == "approved")) | sort_by(.n)[].n' "$DATA_ROOT/courses.json"); do
+            echo "Course $n"
+            node course-discord.mjs "$n"
+          done
+
   post:
-    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding && !inputs.general_posts }}
+    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding && !inputs.general_posts && !inputs.rename_courses }}
     # Pinned: ubuntu-latest is moving to Ubuntu 26, which this Playwright version's browser setup doesn't know yet
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage
