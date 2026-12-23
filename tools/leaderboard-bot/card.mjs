@@ -109,9 +109,11 @@ body { margin: 0; background: var(--void); }
 #warp { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card > :not(canvas) { position: relative; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
-.title { margin: 0; display: flex; align-items: center; gap: 16px; font: italic 800 54px/0.9 var(--display), var(--cjk); text-transform: uppercase; letter-spacing: .005em;
+.head > :first-child { flex: 1; min-width: 0; }
+.title { margin: 0; white-space: nowrap; display: flex; align-items: center; gap: 16px; font: italic 800 54px/0.9 var(--display), var(--cjk); text-transform: uppercase; letter-spacing: .005em;
   text-shadow: .035em 0 0 rgba(255,154,46,.8), -.035em 0 0 rgba(51,198,255,.75), 0 0 .45em rgba(0,230,151,.3); }
-.flag { font: 400 40px/1 var(--emoji); text-shadow: none; }
+.title .no { color: var(--volt); }
+.flag { font: 400 .74em/1 var(--emoji); text-shadow: none; }
 /* After an assisted board's course name: its runs were played in Assist Mode, in the game's own pink for it. A
    remake's regular board, which has an assisted one beside it, gets an orange Unassisted one, the game's orange. */
 .mode { flex: none; padding: 8px 12px 7px; border-radius: 8px; font: normal 700 17px/1 var(--mono); letter-spacing: .14em; color: var(--pink);
@@ -173,7 +175,7 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   <canvas id="warp"></canvas>
   <div class="head">
     <div>
-      <h1 class="title"><span class="flag">${course.flag || ""}</span>${esc(course.name)}${assisted ? `<span class="mode">Assisted</span>` : !legacy && course.remaker ? `<span class="mode unassisted">Unassisted</span>` : ""}</h1>
+      <h1 class="title"><span class="no">Course ${course.n}</span><span class="flag">${course.flag || ""}</span><span>${esc(course.name)}</span>${assisted ? `<span class="mode">Assisted</span>` : !legacy && course.remaker ? `<span class="mode unassisted">Unassisted</span>` : ""}</h1>
       <div class="sub">${sub}</div>
       ${credits ? `<div class="sub">${credits}</div>` : ""}
     </div>
@@ -190,6 +192,16 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
       : `<span class="note cta">Be the first to set a time</span>`) + `</div>
 </div>
 <script>
+// "Course 16", its flag, and its name shrink together when they're too long to fit beside the chip and the logo. Again
+// once the fonts are in, as they change how wide it is.
+const title = document.querySelector(".title");
+const fitTitle = () => {
+  let size = 54;
+  title.style.fontSize = "";
+  while (title.scrollWidth > title.clientWidth && size > 24) title.style.fontSize = (size -= 1) + "px";
+};
+fitTitle();
+document.fonts.ready.then(fitTitle);
 // Names too long for their row shrink to fit instead of being cut off. One that still won't fit beside its Top % and
 // New tags gets the whole line, and its tags go on the line under it, after the Discord name, as on the website.
 document.querySelectorAll(".run").forEach((row) => {

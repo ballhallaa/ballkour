@@ -1,5 +1,5 @@
 // Gives every course's forum under Courses its pinned general post, as courses.json's generalPost says: "💬│general",
-// tagged 📌 Pinned and 💬 Discussion, starting with "General chat for 9 🇪🇬 Temple of
+// tagged 📌 Pinned and 💬 Discussion, starting with "General chat for Course 9 🇪🇬 Temple of
 // Anubis" (forums.mjs ensureGeneralPost). A
 // forum that already has one is only given what it's missing, so it's safe to run again. Forums in other categories
 // (Leaderboards) are left alone. course-discord.mjs does the same for a new course's forum as it makes it.
