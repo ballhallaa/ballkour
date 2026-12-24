@@ -768,8 +768,8 @@ msgid "Log Course"
 msgstr "코스 기록"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Logging the course to the Inspector"
-msgstr "Inspector에 코스 기록 중"
+msgid "Logging course to Inspector, expect lag"
+msgstr "Inspector에 코스 기록 중, 렉 주의"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"

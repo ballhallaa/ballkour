@@ -768,8 +768,8 @@ msgid "Log Course"
 msgstr "บันทึกด่าน"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Logging the course to the Inspector"
-msgstr "กำลังบันทึกด่านลงใน Inspector"
+msgid "Logging course to Inspector, expect lag"
+msgstr "กำลังบันทึกด่านลงใน Inspector อาจมีอาการแล็ก"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"
