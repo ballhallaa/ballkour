@@ -256,11 +256,11 @@ msgstr "การตั้งค่า:                        <fgFFFFFFFF>@0 + 
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
-"Prev. Language:   <fgFFFFFFFF>@0 + @1 + @2</fg>\n"
-"Next Language:   <fgFFFFFFFF>@0 + @1 + @3</fg>"
+"Prev. Language:  <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>\n"
+"Next Language:  <fgFFFFFFFF>@0 + @1 + @3 (Hold)</fg>"
 msgstr ""
-"ภาษาก่อนหน้า:                  <fgFFFFFFFF>@0 + @1 + @2</fg>\n"
-"ภาษาถัดไป:                      <fgFFFFFFFF>@0 + @1 + @3</fg>"
+"ภาษาก่อนหน้า:                 <fgFFFFFFFF>@0 + @1 + @2 (กดค้าง)</fg>\n"
+"ภาษาถัดไป:                     <fgFFFFFFFF>@0 + @1 + @3 (กดค้าง)</fg>"
 
 #. file controls.opy, rule "Load HUD"
 msgid ""
