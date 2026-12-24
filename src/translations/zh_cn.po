@@ -768,8 +768,8 @@ msgid "Log Course"
 msgstr "记录关卡"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Logging the course to the Inspector"
-msgstr "正在将关卡记录到 Inspector"
+msgid "Logging course to Inspector, expect lag"
+msgstr "正在将关卡记录到 Inspector，可能会卡顿"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"

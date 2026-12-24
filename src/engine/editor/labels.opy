@@ -367,7 +367,7 @@ rule "Label Sources":
         _("Location: Off"),  # 131 L_LOCATION_OFF
         _("Location: On"),  # 132 L_LOCATION_OFF + 1
         _("Log Course"),  # 133 L_LOG_COURSE
-        _("Logging the course to the Inspector"),  # 134 L_LOGGING
+        _("Logging course to Inspector, expect lag"),  # 134 L_LOGGING
         null,  # 135 unused
         _("@0 is now editing"),  # 136 L_NOW_EDITOR
         null,  # 137 unused
