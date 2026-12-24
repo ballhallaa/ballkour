@@ -768,8 +768,8 @@ msgid "Log Course"
 msgstr "Zapisz trasę"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Logging the course to the Inspector"
-msgstr "Zapisywanie trasy w Inspectorze"
+msgid "Logging course to Inspector, expect lag"
+msgstr "Zapisywanie trasy w Inspectorze, spodziewaj się lagów"
 
 #. file labels.opy, rule "Label Sources"
 msgid "@0 is now editing"
