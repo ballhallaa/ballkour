@@ -1917,13 +1917,11 @@ rule "Select Input":
 
 
 # The HUD page's right column's rows (Load Languages), with their values, which don't change
-# in the lobby, built once when the page opens or its language changes (Controls: HUD Input)
-# rather than by every row every frame
+# in the lobby, built once when the page opens rather than by every row every frame
 def loadHudRows():
     @Name "Load HUD Rows"
 
-    # Only for the HUD page (the lobby, and Controls: HUD Input on it), which editor builds
-    # leave out
+    # Only for the HUD page, which editor builds leave out
     if not isEditorOn:
         for eventPlayer.index in range(1, 16):
             eventPlayer.hudRows[eventPlayer.index] = (
