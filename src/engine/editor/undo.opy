@@ -12,19 +12,21 @@ macro stepCp = hudBoxTop
 def sayStep():
     @Name "Say Step"
 
-    # See sayLater: 0.25 s and 0.5 s were still sometimes wrong after a hint save
-    wait(1)
-    if stepSaidAs:
-        smallMessage(
-            eventPlayer,
-            editorSays(L_UNDONE - 1 + stepSaidAs).replace(
-                atMark(0), stepMessage(stepSaid)
+    if isEditorOn:
+        # See sayLater: 0.25 s and 0.5 s were still sometimes wrong after a hint save. From
+        # the last edit: one more meanwhile starts the 1 s over.
+        waitUntil(getTotalTimeElapsed() >= stepSaidAt + 1, Math.INFINITY)
+        if stepSaidAs:
+            smallMessage(
+                eventPlayer,
+                editorSays(L_UNDONE - 1 + stepSaidAs).replace(
+                    atMark(0), stepMessage(stepSaid)
+                )
             )
-        )
-    else:
-        smallMessage(eventPlayer, stepMessage(stepSaid))
-    if stepSaidToo >= 0:
-        smallMessage(eventPlayer, stepMessage(stepSaidToo))
+        else:
+            smallMessage(eventPlayer, stepMessage(stepSaid))
+        if stepSaidToo >= 0:
+            smallMessage(eventPlayer, stepMessage(stepSaidToo))
 
 
 # A hint's step: saved (the hint recorder's) or deleted (Delete Hint)
