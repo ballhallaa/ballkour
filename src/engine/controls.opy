@@ -2,6 +2,24 @@
 #!rulePrefix "Controls"
 
 
+# Editor builds have no lobby, so no language list: there, Ultimate + Jump + either fire held
+# this long (s) turns the language back or forward (Prev./Next Language), and again each time
+# it passes while they stay held. A press did it in every build until too many players switched
+# by accident (user, 2026-12-24).
+macro LANGUAGE_HOLD = 1
+
+
+macro isHoldingLanguageKeys(player):
+    (
+        player.isHoldingButton(Button.ULTIMATE)
+        and player.isHoldingButton(Button.JUMP)
+        and (
+            player.isHoldingButton(Button.PRIMARY_FIRE)
+            or player.isHoldingButton(Button.SECONDARY_FIRE)
+        )
+    )
+
+
 rule "HUD Input":
     @Event eachPlayer
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == true
@@ -22,47 +40,28 @@ rule "HUD Input":
     # Grab sends its keys again (grabButtonsSent)
     if isEditorOn:
         forgetGrabButtons()
-    # Stays open through Lobby/Pause, since the lobby has controls too. Meanwhile Jump and
-    # either fire turn the language back or forward (Prev./Next Language), so its controls
-    # can be read in each one. Jump comes first, as Prev./Next CP leave it alone.
+    # Stays open through Lobby/Pause, since the lobby has controls too. Checked again after
+    # the wait, as a hero swap can let go of Ultimate for a moment, which ends it (seen
+    # entering spectator).
     while eventPlayer.isHoldingButton(Button.ULTIMATE):
-        waitUntil(
-            not eventPlayer.isHoldingButton(Button.ULTIMATE)
-            or (
-                eventPlayer.isHoldingButton(Button.JUMP)
-                and (
-                    eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
-                    or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
-                )
-            ),
-            Math.INFINITY
-        )
-        # The whole combo, as a hero swap can let go of Ultimate for a moment, which ends
-        # the wait too (seen entering spectator)
-        if (
-            eventPlayer.isHoldingButton(Button.ULTIMATE)
-            and eventPlayer.isHoldingButton(Button.JUMP)
-            and (
-                eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
-                or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
-            )
-        ):
-            eventPlayer.__languageIndex__ = (
-                eventPlayer.__languageIndex__
-                + (
-                    1
-                    if eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
-                    else LANGUAGES - 1
-                )
-            ) % LANGUAGES
-            # The HUD page's rows are in the language they were built in
-            if isHudPage(eventPlayer):
-                loadHudRows()
+        if isEditorOn:
             waitUntil(
-                not eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
-                and not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE),
+                not eventPlayer.isHoldingButton(Button.ULTIMATE)
+                or isHoldingLanguageKeys(eventPlayer),
                 Math.INFINITY
             )
+            waitUntil(not isHoldingLanguageKeys(eventPlayer), LANGUAGE_HOLD)
+            if isHoldingLanguageKeys(eventPlayer):
+                eventPlayer.__languageIndex__ = (
+                    eventPlayer.__languageIndex__
+                    + (
+                        1
+                        if eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
+                        else LANGUAGES - 1
+                    )
+                ) % LANGUAGES
+        else:
+            waitUntil(not eventPlayer.isHoldingButton(Button.ULTIMATE), Math.INFINITY)
     eventPlayer.isViewingCtrlsHud = false
     # And again for what's given back below, in this same tick, so Grab sends its keys
     # after it
@@ -151,12 +150,23 @@ macro unlessWheelOpen(COND):
     (((COND) and not isWheelOpenFor(localPlayer)) if isEditorOn else (COND))
 
 
+# What goes before a line's keys, white or grayed out. Editor builds pad every line 12 spaces
+# more than its own padding, as wide as Prev./Next Language with their (Hold), which only
+# they have (user, 2026-12-24).
+macro KEYS_WHITE = "            <fgFFFFFFFF>" if isEditorOn else "<fgFFFFFFFF>"
+macro KEYS_GRAY = "            " if isEditorOn else ""
+
+
 # A line without gray arguments (New Run, the editor's) in gray when GRAY: its white keys
 # go the label's gray
 macro grayLineIf(TEXT, GRAY):
     (
-        "<fg808080FF>{}".format(TEXT.replace("<fgFFFFFFFF>", ""))
-        if isEditorOn and (GRAY)
+        (
+            "<fg808080FF>{}".format(TEXT.replace("<fgFFFFFFFF>", KEYS_GRAY))
+            if GRAY
+            else TEXT.replace("<fgFFFFFFFF>", KEYS_WHITE)
+        )
+        if isEditorOn
         else TEXT
     )
 
@@ -167,7 +177,7 @@ macro grayLineIf(TEXT, GRAY):
 macro grayUnless(TEXT, OK):
     [OK].map(
         lambda ok: TEXT.replace(atMark(0), "" if ok else "<fg808080FF>").replace(
-            atMark(1), "<fgFFFFFFFF>" if ok else ""
+            atMark(1), KEYS_WHITE if ok else KEYS_GRAY
         )
     )[0]
 
@@ -254,10 +264,9 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # The editor's Step Route back and on (Editor: Step Route), under Prev./Next CP, padded
-    # like the language lines (same key count). Back is gray on CP 0 and Next on the last
-    # CP; back from CP 0's own end still works. Both work while Grab moves something
-    # placed too (unlessWheelOpen).
+    # The editor's Step Route back and on (Editor: Step Route), under Prev./Next CP. Back is
+    # gray on CP 0 and Next on the last CP; back from CP 0's own end still works. Both work
+    # while Grab moves something placed too (unlessWheelOpen).
     if isEditorOn:
         ctrlsHudText[20] = _(
             "@0Prev. Step:                        @1@2 + @3 + @4</fg>"
@@ -279,9 +288,9 @@ rule "Load HUD":
             .map(
                 lambda ok: _(ctrlsHudText[20])
                 .replace(atMark(0), "" if ok[0] else "<fg808080FF>")
-                .replace(atMark(1), "<fgFFFFFFFF>" if ok[0] else "")
+                .replace(atMark(1), KEYS_WHITE if ok[0] else KEYS_GRAY)
                 .replace(atMark(5), "" if ok[1] else "<fg808080FF>")
-                .replace(atMark(6), "<fgFFFFFFFF>" if ok[1] else "")
+                .replace(atMark(6), KEYS_WHITE if ok[1] else KEYS_GRAY)
             )[0]
             .replace(atMark(2), inputBindingString(Button.ULTIMATE))
             .replace(atMark(3), inputBindingString(Button.INTERACT))
@@ -496,25 +505,26 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    # Under Settings, for everyone, as it works anywhere (HUD Input)
-    ctrlsHudText[16] = _(
-        "Prev. Language:   <fgFFFFFFFF>@0 + @1 + @2</fg>"
-        "\nNext Language:   <fgFFFFFFFF>@0 + @1 + @3</fg>"
-    )
-    hudSubheader(
-        getAllPlayers().filter(
-            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
-        ),
-        _(ctrlsHudText[16])
-        .replace(atMark(0), inputBindingString(Button.ULTIMATE))
-        .replace(atMark(1), inputBindingString(Button.JUMP))
-        .replace(atMark(2), inputBindingString(Button.PRIMARY_FIRE))
-        .replace(atMark(3), inputBindingString(Button.SECONDARY_FIRE)),
-        HudPosition.TOP,
-        4.12,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
+    # Last in the editor's list, for everyone in it (HUD Input)
+    if isEditorOn:
+        ctrlsHudText[16] = _(
+            "Prev. Language:  <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>"
+            "\nNext Language:  <fgFFFFFFFF>@0 + @1 + @3 (Hold)</fg>"
+        )
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            _(ctrlsHudText[16])
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.JUMP))
+            .replace(atMark(2), inputBindingString(Button.PRIMARY_FIRE))
+            .replace(atMark(3), inputBindingString(Button.SECONDARY_FIRE)),
+            HudPosition.TOP,
+            4.12,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     # The editor has no spectating
     if not isEditorOn:
         ctrlsHudText[10] = _(

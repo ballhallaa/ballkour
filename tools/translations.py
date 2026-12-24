@@ -21,8 +21,8 @@ completion text line up with spaces: pad a translation until it lines up in-game
 OverPy adds a line's leading and trailing spaces back to every language, so those lines
 start with a color tag to keep their padding part of the translation.
 
-To check a translation in-game, switch to it with Ultimate + Jump + Primary/Secondary
-Fire (Prev./Next Language), or from the list in the lobby.
+To check a translation in-game, switch to it from the list in the lobby, or in editor
+builds by holding Ultimate + Jump + Primary/Secondary Fire (Prev./Next Language).
 """
 
 import argparse

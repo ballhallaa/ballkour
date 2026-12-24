@@ -1106,7 +1106,9 @@ macro sayLater(STEP_SAID, SAID_AS):
         stepSaidAs = SAID_AS
         stepSaidToo = -1
         stepSaidAt = getTotalTimeElapsed()
-        startRule(sayStep, AsyncBehavior.RESTART)
+        # Not RESTART: a server crashes after ~465 restarts of a subroutine mid-wait (OverPy's
+        # w_start_rule_crash). Say Step waits for the last one's time itself.
+        startRule(sayStep, AsyncBehavior.NOOP)
 
 
 # The players Transfer Control can pass the editor to: everyone but the editor

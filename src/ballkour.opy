@@ -3,7 +3,8 @@
 #!translations en de es fr it ja ko pl pt ru th tr zh_cn zh_tw
 #!disableTranslationSourceLines
 # Each player's language is a player variable, set from their game's in Player: Joins, so
-# Prev./Next Language can change it. People in spectator slots see English.
+# the lobby's language list can change it, or Prev./Next Language in editor builds. People in
+# spectator slots see English.
 #!translateWithPlayerVar noDetectionRule noTlErr
 #!useVariableForCompressionAlphabet
 #!rulePrefixTemplate f"{$prefix}: {$rule}" if $prefix and $rule else $rule
