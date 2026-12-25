@@ -259,9 +259,8 @@ def loadCpData():
 
     # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]0 [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13] and [14] unused (the shield bounce's, gone) [15]isPiledriving [16]grabbedOrbs [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
     # [19]grapplesUsed; with HAS_FREEWALK,
-    # [18]rules; with HAS_OBJECTS, [22]usedObjects (freewalk clouds) [26]3 once a freewalk
-    # cloud is touched, 2 once an anti-orb is touched (Orb Checkpoint:
-    # Touch Object) or, with HAS_FREEWALK, a freewalk CP's start ring is left too slowly
+    # [18]rules; with HAS_OBJECTS, [26]3 while in a freewalk cloud, 2 once
+    # an anti-orb is touched (Orb Checkpoint: Touch Object) or, with HAS_FREEWALK, a freewalk CP's start ring is left too slowly
     # (Timer: Start Checkpoint Timer), until the reset.
     # Copying the checkpoint leaves [9] onwards unset, which reads as false. [16] starts at 0
     # since Touch Object adds to it. [6] is a bit for each of its orbs, the first things in
@@ -484,22 +483,15 @@ macro hasCpRule(player, rule):
 
 
 # A thing used this attempt: a goal orb grabbed or grapple orb grappled (its bit in
-# cpData[16]), a freewalk cloud touched ([22]), by its place in [5], one bit each
+# cpData[16]), by its place in [5], one bit each
 macro hasUsedObject(player, objectIndex):
-    (floor((player.cpData[16] + player.cpData[22]) / 2**objectIndex) % 2 == 1)
-
-
-# Whether a thing of a kind is used up when touched (a goal orb or freewalk cloud): not an
-# anti-orb (0). Grapple orbs (10) and anti-grapple orbs (11) pass it, but the ball never
-# touches them (Orb Checkpoint: objectsTouched).
-macro isUsable(kind):
-    (kind != OBJECT_ANTI_ORB)
+    (floor(player.cpData[16] / 2**objectIndex) % 2 == 1)
 
 
 # The ground outside a checkpoint that isn't a Missed Checkpoint (freewalkOf): any of it
 # with freewalk On; at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
 # while the grapple is out too, so the ball can spin up to it on the ground outside the
-# ring; and any of it once a freewalk cloud is touched this attempt (cpData[26] 3)
+# ring; and any of it while the ball is in a freewalk cloud (cpData[26] 3)
 macro isGroundAllowed(player):
     (
         (
@@ -526,9 +518,9 @@ macro editorSeesAll(player):
 
 
 # A goal orb or object while it's there for the runner being viewed (the player, unless
-# spectating): goal orbs, grapple orbs and freewalk clouds until used. Anti-orbs always: Touch Object never marks them used, so the same check keeps them. A disconnected
-# spectator still has the runner they left for Reattach, but views another CP, so every one
-# shows.
+# spectating): goal orbs and grapple orbs until used. Anti-orbs always: Touch Object never
+# marks them used, so the same check keeps them. A disconnected spectator still has the
+# runner they left for Reattach, but views another CP, so every one shows.
 macro isViewingObject(player, objectIndex):
     (
         isViewingCpObjects(player)
@@ -536,28 +528,15 @@ macro isViewingObject(player, objectIndex):
         and (
             (player.spectating[0] and player.spectating[3])
             or editorSeesAll(player)
-            or floor(
-                (player.viewRunner.cpData[16] + player.viewRunner.cpData[22])
-                / 2**objectIndex
-            )
-            % 2
-            == 0
+            or floor(player.viewRunner.cpData[16] / 2**objectIndex) % 2 == 0
         )
     )
 
 
-# isViewingObject for a freewalk cloud's cloud, at its SLOT if it's of
-# KIND, with only what those need: used ones are only in the runner's cpData[22], and a
-# disconnected spectator's case is left out (~50 elements less each)
+# isViewingObject for a freewalk cloud's cloud, at its SLOT if it's of KIND: always there, as
+# touching it doesn't use it up (user, 2026-12-24)
 macro isViewingKind(player, SLOT, KIND):
-    (
-        player.viewCpData[5][SLOT][2] == KIND
-        and isViewingCpObjects(player)
-        and (
-            editorSeesAll(player)
-            or floor(player.viewRunner.cpData[22] / 2 ** (SLOT)) % 2 == 0
-        )
-    )
+    (player.viewCpData[5][SLOT][2] == KIND and isViewingCpObjects(player))
 
 
 # The color (ringColors' index) a player sees for the CP they view: PART 0 its ring, 1 its
@@ -1193,9 +1172,6 @@ def cpResetPlayer():
         eventPlayer.cpData[10] = false
         eventPlayer.cpData[11] = false
         eventPlayer.cpData[12] = false
-        # Freewalk clouds come back
-        if HAS_OBJECTS:
-            eventPlayer.cpData[22] = 0
         # And an anti-orb's or a slow freewalk exit's mistake mark (Timer: Start Checkpoint
         # Timer), or a freewalk cloud's safe ground
         if HAS_OBJECTS or HAS_FREEWALK:
