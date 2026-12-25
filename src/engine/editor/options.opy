@@ -287,8 +287,8 @@ def resetDefault():
 
     # The Defaults option looked at back to what it started at (Wheel's Melee; user,
     # 2026-11-23): a size (SET_DEFAULTS), a color (SET_COLORS), or new CPs' grapples, how
-    # many back to any number and a cooldown to 0. Not an edit, like the rest of the page,
-    # except on CP Colors.
+    # many back to NEW_CP_GRAPPLES and a cooldown to NEW_CP_COOLDOWN. Not an edit, like the
+    # rest of the page, except on CP Colors.
     if isEditorOn:
         editorChoice = editorItems[editorPick]
         # Not the options that only open their pages: Defaults: Checkpoints' Grapple and
@@ -305,10 +305,11 @@ def resetDefault():
         elif editorChoice >= L_GRAPPLES:
             editorSettings[SET_GRAPPLE] = (
                 abilityCount(editorSettings[SET_GRAPPLE])
+                + ABILITY_COOLDOWN * NEW_CP_COOLDOWN
                 if editorChoice == L_COOLDOWN
                 else editorSettings[SET_GRAPPLE]
                 - abilityCount(editorSettings[SET_GRAPPLE])
-                + ABILITY_ANY
+                + NEW_CP_GRAPPLES
             )
         # New CPs' bhops back to one
         elif editorChoice == L_BHOPS:

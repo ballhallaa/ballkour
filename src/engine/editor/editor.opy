@@ -410,6 +410,10 @@ macro SET_DEFAULTS = 6
 # cooldown like a CP's, which Place Start gives the CP it adds. 12 was the shield bounces'
 # (gone, user, 2026-12-20).
 macro SET_GRAPPLE = 11
+# How many of them new CPs start at, and the seconds between them, for Melee's reset too
+# (user, 2026-12-25: 1 and 5 s, were Unlimited and 0)
+macro NEW_CP_GRAPPLES = 1
+macro NEW_CP_COOLDOWN = 5
 # And the course's colors as it started (cpDefaults[3] and [4], then 2 slots the light shafts'
 # had), for Melee's reset (Reset Default)
 macro SET_COLORS = 13

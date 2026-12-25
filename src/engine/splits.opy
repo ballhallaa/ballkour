@@ -108,8 +108,7 @@ rule "Load HUD":
                 else ("{}{}</fg>").format(
                     (
                         "<fgFF4646FF>"
-                        if localPlayer.viewRunner.cpTime
-                        > localPlayer.viewRunner.attemptCpBest
+                        if localPlayer.viewRunner.timesRed % 2
                         else "<fgFFFFFFFF>"
                     ),
                     (
@@ -152,9 +151,7 @@ rule "Load HUD":
                 else ("{}{}</fg>").format(
                     (
                         "<fgFF4646FF>"
-                        if localPlayer.viewRunner.runTime
-                        - localPlayer.viewRunner.splitStart
-                        > localPlayer.viewRunner.splitCpBest
+                        if floor(localPlayer.viewRunner.timesRed / 2) % 2
                         else "<fgFFFFFFFF>"
                     ),
                     (
@@ -193,9 +190,7 @@ rule "Load HUD":
             ("{}{}</fg>").format(
                 (
                     "<fgFF4646FF>"
-                    if localPlayer.viewRunner.runTime
-                    - localPlayer.viewRunner.splitStart
-                    > localPlayer.viewRunner.paceSplit
+                    if localPlayer.viewRunner.timesRed >= 4
                     else "<fgFFFFFFFF>"
                 ),
                 (

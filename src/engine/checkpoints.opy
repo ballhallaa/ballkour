@@ -109,8 +109,8 @@ rule "Expand Data":
     # its next CP will take, before that CP exists (user, 2026-11-23): all in cpExtraOrbs,
     # which editor builds read here and play builds leave out, as a run ends on the last CP.
     # Its abilities too, which play out on it in the editor, to plan that jump (user,
-    # 2026-11-23): its line's second vector, or a new CP's without one (any grapples and
-    # the piledriver; Load Wheel's SET_GRAPPLE).
+    # 2026-11-23): its line's second vector, or without one any grapples and the
+    # piledriver (what new CPs once got, so older courses' data leaves it out).
     if isEditorOn:
         editorScratch = (
             hintScratch[lastCp * 3 + 1]
@@ -257,14 +257,14 @@ def showCpRings():
 def loadCpData():
     @Name "Load Data"
 
-    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]0 [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13] and [14] unused (the shield bounce's, gone) [15]isPiledriving [16]grabbedOrbs [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
+    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]0 [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13] and [14] unused (the shield bounce's, gone) [15]isPiledriving [16]unused (usedThings, now) [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
     # [19]grapplesUsed; with HAS_FREEWALK,
     # [18]rules; with HAS_OBJECTS, [26]3 while in a freewalk cloud, 2 once
     # an anti-orb is touched (Orb Checkpoint: Touch Object) or, with HAS_FREEWALK, a freewalk CP's start ring is left too slowly
     # (Timer: Start Checkpoint Timer), until the reset.
-    # Copying the checkpoint leaves [9] onwards unset, which reads as false. [16] starts at 0
+    # Copying the checkpoint leaves [9] onwards unset, which reads as false. usedThings starts at 0
     # since Touch Object adds to it. [6] is a bit for each of its orbs, the first things in
-    # [5]: all of them grabbed is [16] == [6], and 0 (null) without any.
+    # [5]: all of them grabbed is usedThings == [6], and 0 (null) without any.
     eventPlayer.cpData = cps[eventPlayer.runCurrentCp]
     eventPlayer.cpData[6] = (
         2 ** len(eventPlayer.cpData[5].filter(lambda thing: thing[2] == OBJECT_ORB)) - 1
@@ -284,11 +284,12 @@ def loadCpData():
         showCpRings()
         resolveCpColors()
         eventPlayer.viewHasHint = cpHint(eventPlayer.runCurrentCp)
-    eventPlayer.cpData[16] = 0
+    eventPlayer.usedThings = 0
     eventPlayer.cpTime = 0
     eventPlayer.splitStart = eventPlayer.runTime
     # The run can be paused here (after a go-back or skip), which stops the formatting loop
     eventPlayer.cpTimeFormatted = "0.00"
+    eventPlayer.timesRed = 0
     eventPlayer.splitTimeFormatted = "0.00"
     # The live times turn red past these, which they never are on a CP that hasn't been cleared yet
     eventPlayer.attemptCpBest = (
@@ -455,16 +456,16 @@ macro isViewingStart(player):
     ((not player.isInLobby and blankCps < 2) if isEditorOn else isViewingCp(player))
 
 
-# cpData[16] keeps one bit per orb of the checkpoint, the first things in [5]: 1 for the
+# usedThings keeps one bit per orb of the checkpoint, the first things in [5]: 1 for the
 # first, 2 for the second... cpData[6] has them all (Load Data). Only the goal orbs' low
 # bits, as grapple orbs' bits sit above them (hasGrappleOrbsLeft): compared whole, a
 # grappled grapple orb made its CP a mistake to land on (2026-12-20).
 macro hasAllOrbs(player):
-    (player.cpData[16] % (player.cpData[6] + 1) == player.cpData[6])
+    (player.usedThings % (player.cpData[6] + 1) == player.cpData[6])
 
 
 # A grapple orb (OBJECT_GRAPPLE_ORB) the attempt hasn't grappled yet: its bit is in
-# cpData[16] too, by its place in [5], past the goal orbs' (Movement: Grapple Use), so a
+# usedThings too, by its place in [5], past the goal orbs' (Movement: Grapple Use), so a
 # reset or coming to rest back on the CP brings it back like a goal orb. Not in [6], which
 # would need a loop to work out, and whose goal orbs alone turn off Mistake: Jumping.
 macro hasGrappleOrbsLeft(player):
@@ -472,7 +473,7 @@ macro hasGrappleOrbsLeft(player):
         HAS_OBJECTS
         and player.cpData[5].any(
             lambda thing, i: thing[2] == OBJECT_GRAPPLE_ORB
-            and floor(player.cpData[16] / 2**i) % 2 == 0
+            and floor(player.usedThings / 2**i) % 2 == 0
         )
     )
 
@@ -483,9 +484,9 @@ macro hasCpRule(player, rule):
 
 
 # A thing used this attempt: a goal orb grabbed or grapple orb grappled (its bit in
-# cpData[16]), by its place in [5], one bit each
+# usedThings), by its place in [5], one bit each
 macro hasUsedObject(player, objectIndex):
-    (floor(player.cpData[16] / 2**objectIndex) % 2 == 1)
+    (floor(player.usedThings / 2**objectIndex) % 2 == 1)
 
 
 # The ground outside a checkpoint that isn't a Missed Checkpoint (freewalkOf): any of it
@@ -528,7 +529,7 @@ macro isViewingObject(player, objectIndex):
         and (
             (player.spectating[0] and player.spectating[3])
             or editorSeesAll(player)
-            or floor(player.viewRunner.cpData[16] / 2**objectIndex) % 2 == 0
+            or floor(player.viewRunner.usedThings / 2**objectIndex) % 2 == 0
         )
     )
 
@@ -731,7 +732,7 @@ def addEffectSlots():
                     == OBJECT_ORB
                 )
                 and floor(
-                    localPlayer.viewRunner.cpData[16] / 2 ** evalOnce(effectSlots[0])
+                    localPlayer.viewRunner.usedThings / 2 ** evalOnce(effectSlots[0])
                 )
                 % 2
                 == 0
@@ -1151,6 +1152,7 @@ def cpResetPlayer():
     eventPlayer.cpTime = 0
     # The run can be paused here (in freemode), which stops the formatting loop
     eventPlayer.cpTimeFormatted = "0.00"
+    eventPlayer.timesRed -= eventPlayer.timesRed % 2
     if not eventPlayer.spectating[0]:
         eventPlayer.teleport(eventPlayer.cpData[0])
     else:
@@ -1168,7 +1170,7 @@ def cpResetPlayer():
         # (GRAPPLE_COOLDOWN), unlike his original (the user's pick, 2026-11-17)
         eventPlayer.cpData[19] = 0
         eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-        eventPlayer.cpData[16] = false
+        eventPlayer.usedThings = false
         eventPlayer.cpData[10] = false
         eventPlayer.cpData[11] = false
         eventPlayer.cpData[12] = false

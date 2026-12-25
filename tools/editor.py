@@ -137,8 +137,9 @@ OBJECT_CODE_KINDS = 14
 OBJECT_SIZE_STEPS = 20
 VECT_RE = re.compile(r"vect\(([^,()]+),([^,()]+),([^,()]+)\)")
 NO_ORB = (0.0, 0.0, 0.0)
-# The last CP's abilities when its cps line has none (Checkpoint: Expand Data): a new CP's,
-# any grapples and the piledriver (the 0 was a shield bounce, gone)
+# The last CP's abilities when its cps line has none (Checkpoint: Expand Data):
+# any grapples and the piledriver (the 0 was a shield bounce, gone). New CPs get 1 grapple, 5 s
+# apart.
 LAST_ABILITIES = (7, 0, 1)
 # The blocks Expand Data unpacks, in the order checkpoints.opy has them, with the comment
 # each gets when the import adds it
@@ -252,7 +253,7 @@ def write_cps(path, cps, defaults):
             rows["cpExtraOrbs"].append([((i, size, 0), False), (orb, fixed)])
         if last:
             # Then its abilities, which only editor builds load, unless they're the ones
-            # Expand Data gives it without them (a new CP's)
+            # Expand Data gives it without them (LAST_ABILITIES)
             abilities = cp.get("abilities")
             rows["cps"].append(
                 [(cp["loc"], fixed)]
