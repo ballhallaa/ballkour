@@ -28,6 +28,13 @@ macro isPrimaryHeldBack(PLAYER):
 # Where those goal orbs go, picked as the route is recorded: lobbyLook, which only the
 # lobby uses, and editor builds have none
 #!define hintRecordOrbs lobbyLook
+# The CP being recorded and when its last point was, in lobby-only variables too, as every
+# player variable is taken
+#!define hintRecordCp hudAimNext
+#!define hintRecordLast hudRows
+# Whether a route's going, for the editor's HUD (Ready or Active), written only as it
+# changes: reading the route itself, the HUD updated with every point
+#!define isRouteActive hudAim
 # How far apart, at least (user, 2026-11-24: 7.5 m, after trying 3 and 5), until a CP's
 # EDITOR_OBJECT_SLOTS spread them out (Record Goal Orbs)
 macro ORB_SPACING = 7.5
@@ -85,12 +92,16 @@ rule "Record Route":
     ):
         eventPlayer.hintRecordCp = eventPlayer.runCurrentCp
         eventPlayer.hintRecording = [eventPlayer.getPosition()]
+        if eventPlayer.isRouteActive:
+            eventPlayer.isRouteActive = false
         eventPlayer.hintRecordTimes = [0]
         eventPlayer.hintRecordStart = getTotalTimeElapsed()
         eventPlayer.hintRecordActions = []
         eventPlayer.hintRecordAnchors = []
         eventPlayer.hintRecordOrbs = []
     elif len(eventPlayer.hintRecording) < 999:
+        if not eventPlayer.isRouteActive:
+            eventPlayer.isRouteActive = true
         eventPlayer.hintRecording.append(eventPlayer.getPosition())
         eventPlayer.hintRecordTimes.append(
             getTotalTimeElapsed() - eventPlayer.hintRecordStart

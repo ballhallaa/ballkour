@@ -24,7 +24,7 @@ macro isLobbyFinderOn = strContains(VERSION, "+lobby-finder")
 # The host's settings from ballkour.com's course compiler, off unless it wrote them in
 #!include "host-settings.opy"
 # How many goal orbs and objects the editor lets a CP have, all together: 24, the most a run
-# can track, as cpData[16] (orbs grabbed) keeps a bit each, by their place among
+# can track, as usedThings (orbs grabbed) keeps a bit each, by their place among
 # them, in a number exact to 2^24 (user, 2026-11-20: as many as can be; 2026-11-22: one cap,
 # 24 per CP). An effect each, for as many as the CP with the most needs
 # (Checkpoint: Add Effect Slots).
@@ -493,6 +493,14 @@ playervar cpData
 # The goal orb or object the ball touches, or 0 (Orb Checkpoint: Touch Object), written every
 # tick, so kept off cpData, whose conditions it would wake
 playervar touched
+# The CP's goal orbs grabbed and grapple orbs grappled this attempt, a bit each by their
+# place in cpData[5]. Not in cpData, as every orb's effects read it: each jump or grapple's
+# write to cpData made them all update.
+playervar usedThings
+# Which live times are red, past their best or average: 1 the attempt, 2 the split, 4 the
+# pace (Timer: Update Run Format). The HUD reads it, as a text comparing the running times
+# themselves is worked out every frame.
+playervar timesRed
 playervar isCpTimerActive
 playervar cpTime
 playervar cpTimeFormatted
@@ -558,9 +566,7 @@ playervar hintAnchor
 
 # Hint Recording
 playervar hintRecording
-playervar hintRecordCp
 playervar hintRecordStart
-playervar hintRecordLast
 playervar hintRecordTimes
 playervar hintRecordActions
 playervar hintActionStarts

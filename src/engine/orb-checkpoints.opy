@@ -93,7 +93,13 @@ rule "Touch Object":
     # written once. The first thing touched itself, as each cpData[5][i] cost ~13 elements, or 0
     # for none (an empty array's first). In its own variable, as a write to cpData every tick
     # would wake every condition that reads cpData, on every CP with goal orbs.
-    eventPlayer.touched = objectsTouched(eventPlayer)[0]
+    # Only once near one, by distance alone: orbGap reaches at most 1 / sqrt(0.75) of its reach
+    eventPlayer.touched = null
+    if eventPlayer.cpData[5].any(
+        lambda thing: distance(eventPlayer.getPosition() + vect(0, 0.7, 0), thing[0])
+        <= (thing[1] * 0.6 + 0.7) * 1.16
+    ):
+        eventPlayer.touched = objectsTouched(eventPlayer)[0]
     if eventPlayer.touched:
         if eventPlayer.touched[2] == OBJECT_ORB:
             # A goal orb, used until the next attempt (Checkpoint: Reset Player) or coming to
@@ -101,7 +107,7 @@ rule "Touch Object":
             # checkpoint's things, unless the editor's Grab holds something or in Freemode
             # (isObjectKept)
             if not isObjectKept:
-                eventPlayer.cpData[16] += 2 ** eventPlayer.touched[4]
+                eventPlayer.usedThings += 2 ** eventPlayer.touched[4]
             playEffect(
                 eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100
             )

@@ -73,7 +73,7 @@ rule "Load HUD":
                     (
                         (
                             editorLabel(L_HUD_HINTS_RECORDING)
-                            if len(localPlayer.hintRecording) > 1
+                            if localPlayer.isRouteActive
                             else white(editorLabel(L_HUD_HINTS_READY))
                         )
                         if isRecordingHints
