@@ -162,11 +162,11 @@ rule "Grapple Use":
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
             enableGrappleLater()
             return
-        # The grapple orb found above goes into its bit in cpData[16] like a goal orb's,
+        # The grapple orb found above goes into its bit in usedThings like a goal orb's,
         # unless the editor's Grab holds something or in Freemode (isObjectKept).
         if eventPlayer.touched:
             if not isObjectKept:
-                eventPlayer.cpData[16] += 2 ** eventPlayer.touched[4]
+                eventPlayer.usedThings += 2 ** eventPlayer.touched[4]
             playEffect(
                 eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100
             )

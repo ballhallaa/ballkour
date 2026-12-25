@@ -38,7 +38,17 @@ rule "Update Run Format":
 
     eventPlayer.isTimerActive = true
     while not eventPlayer.isRunPaused or eventPlayer.isInPracticeMode:
-        wait(0.016 + getServerLoad() * 0.001)
+        # Slower in editor builds, as each pass updates the times' texts
+        wait(0.1 if isEditorOn else 0.016 + getServerLoad() * 0.001)
+        # Written only as it changes (timesRed)
+        eventPlayer.timeToFormat = (
+            (eventPlayer.cpTime > eventPlayer.attemptCpBest)
+            + 2
+            * (eventPlayer.runTime - eventPlayer.splitStart > eventPlayer.splitCpBest)
+            + 4 * (eventPlayer.runTime - eventPlayer.splitStart > eventPlayer.paceSplit)
+        )
+        if eventPlayer.timesRed != eventPlayer.timeToFormat:
+            eventPlayer.timesRed = eventPlayer.timeToFormat
         eventPlayer.timeToFormat = eventPlayer.runTime
         formatTime()
         eventPlayer.runTimeFormatted = eventPlayer.timeFormatted
@@ -171,6 +181,7 @@ rule "Restart Checkpoint Timer":
     stopChasingVariable(eventPlayer.cpTime)
     eventPlayer.cpTime = 0
     # The attempt starts over, so its goal orbs come back
-    eventPlayer.cpData[16] = 0
+    eventPlayer.usedThings = 0
     # The run can be paused here (after freemode), which stops the formatting loop
     eventPlayer.cpTimeFormatted = "0.00"
+    eventPlayer.timesRed -= eventPlayer.timesRed % 2
