@@ -529,7 +529,7 @@ rule "Load HUD":
     if not isEditorOn:
         ctrlsHudText[10] = _(
             "<fg808080FF>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</fg>\n"
-            "<fgEC9900FF>        Spectator Controls</fg>\n"
+            "<fgF99E1AFF>        Spectator Controls</fg>\n"
             "Disable:                             <fgFFFFFFFF>@0 + @1</fg>"
         )
         hudSubheader(
