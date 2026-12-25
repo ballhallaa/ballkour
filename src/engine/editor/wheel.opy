@@ -64,12 +64,12 @@ rule "Load Wheel":
     # [0], [4] and [5] unused (SET_ORB; [5] was the bounce pad's strength)
     editorSettings = [0, cpDefaults[1], cpDefaults[0], cpDefaults[2], 0, 0]
     # And what they start at, after them (SET_DEFAULTS), for Melee's reset (Reset Default),
-    # then new CPs' grapples (SET_GRAPPLE): any number, as a CP has had, and an unused slot
+    # then new CPs' grapples (SET_GRAPPLE): NEW_CP_GRAPPLES and NEW_CP_COOLDOWN, and an unused slot
     # (the shield bounces', gone). Then the colors as the course had them (SET_COLORS), for
     # the reset too.
     editorSettings = (
         editorSettings.concat(editorSettings.slice(SET_ORB, 5))
-        .concat([ABILITY_ANY, 0])
+        .concat([NEW_CP_GRAPPLES + ABILITY_COOLDOWN * NEW_CP_COOLDOWN, 0])
         .concat(cpDefaults.slice(3, 4))
         # The recorded goal orbs' size (SET_REC_ORB), then the anti-orbs', anti-grapple
         # orbs' and grapple orbs' (SET_ANTI_ORB_SIZE on), the freewalk clouds' and an unused

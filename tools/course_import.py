@@ -474,14 +474,14 @@ rule "Checkpoints":
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, 0, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. The final checkpoint only has its location,
-    # then its abilities for editor builds unless they're a new CP's (vect(7, 0, 1)).
+    # then its abilities for editor builds unless they're vect(7, 0, 1).
     # Grapples: how many each attempt gets (0 to 5, 7 for any number), + 8 times the seconds
     # between them (0 to 5). The 0 was the shield bounces', gone.
     # Sizes come from cpDefaults. hintPack() keeps 2 decimals.
     cps = hintPack(
         [
-            vect(0, 0, 0), vect(7, 0, 1), vect(0, 0, 0),
-            vect(0, 0, 0)
+            vect(0, 0, 0), vect(41, 0, 1), vect(0, 0, 0),
+            vect(0, 0, 0), vect(41, 0, 1)
         ]
     )
 """

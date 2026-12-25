@@ -109,8 +109,8 @@ rule "Expand Data":
     # its next CP will take, before that CP exists (user, 2026-11-23): all in cpExtraOrbs,
     # which editor builds read here and play builds leave out, as a run ends on the last CP.
     # Its abilities too, which play out on it in the editor, to plan that jump (user,
-    # 2026-11-23): its line's second vector, or a new CP's without one (any grapples and
-    # the piledriver; Load Wheel's SET_GRAPPLE).
+    # 2026-11-23): its line's second vector, or without one any grapples and the
+    # piledriver (what new CPs once got, so older courses' data leaves it out).
     if isEditorOn:
         editorScratch = (
             hintScratch[lastCp * 3 + 1]
