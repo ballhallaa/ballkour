@@ -24,9 +24,9 @@ macro isLobbyFinderOn = strContains(VERSION, "+lobby-finder")
 # The host's settings from ballkour.com's course compiler, off unless it wrote them in
 #!include "host-settings.opy"
 # How many goal orbs and objects the editor lets a CP have, all together: 24, the most a run
-# can track, as cpData[16] (orbs grabbed) and cpData[22] (objects used) keep a bit each, by
-# their place among them, in a number exact to 2^24 (user, 2026-11-20: as many as can be;
-# 2026-11-22: one cap, 24 per CP). An effect each, for as many as the CP with the most needs
+# can track, as cpData[16] (orbs grabbed) keeps a bit each, by their place among
+# them, in a number exact to 2^24 (user, 2026-11-20: as many as can be; 2026-11-22: one cap,
+# 24 per CP). An effect each, for as many as the CP with the most needs
 # (Checkpoint: Add Effect Slots).
 macro EDITOR_OBJECT_SLOTS = 24
 # How many CPs the editor lets a course have, past CP 0 (user, 2026-11-21: 250, was 200):
@@ -991,7 +991,7 @@ macro withBhops(RULES):
 
 
 # cpObjects' kinds. 1 to 7 were refresh orbs and 8 the jump cloud, gone (user, 2026-11-29:
-# their elements); the rest keep their numbers, which isUsable reads.
+# their elements); the rest keep their numbers, as courses' data has them.
 macro OBJECT_ANTI_ORB = 0
 # Kind 9 was a bounce pad's (gone, user, 2026-12-20). A grapple orb (user, 2026-12-20), sky
 # blue: the claw fired through it grapples it, which the CP needs like its goal orbs
@@ -1004,13 +1004,12 @@ macro OBJECT_GRAPPLE_ORB = 10
 # its size, like an anti-orb's.
 macro OBJECT_ANTI_GRAPPLE = 11
 # A checkpoint's things (cps[i][5]) are its goal orbs first, as OBJECT_ORB, then cpObjects'.
-# Only in cps: the cps line and cpExtraOrbs hold the orbs. Past the others, so isUsable
-# leaves it as a plain used-up one.
+# Only in cps: the cps line and cpExtraOrbs hold the orbs. No course's data has it.
 macro OBJECT_ORB = 12
-# A freewalk cloud, a white cloud (user, 2026-11-26): touched, the ground is safe like
-# freewalk On's until the attempt's reset (cpData[26] 3, isGroundAllowed), and it's used up
-# like a goal orb. In the course file its
-# value is its size, like an anti-grapple orb's.
+# A freewalk cloud, a white cloud (user, 2026-11-26): while the ball is in it, the
+# ground is safe like freewalk On's (cpData[26] 3, isGroundAllowed). It isn't used up and
+# makes no sound (user, 2026-12-24). In the course file its value is its size, like an
+# anti-grapple orb's.
 macro OBJECT_FREEWALK_CLOUD = 13
 # How far Wrecking Ball's grappling claw reaches, in meters
 macro GRAPPLE_RANGE = 20
