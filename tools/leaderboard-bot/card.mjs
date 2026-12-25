@@ -96,7 +96,7 @@ export function cardHtml({ course, board, date, runs, fresh, people, ratings = n
 ${fontFaces(fonts)}
 :root {
   --void: #030605; --ink: #ecf6f2; --ink-2: #a7b6b0; --ink-3: #76867f; --line: rgba(196,255,232,.11);
-  --volt: #00e697; --coral: #ff6a4f; --gold: #ffd54f; --silver: #d3dde2; --bronze: #e8a066; --discord: #b9befc; --pink: #ff80c0;
+  --volt: #00dfb0; --coral: #ff6a4f; --gold: #ffd54f; --silver: #d3dde2; --bronze: #e8a066; --discord: #b9befc; --pink: #ff80c0;
   --display: "Barlow Condensed", "TeX Gyre Heros Cn", "Arial Narrow", sans-serif;
   --body: "Barlow", "Inter", "Noto Sans", sans-serif;
   --mono: "JetBrains Mono", "DejaVu Sans Mono", monospace;
@@ -111,19 +111,19 @@ body { margin: 0; background: var(--void); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .head > :first-child { flex: 1; min-width: 0; }
 .title { margin: 0; white-space: nowrap; display: flex; align-items: center; gap: 16px; font: italic 800 54px/0.9 var(--display), var(--cjk); text-transform: uppercase; letter-spacing: .005em;
-  text-shadow: .035em 0 0 rgba(255,154,46,.8), -.035em 0 0 rgba(51,198,255,.75), 0 0 .45em rgba(0,230,151,.3); }
+  text-shadow: .035em 0 0 rgba(249,158,26,.8), -.035em 0 0 rgba(51,198,255,.75), 0 0 .45em rgba(0,223,176,.3); }
 .title .no { color: var(--volt); }
 .flag { font: 400 .74em/1 var(--emoji); text-shadow: none; }
 /* After an assisted board's course name: its runs were played in Assist Mode, in the game's own pink for it. A
    remake's regular board, which has an assisted one beside it, gets an orange Unassisted one, the game's orange. */
 .mode { flex: none; padding: 8px 12px 7px; border-radius: 8px; font: normal 700 17px/1 var(--mono); letter-spacing: .14em; color: var(--pink);
   background: rgba(255,128,192,.12); border: 1px solid rgba(255,128,192,.5); text-shadow: none; }
-.mode.unassisted { color: #e69700; background: rgba(230,151,0,.12); border-color: rgba(230,151,0,.5); }
+.mode.unassisted { color: #f99e1a; background: rgba(249,158,26,.12); border-color: rgba(249,158,26,.5); }
 .sub { margin-top: 12px; display: flex; gap: 10px; font: 600 15px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .sub b { color: var(--ink-2); font-weight: 600; }
 .sub + .sub { margin-top: 9px; }
 .logo { position: relative; width: 104px; height: 104px; flex: none; }
-.logo::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; background: conic-gradient(#ff4b3e, #ff9a2e, #ffd23f, #00e697, #33c6ff, #5a6bff, #a54bd8, #ff4b3e); filter: blur(18px); opacity: .5; }
+.logo::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; background: conic-gradient(#ff4b3e, #f99e1a, #ffd23f, #00dfb0, #33c6ff, #5a6bff, #a54bd8, #ff4b3e); filter: blur(18px); opacity: .5; }
 .logo img { position: relative; width: 100%; height: 100%; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -153,11 +153,11 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .run.p1, .run.p2, .run.p3 { --tier: var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 17%, rgba(9,15,13,.95)), rgba(9,15,13,.93) 70%); border-color: color-mix(in srgb, var(--tier) 30%, transparent); }
 .run.p2 { --tier: var(--silver); } .run.p3 { --tier: var(--bronze); }
 .run.p1 .rank, .run.p1 .name, .run.p2 .rank, .run.p2 .name, .run.p3 .rank, .run.p3 .name { color: var(--tier); }
-.run.fresh { border-color: rgba(0,230,151,.55); box-shadow: inset 3px 0 0 var(--volt), 0 0 22px -6px rgba(0,230,151,.45); }
+.run.fresh { border-color: rgba(0,223,176,.55); box-shadow: inset 3px 0 0 var(--volt), 0 0 22px -6px rgba(0,223,176,.45); }
 .time .na { color: var(--ink-3); }
 .run.empty { opacity: .38; }
 .run.empty .name, .run.empty .time { color: var(--ink-3); }
-.tag { flex: none; padding: 3px 5px; border-radius: 5px; font: 700 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--volt); background: rgba(0,230,151,.12); border: 1px solid rgba(0,230,151,.4); }
+.tag { flex: none; padding: 3px 5px; border-radius: 5px; font: 700 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--volt); background: rgba(0,223,176,.12); border: 1px solid rgba(0,223,176,.4); }
 .tag.share { color: #33c6ff; background: rgba(51,198,255,.1); border-color: rgba(51,198,255,.34); }
 .tag.share.elite { color: var(--gold); background: rgba(255,213,79,.1); border-color: rgba(255,213,79,.34); }
 /* Course number on the left, the board's link in the middle (centered on the card), the note on the right.
@@ -228,10 +228,10 @@ const lg = document.querySelector(".logo"), cr = card.getBoundingClientRect();
 const lr = lg ? lg.getBoundingClientRect() : { left: cr.right - 140, top: cr.top + 30, width: 104, height: 104 };
 const ox = lr.left - cr.left + lr.width / 2, oy = lr.top - cr.top + lr.height / 2;
 const glow = ctx.createRadialGradient(ox, oy, 0, ox, oy, W * 0.8);
-glow.addColorStop(0, "rgba(0,230,151,0.22)"); glow.addColorStop(0.3, "rgba(0,150,100,0.07)"); glow.addColorStop(1, "rgba(4,6,4,0)");
+glow.addColorStop(0, "rgba(0,223,176,0.22)"); glow.addColorStop(0.3, "rgba(1,144,115,0.07)"); glow.addColorStop(1, "rgba(4,6,4,0)");
 ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const PAL = [[0,230,151],[0,230,151],[0,230,151],[110,255,205],[255,154,46],[51,198,255]];
+const PAL = [[0,223,176],[0,223,176],[0,223,176],[115,247,221],[249,158,26],[51,198,255]];
 ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
 for (let i = 0; i < 150; i++) {
   const a = rnd() * Math.PI * 2, d = 70 + rnd() * Math.hypot(W, H), len = (0.12 + rnd() * 0.2) * d + 4, c = PAL[(rnd() * PAL.length) | 0];
