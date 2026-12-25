@@ -334,6 +334,9 @@ globalvar isRecordingHints
 # Hint Recorder: with Record Goal Orbs on, Primary Fire toggles whether goal orbs go along
 # the route (Editor: Place Goal Orbs)
 globalvar isPlacingOrbs
+# Whether the host flies the lobby finder's cat, for its HUD (Lobby Finder: Sync Cat): another
+# that only editor builds use
+macro isHostLobbyCat = isPlacingOrbs
 # When a wheel option held down repeats next (Editor: Wheel)
 globalvar nextHeldPick
 # Select's cycle (Editor: grabCycle)
