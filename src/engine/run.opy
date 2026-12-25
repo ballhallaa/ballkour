@@ -717,7 +717,7 @@ rule "Update Scorecard":
                 else ""
             ),
             "" if scorecardPlayers[index].isRunLegit else " <fgFF4646FF>×</fg>",
-            " <fg00E092FF>√</fg>" if scorecardPlayers[index].isRunFinished else ""
+            " <fg00DFB0FF>√</fg>" if scorecardPlayers[index].isRunFinished else ""
         )
     # A change or a runner's next second (see Update Run Format) rebuilds it within 0.1s. Rebuilding
     # on the next tick added ~20% to peak server load while Next CP was held with 12 rows.

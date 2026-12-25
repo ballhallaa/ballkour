@@ -170,24 +170,24 @@ rule "Load HUD":
     # languages they made pasting the script take several seconds longer.
     # Page 1
     faqHudText[1] = (
-        "\n<fgE69700FF>Website:</fg> ballkour.com"
-        "\n<fgE69700FF>Discord:</fg> ballkour.com/discord"
-        "\n<fgE69700FF>Report Issues:</fg> ballkour.com/issues"
-        "\n<fgE69700FF>Version:</fg> {}"
+        "\n<fgF99E1AFF>Website:</fg> ballkour.com"
+        "\n<fgF99E1AFF>Discord:</fg> ballkour.com/discord"
+        "\n<fgF99E1AFF>Report Issues:</fg> ballkour.com/issues"
+        "\n<fgF99E1AFF>Version:</fg> {}"
     ).format(VERSION)
     faqHudText[2] = (
         "\n\n<fg80D0FFFF>What counts as a valid run?</fg>"
         "\nYour run is only <fgFF4646FF>disqualified</fg> if you skip to a checkpoint you haven't reached yet this run"
         "\nand leave it, or skip to the last one, which finishes your run. Skipping ahead to look,"
         "\ngoing back or restarting checkpoints, <fgCB87FFFF>Freemode</fg>, and <fg00BEFFFF>spectating</fg> are fine."
-        "\n<fgFF4646FF>Disqualified</fg> runs don't count toward the top-10 leaderboard, <fgE69700FF>Lobby Top 3</fg>, or <fgE69700FF>Lobby Stats</fg>."
+        "\n<fgFF4646FF>Disqualified</fg> runs don't count toward the top-10 leaderboard, <fgF99E1AFF>Lobby Top 3</fg>, or <fgF99E1AFF>Lobby Stats</fg>."
         "\nRuns that use <fgFF80C0FF>Assist Mode</fg> go on their own <fgFF80C0FF>assisted</fg> leaderboard at ballkour.com instead."
     )
     faqHudText[3] = (
         "\n\n<fg80D0FFFF>How do I get on the leaderboard?</fg>"
         "\nFinish a valid run and submit it at ballkour.com. Only top-10 runs need a video for proof."
-        "\n<fgE69700FF>All-Time Top 3</fg> shows the leaderboard's 3 fastest runs, or the <fgFF80C0FF>assisted</fg> one's in <fgFF80C0FF>Assist Mode</fg>."
-        "\n<fgE69700FF>Lobby Top 3</fg> lists the fastest valid runs finished in this lobby, <fgFF80C0FF>assisted</fg> ones marked with <fgFF80C0FF>•</fg>."
+        "\n<fgF99E1AFF>All-Time Top 3</fg> shows the leaderboard's 3 fastest runs, or the <fgFF80C0FF>assisted</fg> one's in <fgFF80C0FF>Assist Mode</fg>."
+        "\n<fgF99E1AFF>Lobby Top 3</fg> lists the fastest valid runs finished in this lobby, <fgFF80C0FF>assisted</fg> ones marked with <fgFF80C0FF>•</fg>."
     )
     faqHudText[4] = (
         "\n\n<fg80D0FFFF>When does my run's timer start?</fg>"
@@ -196,44 +196,44 @@ rule "Load HUD":
     faqHudText[5] = (
         "\n\n<fg80D0FFFF>What counts as a mistake?</fg>"
         "\nLanding anywhere but the next checkpoint, bhopping more than the checkpoint allows,"
-        "\nmissing a goal orb, falling off the map, or leaving mid-attempt with <fgE69700FF>Prev.</fg>/<fgE69700FF>Next CP</fg>, <fgE69700FF>Reset CP</fg>, <fgE69700FF>Freemode</fg>,"
-        "\n<fgE69700FF>Assist Mode</fg>, <fgE69700FF>Spectate</fg>, or <fgE69700FF>Lobby/Pause</fg>."
+        "\nmissing a goal orb, falling off the map, or leaving mid-attempt with <fgF99E1AFF>Prev.</fg>/<fgF99E1AFF>Next CP</fg>, <fgF99E1AFF>Reset CP</fg>, <fgF99E1AFF>Freemode</fg>,"
+        "\n<fgF99E1AFF>Assist Mode</fg>, <fgF99E1AFF>Spectate</fg>, or <fgF99E1AFF>Lobby/Pause</fg>."
     )
     # Page 2
     faqHudText[6] = (
         "\n<fg80D0FFFF>Can I pause my run?</fg>"
-        "\n<fgE69700FF>Lobby/Pause</fg> and <fgE69700FF>Spectate</fg> pause your timer. <fgE69700FF>Resume Run</fg> in the lobby carries on from"
+        "\n<fgF99E1AFF>Lobby/Pause</fg> and <fgF99E1AFF>Spectate</fg> pause your timer. <fgF99E1AFF>Resume Run</fg> in the lobby carries on from"
         "\nyour checkpoint. Pausing outside your checkpoint counts as a mistake."
     )
     faqHudText[7] = (
-        "\n\n<fg80D0FFFF>What do </fg><fgE69700FF>Runs</fg><fg80D0FFFF> and </fg><fgE69700FF>Attempts</fg><fg80D0FFFF> count?</fg>"
-        "\n<fgE69700FF>Runs</fg> counts the runs you've finished or restarted. <fgE69700FF>Attempts</fg> counts your mistakes"
-        "\n(<fgE69700FF>Redos</fg> in <fgFF80C0FF>Assist Mode</fg>) and clears on this checkpoint, over all your runs."
+        "\n\n<fg80D0FFFF>What do </fg><fgF99E1AFF>Runs</fg><fg80D0FFFF> and </fg><fgF99E1AFF>Attempts</fg><fg80D0FFFF> count?</fg>"
+        "\n<fgF99E1AFF>Runs</fg> counts the runs you've finished or restarted. <fgF99E1AFF>Attempts</fg> counts your mistakes"
+        "\n(<fgF99E1AFF>Redos</fg> in <fgFF80C0FF>Assist Mode</fg>) and clears on this checkpoint, over all your runs."
     )
     faqHudText[8] = (
-        "\n\n<fg80D0FFFF>What do </fg><fgE69700FF>Attempt</fg><fg80D0FFFF> and </fg><fgE69700FF>Split</fg><fg80D0FFFF> mean?</fg>"
-        "\n<fgE69700FF>Attempt</fg> is timed from leaving the checkpoint. <fgE69700FF>Split</fg> is timed from reaching it, so the time"
+        "\n\n<fg80D0FFFF>What do </fg><fgF99E1AFF>Attempt</fg><fg80D0FFFF> and </fg><fgF99E1AFF>Split</fg><fg80D0FFFF> mean?</fg>"
+        "\n<fgF99E1AFF>Attempt</fg> is timed from leaving the checkpoint. <fgF99E1AFF>Split</fg> is timed from reaching it, so the time"
         "\nyou were inside the checkpoint counts, as well as mistakes."
         "\nEach turns red once it's slower than your best."
         "\nAfter a clear, they show your times for 2 seconds: <fgFFFF00FF>yellow</fg> on your first clear, then"
-        "\n<fg00E092FF>green</fg> if faster or <fgFF4646FF>red</fg> if slower than your average. A new best is compared with your old best."
+        "\n<fg00DFB0FF>green</fg> if faster or <fgFF4646FF>red</fg> if slower than your average. A new best is compared with your old best."
     )
     faqHudText[9] = (
-        "\n\n<fg80D0FFFF>What are </fg><fgE69700FF>Best</fg><fg80D0FFFF> and </fg><fgE69700FF>Avg</fg><fg80D0FFFF>?</fg>"
+        "\n\n<fg80D0FFFF>What are </fg><fgF99E1AFF>Best</fg><fg80D0FFFF> and </fg><fgF99E1AFF>Avg</fg><fg80D0FFFF>?</fg>"
         "\nThey are your own times on that checkpoint, over all your runs."
         "\nThey reset when you leave or when the server restarts."
     )
     faqHudText[10] = (
-        "\n\n<fg80D0FFFF>What is </fg><fgE69700FF>Pace</fg><fg80D0FFFF>?</fg>"
+        "\n\n<fg80D0FFFF>What is </fg><fgF99E1AFF>Pace</fg><fg80D0FFFF>?</fg>"
         "\nYour estimated finish time, from this run's average split so far. Once your current"
         "\nsplit is slower than that average, it turns <fgFF4646FF>red</fg> and counts up with your time."
     )
     # Page 3
     faqHudText[11] = (
         "\n<fg80D0FFFF>Why are some controls </fg><fg808080FF>grayed out</fg><fg80D0FFFF>?</fg>"
-        "\nThey can't be used right now: <fgE69700FF>Prev. CP</fg> on the first checkpoint, <fgE69700FF>Next CP</fg> on the last,"
+        "\nThey can't be used right now: <fgF99E1AFF>Prev. CP</fg> on the first checkpoint, <fgF99E1AFF>Next CP</fg> on the last,"
         "\nand the <fg00BEFFFF>spectator</fg> controls while there's nobody to <fg00BEFFFF>spectate</fg>."
-        "\n<fgE69700FF>Reattach</fg> needs <fgE69700FF>Freecam</fg> while watching a player. <fgE69700FF>X-Hair Player</fg> needs <fgE69700FF>Freecam</fg>."
+        "\n<fgF99E1AFF>Reattach</fg> needs <fgF99E1AFF>Freecam</fg> while watching a player. <fgF99E1AFF>X-Hair Player</fg> needs <fgF99E1AFF>Freecam</fg>."
     )
     faqHudText[12] = (
         "\n\n<fg80D0FFFF>What's on the scorecard?</fg>"
@@ -242,7 +242,7 @@ rule "Load HUD":
         "\nplayers in <fgCB87FFFF>Freemode</fg> in <fgCB87FFFF>purple</fg>, players in <fg00BEFFFF>Spectate</fg> in <fg00BEFFFF>blue</fg>, and players in the lobby in <fg808080FF>gray</fg>."
         "\n<fgFF4646FF>Disqualified</fg> runs are marked <fgFF4646FF>×</fg>, runs that were in <fgFF80C0FF>Assist Mode</fg> <fgFF80C0FF>•</fg>, and players"
         "\non a checkpoint they skipped to <fgFF4646FF>»</fg>, which turns into <fgFF4646FF>×</fg> once they leave it."
-        "\nFinished runs are marked <fg00E092FF>√</fg> until the player starts a new run."
+        "\nFinished runs are marked <fg00DFB0FF>√</fg> until the player starts a new run."
     )
     # Page 3's third slot, empty since "What is a shield bounce?" went with the shield
     # bounce (user, 2026-12-20), like page 4's last
@@ -264,9 +264,9 @@ rule "Load HUD":
     faqHudText[16] = (
         "\n<fg80D0FFFF>What does </fg><fgFFFFFFFF>(DISCONNECTED)</fg><fg80D0FFFF> mean in </fg><fg00BEFFFF>Spectator</fg><fg80D0FFFF> mode?</fg>"
         "\nYou aren't following anyone's run, so the HUD only shows the checkpoint you'll return to"
-        "\nwhen you leave <fg00BEFFFF>Spectate</fg>. You disconnect when you enter <fg00BEFFFF>Spectate</fg> or use <fgE69700FF>Prev.</fg>/<fgE69700FF>Next CP</fg>,"
+        "\nwhen you leave <fg00BEFFFF>Spectate</fg>. You disconnect when you enter <fg00BEFFFF>Spectate</fg> or use <fgF99E1AFF>Prev.</fg>/<fgF99E1AFF>Next CP</fg>,"
         "\nor when the player you're watching enters <fg00BEFFFF>Spectate</fg>, goes to the lobby, or leaves the game."
-        "\nUse <fgE69700FF>Reattach</fg>, <fgE69700FF>Prev.</fg>/<fgE69700FF>Next Player</fg>, or <fgE69700FF>X-Hair Player</fg> to follow someone again."
+        "\nUse <fgF99E1AFF>Reattach</fg>, <fgF99E1AFF>Prev.</fg>/<fgF99E1AFF>Next Player</fg>, or <fgF99E1AFF>X-Hair Player</fg> to follow someone again."
     )
     faqHudText[17] = (
         "\n\n<fg80D0FFFF>Why are some players tiny?</fg>"

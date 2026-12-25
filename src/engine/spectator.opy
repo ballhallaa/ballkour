@@ -765,7 +765,7 @@ def enableFirstPersonSpectator():
                     "{0}<fgE62400FF>HEADS UP</fg>{0}\n"
                     "<fgFFD700FF>Hold {1} to exit!</fg>\n"
                     "<fgFFFFFFFF>- - - - - - - - - - - - - - - - -</fg>\n"
-                    "<fgE69700FF>Press {2} to change perspective</fg>"
+                    "<fgF99E1AFF>Press {2} to change perspective</fg>"
                 ).format(
                     iconString(Icon.WARNING),
                     inputBindingString(Button.ULTIMATE),

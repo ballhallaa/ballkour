@@ -379,7 +379,7 @@ def formatSplitResult():
     eventPlayer.splitResult = "<fgFFFFFFFF>{}</fg> {}".format(
         eventPlayer.timeFormatted,
         (
-            "<fg00E092FF>(-"
+            "<fg00DFB0FF>(-"
             if eventPlayer.splitDiff < 0
             else ("<fgFF4646FF>(+" if eventPlayer.splitDiff > 0 else "<fgFFFFFFFF>(+")
         )

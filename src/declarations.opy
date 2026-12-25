@@ -200,9 +200,9 @@ macro allColors():
         Color.RED,
         Color.VIOLET,
         Color.WHITE,
-        rgb(230, 151, 0),
+        rgb(249, 158, 26),
         Color.LIGHT_VIOLET,
-        rgb(0, 224, 146),
+        rgb(0, 223, 176),
         rgb(255, 70, 70)
     ]
 

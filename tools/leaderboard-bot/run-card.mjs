@@ -51,7 +51,7 @@ export function runCardHtml({ picture, fonts, logo = "", columns = 2, width = 68
 ${fontFaces(fonts)}
 :root {
   --line: rgba(196, 255, 232, 0.11); --ink: #ecf6f2; --ink-2: #a7b6b0; --ink-3: #76867f;
-  --volt: #00e697; --arc: #33c6ff; --coral: #ff6a4f; --gold: #ffd54f;
+  --volt: #00dfb0; --arc: #33c6ff; --coral: #ff6a4f; --gold: #ffd54f;
   --body: "Barlow", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
@@ -77,7 +77,7 @@ h2 { margin: 0; padding: 11px 0 6px; font: 500 15px/1.3 var(--body); color: var(
 .value { font: 600 14.5px/1.3 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); text-align: right; white-space: nowrap; }
 .was { font-weight: 500; color: var(--ink-3); }
 .chip { justify-self: end; padding: 3px 6px; border-radius: 6px; font: 600 12px/1 var(--mono); white-space: nowrap; }
-.chip.up { color: var(--volt); background: rgba(0, 230, 151, .12); }
+.chip.up { color: var(--volt); background: rgba(0, 223, 176, .12); }
 .chip.down { color: var(--coral); background: rgba(255, 106, 79, .12); }
 .chip.new { color: var(--arc); background: rgba(51, 198, 255, .12); }
 .note { grid-column: 1 / -1; font: 400 13px/1.4 var(--body); color: var(--ink-2); }
@@ -85,15 +85,15 @@ h2 { margin: 0; padding: 11px 0 6px; font: 500 15px/1.3 var(--body); color: var(
    BALL in white on an orange shadow, KOUR in the site's green on a dark green one, like the banner */
 .brand { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 4px 4px 2px; }
 .logo { position: relative; width: 54px; height: 54px; flex: none; }
-.logo::before { content: ""; position: absolute; inset: -10%; border-radius: 50%; background: conic-gradient(#ff4b3e, #ff9a2e, #ffd23f, #00e697, #33c6ff, #5a6bff, #a54bd8, #ff4b3e); filter: blur(8px); opacity: .45; }
+.logo::before { content: ""; position: absolute; inset: -10%; border-radius: 50%; background: conic-gradient(#ff4b3e, #f99e1a, #ffd23f, #00dfb0, #33c6ff, #5a6bff, #a54bd8, #ff4b3e); filter: blur(8px); opacity: .45; }
 .logo img { position: relative; width: 100%; height: 100%; }
 .word { padding-right: .08em; font: italic 900 32px/.9 "Exo 2", "Barlow Condensed", sans-serif; text-transform: uppercase; color: #fff;
-  text-shadow: .035em .035em 0 #ff9a2e, 0 0 .45em rgba(0, 230, 151, .3); }
-.word b { font-weight: inherit; color: var(--volt); text-shadow: .035em .035em 0 #075c3e, 0 0 .45em rgba(0, 230, 151, .35); }
+  text-shadow: .035em .035em 0 #f99e1a, 0 0 .45em rgba(0, 223, 176, .3); }
+.word b { font-weight: inherit; color: var(--volt); text-shadow: .035em .035em 0 #075746, 0 0 .45em rgba(0, 223, 176, .35); }
 /* Under it, the banner's line, in its spaced capitals, and at the right, its slanted ballkour.com tag */
 .names { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .tagline { font: 600 10.5px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-.site { margin-left: auto; margin-right: 6px; padding: 7px 14px 7px 12px; background: var(--volt); transform: skewX(-12deg); box-shadow: 3px 3px 0 #ff9a2e; border-radius: 2px; }
+.site { margin-left: auto; margin-right: 6px; padding: 7px 14px 7px 12px; background: var(--volt); transform: skewX(-12deg); box-shadow: 3px 3px 0 #f99e1a; border-radius: 2px; }
 .site span { display: inline-block; transform: skewX(12deg); font: 700 15px/1 var(--body); color: #001a10; white-space: nowrap; }
 /* The run, on two lines (like paintRunPicture in index.html on ballkour.com): the player and the day, with its status
    at the right, then the course, and Assisted for its assisted board, under them */
@@ -114,7 +114,7 @@ h2 { margin: 0; padding: 11px 0 6px; font: 500 15px/1.3 var(--body); color: var(
 .mode { padding: 3px 6px; border-radius: 5px; font: 600 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #ff80c0; background: rgba(255, 128, 192, .12); border: 1px solid rgba(255, 128, 192, .5); }
 .status { flex: none; margin-left: auto; padding: 5px 9px; border-radius: 6px; font: 600 13px/1 var(--body); }
 .status.held { color: var(--gold); background: rgba(255, 213, 79, .12); border: 1px solid rgba(255, 213, 79, .45); }
-.status.approved { color: var(--volt); background: rgba(0, 230, 151, .12); border: 1px solid rgba(0, 230, 151, .45); }
+.status.approved { color: var(--volt); background: rgba(0, 223, 176, .12); border: 1px solid rgba(0, 223, 176, .45); }
 .status.down { color: var(--coral); background: rgba(255, 106, 79, .12); border: 1px solid rgba(255, 106, 79, .45); }
 .chip.same { color: var(--ink-3); background: rgba(255, 255, 255, .06); }
 </style></head><body>
