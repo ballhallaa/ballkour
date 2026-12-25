@@ -53,7 +53,11 @@ macro ROW_SPACING = 3
 macro LOOK_ANGLE = ROW_ANGLE + ROW_SPACING * 4
 macro MISC_TITLE_ANGLE = ROW_ANGLE * 2 - TITLE_ANGLE + ROW_SPACING * 2
 macro MISC_ROW_ANGLE = MISC_TITLE_ANGLE + ROW_ANGLE - TITLE_ANGLE
-macro START_ANGLE = LOOK_ANGLE - ROW_SPACING / 2
+# How many degrees up the screen from its spot a text shows (aimFacing). START_ANGLE counts
+# it: without it, the crosshair was on the board's 4th row instead of between the two (user,
+# 2026-12-25)
+macro AIM_LIFT = 1
+macro START_ANGLE = LOOK_ANGLE - ROW_SPACING / 2 - AIM_LIFT
 # The leaderboard's tabs, for its regular and assisted runs, take its first row's spot, and
 # its rows start a row lower. Each tab is a text at the page's middle like the rows, so they
 # stay lined up wherever a player looks (texts at other spots shift against them), pushed to
@@ -383,7 +387,6 @@ def resumeRun():
 # A text shows AIM_LIFT degrees straight up the screen from its spot, at any view angle (it
 # sits on its last line), so the look is measured that far down the screen from the
 # crosshair, where the spot of the text under the crosshair is: its cos and sin.
-macro AIM_LIFT = 1
 macro AIM_COS = 0.99984769515
 macro AIM_SIN = 0.01745240644
 
@@ -1082,7 +1085,8 @@ rule "Load Leaderboard":
             and lbClickableRuns(localPlayer) > 0
         ),
         _(lobbyHudText[5]),
-        lobbyAt(LB_ANGLE + ROW_SPACING * 10),
+        # A little closer than a row, to stay clear of the ultimate's circle from START_ANGLE
+        lobbyAt(LB_ANGLE + ROW_SPACING * 9.85),
         HINT_SIZE,
         Clip.NONE,
         REEVAL_STRING,

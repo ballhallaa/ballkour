@@ -12,11 +12,16 @@
 # lobby too, and Ability 1 previews the lobby as set, as Wrecking Ball, whose page stays
 # put. The host starts in that preview (user, 2026-12-13).
 
-# The tilt for the way the host looks (Lobby: lobbyTilt): how far below LOOK_ANGLE, within
-# what the page can be seen at
+# The tilt for the way the host looks (Lobby: lobbyTilt): how far below START_ANGLE, where
+# players arrive looking, within what the page can be seen at
 macro hostTilt = max(
-    0, min(hostPlayer.getVerticalFacingAngle() - LOOK_ANGLE, LOBBY_TILT_MAX)
+    0, min(hostPlayer.getVerticalFacingAngle() - START_ANGLE, LOBBY_TILT_MAX)
 )
+
+
+# The way players arrive looking (Lobby: Load), half a row above the page's middle: looking
+# at its middle (lobbyForward) put New Run against the course's credit (user, 2026-12-25)
+macro lobbyArrival = directionTowards(lobbyCam, lobbyPos[0])
 
 
 # Preview: the lobby as set (Set, Reset), as its players see it: Wrecking Ball's mech parked
@@ -54,7 +59,7 @@ def toggleLobbyPreview():
                 Relativity.TO_WORLD,
                 Impulse.CANCEL_CONTRARY_MOTION_XYZ
             )
-            hostPlayer.setFacing(lobbyForward, Relativity.TO_WORLD)
+            hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
         else:
             # The cat again, as Start makes it, its eyes where the camera was, no longer
             # turned back toward the page (Lobby: Pull Back)
@@ -131,7 +136,7 @@ def startLobbyFinder():
         eventPlayer.teleport(
             lobbyCam - (eventPlayer.getEyePosition() - eventPlayer.getPosition())
         )
-        eventPlayer.setFacing(lobbyForward, Relativity.TO_WORLD)
+        eventPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
         eventPlayer.isLoading = false
         # The host starts in Preview, the cat a press of Ability 1 away (user, 2026-12-13)
         if eventPlayer == hostPlayer:
@@ -175,6 +180,11 @@ rule "Set Input":
     @Condition hostPlayer.isInLobby == true
     @Condition hostPlayer.isHoldingButton(Button.PRIMARY_FIRE) == true
 
+    # Not in Preview, whose Wrecking Ball is parked on CP 0: clicking New Run there set the
+    # lobby at its eyes, which looked like a new run (user, 2026-12-25). Checked here, not as
+    # a condition, so leaving Preview with the fire held doesn't set it either.
+    if hostPlayer.getHero() != Hero.JETPACK_CAT:
+        return
     lobbySetSpot = hostPlayer.getEyePosition()
     lobbySetAngle = hostPlayer.getHorizontalFacingAngle()
     lobbySetTilt = hostTilt
@@ -197,6 +207,19 @@ rule "Set Input":
     smallMessage(hostPlayer, _("Lobby Set"))
 
 
+# Whether the host is the cat, for the Set line's color and the Preview line's words (Load
+# HUD): with the hero read in the text itself, the Set line stayed orange in Preview (user,
+# 2026-12-25)
+rule "Sync Cat":
+    @Condition isLobbyFinderOn == true
+    @Condition (hostPlayer.getHero() == Hero.JETPACK_CAT) != isHostLobbyCat
+
+    isHostLobbyCat = hostPlayer.getHero() == Hero.JETPACK_CAT
+    wait()
+    if RULE_CONDITION:
+        loop()
+
+
 # Reload: back to the usual spot and angle (Start), untilted, logged as the lobby with 0 for
 # its spot and tilt
 rule "Reset Input":
@@ -215,7 +238,7 @@ rule "Reset Input":
     hostPlayer.teleport(
         lobbyFinderSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
     )
-    hostPlayer.setFacing(lobbyForward, Relativity.TO_WORLD)
+    hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
     enableInspector()
     logToInspector(
         "editor lobby {} 0 {} 0 {}".format(COURSE_ID, lobbyFinderAngle, COURSE_NAME)
@@ -253,7 +276,14 @@ rule "Load HUD":
     ctrlsHudText[24] = _("Set Lobby Here: <fgFFFFFFFF>@0</fg>")
     hudSubheader(
         hostPlayer,
-        _(ctrlsHudText[24]).replace(atMark(0), inputBindingString(Button.PRIMARY_FIRE)),
+        # Grayed out in Preview, where it does nothing (Set Input, Sync Cat)
+        (
+            _(ctrlsHudText[24])
+            if isHostLobbyCat
+            else "<fg808080FF>{}".format(
+                _(ctrlsHudText[24]).replace("<fgFFFFFFFF>", "")
+            )
+        ).replace(atMark(0), inputBindingString(Button.PRIMARY_FIRE)),
         HudPosition.LEFT,
         0.01,
         HUD_ORANGE,
@@ -269,10 +299,14 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     ctrlsHudText[26] = _("Preview Lobby: <fgFFFFFFFF>@0</fg>")
+    # In Preview, what the same key goes back to (user, 2026-12-25)
+    ctrlsHudText[29] = _("Edit Location: <fgFFFFFFFF>@0</fg>")
     hudSubheader(
         hostPlayer,
         "\n{}".format(
-            _(ctrlsHudText[26]).replace(atMark(0), inputBindingString(Button.ABILITY_1))
+            _(ctrlsHudText[26] if isHostLobbyCat else ctrlsHudText[29]).replace(
+                atMark(0), inputBindingString(Button.ABILITY_1)
+            )
         ),
         HudPosition.LEFT,
         0.03,

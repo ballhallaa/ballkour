@@ -847,6 +847,10 @@ msgstr "Réinitialiser le lobby : <fgFFFFFFFF>@0</fg>"
 msgid "Preview Lobby: <fgFFFFFFFF>@0</fg>"
 msgstr "Aperçu du lobby : <fgFFFFFFFF>@0</fg>"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Edit Location: <fgFFFFFFFF>@0</fg>"
+msgstr "Modifier l'emplacement : <fgFFFFFFFF>@0</fg>"
+
 #. file lobby-finder.opy, rule "Reset Input"
 msgid "Lobby Reset"
 msgstr "Lobby réinitialisé"
