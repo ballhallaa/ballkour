@@ -509,7 +509,9 @@ def update(args):
         if getattr(export, "team", 0) == 2:
             text = text.replace(GAME_SETTINGS_INCLUDE, GAME_SETTINGS_INCLUDE + TEAM_2, 1)
     else:
-        # Its first layout, made by hand (one of 1-15 whose new layout was undone): kept in original/
+        # Its first layout, made by hand (one of 1-15 whose new layout was undone): kept in original/.
+        # Where players start was the new one's, and theirs are all on team 1, on no control point.
+        text = set_point(text.replace(TEAM_2, ""), 0)
         for name in ("checkpoints.opy", "hints.opy"):
             if (here / "original" / name).exists():
                 shutil.copy2(here / "original" / name, here / name)
