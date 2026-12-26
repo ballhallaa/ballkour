@@ -1,0 +1,72 @@
+# Makes the courses' Workshop codes ahead of time, for ballkour.com's Get code, which then only puts the host's
+# settings in ("Codes made ahead" in cloudflare/worker.js there). The site's Worker checks every 5 minutes
+# if anything the codes are made from has changed, and starts this if so (checkCodes): a new run in an in-game top 10, a
+# change to a course, a release here, or a new version of the site's compiler. It also starts it when Get code finds no
+# code for a course (askForCodes), and compiles the course in the browser until there is one.
+#
+# tools/course-codes.mjs in the site's repo makes them, about 20 seconds each, and only the ones that are missing. They
+# go on the course-codes branch, one file each, named after a fingerprint of everything it was made from. The branch is
+# replaced each time, not added to, as the old ones are only needed for an hour (old.json) and would pile up.
+name: Course codes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: course-codes
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get the site's compiler
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ballhallaa/ballkour.com
+          ref: main
+          path: site
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # Nothing on the first run, before there's a branch
+      - name: Get the codes it made before
+        run: git clone -q --depth 1 --branch course-codes "https://github.com/$GITHUB_REPOSITORY.git" before || echo "None yet"
+
+      # No token here, as this runs the courses' files through the compiler. One course failing doesn't keep the others'
+      # codes from being saved; the last step says so.
+      - name: Make the ones that are missing
+        id: make
+        continue-on-error: true
+        run: |
+          mkdir codes
+          if ls before/*.json > /dev/null 2>&1; then cp before/*.json codes/; fi
+          node site/tools/course-codes.mjs codes
+
+      - name: Put them on the course-codes branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p before
+          if diff -rq --exclude=.git --exclude=README.md before codes > /dev/null; then echo "Nothing new"; exit 0; fi
+          if ! ls codes/[0-9a-f]*.json > /dev/null 2>&1; then echo "No codes were made, so the branch stays as it is"; exit 0; fi
+          cd codes
+          echo "The courses' Workshop codes, made ahead of time for ballkour.com's Get code by [course-codes.yml](../main/.github/workflows/course-codes.yml), which replaces this branch each time." > README.md
+          git init -q -b course-codes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "chore(courses): make the courses' codes"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" course-codes
+
+      - name: Say if one couldn't be made
+        if: steps.make.outcome == 'failure'
+        run: echo "::error::Some codes couldn't be made (see Make the ones that are missing)"; exit 1
