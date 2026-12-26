@@ -8,8 +8,9 @@
 # tools/course-codes.mjs in the site's repo makes them, a code to play and a code to edit for each course, and only the
 # ones that are missing. Each course is made on a machine of its own, all at the same time, so it's about as quick for
 # all of them as for one. They go on the course-codes branch, one file each, named after a fingerprint of everything it
-# was made from. The branch is replaced each time, not added to, as the old ones are only needed for an hour (old.json)
-# and would pile up.
+# was made from, with now.json, which the site finds the newest ones in. Until the new ones are there, it keeps using the
+# ones from before. The branch is replaced each time, not added to, as the old ones are only needed for an hour
+# (old.json) and would pile up.
 name: Course codes
 
 on:
@@ -61,7 +62,6 @@ jobs:
           echo "site=$(git -C site rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.plan.outputs.courses != '[]'
         with:
           name: plan
           path: plan
@@ -113,9 +113,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+  # Also with none to make, as now.json there says which codes are the newest, and as of when, and the site goes by it
   save:
     needs: [plan, make]
-    if: always() && needs.plan.result == 'success' && needs.make.result != 'skipped' && needs.make.result != 'cancelled'
+    if: always() && needs.plan.result == 'success' && needs.make.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -140,6 +141,7 @@ jobs:
           path: plan
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.make.result != 'skipped'
         with:
           pattern: made-*
           path: made
