@@ -102,6 +102,12 @@ macro grappleGap(POINT):
     )
 
 
+# The speed (m/s) of a fireball, as for freewalk (Checkpoint: isGroundAllowed), and the most
+# seconds of cooldown a grapple gets without reaching it
+macro FIREBALL_SPEED = 15
+macro GRAPPLE_SLOW_COOLDOWN = 1
+
+
 rule "Grapple Use":
     @Event eachPlayer
     @Condition eventPlayer.isFiringSecondaryFire() == true
@@ -175,15 +181,26 @@ rule "Grapple Use":
     # ground.
     if not isFreePlay(eventPlayer):
         eventPlayer.cpData[19]++
+    # Whether it reached fireball at any point before its release, for its cooldown below
+    waitUntil(
+        not eventPlayer.isFiringSecondaryFire()
+        or eventPlayer.getSpeed() >= FIREBALL_SPEED,
+        Math.INFINITY
+    )
+    eventPlayer.hasFireballed = eventPlayer.getSpeed() >= FIREBALL_SPEED
     waitUntil(not eventPlayer.isFiringSecondaryFire(), Math.INFINITY)
     # Even at 0%, the grapple is on cooldown for about a second after its release. It gets the
     # CP's cooldown instead (abilityCooldown), or on Senimar's courses the game's own
     # (GRAPPLE_COOLDOWN), but none for a grapple a reset or the checkpoint already gave back
-    # (cpData[19] is 0 again), nor in Freemode or Assist Mode.
+    # (cpData[19] is 0 again), nor in Freemode or Assist Mode. One that never reached fireball
+    # gets GRAPPLE_SLOW_COOLDOWN at most, as in the game (user, 2026-12-26).
     if not GRAPPLE_COOLDOWN or isFreePlay(eventPlayer) or eventPlayer.cpData[19] == 0:
         eventPlayer.setAbilityCooldown(
             Button.SECONDARY_FIRE,
-            abilityCooldown(eventPlayer.cpData[2])
+            min(
+                abilityCooldown(eventPlayer.cpData[2]),
+                ABILITY_MAX if eventPlayer.hasFireballed else GRAPPLE_SLOW_COOLDOWN
+            )
             * (not isFreePlay(eventPlayer) and eventPlayer.cpData[19] != 0)
         )
     if not isFreePlay(eventPlayer) and not hasUsesLeft(
