@@ -497,6 +497,8 @@ playervar touched
 # place in cpData[5]. Not in cpData, as every orb's effects read it: each jump or grapple's
 # write to cpData made them all update.
 playervar usedThings
+# Whether their grapple reached fireball before its release (Movement: Grapple Use)
+playervar hasFireballed
 # Which live times are red, past their best or average: 1 the attempt, 2 the split, 4 the
 # pace (Timer: Update Run Format). The HUD reads it, as a text comparing the running times
 # themselves is worked out every frame.
