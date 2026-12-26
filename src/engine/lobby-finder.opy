@@ -34,13 +34,14 @@ def toggleLobbyPreview():
 
     if isLobbyFinderOn:
         if hostPlayer.getHero() == Hero.JETPACK_CAT:
+            hostPlayer.startForcingHero(Hero.WRECKING_BALL)
+            waitUntil(hostPlayer.getHero() == Hero.WRECKING_BALL, 1)
+            # Once the cat's gone, as Follow moves the page to it until then
             lobbyCam = lobbySetSpot
             lobbyAngle = lobbySetAngle
             lobbyTilt = lobbySetTilt
             placeLobby()
             hostPlayer.lobbyPage = 1
-            hostPlayer.startForcingHero(Hero.WRECKING_BALL)
-            waitUntil(hostPlayer.getHero() == Hero.WRECKING_BALL, 1)
             # Its abilities off, as in the lobby, the fires, Reload and Ability 1 still read
             hostPlayer.disallowButton(Button.SECONDARY_FIRE)
             hostPlayer.disallowButton(Button.ABILITY_1)
@@ -61,8 +62,10 @@ def toggleLobbyPreview():
             )
             hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
         else:
-            # The cat again, as Start makes it, its eyes where the camera was, no longer
-            # turned back toward the page (Lobby: Pull Back)
+            # The cat again, as Start makes it, its eyes where the camera was and looking the
+            # same way (user, 2026-12-25), no longer turned back toward the page (Lobby: Pull
+            # Back)
+            hostPlayer.editorFreecamAt[1] = hostPlayer.getFacingDirection()
             hostPlayer.stopFacing()
             hostPlayer.isPulledToPage = false
             hostPlayer.stopCamera()
@@ -76,7 +79,7 @@ def toggleLobbyPreview():
             hostPlayer.setAbility2Enabled(true)
             hostPlayer.editorFreecamAt = [
                 null,
-                null,
+                hostPlayer.editorFreecamAt[1],
                 null,
                 null,
                 false,
@@ -84,9 +87,11 @@ def toggleLobbyPreview():
                 + 2 * hostPlayer.isHoldingButton(Button.ABILITY_2)
             ]
             hostPlayer.setMoveSpeed(FREECAM_SPEED)
+            # Not lobbyCam, which Follow may have moved to the cat's eyes on CP 0 by now
             hostPlayer.teleport(
-                lobbyCam - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
+                lobbySetSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
             )
+            hostPlayer.setFacing(hostPlayer.editorFreecamAt[1], Relativity.TO_WORLD)
 
 
 def startLobbyFinder():
