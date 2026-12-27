@@ -6,7 +6,7 @@ rule "Leaderboard":
 
     # lb[i]: [0]name [1]time [2]mistakes, then a # discord: ID comment to link the player
     lb = []
-    lb[1] = "BALLHALLAA, 3:54.23, 5"  # discord: #6vjZYTpNQIY3fTKaLuxiCUT5iVw
+    lb[1] = "BRONZE5BALL, 3:54.23, 5"  # discord: #6vjZYTpNQIY3fTKaLuxiCUT5iVw
     lb[2] = "COLDSKIN, 4:05.81, 2"  # discord: #1k666uWzglpZBGcmcJ8ZNE0keWs
     lb[3] = "JAKOBONEDGE, 4:21.96, 12"  # discord: #KQOKp2S2TitspY-YOmeF7_JCm9E
     lb[4] = "BACKLINEREIN, 4:34.15, 15"  # discord: #HXWZ8CLFgA2suRKu26xbBewLSIw
@@ -19,7 +19,7 @@ rule "Leaderboard":
     # The assisted leaderboard, for runs played in Assist Mode, laid out the same way, with
     # assistedLbRunInfo(rank, date, link) for its runs' info in loadRunInfo
     assistedLb = []
-    assistedLb[1] = "BALLHALLAA, 3:24.59, 6.22"  # discord: #6vjZYTpNQIY3fTKaLuxiCUT5iVw
+    assistedLb[1] = "BRONZE5BALL, 3:24.59, 6.22"  # discord: #6vjZYTpNQIY3fTKaLuxiCUT5iVw
 
 
 def loadRunInfo():
