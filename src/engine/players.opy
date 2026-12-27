@@ -7,6 +7,9 @@ rule "Joins":
     @Condition eventPlayer.isDummy() == false
 
     eventPlayer.isLoading = true
+    # The first host's course log is the one at the start (Editor: Log For New Host)
+    if isEditorOn and eventPlayer == hostPlayer:
+        eventPlayer.lbInfoRow = 1
     # They're on the scorecard before their first run (Update Scorecard), with a 0 time and
     # no ×, like a new run's
     eventPlayer.runTimeFormatted = "0.00"

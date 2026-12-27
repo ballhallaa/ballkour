@@ -184,10 +184,11 @@ def logCp():
         liveLog("editor export hint {} end".format(liveCp))
 
 
-# The whole course, once the match has started, as Inspector After Startup waits: after
-# Decompress Routes has decoded the hints, the host has joined (a blank course's CPs go where
-# they stand, Blank Course) and the Fence Breaker is done. One CP a tick, as one tick of it
-# all could close the server. A CP coming in or going out meanwhile (LIVE_AGAIN)
+# The whole course as the match starts, once Decompress Routes has decoded the hints
+# (LIVE_FIRST) and the Fence Breaker is done, a few seconds in. It doesn't wait for the host
+# to load in (user, 2026-12-26): the log keeps lines from before that, and a blank course's
+# CPs, which go where they stand, are logged as an edit (Blank Course). One CP a tick, as one
+# tick of it all could close the server. A CP coming in or going out meanwhile (LIVE_AGAIN)
 # starts it over: its end line never comes, so the importers read the next one. Again with
 # liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new host (Log For
 # New Host) and the editor passed on (handEditor), as their game's log may have none of it.
@@ -195,23 +196,18 @@ def logCp():
 # done, as they share liveCp and the others (liveBusy): what it's logging comes again here.
 rule "Live Export":
     @Condition isEditorOn == true
-    @Condition liveState != LIVE_ON
+    @Condition (liveState == LIVE_AGAIN or liveState == LIVE_FIRST) == true
 
     liveTo = -1
     liveFrom = MAX_CPS + 1
     liveHints = false
-    waitUntil(
-        hintData == null
-        and hostPlayer.hasSpawned()
-        and not hostPlayer.isLoading
-        and fenceBreaker == null
-        and not liveBusy,
-        Math.INFINITY
-    )
-    # After the wait, so a LIVE_AGAIN from the start (Log For New Host) doesn't start it over
+    waitUntil(hintData == null and fenceBreaker == null and not liveBusy, Math.INFINITY)
+    # So they know it's going (user, 2026-12-21). None as it ends, which showed late, or for
+    # the first one, done before the host has loaded in (user, 2026-12-26).
+    if liveState == LIVE_AGAIN:
+        smallMessage(editorPlayer, editorSays(L_LOGGING))
+    # After the wait, so one set meanwhile doesn't start it over
     liveState = 0
-    # So they know it's going (user, 2026-12-21). None as it ends, which showed late.
-    smallMessage(editorPlayer, editorSays(L_LOGGING))
     # That this build logs the CPs the editor clears
     liveLog("editor cleared none")
     logDefaults()
@@ -242,11 +238,12 @@ rule "Live Export":
 
 
 # The whole course again for a new host, as the one before left (Live Export), each host
-# once. The first host's is at the start, before Live Export has logged any of it. The mark
-# is lbInfoRow, which only the lobby uses (not in editor builds).
+# once. Not for the first host, marked as they join (Player: Joins), before they spawn: the
+# log at the start is theirs. The mark is lbInfoRow, which only the lobby uses (not in editor
+# builds).
 rule "Log For New Host":
     @Condition isEditorOn == true
-    @Condition entityExists(hostPlayer) == true
+    @Condition hostPlayer.hasSpawned() == true
     @Condition hostPlayer.lbInfoRow == 0
 
     hostPlayer.lbInfoRow = 1
