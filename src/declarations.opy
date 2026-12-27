@@ -342,9 +342,14 @@ globalvar nextHeldPick
 # Select's cycle (Editor: grabCycle)
 globalvar grabCycle
 globalvar grabCycleStep
-# Where the editor's live export is (Editor: Live Export): logging the course, logging it
-# again, or logging each edit (LIVE_*)
+# Where the editor's live export is (Editor: Live Export): 0 until the hints are decoded and
+# while it logs the course, LIVE_AGAIN as a CP came in or went out meanwhile (Shift CPs), so
+# it logs it all again, and LIVE_ON once it's logged, then each edit
 globalvar liveState
+macro LIVE_AGAIN = 1
+macro LIVE_ON = 2
+# The first log, as the match starts (Decompress Routes), which has no message
+macro LIVE_FIRST = 3
 # What the next of each object gets (Editor: SET_*)
 globalvar editorSettings
 # The editor HUD's counts, [1]CPs with a hint [2]Undo steps [3]Redo steps, worked out on

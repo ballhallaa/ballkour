@@ -91,6 +91,8 @@ rule "Decompress Routes":
     hintScratch = cps.map(lambda cp, i: i) if isEditorOn else null
     if isEditorOn:
         countHints()
+        # The course can be logged now (Editor: Live Export)
+        liveState = LIVE_FIRST
     # Players who loaded their CP before its hint was decoded
     for hintDecodeIndex in range(len(getAllPlayers())):
         getAllPlayers()[hintDecodeIndex].viewHasHint = cpHint(
