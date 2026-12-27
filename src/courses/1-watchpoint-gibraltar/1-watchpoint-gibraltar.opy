@@ -1,5 +1,10 @@
 #!include "../../VERSION"
 #!include "../../game-settings.opy"
+# Players start on team 2, the map's other spawn
+#!allowMacroRedeclaration
+#!define PLAYER_TEAM Team.2
+#!define TEAM_NUMBER 2
+#!define TEAM_SLOTS "team1Slots": 0, "team2Slots": 12
 # Shrinks the compiled script, so it pastes faster (see minify.js)
 #!postCompileHook "../../minify.js"
 
@@ -23,4 +28,5 @@ settings courseSettings("skirmish": {"enabledMaps": [{"watchpointGibraltar": ["9
 #!include "legacy.opy"
 #!include "checkpoints.opy"
 #!include "hints.opy"
+#!include "hint-texts.opy"
 #!include "../../ballkour.opy"
