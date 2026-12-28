@@ -78,10 +78,13 @@ rule "Record Route":
                         or eventPlayer.runCurrentCp >= lastCp
                     )
                 )
-                # At rest: on the ground with no movement input, rather than slow, as
-                # slanted ground rolls the ball along without any. Not while grappling or
-                # jumping, which can start a route without throttle.
+                # Standing still, like Timer: Restart Checkpoint Timer: on the ground, slower
+                # than STILL_SPEED, with no movement input. Without the speed, a route
+                # passing back through at 18 m/s started over as it went from one key to
+                # another (user, 2026-12-28). Not while grappling or jumping, which can start
+                # a route without throttle.
                 and eventPlayer.isOnGround()
+                and eventPlayer.getSpeed() < STILL_SPEED
                 and eventPlayer.getThrottle() == vect(0, 0, 0)
                 and not eventPlayer.isFiringSecondaryFire()
                 and not eventPlayer.isJumping()
