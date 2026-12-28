@@ -247,7 +247,11 @@ rule "Final Checkpoint Reached":
     if not eventPlayer.isRunFinished:
         eventPlayer.runCount++
         eventPlayer.isRunFinished = true
-        eventPlayer.runFinalTimeFormatted = eventPlayer.runTimeFormatted
+        # From the stopped time itself: runTimeFormatted is the timer's last pass (Timer: Update
+        # Run Format), a few hundredths behind it (user, 2026-12-27: 9:26.88 here, 9:26.91 there)
+        eventPlayer.timeToFormat = eventPlayer.runTime
+        formatTime()
+        eventPlayer.runFinalTimeFormatted = eventPlayer.timeFormatted
         # An assisted run's score is its ground time (Mistake: Ground Time), formatted like
         # its time, which the completion text and the Lobby Top 3 show instead of mistakes
         if eventPlayer.isRunAssisted:
