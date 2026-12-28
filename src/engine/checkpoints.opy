@@ -490,7 +490,9 @@ macro hasUsedObject(player, objectIndex):
 
 
 # The ground outside a checkpoint that isn't a Missed Checkpoint (freewalkOf): any of it
-# with freewalk On; at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
+# with freewalk On, unless the player stands still on it (user, 2026-12-27): slower than
+# FREEWALK_STILL_SPEED with no movement input, so turning around, which passes 0 m/s with a
+# key held, is fine; at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
 # while the grapple is out too, so the ball can spin up to it on the ground outside the
 # ring; and any of it while the ball is in a freewalk cloud (cpData[26] 3)
 macro isGroundAllowed(player):
@@ -499,6 +501,10 @@ macro isGroundAllowed(player):
             HAS_FREEWALK
             and (
                 freewalkOf(player.cpData[18]) == FREEWALK_ON
+                and (
+                    player.getSpeed() >= FREEWALK_STILL_SPEED
+                    or player.getThrottle() != vect(0, 0, 0)
+                )
                 or hasCpRule(player, CP_FREEWALK)
                 and (
                     player.getSpeed() >= 15
