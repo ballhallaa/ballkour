@@ -974,8 +974,8 @@ msgid "Reset Run: @0"
 msgstr "重置本轮：@0"
 
 #. file lobby.opy, rule "Show HUD Page"
-msgid "Scores"
-msgstr "成绩"
+msgid "Scorecard"
+msgstr "计分板"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Checkpoint Messages"
