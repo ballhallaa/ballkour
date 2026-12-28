@@ -72,9 +72,12 @@
     f"Course {COURSE_ID} ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION} \nLatest version @ ballkour.com/courses/{COURSE_ID}", \
     GAMEMODE \
 )
-# Courses made with the editor (tools/editor.py import): their name and who made them.
+# Courses made with the editor (tools/editor.py import): their name and who made them. They have
+# no number or page until they're published on ballkour.com, so they say [WIP] in its place, and
+# not where their latest version is. In square brackets, as Overwatch has tags of its own in <>.
+# ballkour.com reads the name back from here (parseCode in its editor/import.js).
 # COURSE_AUTHOR has to come before it in the course file.
 #!define editorCourseSettings(GAMEMODE) gameSettings( \
-    f"{COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION}", \
+    f"Course [WIP] ● {COURSE_NAME} \nBy {COURSE_AUTHOR} \n\nv{VERSION}", \
     GAMEMODE \
 )
