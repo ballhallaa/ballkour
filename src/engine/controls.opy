@@ -24,8 +24,8 @@ rule "HUD Input":
     @Event eachPlayer
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == true
     @Condition eventPlayer.spectating[5] == false
-    # The lobby finder has its own controls (Lobby Finder: Load HUD), and its fires stay held
-    # back for its input
+    # The lobby finder has its own (Lobby Finder: Controls Input), as its fires stay held back
+    # for its input
     @Condition isLobbyFinderOn == false
 
     # Not in the lobby, where its controls are buttons, or the FAQ. Opening either hides it
@@ -183,6 +183,9 @@ macro grayUnless(TEXT, OK):
 
 
 rule "Load HUD":
+    # The lobby finder has its own list (Lobby Finder: Load HUD)
+    @Condition isLobbyFinderOn == false
+
     # At the top, under a blank line of its own. Each line is its own HUD text, centered on
     # its own, which the padding keeps lined up.
     hudSubheader(

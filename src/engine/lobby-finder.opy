@@ -10,7 +10,8 @@
 # lobby there and logs it for `tools/editor.py lobby` to write into its checkpoints.opy,
 # Reload goes back to the usual spot, LOBBY_HEIGHT above CP 0, untilted, logged as the
 # lobby too, and Ability 1 previews the lobby as set, as Wrecking Ball, whose page stays
-# put. The host starts in that preview (user, 2026-12-13).
+# put. The host starts in that preview (user, 2026-12-13). The lobby the course has is logged
+# as the match starts, so the newest line is always where it goes.
 
 # The tilt for the way the host looks (Lobby: lobbyTilt): how far below START_ANGLE, where
 # players arrive looking, within what the page can be seen at
@@ -34,6 +35,9 @@ def toggleLobbyPreview():
 
     if isLobbyFinderOn:
         if hostPlayer.getHero() == Hero.JETPACK_CAT:
+            # Loading until they face the page, so Pull Back doesn't turn them too, letting go
+            # short of it, and Follow leaves the page where it is if the cat's slow to go
+            hostPlayer.isLoading = true
             hostPlayer.startForcingHero(Hero.WRECKING_BALL)
             waitUntil(hostPlayer.getHero() == Hero.WRECKING_BALL, 1)
             # Once the cat's gone, as Follow moves the page to it until then
@@ -60,7 +64,17 @@ def toggleLobbyPreview():
                 Relativity.TO_WORLD,
                 Impulse.CANCEL_CONTRARY_MOTION_XYZ
             )
+            # Until they do, as in a real lobby (Player: Joins): turned only once, right after
+            # the swap, the host could start the match looking away from the page (user,
+            # 2026-12-28)
             hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
+            wait()
+            while (
+                angleBetweenVectors(hostPlayer.getFacingDirection(), lobbyArrival) > 1
+            ):
+                hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
+                wait()
+            hostPlayer.isLoading = false
         else:
             # The cat again, as Start makes it, its eyes where the camera was and looking the
             # same way (user, 2026-12-25), no longer turned back toward the page (Lobby: Pull
@@ -116,6 +130,15 @@ def startLobbyFinder():
             lobbySetAngle = lobbyAngle
             lobbySetTilt = lobbyTilt
             placeLobby()
+            # Logged too, as Set and Reset log theirs, so the log has the lobby from the start
+            # (user, 2026-12-28), with 0 for the usual spot (cpDefaults[9], as Live Export)
+            liveLog(
+                "editor lobby {} {} {}".format(
+                    COURSE_ID,
+                    "{} {} {}".format(cpDefaults[9], cpDefaults[6], cpDefaults[8]),
+                    COURSE_NAME
+                )
+            )
         # In the lobby, which hides the run's HUD, rings and hints and stops its rules, with
         # the page hidden until Interact
         eventPlayer.isInLobby = true
@@ -155,6 +178,8 @@ rule "Follow":
     @Condition isLobbyFinderOn == true
     @Condition hostPlayer.lobbyPage == 1
     @Condition hostPlayer.getHero() == Hero.JETPACK_CAT
+    # Not while Preview is still on its way (Toggle Preview)
+    @Condition hostPlayer.isLoading == false
 
     lobbyCam = hostPlayer.getEyePosition()
     lobbyAngle = hostPlayer.getHorizontalFacingAngle()
@@ -260,61 +285,78 @@ rule "Preview Input":
     @Condition hostPlayer.isInLobby == true
     @Condition hostPlayer.isHoldingButton(Button.ABILITY_1) == true
 
+    # Not while Start or Preview is still turning them to the page. Checked here, not as a
+    # condition, so a key still held as that ends doesn't switch it back.
+    if hostPlayer.isLoading:
+        return
     toggleLobbyPreview()
 
 
-# Its controls at the top left, where the course's Controls, FAQ and Hints lines go (hidden
-# here, as in the lobby): one text each (user, 2026-11-29), Preview under a blank 4th line
-# that the host's name tag covers
+# Its controls' list while Ultimate's held, as on a course (Controls: HUD Input). The page's
+# texts hide meanwhile (isMainPageShown). The controls themselves still work.
+rule "Controls Input":
+    @Condition isLobbyFinderOn == true
+    @Condition hostPlayer.isInLobby == true
+    @Condition hostPlayer.isHoldingButton(Button.ULTIMATE) == true
+
+    hostPlayer.isViewingCtrlsHud = true
+    waitUntil(not hostPlayer.isHoldingButton(Button.ULTIMATE), Math.INFINITY)
+    hostPlayer.isViewingCtrlsHud = false
+
+
+# The Controls line at the top left, as on a course, and the finder's controls in its list
+# (user, 2026-12-28: they were at the top left, right above the scorecard)
 rule "Load HUD":
     @Condition isLobbyFinderOn == true
 
-    ctrlsHudText[23] = _("Show/Hide Lobby: <fgFFFFFFFF>@0</fg>")
+    # The scorecard, on the line it's on in a real lobby, and the Lobby Top 3 at the top
+    # right, while the page shows (Run: isScorecardShown, isLobbyTopShown): a real lobby only
+    # has them with others or finished runs in it, so a host alone couldn't see what they
+    # cover (user, 2026-12-28)
+    hudPageScorecard = madeUpScorecard
+    hudPageTopRunsText = madeUpTopRuns
     hudSubheader(
         hostPlayer,
-        _(ctrlsHudText[23]).replace(atMark(0), inputBindingString(Button.INTERACT)),
+        _(runHudText).replace(atMark(0), inputBindingString(Button.ULTIMATE)),
         HudPosition.LEFT,
         0,
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
+    ctrlsHudText[23] = _("Show/Hide Lobby: <fgFFFFFFFF>@0</fg>")
     ctrlsHudText[24] = _("Set Lobby Here: <fgFFFFFFFF>@0</fg>")
-    hudSubheader(
-        hostPlayer,
-        # Grayed out in Preview, where it does nothing (Set Input, Sync Cat)
-        (
-            _(ctrlsHudText[24])
-            if isHostLobbyCat
-            else "<fg808080FF>{}".format(
-                _(ctrlsHudText[24]).replace("<fgFFFFFFFF>", "")
-            )
-        ).replace(atMark(0), inputBindingString(Button.PRIMARY_FIRE)),
-        HudPosition.LEFT,
-        0.01,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
     ctrlsHudText[25] = _("Reset Lobby: <fgFFFFFFFF>@0</fg>")
-    hudSubheader(
-        hostPlayer,
-        _(ctrlsHudText[25]).replace(atMark(0), inputBindingString(Button.RELOAD)),
-        HudPosition.LEFT,
-        0.02,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
     ctrlsHudText[26] = _("Preview Lobby: <fgFFFFFFFF>@0</fg>")
     # In Preview, what the same key goes back to (user, 2026-12-25)
     ctrlsHudText[29] = _("Edit Location: <fgFFFFFFFF>@0</fg>")
+    # One text, so its lines line up on the left in every language, under a blank line
     hudSubheader(
-        hostPlayer,
-        "\n{}".format(
+        getAllPlayers().filter(
+            lambda localPlayer: localPlayer == hostPlayer
+            and isViewingCtrlsList(localPlayer)
+        ),
+        (
+            "\n{}"
+            "\n{}"
+            "\n{}"
+            "\n{}"
+        ).format(
+            _(ctrlsHudText[23]).replace(atMark(0), inputBindingString(Button.INTERACT)),
+            # Grayed out in Preview, where it does nothing (Set Input, Sync Cat)
+            (
+                _(ctrlsHudText[24])
+                if isHostLobbyCat
+                else "<fg808080FF>{}".format(
+                    _(ctrlsHudText[24]).replace("<fgFFFFFFFF>", "")
+                )
+            ).replace(atMark(0), inputBindingString(Button.PRIMARY_FIRE)),
+            _(ctrlsHudText[25]).replace(atMark(0), inputBindingString(Button.RELOAD)),
             _(ctrlsHudText[26] if isHostLobbyCat else ctrlsHudText[29]).replace(
                 atMark(0), inputBindingString(Button.ABILITY_1)
             )
         ),
-        HudPosition.LEFT,
-        0.03,
+        HudPosition.TOP,
+        4,
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )

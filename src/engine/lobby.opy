@@ -721,7 +721,7 @@ rule "Load Buttons":
         createInWorldText(
             getAllPlayers().filter(
                 lambda localPlayer: isButtonPageShown(localPlayer)
-                and (evalOnce(index) <= 3 or localPlayer.lobbyPage == 1)
+                and (evalOnce(index) <= 3 or isMainPageShown(localPlayer))
             ),
             lobbyArrows[
                 (
@@ -742,7 +742,7 @@ rule "Load Buttons":
     if isLobbyStatsOn:
         createInWorldText(
             getAllPlayers().filter(
-                lambda localPlayer: localPlayer.lobbyPage == 1
+                lambda localPlayer: isMainPageShown(localPlayer)
                 and "{}".format(localPlayer) == hostPlayerName
             ),
             lobbyButton(
@@ -798,7 +798,7 @@ rule "Load Leaderboard":
     @Condition isEditorOn == false
     lobbyHudText[3] = _("Leaderboard")
     createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
+        getAllPlayers().filter(lambda localPlayer: isMainPageShown(localPlayer)),
         _(lobbyHudText[3]),
         lobbyAt(TITLE_ANGLE),
         TITLE_SIZE,
@@ -929,7 +929,7 @@ rule "Load Leaderboard":
     # The rows, which show the runs of the leaderboard each player picked (lbBoard)
     for index in range(1, 11):
         createInWorldText(
-            getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
+            getAllPlayers().filter(lambda localPlayer: isMainPageShown(localPlayer)),
             lbRowText[evalOnce(index) + localPlayer.lbBoard].replace(
                 atMark(0), _(lobbyHudText[20])
             ),
@@ -1003,7 +1003,7 @@ rule "Load Leaderboard":
     lobbyHudText[21] = _("Legacy")
     for index in range(1, lbTabCount):
         createInWorldText(
-            getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
+            getAllPlayers().filter(lambda localPlayer: isMainPageShown(localPlayer)),
             "­{}{}".format(
                 evalOnce(
                     "{}{}".format(LB_TAB_PAD, LB_TAB_LEGACY_PAD)
@@ -1051,7 +1051,7 @@ rule "Load Leaderboard":
     # far below the lobby.
     lbPos[0] = lbPos[1] + vect(0, -1000, 0)
     createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
+        getAllPlayers().filter(lambda localPlayer: isMainPageShown(localPlayer)),
         (
             "{}                                                   "
             "                                                   {}"
@@ -1081,7 +1081,7 @@ rule "Load Leaderboard":
     lobbyHudText[5] = _("Click on a Run to View More Info")
     createInWorldText(
         getAllPlayers().filter(
-            lambda localPlayer: localPlayer.lobbyPage == 1
+            lambda localPlayer: isMainPageShown(localPlayer)
             and lbClickableRuns(localPlayer) > 0
         ),
         _(lobbyHudText[5]),
@@ -1109,7 +1109,7 @@ rule "Load Languages":
     @Condition isEditorOn == false
     lobbyHudText[6] = _("Language")
     createInWorldText(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.lobbyPage == 1),
+        getAllPlayers().filter(lambda localPlayer: isMainPageShown(localPlayer)),
         _(lobbyHudText[6]),
         languageAt(TITLE_ANGLE),
         LANGUAGE_TITLE_SIZE,
@@ -1411,6 +1411,39 @@ macro hudBoxText(box, text, color):
     hudPageTexts.append(getLastCreatedText())
 
 
+# The scorecard with made-up players, for the HUD page (Load HUD Page) and the lobby finder,
+# whose host is usually alone (Lobby Finder: Load HUD): 12 players, each section of it
+# (disqualified, Assist Mode, freemode, spectating, lobby) and mark (skipped CP, assisted
+# run). Laid out like the real one (Run: Update Scorecard).
+macro madeUpScorecard = "{}    {}       {}{}".format(
+    iconString(Icon.FLAG),
+    iconString(Icon.BOLT),
+    iconString(Icon.SKULL),
+    (
+        "\n87     6:41       12     GrappleGod <fgFF4646FF>»</fg>"
+        "\n64     5:02       8       HammondFan<fgFF80C0FF>•</fg>"
+        "\n41     3:57       6       Minefield"
+        "\n30     2:48       21     RollOut"
+        "\n22     2:05       3       SpinnyBoi"
+        "\n9       58           30     BallPit"
+        "\n<fgFF4646FF>52     4:20       15     PileDriver</fg> <fgFF4646FF>×</fg>"
+        "\n<fgFF80C0FF>46     4:48       2       WreckingCrew</fg>"
+        "\n<fgCB87FFFF>70     9:15       40     ShieldSurfer</fg> <fgFF4646FF>×</fg>"
+        "\n<fgCB87FFFF>15     1:30       2       Hamsterdam</fg>"
+        "\n<fg00BEFFFF>33     3:10       9       MechaMouse</fg>"
+        "\n<fg808080FF>0       0             0       QuickSilver</fg>"
+    )
+)
+
+
+# And the Lobby Top 3's rows, for the same two (Completion: Record Top Run)
+macro madeUpTopRuns = (
+    "\n<fgFFFF00FF>1   4:15.66     7×     DizzyDrifter</fg>"
+    "\n<fgB0C4DEFF>2   4:31.40     13×   SlamJam</fg><fgFF80C0FF>•</fg>"
+    "\n<fgC46A30FF>3   5:07.93     18×   LooseCannon</fg>"
+)
+
+
 rule "Load HUD Page":
     @Condition hasSettingsPage == true
     # hudBoxLines[i]: the HUD_ numbers of box i's lines. [0] ballkour.com and the credit,
@@ -1493,39 +1526,15 @@ rule "Load HUD Page":
             + HUD_ACROSS
         )
     # The scorecard and the Top 3s show full on the page, with made-up players, so turning
-    # them off shows the room they can take: 12 players, each section of the scorecard
-    # (disqualified, Assist Mode, freemode, spectating, lobby) and mark (skipped CP, assisted
-    # run), and runs that aren't anyone's real ones. Laid out like the real ones (Update
-    # Scorecard, Load Leaderboard, Record Top Run).
-    hudPageScorecard = "{}    {}       {}{}".format(
-        iconString(Icon.FLAG),
-        iconString(Icon.BOLT),
-        iconString(Icon.SKULL),
-        (
-            "\n87     6:41       12     GrappleGod <fgFF4646FF>»</fg>"
-            "\n64     5:02       8       HammondFan<fgFF80C0FF>•</fg>"
-            "\n41     3:57       6       Minefield"
-            "\n30     2:48       21     RollOut"
-            "\n22     2:05       3       SpinnyBoi"
-            "\n9       58           30     BallPit"
-            "\n<fgFF4646FF>52     4:20       15     PileDriver</fg> <fgFF4646FF>×</fg>"
-            "\n<fgFF80C0FF>46     4:48       2       WreckingCrew</fg>"
-            "\n<fgCB87FFFF>70     9:15       40     ShieldSurfer</fg> <fgFF4646FF>×</fg>"
-            "\n<fgCB87FFFF>15     1:30       2       Hamsterdam</fg>"
-            "\n<fg00BEFFFF>33     3:10       9       MechaMouse</fg>"
-            "\n<fg808080FF>0       0             0       QuickSilver</fg>"
-        )
-    )
+    # them off shows the room they can take, and runs that aren't anyone's real ones. Laid out
+    # like the real ones (Load Leaderboard, Record Top Run).
+    hudPageScorecard = madeUpScorecard
     hudPageAllTimeText = (
         "\n<fgFFFF00FF>1   3:41.07     4×     TurboHamster</fg>"
         "\n<fgB0C4DEFF>2   3:48.52     9×     OrbWeaver</fg>"
         "\n<fgC46A30FF>3   4:02.19     11×   BoopMachine</fg>"
     )
-    hudPageTopRunsText = (
-        "\n<fgFFFF00FF>1   4:15.66     7×     DizzyDrifter</fg>"
-        "\n<fgB0C4DEFF>2   4:31.40     13×   SlamJam</fg><fgFF80C0FF>•</fg>"
-        "\n<fgC46A30FF>3   5:07.93     18×   LooseCannon</fg>"
-    )
+    hudPageTopRunsText = madeUpTopRuns
 
 
 rule "Show HUD Page":
