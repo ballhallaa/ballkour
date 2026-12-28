@@ -1026,8 +1026,10 @@ macro CP_FREEWALK = 2
 macro CP_WALK = 4
 # CP_FREEWALK alone: at 15+ m/s or while the grapple is out (Grapple/Fireball)
 macro FREEWALK_GRAPPLE = 1
-# CP_WALK alone: anywhere (On)
+# CP_WALK alone: anywhere, unless standing still (On)
 macro FREEWALK_ON = 2
+# Standing still on it: under this speed (m/s) with no movement input (user, 2026-12-27)
+macro FREEWALK_STILL_SPEED = 1
 # Both: only at 15+ m/s (Fireball)
 macro FREEWALK_FIREBALL = 3
 
