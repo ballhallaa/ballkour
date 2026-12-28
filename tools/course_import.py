@@ -206,11 +206,35 @@ class LiveCourse:
         return [EXPORT_RE.search(f"editor export {line}") for line in lines]
 
 
+# A maker's line, in place of the author's in a code from ballkour.com (game-settings.opy's
+# MAKER_LINES): who they are on the site, or - for a name without a tag, then their name
+MAKER_RE = re.compile(r"\beditor maker (?:-|\d{54}) (.+?)\s*$")
+
+
+def with_author(lines):
+    """The export's lines (EXPORT_RE matches), with an author line in place of the makers'
+    after a course line. Codes from before the makers took its place (December 2026) logged
+    only those tagged, ahead of the start line, so those are skipped."""
+    out, names = [], []
+    for line in lines:
+        if m := MAKER_RE.search(line):
+            if out and out[-1][1] == "course":
+                names.append(m[1])
+        elif m := EXPORT_RE.search(line):
+            if names:
+                several = f"{', '.join(names[:-1])}, & {names[-1]}"
+                author = " & ".join(names) if len(names) < 3 else several
+                out.append(EXPORT_RE.search(f"editor export author {author}"))
+                names = []
+            out.append(m)
+    return out
+
+
 def replay_export(lines):
     """The course the newest complete export in lines starts, with the edits logged
     after it, as one export's lines (EXPORT_RE matches) from start to end; None without
     one. Raises ValueError if the edits don't add up, BlankCourse for no start or finish."""
-    matches = [m for line in lines if (m := EXPORT_RE.search(line))]
+    matches = with_author(lines)
     found, current = None, None
     for i, m in enumerate(matches):
         if m[1] == "start":
