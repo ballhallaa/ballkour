@@ -1691,7 +1691,7 @@ rule "Show HUD Page":
         HUD_ORANGE
     )
     # The scorecard's rows are other players, so it gets a name
-    lobbyHudText[10] = _("Scores")
+    lobbyHudText[10] = _("Scorecard")
     hudBoxText(
         5,
         [[hudBoxLines[5].index(localPlayer.hudAim), _(lobbyHudText[10])]].map(

@@ -974,8 +974,8 @@ msgid "Reset Run: @0"
 msgstr "Сброс забега: @0"
 
 #. file lobby.opy, rule "Show HUD Page"
-msgid "Scores"
-msgstr "Результаты"
+msgid "Scorecard"
+msgstr "Таблица результатов"
 
 #. file lobby.opy, rule "Show HUD Page"
 msgid "Checkpoint Messages"
