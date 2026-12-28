@@ -152,15 +152,12 @@ def recordGoalOrbs():
         if not eventPlayer.isInPracticeMode and eventPlayer.runCurrentCp < lastCp:
             isRecordingOrbs = false
             givePrimaryBack(eventPlayer)
-        if (
-            len(eventPlayer.hintRecording) == 0
-            or distance(eventPlayer.hintRecording[0], eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
+        if len(eventPlayer.hintRecording) == 0 or not isInStartRing(
+            eventPlayer, eventPlayer.hintRecording[0]
         ):
             return
         editorScratch = eventPlayer.hintRecordOrbs.filter(
-            lambda orb: distance(orb - Vector.UP * 0.7, eventPlayer.cpData[7])
-            > eventPlayer.cpData[8]
+            lambda orb: not isInEndRing(eventPlayer, orb - Vector.UP * 0.7)
         )
         if len(editorScratch) == 0:
             return

@@ -486,7 +486,7 @@ def grabMode():
                             editorGrab[3] + editorGrab[12],
                             (ORB_SIZE_MIN if grabHoldsObject else SIZE_MIN)
                         ),
-                        (OBJECT_SIZE_MAX if grabHoldsObject else GRAB_SIZE_MAX)
+                        GRAB_SIZE_MAX
                     )
                 elif not editorGrab[10] and grabHoldsObject:
                     # Unlocked, an orb or object goes closer or farther along the aim

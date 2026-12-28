@@ -574,7 +574,8 @@ macro hasOwnEnd(routeCp):
     (distance(cps[routeCp][7], cps[routeCp + 1][0]) > ROUTE_SAME_SPOT)
 
 
-# Whether a player stands on their CP's own end (in its end ring)
+# Whether a player stands on their CP's own end (in its end ring), for Prev. CP. By distance
+# alone, as its height (isInRing) makes no difference here and this is written 3 times.
 macro isAtOwnEnd(player):
     (
         player.runCurrentCp < lastCp

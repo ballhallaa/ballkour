@@ -62,8 +62,7 @@ rule "Record Route":
         eventPlayer.hintRecordCp != eventPlayer.runCurrentCp
         or getTotalTimeElapsed() - eventPlayer.hintRecordLast > 0.3
         or (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            <= eventPlayer.cpData[1]
+            isInStartRing(eventPlayer, eventPlayer.getPosition())
             # In the start ring, reset (rooted) or at rest. Not just back in it: a route
             # can go out of the start ring, back through it and end elsewhere (user,
             # 2026-11-25), and a failed attempt is reset anyway.
@@ -75,8 +74,7 @@ rule "Record Route":
                 or not (
                     eventPlayer.cpData[12]
                     and (
-                        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-                        <= eventPlayer.cpData[8]
+                        isInEndRing(eventPlayer, eventPlayer.getPosition())
                         or eventPlayer.runCurrentCp >= lastCp
                     )
                 )
@@ -108,10 +106,7 @@ rule "Record Route":
         )
         # Out of the start ring, which it has now left (Start Checkpoint Timer says so on
         # every CP but the finish)
-        if (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-        ):
+        if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
             eventPlayer.cpData[12] = true
             # A goal orb ORB_SPACING on from the last one (or the route's start), at the
             # ball's middle, 0.7 m up, where Grab Orb reaches from. Only while Primary Fire
@@ -193,10 +188,8 @@ def saveHintRoute():
 
     # Wrapped so builds without +editor leave the subroutine out entirely
     if isEditorOn:
-        if (
-            len(eventPlayer.hintRecording) == 0
-            or distance(eventPlayer.hintRecording[0], eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
+        if len(eventPlayer.hintRecording) == 0 or not isInStartRing(
+            eventPlayer, eventPlayer.hintRecording[0]
         ):
             return
         # A hint saved is an edit Undo can take back (Editor: Save Undo). Its message says
