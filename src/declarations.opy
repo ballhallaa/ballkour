@@ -495,6 +495,53 @@ playervar viewRunner
 
 # Checkpoints
 playervar cpData
+# How far above or below its middle a ring still counts, whatever its size: a sphere, a big
+# ring also cleared from a roof or the floor under it (user, 2026-12-27). 2.5 m, most rings'
+# size, so those work as they did, and no recorded hint clears more than 2 m off its ring.
+macro RING_HEIGHT = 2.5
+
+
+# Whether a spot is in a ring. The size counts as 0 past RING_HEIGHT, where the spot is
+# further off than that anyway.
+macro isInRing(RING_POINT, RING_MIDDLE, RING_SIZE):
+    (
+        distance(RING_POINT, RING_MIDDLE)
+        <= RING_SIZE * (abs((RING_POINT - RING_MIDDLE).y) <= RING_HEIGHT)
+    )
+
+
+# Whether a spot is in a player's CP's start ring, or its end ring. Every rule that judges a
+# run goes through these or isOutsideRings, so they all agree.
+macro isInStartRing(player, RING_POINT):
+    isInRing(RING_POINT, player.cpData[0], player.cpData[1])
+
+
+macro isInEndRing(player, RING_POINT):
+    isInRing(RING_POINT, player.cpData[7], player.cpData[8])
+
+
+# Whether a player is in neither ring, the check written once for both, ~20 elements less than
+# the two above: cpData[0] with its size in [1], and [7] with its size in [8]. By index, as
+# going over the places [0, 7] compiled to Null + True for [1].
+macro isOutsideRings(player):
+    (
+        not [player.cpData[0], player.cpData[7]].any(
+            lambda middle, ringAt: isInRing(
+                player.getPosition(), middle, player.cpData[7 * ringAt + 1]
+            )
+        )
+    )
+
+
+# Whether a player has left their start ring this attempt: by cpData[12], which leaving it by
+# height sets too (Timer: Start Checkpoint Timer), or by distance alone, for the tick before
+macro hasLeftStart(player):
+    (
+        player.cpData[12]
+        or distance(player.getPosition(), player.cpData[0]) > player.cpData[1]
+    )
+
+
 # The goal orb or object the ball touches, or 0 (Orb Checkpoint: Touch Object), written every
 # tick, so kept off cpData, whose conditions it would wake
 playervar touched
@@ -1030,7 +1077,7 @@ macro OBJECT_FREEWALK_CLOUD = 13
 # How far Wrecking Ball's grappling claw reaches, in meters
 macro GRAPPLE_RANGE = 20
 # In the course file (cpObjects), every object's kind and size are one code, its z:
-# (kind + OBJECT_CODE_KINDS * size * OBJECT_SIZE_STEPS) / 100, so a 100 m object (OBJECT_SIZE_MAX)
+# (kind + OBJECT_CODE_KINDS * size * OBJECT_SIZE_STEPS) / 100, so a 100 m object (GRAB_SIZE_MAX)
 # still fits hintPack's ±1230 (user, 2026-11-27: was kind + 200 * size, capped at 24 m by
 # compress()). Its value (y) is its size (Expand Data), which was a bounce pad's strength.
 macro OBJECT_CODE_KINDS = 14
@@ -1045,6 +1092,26 @@ def addMistake():
     eventPlayer.runMistakes += not eventPlayer.isInPracticeMode
     eventPlayer.cpAttempts[eventPlayer.runCurrentCp]++
     eventPlayer.cpMistakes[eventPlayer.runCurrentCp]++
+
+
+# Reset CP, a pause or spectating, which are a mistake away from the CP. A subroutine, as each
+# check of the ring costs ~26 elements.
+def mistakeOffCp():
+    @Name "Mistake Off CP"
+
+    if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+        addMistake()
+
+
+# Freemode, Practice Mode or Assist Mode turned off, which puts the player back on the CP if
+# they're away from it: a mistake only in a run that's going, never from Freemode
+def resetOffCp():
+    @Name "Reset Off CP"
+
+    if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+        if not eventPlayer.isRunPaused and not eventPlayer.isInFreemode:
+            addMistake()
+        cpResetPlayer()
 
 
 # Leaderboard

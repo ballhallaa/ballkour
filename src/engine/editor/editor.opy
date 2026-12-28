@@ -368,10 +368,9 @@ macro GRAB_NEAR = 1
 macro GRAB_REACH = 30
 macro GRAB_ROUND = 20
 macro ORB_SIZE_MIN = 0.2
-macro GRAB_SIZE_MAX = 8
-# Orbs' and objects' own, rings keeping GRAB_SIZE_MAX (user, 2026-11-25). 100 m since
-# objects' codes changed (OBJECT_CODE_KINDS; user, 2026-11-27: 24 m was too small).
-macro OBJECT_SIZE_MAX = 100
+# 100 m since objects' codes changed (OBJECT_CODE_KINDS; user, 2026-11-27: 24 m was too
+# small), and rings too (user, 2026-12-27: were 8 m), which only reach RING_HEIGHT up or down
+macro GRAB_SIZE_MAX = 100
 macro GRAB_DROP = 50
 # A tap moves or sizes by GRAB_TAP, then nothing until HOLD_DELAY held, so fine steps are a
 # tap each (user, 2026-11-21: sizes had none, then closer and farther too). Sizes ramp like

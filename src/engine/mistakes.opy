@@ -26,17 +26,14 @@ rule "Missed Checkpoint":
                 and eventPlayer.cpData[11]
             )
         )
-        # Or, on the editor's finish, back in its own ring once Record Goal Orbs' route
-        # left it, for a next CP that ends where it starts (user, 2026-11-25)
+        # Or, on the editor's finish, which has no end ring, back in its own ring once Record
+        # Goal Orbs' route left it, for a next CP that ends where it starts (user, 2026-11-25)
         and (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
+            isOutsideRings(eventPlayer)
             or isEditorOn
             and eventPlayer.runCurrentCp >= lastCp
             and eventPlayer.cpData[12]
         )
-        and distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        > eventPlayer.cpData[8]
     ) == true
     @Condition (
         eventPlayer.hasSpawned()
@@ -122,14 +119,7 @@ rule "Ground Time":
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
     @Condition eventPlayer.spectating[0] == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    )
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        > eventPlayer.cpData[8]
-    )
+    @Condition isOutsideRings(eventPlayer)
     @Condition eventPlayer.isDummy() == false
 
     # Rechecks every tick while it counts: a Wait Until on the rule's conditions would spell
@@ -164,14 +154,7 @@ rule "Already Bhopped":
     # Not on a CP with goal orbs (cpData[6], its orb mask)
     @Condition eventPlayer.cpData[6] == 0
     @Condition eventPlayer.spectating[0] == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    )
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        > eventPlayer.cpData[8]
-    )
+    @Condition isOutsideRings(eventPlayer)
 
     eventPlayer.isLoading = true
     addMistake()

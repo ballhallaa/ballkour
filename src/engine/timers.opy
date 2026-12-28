@@ -15,10 +15,7 @@ rule "Start/Resume Run":
     @Condition eventPlayer.isRunPaused == true
     @Condition eventPlayer.runCurrentCp < lastCp
     @Condition eventPlayer.spectating[0] == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    )
+    @Condition not isInStartRing(eventPlayer, eventPlayer.getPosition())
 
     # Leaving a CP skipped to is what disqualifies the skip (Run: isOnSkippedCp). A run only
     # resumes here or in Mistake: Missed Checkpoint, and a skip always pauses it first.
@@ -120,10 +117,7 @@ rule "Start Checkpoint Timer":
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.runCurrentCp < lastCp
     @Condition eventPlayer.spectating[0] == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    )
+    @Condition not isInStartRing(eventPlayer, eventPlayer.getPosition())
 
     eventPlayer.isCpTimerActive = true
     chaseAtRate(eventPlayer.cpTime, Math.INFINITY, 1)
@@ -158,15 +152,9 @@ rule "Restart Checkpoint Timer":
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.runCurrentCp < lastCp
     @Condition eventPlayer.spectating[0] == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        <= eventPlayer.cpData[1]
-    )
+    @Condition isInStartRing(eventPlayer, eventPlayer.getPosition())
     # Not back in an end ring on the start ring, where the clear takes the CP's time
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        > eventPlayer.cpData[8]
-    )
+    @Condition not isInEndRing(eventPlayer, eventPlayer.getPosition())
     # At rest, like Record Route's new route: on the ground with no movement input, not
     # grappling or jumping. A route can pass back through the start ring and go on, keeping
     # its time and grabbed orbs (user, 2026-11-26: Rialto CP 57).

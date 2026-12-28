@@ -122,15 +122,7 @@ rule "Touch Object":
                     > (eventPlayer.touched[1] * 0.6 + 0.7) * 1.16,
                     Math.INFINITY
                 )
-        elif (
-            HAS_OBJECTS
-            and not isObjectKept
-            and (
-                eventPlayer.cpData[12]
-                or distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-                > eventPlayer.cpData[1]
-            )
-        ):
+        elif HAS_OBJECTS and not isObjectKept and hasLeftStart(eventPlayer):
             # An anti-orb: a mistake, none in Freemode. Missed Checkpoint reads it here
             # rather than testing the anti-orbs itself (~48 elements a test), and its
             # reset clears it (Checkpoint: Reset Player). Anywhere, end ring included,

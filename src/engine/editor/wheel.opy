@@ -881,7 +881,7 @@ def chooseOption():
             # least and most; editorScratch: the value stepped, stopping at them.
             cpOrbScratch = [
                 [ORB_SIZE_MIN, SIZE_MIN, SIZE_MIN][setKind(editorChoice)],
-                [OBJECT_SIZE_MAX, GRAB_SIZE_MAX, GRAB_SIZE_MAX][setKind(editorChoice)]
+                GRAB_SIZE_MAX
             ]
             editorScratch = min(
                 max(

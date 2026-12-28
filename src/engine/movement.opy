@@ -30,24 +30,14 @@ rule "Bhopping":
     @Condition eventPlayer.isJumping() == true
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.isInLobby == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    )
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        > eventPlayer.cpData[8]
-    )
+    @Condition isOutsideRings(eventPlayer)
 
     # Freewalk's ground still counts: it only makes touching the ground safe, or the ball
     # could bhop on at 15+ m/s forever and keep its speed (user, 2026-11-26)
     # cpData[11] counts them, up to what the CP allows (bhopLimit), never for any number
     if eventPlayer.cpData[11] < bhopLimit(eventPlayer) % 7:
         waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
-        if (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-        ):
+        if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
             eventPlayer.cpData[11] += 1
         # The next bhop's jump may be on its way already, before the rule could start
         # again: its landing counts too (more than one bhop only). Off the ground first, or
@@ -278,10 +268,7 @@ rule "Reset Useless Jump/Grapple/Bhop":
     @Condition eventPlayer.isInLobby == false
     @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
     @Condition eventPlayer.spectating[0] == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        <= eventPlayer.cpData[1]
-    )
+    @Condition isInStartRing(eventPlayer, eventPlayer.getPosition())
 
     eventPlayer.cpData[10] = false
     eventPlayer.cpData[11] = false
