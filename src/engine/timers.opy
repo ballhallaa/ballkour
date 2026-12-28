@@ -147,15 +147,13 @@ rule "Restart Checkpoint Timer":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    # Left the ring. But once a grapple orb is grappled, whose bits sit above the goal orbs'
-    # (Checkpoint: hasGrappleOrbsLeft), slower than STILL_SPEED instead, whether the ball has
-    # left the ring or not (user, 2026-12-28): one grappled from inside the ring stayed used,
-    # and one grappled outside came back as the ball rolled back in with no keys held. The
-    # time waits with it, so an attempt can't start over with the orb already grappled.
+    # Left the ring, or grappled a grapple orb, whose bits sit above the goal orbs'
+    # (Checkpoint: hasGrappleOrbsLeft), as one grappled from inside the ring stayed used
+    # (user, 2026-12-28)
     @Condition (
-        eventPlayer.getSpeed() < STILL_SPEED
-        if HAS_OBJECTS and eventPlayer.usedThings > eventPlayer.cpData[6]
-        else eventPlayer.isCpTimerActive
+        eventPlayer.isCpTimerActive
+        or HAS_OBJECTS
+        and eventPlayer.usedThings > eventPlayer.cpData[6]
     ) == true
     @Condition eventPlayer.isInLobby == false
     @Condition eventPlayer.isInFreemode == false
@@ -164,11 +162,14 @@ rule "Restart Checkpoint Timer":
     @Condition isInStartRing(eventPlayer, eventPlayer.getPosition())
     # Not back in an end ring on the start ring, where the clear takes the CP's time
     @Condition not isInEndRing(eventPlayer, eventPlayer.getPosition())
-    # At rest, like Record Route's new route: on the ground with no movement input, not
+    # Standing still: on the ground, slower than STILL_SPEED, with no movement input, not
     # grappling or jumping. A route can pass back through the start ring and go on, keeping
-    # its time and grabbed orbs (user, 2026-11-26: Rialto CP 57).
+    # its time and grabbed orbs (user, 2026-11-26: Rialto CP 57), and holds no key for a
+    # moment as it goes from one to another, which gave the orbs back at 18 m/s (user's
+    # video, 2026-12-28).
     @Condition (
         eventPlayer.isOnGround()
+        and eventPlayer.getSpeed() < STILL_SPEED
         and eventPlayer.getThrottle() == vect(0, 0, 0)
         and not eventPlayer.isFiringSecondaryFire()
         and not eventPlayer.isJumping()
