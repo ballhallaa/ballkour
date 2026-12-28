@@ -1125,11 +1125,7 @@ rule "Reset Checkpoint Input":
     eventPlayer.isLoading = true
     # Practice Mode's run is paused, but its resets still end an attempt
     if not eventPlayer.isRunPaused or eventPlayer.isInPracticeMode:
-        if (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-        ):
-            addMistake()
+        mistakeOffCp()
     cpResetPlayer()
     eventPlayer.isLoading = false
 
@@ -1188,11 +1184,7 @@ def freemodeInput():
             eventPlayer.cpData[26] = 0
         # Freemode can't clear CPs, and turning it off away from the CP puts the player back
         # on it, so it doesn't disqualify the run
-        if (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-        ):
-            cpResetPlayer()
+        resetOffCp()
         eventPlayer.isInFreemode = false
         setCpAbilities()
         showCpNameplate()
@@ -1219,11 +1211,7 @@ def practiceModeInput():
         cpResetPlayer()
     else:
         eventPlayer.isInPracticeMode = false
-        if (
-            distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-        ):
-            cpResetPlayer()
+        resetOffCp()
     showCpNameplate()
     eventPlayer.isLoading = false
 
@@ -1241,8 +1229,7 @@ def assistModeInput():
         if (
             not eventPlayer.isRunFinished
             and not eventPlayer.isInFreemode
-            and distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
+            and not isInStartRing(eventPlayer, eventPlayer.getPosition())
         ):
             eventPlayer.isRunAssisted = true
         setCpAbilities()
@@ -1252,15 +1239,8 @@ def assistModeInput():
         # Its attempt played without the CP's rules, so turning it off away from the CP puts
         # the player back on it, which counts as a mistake, like Reset CP. Freemode does that
         # itself once it's turned off.
-        if (
-            not eventPlayer.isInFreemode
-            and eventPlayer.runCurrentCp < lastCp
-            and distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-            > eventPlayer.cpData[1]
-        ):
-            if not eventPlayer.isRunPaused:
-                addMistake()
-            cpResetPlayer()
+        if not eventPlayer.isInFreemode and eventPlayer.runCurrentCp < lastCp:
+            resetOffCp()
         setCpAbilities()
         eventPlayer.isLoading = false
 

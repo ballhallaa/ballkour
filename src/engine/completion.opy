@@ -96,17 +96,10 @@ rule "Checkpoint (No Skipping)":
     @Condition (
         eventPlayer.cpData[26] == 2 if HAS_FREEWALK or HAS_OBJECTS else false
     ) == false
-    @Condition (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[7])
-        <= eventPlayer.cpData[8]
-    )
+    @Condition isInEndRing(eventPlayer, eventPlayer.getPosition())
     # An end ring on the CP's own start ring (a loop) cleared as the reset's root wore off,
     # so not before the ball has left the start ring (user, 2026-11-25)
-    @Condition (
-        eventPlayer.cpData[12]
-        or distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    ) == true
+    @Condition hasLeftStart(eventPlayer) == true
 
     # An orb checkpoint only clears with all its orbs, grapple orbs too, so landing here
     # without them is a mistake, but not for the editor recording goal orbs, as the route's own replace them
@@ -156,10 +149,7 @@ rule "Checkpoint (No Skipping)":
     eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
     # Onto the finish too, whose ring an editor course can put away from the last jump's
     # end ring (user, 2026-11-24)
-    if (
-        distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-        > eventPlayer.cpData[1]
-    ):
+    if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
         eventPlayer.isLoading = true
         eventPlayer.teleport(eventPlayer.cpData[0])
         eventPlayer.applyImpulse(

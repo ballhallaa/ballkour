@@ -132,11 +132,7 @@ def enableSpectator():
         # Being away from the checkpoint is no mistake in the lobby. Disable drops the player at a
         # checkpoint, so without a run to resume they get a new one.
         if not eventPlayer.isInLobby:
-            if (
-                distance(eventPlayer.getPosition(), eventPlayer.cpData[0])
-                > eventPlayer.cpData[1]
-            ):
-                addMistake()
+            mistakeOffCp()
         elif not eventPlayer.isRunLoaded or eventPlayer.isRunFinished:
             resetRun()
         eventPlayer.spectating[0] = true
