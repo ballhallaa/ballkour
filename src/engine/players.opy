@@ -15,6 +15,9 @@ rule "Joins":
     eventPlayer.runTimeFormatted = "0.00"
     eventPlayer.runGroundTimeFormatted = "0.00"
     eventPlayer.isRunLegit = true
+    # In the lobby's section, not the runners', until Refresh Scorecard On Change works theirs
+    # out, which waits for them to pick a hero and load
+    eventPlayer.scorecardSection = 5
     # Every HUD line on, filled out to HUD_LINES, as an index past an array's end fills the
     # rest with zeros
     eventPlayer.hudHidden[HUD_LINES - 1] = false
