@@ -81,12 +81,13 @@ something fixed.
 
 ### Limits that matter
 
-- **Elements:** the cap is 32,768 per script. Courses sit around 27–31k, so check the count
-  after any engine change. Costs: a value or action node is 1, a number literal 2, `vect()`
-  7, a global read 2, a player var read 3, a custom string 5. A repeated subexpression is
-  paid for at every use, so hoist it into a variable or subroutine. Store data as
-  `compress([...])` strings (one `decompress*` call site, since each one inlines a ~50–100
-  element decoder). Add `#!debugElementCount` to a scratch copy for per-rule counts.
+- **Elements:** the cap is 32,768 per script. Courses sit around 24–26k, and 28k in editor
+  builds, so check the count after any engine change. Costs: a value or action node is 1, a
+  number literal 2, `vect()` 7, a global read 2, a player var read 3, a custom string 5. A
+  repeated subexpression is paid for at every use, so hoist it into a variable or
+  subroutine. Store data as `compress([...])` strings (one `decompress*` call site, since
+  each one inlines a ~50–100 element decoder). Add `#!debugElementCount` to a scratch copy
+  for per-rule counts.
 - **One huge rule** fails to paste ("CUSTOM GAME SETTINGS TOO LARGE") even under the
   element cap. Keep data rules around 1k elements.
 - **Texts:** HUD, in-world, and progress bar in-world texts share **one cap of 128 per

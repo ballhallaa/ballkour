@@ -981,16 +981,6 @@ msgstr "점수판"
 msgid "Checkpoint Messages"
 msgstr "체크포인트 메시지"
 
-# TODO: check if all occurrences have the same translation
-#. 4 occurrences:
-#.  - file lobby.opy, rule "Subroutine loadLobby"
-#.  - file spectator.opy, rule "Subroutine disableSpectator"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#, hasMultipleOccurrencesNotification
-msgid "{0}"
-msgstr "{0}"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "느린 자유 카메라: 켬"
@@ -1002,6 +992,12 @@ msgstr "느린 자유 카메라: 끔"
 #. file movement.opy, rule "Piledriving"
 msgid "Piledriver Disabled"
 msgstr "파일 드라이버 비활성화"
+
+# TODO: check if all occurrences have the same translation
+#. file players.opy, rule "Subroutine hidePlayer"
+#, hasMultipleOccurrencesNotification
+msgid "{0}"
+msgstr "{0}"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -1048,14 +1044,6 @@ msgid "Redos: @0"
 msgstr "재시도: @0"
 
 #. file run.opy, rule "Load HUD"
-msgid "All-Time Top 3"
-msgstr "역대 TOP 3"
-
-#. file run.opy, rule "Load HUD"
-msgid "Lobby Top 3"
-msgstr "로비 TOP 3"
-
-#. file run.opy, rule "Load HUD"
 msgid "Disqualified"
 msgstr "실격"
 
@@ -1067,13 +1055,13 @@ msgstr "어시스트 모드 켜짐"
 msgid "Assisted Run"
 msgstr "어시스트 플레이"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "Freecam On"
-msgstr "자유 카메라 켜짐"
+#. file run.opy, rule "Load HUD"
+msgid "All-Time Top 3"
+msgstr "역대 TOP 3"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "(Disconnected)"
-msgstr "(연결 끊김)"
+#. file run.opy, rule "Load HUD"
+msgid "Lobby Top 3"
+msgstr "로비 TOP 3"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating"
@@ -1082,6 +1070,14 @@ msgstr "관전 중"
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating @0"
 msgstr "@0 관전 중"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "Freecam On"
+msgstr "자유 카메라 켜짐"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "(Disconnected)"
+msgstr "(연결 끊김)"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectators: @0"

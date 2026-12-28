@@ -100,9 +100,9 @@ rule "Load Wheel":
             # option is looked up once, as a one-item map's element (the HUD page's trick,
             # Lobby: Show HUD Page), with its color (wheelColor), which the color's name and
             # its tag both read, as [1]
-            [
-                [editorItems[evalOnce(index)], wheelColor(editorItems[evalOnce(index)])]
-            ].map(
+            [editorItems[evalOnce(index)]]
+            .map(lambda option: [option, wheelColor(option)])
+            .map(
                 lambda item: (
                     "{}".format(item[0])
                     if editorPage == EDITOR_SWITCH and item[0] != L_MORE
@@ -134,9 +134,7 @@ rule "Load Wheel":
                         )
                     )
                 )
-            )[
-                0
-            ],
+            )[0],
             wheelSlotAt(evalOnce(index)),
             WHEEL_TEXT_SIZE,
             Clip.NONE,
@@ -606,7 +604,7 @@ def chooseOption():
             editorScratch = (cps[editorCp][5] if cps[editorCp][5] else []).concat(
                 editorClip.filter(lambda thing: thing[2] >= 0)
             )
-            if len(editorClip) == 0:
+            if not len(editorClip):
                 refusedSound()
             elif len(editorScratch) > EDITOR_OBJECT_SLOTS:
                 smallMessage(eventPlayer, editorLabel(L_TOO_MANY_OBJECTS))

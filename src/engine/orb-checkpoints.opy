@@ -70,10 +70,10 @@ rule "Touch Object":
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
-        and not eventPlayer.isInLobby
+        and not inLobby(eventPlayer)
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     # In Freemode too (isObjectKept), but not as the editor's Freecam cat, which flies
     # through them
     @Condition (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT) == false
@@ -102,15 +102,7 @@ rule "Touch Object":
         eventPlayer.touched = objectsTouched(eventPlayer)[0]
     if eventPlayer.touched:
         if eventPlayer.touched[2] == OBJECT_ORB:
-            # A goal orb, used until the next attempt (Checkpoint: Reset Player) or coming to
-            # rest back on the CP (Timer: Restart Checkpoint Timer), by its place in the
-            # checkpoint's things, unless the editor's Grab holds something or in Freemode
-            # (isObjectKept)
-            if not isObjectKept:
-                eventPlayer.usedThings += 2 ** eventPlayer.touched[4]
-            playEffect(
-                eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100
-            )
+            useTouchedOrb()
             # Not used up, it does it once until the ball leaves it: out past where orbGap
             # can reach (1 / sqrt(0.75) of its reach), so not again at the edge
             if isObjectKept:

@@ -29,19 +29,19 @@ rule "Missed Checkpoint":
         # Or, on the editor's finish, which has no end ring, back in its own ring once Record
         # Goal Orbs' route left it, for a next CP that ends where it starts (user, 2026-11-25)
         and (
-            isOutsideRings(eventPlayer)
-            or isEditorOn
+            isEditorOn
             and eventPlayer.runCurrentCp >= lastCp
             and eventPlayer.cpData[12]
+            or isOutsideRings(eventPlayer)
         )
     ) == true
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
-        and not eventPlayer.isInLobby
+        and not inLobby(eventPlayer)
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition eventPlayer.isDummy() == false
 
     # Bhop grace: on a CP that allows more than one bhop, a jump from the ground within
@@ -59,19 +59,21 @@ rule "Missed Checkpoint":
         # Or a reset or another CP (which unset [17]), a mode without mistakes, the lobby, or
         # spectating came first
         if (
-            not eventPlayer.cpData[17]
-            or eventPlayer.isJumping()
+            inLobby(eventPlayer)
+            or isSpectating(eventPlayer)
             or isFreePlay(eventPlayer)
             or eventPlayer.isLoading
-            or eventPlayer.isInLobby
-            or eventPlayer.spectating[0]
+            or not eventPlayer.cpData[17]
+            or eventPlayer.isJumping()
         ):
             eventPlayer.cpData[17] = false
             return
         eventPlayer.cpData[17] = false
     eventPlayer.isLoading = true
     addMistake()
-    missMessages()
+    # What's left to do on the CP (user, 2026-12-01), before the reset, which clears what it
+    # checks
+    cpTips()
     # The editor's last CP has no end ring to clear, so Record Goal Orbs places the goal orbs
     # its jump recorded as it ends on the ground, for the CP that comes next, again on each
     # landing until the editor leaves it (user, 2026-11-24)
@@ -92,10 +94,7 @@ rule "Missed Checkpoint":
     ):
         # Like Timer: Start/Resume Run, when the player lands outside a CP skipped to as they
         # leave it, before that rule runs
-        if isOnSkippedCp(eventPlayer):
-            eventPlayer.isRunLegit = false
-        eventPlayer.isRunPaused = false
-        chaseAtRate(eventPlayer.runTime, Math.INFINITY, 1)
+        startRunTimer()
     eventPlayer.isLoading = false
 
 
@@ -115,10 +114,10 @@ rule "Ground Time":
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
-        and not eventPlayer.isInLobby
+        and not inLobby(eventPlayer)
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition isOutsideRings(eventPlayer)
     @Condition eventPlayer.isDummy() == false
 
@@ -136,7 +135,7 @@ rule "Already Bhopped":
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
-        and not eventPlayer.isInLobby
+        and not inLobby(eventPlayer)
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
     @Condition isFreePlay(eventPlayer) == false
@@ -153,7 +152,7 @@ rule "Already Bhopped":
     ) == true
     # Not on a CP with goal orbs (cpData[6], its orb mask)
     @Condition eventPlayer.cpData[6] == 0
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition isOutsideRings(eventPlayer)
 
     eventPlayer.isLoading = true
@@ -168,10 +167,10 @@ rule "Environment Death":
         eventPlayer.isHoldingButton(Button.ULTIMATE)
         and eventPlayer.isHoldingButton(Button.ABILITY_1)
     ) == false
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
 
     eventPlayer.isLoading = true
-    if not eventPlayer.isInLobby:
+    if not inLobby(eventPlayer):
         # Freemode's falls go back to the CP too, without the mistake (user, 2026-11-25: was
         # the walkable spot nearest the fall, always inside the map, so a CP out of bounds
         # couldn't be got back to). Teleported while dead, then resurrected there: lab

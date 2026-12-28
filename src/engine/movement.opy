@@ -9,10 +9,10 @@ rule "Jumping":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.isJumping() == true
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
 
     eventPlayer.cpData[9] = true
     eventPlayer.cpData[10] = true
@@ -29,7 +29,7 @@ rule "Bhopping":
     ) == true
     @Condition eventPlayer.isJumping() == true
     @Condition eventPlayer.isInFreemode == false
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     @Condition isOutsideRings(eventPlayer)
 
     # Freewalk's ground still counts: it only makes touching the ground safe, or the ball
@@ -37,13 +37,15 @@ rule "Bhopping":
     # cpData[11] counts them, up to what the CP allows (bhopLimit), never for any number
     if eventPlayer.cpData[11] < bhopLimit(eventPlayer) % 7:
         waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
-        if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+        checkOffCp()
+        if eventPlayer.isOffCp:
             eventPlayer.cpData[11] += 1
         # The next bhop's jump may be on its way already, before the rule could start
-        # again: its landing counts too (more than one bhop only). Off the ground first, or
-        # the landing just counted counts again (user, 2026-11-26: 2 bhops reset after the
-        # first, as it read the ground a tick on).
-        if HAS_FREEWALK and eventPlayer.cpData[11] < bhopLimit(eventPlayer) % 7:
+        # again: its landing counts too (more than one bhop only; past the CP's limit, the
+        # check above ends the rule). Off the ground first, or the landing just counted counts
+        # again (user, 2026-11-26: 2 bhops reset after the first, as it read the ground a tick
+        # on).
+        if HAS_FREEWALK:
             waitUntil(not eventPlayer.isOnGround(), 0.1)
             # Apart, as together OverPy spells the rule's conditions out (~70 elements)
             if not eventPlayer.isOnGround():
@@ -98,11 +100,23 @@ macro FIREBALL_SPEED = 15
 macro GRAPPLE_SLOW_COOLDOWN = 1
 
 
+# The goal orb or grapple orb in touched, used until the next attempt (Checkpoint: Reset
+# Player) or coming to rest back on the CP (Timer: Restart Checkpoint Timer): its bit in
+# usedThings, by its place in the checkpoint's things, unless the editor's Grab holds
+# something or in Freemode (isObjectKept), and its sound
+def useTouchedOrb():
+    @Name "Use Touched Orb"
+
+    if not isObjectKept:
+        eventPlayer.usedThings += 2 ** eventPlayer.touched[4]
+    playEffect(eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100)
+
+
 rule "Grapple Use":
     @Event eachPlayer
     @Condition eventPlayer.isFiringSecondaryFire() == true
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
 
     # The claw goes where the crosshair is, up to GRAPPLE_RANGE. Rolling, the crosshair is
     # on the ball's camera, which can't be read, but looks along the facing from about
@@ -158,14 +172,9 @@ rule "Grapple Use":
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
             enableGrappleLater()
             return
-        # The grapple orb found above goes into its bit in usedThings like a goal orb's,
-        # unless the editor's Grab holds something or in Freemode (isObjectKept).
+        # The grapple orb found above
         if eventPlayer.touched:
-            if not isObjectKept:
-                eventPlayer.usedThings += 2 ** eventPlayer.touched[4]
-            playEffect(
-                eventPlayer, DynamicEffect.BUFF_EXPLOSION_SOUND, null, eventPlayer, 100
-            )
+            useTouchedOrb()
     # Each attempt gets the CP's grapples (abilityCount of cpData[2]), counted in cpData[19]
     # until the next attempt (Checkpoint: Reset Player), or until back on the checkpoint's
     # ground.
@@ -205,7 +214,7 @@ rule "Piledriving":
     @Event eachPlayer
     @Condition eventPlayer.isHoldingButton(Button.CROUCH) == true
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
 
     # A CP without the piledriver says so each time Crouch goes down in the air, where Set
     # Abilities turned it off, to the player and everyone spectating them (user,
@@ -214,25 +223,18 @@ rule "Piledriving":
     # Not the editor's Interact Crouch (Wheel) or its keys while a page is open, nor Freecam's
     # cat.
     if (
-        not eventPlayer.cpData[4]
-        and not eventPlayer.isOnGround()
-        and not eventPlayer.isInLobby
-        and (isEditorOn or eventPlayer.runCurrentCp < lastCp)
+        (
+            not (eventPlayer == editorPlayer and editorPage != -1)
+            if isEditorOn
+            else not inLobby(eventPlayer) and eventPlayer.runCurrentCp < lastCp
+        )
         and not isFreePlay(eventPlayer)
+        and not eventPlayer.cpData[4]
+        and not eventPlayer.isOnGround()
         and eventPlayer.getHero() == Hero.WRECKING_BALL
         and not eventPlayer.isHoldingButton(Button.INTERACT)
-        and not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1)
     ):
-        smallMessage(
-            getAllPlayers().filter(
-                lambda p: (
-                    p == eventPlayer
-                    or (p.spectating[0] and p.spectating[1] == eventPlayer)
-                )
-                and isCpMessagesOn(p)
-            ),
-            _("Piledriver Disabled")
-        )
+        smallMessage(cpMessageViewers(), _("Piledriver Disabled"))
         return
     eventPlayer.cpData[15] = true
     waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
@@ -265,9 +267,9 @@ rule "Reset Useless Jump/Grapple/Bhop":
             and not eventPlayer.isFiringSecondaryFire()
         )
     ) == true
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition isInStartRing(eventPlayer, eventPlayer.getPosition())
 
     eventPlayer.cpData[10] = false
@@ -292,27 +294,30 @@ rule "Reset Useless Jump/Grapple/Bhop":
 
 # Both Freecams' speed (Editor: Freecam, Spectator: Enable Freecam): again each time a key
 # goes down or up, until the cat is gone. In editorFreecamAt: [4] the crawl on, [5] the keys
-# last seen. A loop, as a key change in the tick the rule sets [5] wouldn't start it again
-# (workshop-edge-triggered-sync).
+# last seen.
 rule "Freecam Speed":
     @Event eachPlayer
     @Condition isFreecamCat == true
     @Condition freecamKeys != eventPlayer.editorFreecamAt[5]
 
-    while isFreecamCat:
-        # Ability 2 just went down, not as part of a chord: the crawl on or off
-        # A sound and a message say which (user, 2026-11-26), a fixed text each way
-        # (workshop-localplayer-stale-message)
-        if freecamKeys >= 2 and eventPlayer.editorFreecamAt[5] < 2 and not freecamChord:
-            eventPlayer.editorFreecamAt[4] = not eventPlayer.editorFreecamAt[4]
-            playEffect(eventPlayer, SOUND_DONE, null, eventPlayer, SOUND_VOLUME)
-            if eventPlayer.editorFreecamAt[4]:
-                smallMessage(eventPlayer, _("Slow Freecam: On"))
-            else:
-                smallMessage(eventPlayer, _("Slow Freecam: Off"))
-        eventPlayer.editorFreecamAt[5] = freecamKeys
-        eventPlayer.setMoveSpeed(freecamSpeed)
-        waitUntil(
-            not isFreecamCat or freecamKeys != eventPlayer.editorFreecamAt[5],
-            Math.INFINITY
-        )
+    # Ability 2 just went down, not as part of a chord: the crawl on or off
+    # A sound and a message say which (user, 2026-11-26), a fixed text each way
+    # (workshop-localplayer-stale-message)
+    if (
+        eventPlayer.isHoldingButton(Button.ABILITY_2)
+        and eventPlayer.editorFreecamAt[5] < 2
+        and not freecamChord
+    ):
+        eventPlayer.editorFreecamAt[4] = not eventPlayer.editorFreecamAt[4]
+        playEffect(eventPlayer, SOUND_DONE, null, eventPlayer, SOUND_VOLUME)
+        if eventPlayer.editorFreecamAt[4]:
+            smallMessage(eventPlayer, _("Slow Freecam: On"))
+        else:
+            smallMessage(eventPlayer, _("Slow Freecam: Off"))
+    eventPlayer.editorFreecamAt[5] = freecamKeys
+    eventPlayer.setMoveSpeed(freecamSpeed)
+    # Rechecked a tick later, as a key change in the tick the rule sets [5] wouldn't start it
+    # again (workshop-edge-triggered-sync)
+    wait()
+    if RULE_CONDITION:
+        loop()

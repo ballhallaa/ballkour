@@ -16,15 +16,13 @@ def sayStep():
         # See sayLater: 0.25 s and 0.5 s were still sometimes wrong after a hint save. From
         # the last edit: one more meanwhile starts the 1 s over.
         waitUntil(getTotalTimeElapsed() >= stepSaidAt + 1, Math.INFINITY)
-        if stepSaidAs:
-            smallMessage(
-                eventPlayer,
-                editorSays(L_UNDONE - 1 + stepSaidAs).replace(
-                    atMark(0), stepMessage(stepSaid)
-                )
-            )
-        else:
-            smallMessage(eventPlayer, stepMessage(stepSaid))
+        # Undo's and Redo's words have the step's at their @0, so without one it's only that
+        smallMessage(
+            eventPlayer,
+            (
+                editorSays(L_UNDONE - 1 + stepSaidAs) if stepSaidAs else atMark(0)
+            ).replace(atMark(0), stepMessage(stepSaid))
+        )
         if stepSaidToo >= 0:
             smallMessage(eventPlayer, stepMessage(stepSaidToo))
 
@@ -152,14 +150,14 @@ def recordGoalOrbs():
         if not eventPlayer.isInPracticeMode and eventPlayer.runCurrentCp < lastCp:
             isRecordingOrbs = false
             givePrimaryBack(eventPlayer)
-        if len(eventPlayer.hintRecording) == 0 or not isInStartRing(
+        if not len(eventPlayer.hintRecording) or not isInStartRing(
             eventPlayer, eventPlayer.hintRecording[0]
         ):
             return
         editorScratch = eventPlayer.hintRecordOrbs.filter(
             lambda orb: not isInEndRing(eventPlayer, orb - Vector.UP * 0.7)
         )
-        if len(editorScratch) == 0:
+        if not len(editorScratch):
             return
         # Before cpOrbScratch, which Save Undo uses as its own scratch: set after it, the
         # undo step's CP number landed in the CP's things as an object (user's export,
@@ -195,7 +193,7 @@ def recordGoalOrbs():
                 editorSettings[SET_REC_ORB]
             ]
         ).concat(cpOrbScratch)
-        setCpSlot(5, editorScratch if len(editorScratch) > 0 else null)
+        setCpSlot(5, editorScratch if len(editorScratch) else null)
         # And in the editor's own copy, which Practice Mode's clears and the finish's
         # landings replay without loading the CP again: the old orbs came back there (user,
         # 2026-11-24). Only the orbs, as loading it would reset Practice Mode's paused split.
@@ -250,11 +248,11 @@ def stepEdits():
         editorNearIds[1] = NEAR_EDITED
         # Which, branched on here: the message would read editorPick late, after the wheel
         # has moved it with the aim
-        if editorPick == PICK_REDO and len(editorRedo) == 0:
+        if editorPick == PICK_REDO and not len(editorRedo):
             smallMessage(eventPlayer, editorSays(L_NOTHING_UNDO + 1))
             refusedSound()
             return
-        if editorPick != PICK_REDO and len(editorUndo) == 0:
+        if editorPick != PICK_REDO and not len(editorUndo):
             smallMessage(eventPlayer, editorSays(L_NOTHING_UNDO))
             refusedSound()
             return

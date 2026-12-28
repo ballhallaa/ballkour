@@ -42,6 +42,7 @@ macro HINT_CPS = 10
 
 
 rule "Decompress Routes":
+    @Condition isLobbyFinderOn == false
     # hintData[b] holds CPs 10b to 10b + 9 (HINT_CPS) as one compressed vector array: per CP,
     # vect(keyframe count, action count, anchor count), then hintRoutes, hintTimes three to a
     # vector, hintActions and hintAnchors (one per action, or none). A CP without a hint is
@@ -52,7 +53,7 @@ rule "Decompress Routes":
     # It waits for Expand Data, which uses hintScratch too and takes a few ticks on a long course.
     waitUntil(lastCp >= 0 and len(cps) > lastCp, 5)
     for hintDecodeIndex in range(lastCp):
-        if hintDecodeIndex % HINT_CPS == 0:
+        if not hintDecodeIndex % HINT_CPS:
             hintScratch = hintData[hintDecodeIndex / HINT_CPS]
             # A block without hints is unset (tools/hints.py leaves it out)
             if hintScratch != null:
@@ -182,7 +183,7 @@ def resetCpMistakes():
 rule "Playback":
     @Event eachPlayer
     @Condition eventPlayer.isHintOn == true
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     @Condition eventPlayer.viewCp == viewedCp(eventPlayer)
     @Condition len(hintRoutes[hintCp(eventPlayer.viewCp)]) > 1
 
@@ -195,7 +196,7 @@ rule "Playback":
     eventPlayer.hintKeyframes = hintRoutes[hintCp(eventPlayer.viewCp)]
     eventPlayer.hintKeyframeTimes = hintTimes[hintCp(eventPlayer.viewCp)]
     eventPlayer.hintPos = eventPlayer.hintKeyframes[0]
-    eventPlayer.hintColor = hintColors[0]
+    eventPlayer.hintColor = hintColors[1]
     eventPlayer.hintAnchor = null
     eventPlayer.isHintPlaying = true
     wait(0.5, Wait.ABORT_WHEN_FALSE)
@@ -208,7 +209,7 @@ rule "Playback":
     ):
         # Once per step, so the orb, trail and grapple beam don't each work these out every tick
         eventPlayer.hintColor = hintColors[
-            sorted(activeHintActions(eventPlayer), lambda span: -(span.z % 4))[0].z
+            sorted(activeHintActions(eventPlayer), lambda span: -(span.z % 4))[0].z + 1
         ]
         eventPlayer.hintAnchor = hintAnchors[hintCp(eventPlayer.hintPlayCp)][
             hintActions[hintCp(eventPlayer.hintPlayCp)].index(
@@ -217,6 +218,11 @@ rule "Playback":
         ]
         if eventPlayer.hintStep >= eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex]:
             eventPlayer.hintIndex++
+            # How long it takes, in hintS until it's set below
+            eventPlayer.hintS = (
+                eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex]
+                - eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex - 1]
+            )
             # Hermite form first: [0]start [1]end [2]startVelocity [3]endVelocity
             eventPlayer.hintSpline = [
                 eventPlayer.hintKeyframes[eventPlayer.hintIndex - 1],
@@ -226,10 +232,7 @@ rule "Playback":
                     - eventPlayer.hintKeyframes[max(eventPlayer.hintIndex - 2, 0)]
                 )
                 * (
-                    (
-                        eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex]
-                        - eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex - 1]
-                    )
+                    eventPlayer.hintS
                     / (
                         eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex]
                         - eventPlayer.hintKeyframeTimes[
@@ -247,10 +250,7 @@ rule "Playback":
                     - eventPlayer.hintKeyframes[eventPlayer.hintIndex - 1]
                 )
                 * (
-                    (
-                        eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex]
-                        - eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex - 1]
-                    )
+                    eventPlayer.hintS
                     / (
                         eventPlayer.hintKeyframeTimes[
                             min(
@@ -274,8 +274,7 @@ rule "Playback":
                 + eventPlayer.hintSpline[2]
                 + eventPlayer.hintSpline[3],
                 eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex - 1],
-                eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex]
-                - eventPlayer.hintKeyframeTimes[eventPlayer.hintIndex - 1]
+                eventPlayer.hintS
             ]
         eventPlayer.hintStep = min(
             eventPlayer.hintStep + 0.1,
@@ -303,7 +302,7 @@ rule "Playback":
     stopChasingVariable(eventPlayer.hintTime)
     eventPlayer.hintTime = -1
     eventPlayer.hintIndex = 0
-    eventPlayer.hintColor = hintColors[0]
+    eventPlayer.hintColor = hintColors[1]
     eventPlayer.hintAnchor = null
     if eventPlayer.hintPlayCp == eventPlayer.viewCp:
         wait(1, Wait.ABORT_WHEN_FALSE)
@@ -315,8 +314,8 @@ rule "Stop Playback":
     @Event eachPlayer
     @Condition eventPlayer.isHintPlaying == true
     @Condition (
-        not eventPlayer.isHintOn
-        or eventPlayer.isInLobby
+        inLobby(eventPlayer)
+        or not eventPlayer.isHintOn
         or len(hintRoutes[hintCp(eventPlayer.viewCp)]) <= 1
     ) == true
 

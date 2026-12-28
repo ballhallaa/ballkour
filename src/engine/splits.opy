@@ -2,8 +2,9 @@
 #!rulePrefix "Splits"
 
 
-# Stats: [0]attemptBest [1]attemptAvg [2]splitBest [3]splitAvg, formatted
-macro NO_SPLIT_STATS = ["--", "--", "--", "--"]
+# Stats: [0]attemptBest [1]attemptAvg [2]splitBest [3]splitAvg, formatted. A CP without any
+# has these, kept once (Load HUD), as each list written out cost 17 elements more.
+macro NO_SPLIT_STATS = splitsHudText[3]
 
 
 # Keeps showing the cleared CP's old stats during its delta, so the deltas can be read against
@@ -11,11 +12,11 @@ macro NO_SPLIT_STATS = ["--", "--", "--", "--"]
 # (each Best/Avg text maps it as one item: twice cost ~60 elements more, 2026-11-25 trim).
 macro viewedSplitStats(player):
     (
-        player.viewRunner.splitDelta[3]
-        if player.viewRunner.isShowingSplitDelta
+        shownRunner(player).splitDelta[3]
+        if shownRunner(player).isShowingSplitDelta
         else (
-            player.viewRunner.splitStatsFormatted[player.viewCp]
-            if player.viewRunner.attemptClears[player.viewCp]
+            shownRunner(player).splitStatsFormatted[player.viewCp]
+            if shownRunner(player).attemptClears[player.viewCp]
             else NO_SPLIT_STATS
         )
     )
@@ -26,9 +27,9 @@ macro viewedSplitStats(player):
 macro isSplitsShown(player):
     (
         isCourseHudShown(player)
-        and not player.spectating[3]
-        and (player.viewCp < lastCp or player.viewRunner.isShowingSplitDelta)
-        and player.faqPage == 0
+        and not isFreecamDisconnected(player)
+        and not isFaqOpen(player)
+        and (player.viewCp < lastCp or shownRunner(player).isShowingSplitDelta)
     )
 
 
@@ -53,8 +54,8 @@ macro speedTenths(player):
     round(
         updateEveryFrame(
             player.getSpeed()
-            if player.spectating[3]
-            else player.viewRunner.getHorizontalSpeed()
+            if isFreecamDisconnected(player)
+            else shownRunner(player).getHorizontalSpeed()
         )
         * 10
     )
@@ -76,6 +77,8 @@ rule "Splits Seen":
 
 
 rule "Load HUD":
+    @Condition isLobbyFinderOn == false
+    NO_SPLIT_STATS = "--`--`--`--".split("`")
     # A header, the biggest HUD text, so the CP stands above the times under it.
     # A flag icon instead of a word, so it needs no translation and stays narrow in every language.
     hudHeader(
@@ -83,8 +86,8 @@ rule "Load HUD":
         "{} {}".format(
             iconString(Icon.FLAG),
             (
-                localPlayer.viewRunner.splitDelta[0]
-                if localPlayer.viewRunner.isShowingSplitDelta
+                shownRunner(localPlayer).splitDelta[0]
+                if shownRunner(localPlayer).isShowingSplitDelta
                 else localPlayer.viewCp
             )
         ),
@@ -97,90 +100,63 @@ rule "Load HUD":
     # Each part is its own HUD text: Overwatch left-aligns the lines inside one HUD text but
     # centers HUD texts against each other, so this centers each Best and Avg under its time.
     # Only the times are colored, so the labels stay the HUD's orange.
+    # The attempt's time and the split's, each with its Best and Avg under it, the same text
+    # for both ([1]): one copy, one translation each
     splitsHudText[0] = _("Attempt: @0")
-    hudSubtext(
-        splitsHudVisibility(HUD_ATTEMPT),
-        _(splitsHudText[0]).replace(
-            atMark(0),
-            (
-                localPlayer.viewRunner.splitDelta[1]
-                if localPlayer.viewRunner.isShowingSplitDelta
-                else ("{}{}</fg>").format(
-                    (
-                        "<fgFF4646FF>"
-                        if localPlayer.viewRunner.timesRed % 2
-                        else "<fgFFFFFFFF>"
-                    ),
-                    (
-                        localPlayer.viewRunner.cpTime
-                        if isDebugOn
-                        else localPlayer.viewRunner.cpTimeFormatted
-                    )
-                )
-            )
-        ),
-        HudPosition.RIGHT,
-        2.1,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
     splitsHudText[1] = _(
         "Best: <fgFFFFFFFF>@0</fg>"
         "\nAvg: <fgFFFFFFFF>@1</fg>"
     )
-    hudSubheader(
-        splitsHudVisibility(HUD_ATTEMPT_STATS),
-        [viewedSplitStats(localPlayer)].map(
-            lambda stats: _(splitsHudText[1])
-            .replace(atMark(0), stats[0])
-            .replace(atMark(1), stats[1])
-        )[0],
-        HudPosition.RIGHT,
-        2.2,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
     splitsHudText[2] = _("Split: @0")
-    hudSubtext(
-        splitsHudVisibility(HUD_SPLIT),
-        _(splitsHudText[2]).replace(
-            atMark(0),
-            (
-                localPlayer.viewRunner.splitDelta[2]
-                if localPlayer.viewRunner.isShowingSplitDelta
-                else ("{}{}</fg>").format(
-                    (
-                        "<fgFF4646FF>"
-                        if floor(localPlayer.viewRunner.timesRed / 2) % 2
-                        else "<fgFFFFFFFF>"
-                    ),
-                    (
-                        localPlayer.viewRunner.runTime
-                        - localPlayer.viewRunner.splitStart
-                        if isDebugOn
-                        else localPlayer.viewRunner.splitTimeFormatted
+    for index in range(2):
+        hudSubtext(
+            splitsHudVisibility(evalOnce(HUD_ATTEMPT + 2 * index)),
+            _(splitsHudText[evalOnce(2 * index)]).replace(
+                atMark(0),
+                (
+                    shownRunner(localPlayer).splitDelta[evalOnce(index + 1)]
+                    if shownRunner(localPlayer).isShowingSplitDelta
+                    else ("{}{}</fg>").format(
+                        (
+                            "<fgFF4646FF>"
+                            if floor(
+                                shownRunner(localPlayer).timesRed / evalOnce(index + 1)
+                            )
+                            % 2
+                            else "<fgFFFFFFFF>"
+                        ),
+                        (
+                            [
+                                shownRunner(localPlayer).cpTime,
+                                shownRunner(localPlayer).runTime
+                                - shownRunner(localPlayer).splitStart
+                            ]
+                            if isDebugOn
+                            else [
+                                shownRunner(localPlayer).cpTimeFormatted,
+                                shownRunner(localPlayer).splitTimeFormatted
+                            ]
+                        )[evalOnce(index)]
                     )
                 )
-            )
-        ),
-        HudPosition.RIGHT,
-        2.3,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
-    # The same text as the attempt's Best/Avg ([1]): one copy, one translation each
-    hudSubheader(
-        splitsHudVisibility(HUD_SPLIT_STATS),
-        [viewedSplitStats(localPlayer)].map(
-            lambda stats: _(splitsHudText[1])
-            .replace(atMark(0), stats[2])
-            .replace(atMark(1), stats[3])
-        )[0],
-        HudPosition.RIGHT,
-        2.4,
-        HUD_ORANGE,
-        HudReeval.VISIBILITY_AND_STRING
-    )
+            ),
+            HudPosition.RIGHT,
+            2.1 + 0.2 * index,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        hudSubheader(
+            splitsHudVisibility(evalOnce(HUD_ATTEMPT_STATS + 2 * index)),
+            [viewedSplitStats(localPlayer).slice(evalOnce(2 * index), 2)].map(
+                lambda stats: _(splitsHudText[1])
+                .replace(atMark(0), stats[0])
+                .replace(atMark(1), stats[1])
+            )[0],
+            HudPosition.RIGHT,
+            2.2 + 0.2 * index,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     # Pace turns red while it's rising: the current split has run past the average split
     splitsHudText[4] = _("\nPace: @0")
     hudSubtext(
@@ -190,19 +166,19 @@ rule "Load HUD":
             ("{}{}</fg>").format(
                 (
                     "<fgFF4646FF>"
-                    if localPlayer.viewRunner.timesRed >= 4
+                    if shownRunner(localPlayer).timesRed >= 4
                     else "<fgFFFFFFFF>"
                 ),
                 (
-                    localPlayer.viewRunner.paceEta
+                    shownRunner(localPlayer).paceEta
                     + max(
                         0,
-                        localPlayer.viewRunner.runTime
-                        - localPlayer.viewRunner.splitStart
-                        - localPlayer.viewRunner.paceSplit
+                        shownRunner(localPlayer).runTime
+                        - shownRunner(localPlayer).splitStart
+                        - shownRunner(localPlayer).paceSplit
                     )
                     if isDebugOn
-                    else localPlayer.viewRunner.paceEtaFormatted
+                    else shownRunner(localPlayer).paceEtaFormatted
                 )
             )
         ),
@@ -221,11 +197,11 @@ rule "Load HUD":
     hudSubtext(
         getAllPlayers().filter(
             lambda localPlayer: isCourseHudShown(localPlayer)
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
             and isHudLineOn(localPlayer, HUD_SPEED)
         ),
         "{}{}".format(
-            "\n" if localPlayer.spectating[3] else "",
+            "\n" if isFreecamDisconnected(localPlayer) else "",
             _(splitsHudText[5]).replace(
                 atMark(0),
                 "{}.{}".format(
@@ -337,7 +313,7 @@ def recordSplit():
         # This run's split, mistakes, and ground time on the CP, for its slowest CPs
         # (Completion: Load Slowest CPs). Not once the run's finished, when it holds the
         # text's rows.
-        if not isEditorOn and not eventPlayer.isRunFinished:
+        if hasSettingsPage and not eventPlayer.isRunFinished:
             eventPlayer.slowestCps[eventPlayer.runCurrentCp] = [
                 eventPlayer.splitTime,
                 eventPlayer.runMistakes - eventPlayer.cpStartMistakes,

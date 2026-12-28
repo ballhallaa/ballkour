@@ -6,11 +6,6 @@
 macro FAQ_PAGE_LENGTH = 5
 
 
-# The answer in a slot of the page the player is on, from faqHudText[1]
-macro faqAnswer(faqSlot):
-    faqHudText[(localPlayer.faqPage - 1) * FAQ_PAGE_LENGTH + faqSlot]
-
-
 # Either fire, which turn the pages back and forward
 macro isTurningFaqPage(player):
     (
@@ -21,7 +16,7 @@ macro isTurningFaqPage(player):
 
 rule "Open":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.faqPage > 0
 
     # Controls: Ultimate Input opens and closes it. Every eachPlayer rule adds to the
@@ -45,7 +40,7 @@ rule "Open":
     )
     # Each pass locks the player for the mode they're in, until the FAQ closes or they
     # switch between playing, watching someone and freecam
-    while eventPlayer.faqPage > 0:
+    while isFaqOpen(eventPlayer):
         if not eventPlayer.spectating[0]:
             # Without Rooted, which would stop mistakes and clears from counting, or
             # forcing their position, which would undo Reset CP's teleport. Momentum
@@ -56,7 +51,7 @@ rule "Open":
             eventPlayer.disallowButton(Button.ABILITY_1)
             eventPlayer.disallowButton(Button.ABILITY_2)
             waitUntil(
-                eventPlayer.faqPage == 0
+                not isFaqOpen(eventPlayer)
                 or eventPlayer.isHoldingButton(Button.MELEE)
                 or isTurningFaqPage(eventPlayer)
                 or eventPlayer.spectating[0],
@@ -86,7 +81,7 @@ rule "Open":
             eventPlayer.disallowButton(Button.PRIMARY_FIRE)
             eventPlayer.disallowButton(Button.SECONDARY_FIRE)
             waitUntil(
-                eventPlayer.faqPage == 0
+                not isFaqOpen(eventPlayer)
                 or eventPlayer.isHoldingButton(Button.MELEE)
                 or isTurningFaqPage(eventPlayer)
                 or not eventPlayer.spectating[0]
@@ -106,7 +101,7 @@ rule "Open":
         else:
             # Watching someone already holds them in place
             waitUntil(
-                eventPlayer.faqPage == 0
+                not isFaqOpen(eventPlayer)
                 or eventPlayer.isHoldingButton(Button.MELEE)
                 or isTurningFaqPage(eventPlayer)
                 or not eventPlayer.spectating[0]
@@ -119,7 +114,7 @@ rule "Open":
             waitUntil(not eventPlayer.isHoldingButton(Button.MELEE), Math.INFINITY)
             eventPlayer.faqPage = 0
             # The Controls list back on if Ultimate's still held (Controls: HUD Input)
-            eventPlayer.isViewingCtrlsHud = ctrlsListShowsNow(eventPlayer)
+            syncCtrlsList()
         elif isTurningFaqPage(eventPlayer):
             # Secondary Fire goes forward and Primary Fire back, both going around between
             # the last page and page 1
@@ -156,7 +151,7 @@ rule "Open":
 
 
 rule "Load HUD":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     # Under Controls at the top left, and left out of the lobby like it, with the Hints line
     # under it. Turned off, Hints moves up and ends in a blank line in its place, like for
     # Controls (Run: Load HUD).
@@ -298,7 +293,7 @@ rule "Load HUD":
     # line in the header itself would grow its box. The line is an invisible soft hyphen
     # (U+00AD), like the lobby's padding lines.
     hudSubheader(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.faqPage > 0),
+        getAllPlayers().filter(lambda localPlayer: isFaqOpen(localPlayer)),
         "\u00ad",
         HudPosition.TOP,
         3,
@@ -308,7 +303,7 @@ rule "Load HUD":
     # A header, the biggest HUD text, so the page number reads as the title. Its own HUD
     # text, so it centers above the page.
     hudHeader(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.faqPage > 0),
+        getAllPlayers().filter(lambda localPlayer: isFaqOpen(localPlayer)),
         "FAQ {}/{}".format(localPlayer.faqPage, FAQ_PAGES),
         HudPosition.TOP,
         3.1,
@@ -319,7 +314,7 @@ rule "Load HUD":
     # answers already are: _() picks the language on each player's screen, which visibility
     # can't check, so this removes the English text ([0] of the stored translations).
     hudSubheader(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.faqPage > 0),
+        getAllPlayers().filter(lambda localPlayer: isFaqOpen(localPlayer)),
         _(faqHudText[21]).replace(faqHudText[21][0], ""),
         HudPosition.TOP,
         3.2,
@@ -329,10 +324,19 @@ rule "Load HUD":
     # A page is one HUD text, as separate HUD texts center against each other while the
     # lines of one left-align.
     hudSubheader(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.faqPage > 0),
-        "{}{}{}{}{}".format(
-            faqAnswer(1), faqAnswer(2), faqAnswer(3), faqAnswer(4), faqAnswer(5)
-        ),
+        getAllPlayers().filter(lambda localPlayer: isFaqOpen(localPlayer)),
+        # The page's answers, from faqHudText[1]
+        [
+            faqHudText.slice(
+                (localPlayer.faqPage - 1) * FAQ_PAGE_LENGTH + 1, FAQ_PAGE_LENGTH
+            )
+        ].map(
+            lambda page: "{}{}{}{}{}".format(
+                page[0], page[1], page[2], page[3], page[4]
+            )
+        )[
+            0
+        ],
         HudPosition.TOP,
         3.3,
         Color.WHITE,
@@ -341,7 +345,7 @@ rule "Load HUD":
     # The keys are a size bigger than the page, so they're its own HUD text, centered under
     # it. Only this one uses String Replace, which cuts off long strings.
     hudSubtext(
-        getAllPlayers().filter(lambda localPlayer: localPlayer.faqPage > 0),
+        getAllPlayers().filter(lambda localPlayer: isFaqOpen(localPlayer)),
         "\n{}\n{}\n{}".format(
             (
                 _(faqHudText[23]) if localPlayer.faqPage > 1 else _(faqHudText[24])

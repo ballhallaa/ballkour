@@ -55,7 +55,7 @@ rule "Expand Data":
         decompressScratch()
         # Each pair, vect(checkpoint, size, 0) then the orb, as the orb it becomes, with its
         # checkpoint where its strength goes (an orb has none) until it's put on it (below)
-        cpOrbScratch = hintScratch.filter(lambda pair, i: i % 2 == 0).map(
+        cpOrbScratch = hintScratch.filter(lambda pair, i: not i % 2).map(
             lambda pair, i: [
                 hintScratch[i * 2 + 1],
                 pair.y if pair.y else cpDefaults[1],
@@ -99,7 +99,7 @@ rule "Expand Data":
             round(hintScratch[index * 3 + 1].x),
             0,
             hintScratch[index * 3 + 1].z != 0,
-            cps[index] if len(cps[index]) > 0 else null,
+            cps[index] if len(cps[index]) else null,
             null,
             hintScratch[(index + 1) * 3],
             cpDefaults[2]
@@ -278,7 +278,7 @@ def loadCpData():
         eventPlayer.cpData[8] = -1
     # The CP's effects too (Load Objects), as the editor changes the CP without changing
     # viewCp. A spectator's view is another CP's, which Sync Viewed Checkpoint keeps.
-    if not eventPlayer.spectating[0]:
+    if not isSpectating(eventPlayer):
         eventPlayer.viewCpData = eventPlayer.cpData
         eventPlayer.cpRings[4] = eventPlayer.runCurrentCp
         showCpRings()
@@ -334,7 +334,7 @@ def enableGrappleLater():
     wait()
     if (
         (isEditorOn or eventPlayer.runCurrentCp < lastCp)
-        and not eventPlayer.spectating[0]
+        and not isSpectating(eventPlayer)
         and (
             isFreePlay(eventPlayer)
             or hasUsesLeft(eventPlayer.cpData[2], eventPlayer.cpData[19])
@@ -346,7 +346,7 @@ def enableGrappleLater():
 def setCpAbilities():
     @Name "Set Abilities"
 
-    if eventPlayer.spectating[0]:
+    if isSpectating(eventPlayer):
         return
     # The editor's finish too, whose abilities plan its next CP's jump (Expand Data)
     if (isEditorOn or eventPlayer.runCurrentCp < lastCp) and not isFreePlay(
@@ -386,10 +386,10 @@ macro viewedCp(player):
     (
         (
             player.spectating[4]
-            if player.spectating[3]
+            if isFreecamDisconnected(player)
             else player.spectating[1].runCurrentCp
         )
-        if player.spectating[0]
+        if isSpectating(player)
         else player.runCurrentCp
     )
 
@@ -434,7 +434,7 @@ rule "Sync Viewed Checkpoint":
 # 2026-11-21), and in editor builds on the last CP too, which can have them for its next
 # CP's jump before that CP exists (user, 2026-11-23)
 macro isViewingCpObjects(player):
-    ((isEditorOn or player.viewCp != lastCp) and not player.isInLobby)
+    (not inLobby(player) and (isEditorOn or player.viewCp != lastCp))
 
 
 # Its end ring, flag and light shaft, though, show nothing on a blank course until its finish
@@ -443,7 +443,7 @@ macro isViewingCpObjects(player):
 # builds without the editor keep the plain check.
 macro isViewingCp(player):
     (
-        (isViewingCpObjects(player) and blankCps == 0 and player.viewCp != lastCp)
+        (isViewingCpObjects(player) and not blankCps and player.viewCp != lastCp)
         if isEditorOn
         else isViewingCpObjects(player)
     )
@@ -453,7 +453,7 @@ macro isViewingCp(player):
 # (no end yet: user, 2026-11-26) and on a blank course's start once placed (Editor: Blank
 # Course)
 macro isViewingStart(player):
-    ((not player.isInLobby and blankCps < 2) if isEditorOn else isViewingCp(player))
+    ((not inLobby(player) and blankCps < 2) if isEditorOn else isViewingCp(player))
 
 
 # usedThings keeps one bit per orb of the checkpoint, the first things in [5]: 1 for the
@@ -473,7 +473,7 @@ macro hasGrappleOrbsLeft(player):
         HAS_OBJECTS
         and player.cpData[5].any(
             lambda thing, i: thing[2] == OBJECT_GRAPPLE_ORB
-            and floor(player.usedThings / 2**i) % 2 == 0
+            and not floor(player.usedThings / 2**i) % 2
         )
     )
 
@@ -495,22 +495,20 @@ macro hasUsedObject(player, objectIndex):
 # key held, is fine; at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
 # while the grapple is out too, so the ball can spin up to it on the ground outside the
 # ring; and any of it while the ball is in a freewalk cloud (cpData[26] 3)
+# The speeds and what else allows it are listed by freewalk: Off, Grapple/Fireball, On, and
+# Fireball.
 macro isGroundAllowed(player):
     (
         (
             HAS_FREEWALK
-            and (
-                freewalkOf(player.cpData[18]) == FREEWALK_ON
-                and (
-                    player.getSpeed() >= STILL_SPEED
-                    or player.getThrottle() != vect(0, 0, 0)
-                )
-                or hasCpRule(player, CP_FREEWALK)
-                and (
-                    player.getSpeed() >= 15
-                    or player.isFiringSecondaryFire()
-                    and freewalkOf(player.cpData[18]) == FREEWALK_GRAPPLE
-                )
+            and [freewalkOf(player.cpData[18])].any(
+                lambda walk: player.getSpeed()
+                >= [Math.INFINITY, 15, STILL_SPEED, 15][walk]
+                or [
+                    false,
+                    player.isFiringSecondaryFire(),
+                    player.getThrottle() != vect(0, 0, 0)
+                ][walk]
             )
         )
         or (HAS_OBJECTS and player.cpData[26] == 3)
@@ -521,7 +519,7 @@ macro isGroundAllowed(player):
 # up (editorPage != -1), as those can pick any of them: Select's pick sat on orbs grabbed on the
 # run, hidden, so it looked off the ones shown (user's video, 2026-11-24)
 macro editorSeesAll(player):
-    (isEditorOn and player == editorPlayer and editorPage != -1)
+    (player == editorPlayer and editorPage != -1)
 
 
 # A goal orb or object while it's there for the runner being viewed (the player, unless
@@ -533,9 +531,12 @@ macro isViewingObject(player, objectIndex):
         isViewingCpObjects(player)
         and player.viewCpData[5][objectIndex] != null
         and (
-            (player.spectating[0] and player.spectating[3])
-            or editorSeesAll(player)
-            or floor(player.viewRunner.usedThings / 2**objectIndex) % 2 == 0
+            (
+                editorSeesAll(player)
+                if isEditorOn
+                else isSpectating(player) and isFreecamDisconnected(player)
+            )
+            or not floor(shownRunner(player).usedThings / 2**objectIndex) % 2
         )
     )
 
@@ -543,7 +544,7 @@ macro isViewingObject(player, objectIndex):
 # isViewingObject for a freewalk cloud's cloud, at its SLOT if it's of KIND: always there, as
 # touching it doesn't use it up (user, 2026-12-24)
 macro isViewingKind(player, SLOT, KIND):
-    (player.viewCpData[5][SLOT][2] == KIND and isViewingCpObjects(player))
+    (isViewingCpObjects(player) and player.viewCpData[5][SLOT][2] == KIND)
 
 
 # The color (ringColors' index) a player sees for the CP they view: PART 0 its ring, 1 its
@@ -641,14 +642,15 @@ rule "Ring Cycle":
 # smooth at 10 a second and every tick alike, no FPS cost either way, user). Half a second
 # behind the rings, so each color peaks mid-way through its ring's second.
 rule "Flag Cycle":
-    flagColor = [
-        ringColors[4][floor(elapsedTime + 11.5) % CYCLE_COLORS]
-        + (
-            ringColors[4][(floor(elapsedTime + 11.5) + 1) % CYCLE_COLORS]
-            - ringColors[4][floor(elapsedTime + 11.5) % CYCLE_COLORS]
+    @Condition isLobbyFinderOn == false
+    flagColor = (
+        [elapsedTime + 11.5]
+        .map(
+            lambda step: ringColors[4][floor(step) % CYCLE_COLORS] * (1 - step % 1)
+            + ringColors[4][(floor(step) + 1) % CYCLE_COLORS] * (step % 1)
         )
-        * ((elapsedTime + 11.5) % 1)
-    ].map(lambda blend: rgb(blend.x, blend.y, blend.z))[0]
+        .map(lambda blend: rgb(blend.x, blend.y, blend.z))[0]
+    )
     wait(FLAG_STEP)
     loop()
 
@@ -737,11 +739,10 @@ def addEffectSlots():
                     else localPlayer.viewCpData[5][evalOnce(effectSlots[0])][2]
                     == OBJECT_ORB
                 )
-                and floor(
-                    localPlayer.viewRunner.usedThings / 2 ** evalOnce(effectSlots[0])
+                and not floor(
+                    shownRunner(localPlayer).usedThings / 2 ** evalOnce(effectSlots[0])
                 )
                 % 2
-                == 0
             ),
             # The slot's thing read once
             [localPlayer.viewCpData[5][evalOnce(effectSlots[0])]].map(
@@ -785,7 +786,10 @@ def addEffectSlots():
 # Every effect here reads the viewed CP from viewCpData, the player's own copy of it, rather
 # than from cps: a write to cps made all of them update for everyone, and the editor's edits
 # held the server load at 255% (2026-11-19 labs: Move CP ~170% before, ~30% after).
+# Not in the lobby finder, which never shows a course's rings (in the lobby, inLobby), nor
+# Freewalk Effects, Rainbow Rings, and Flag Cycle
 rule "Load Objects":
+    @Condition isLobbyFinderOn == false
     # Around the color wheel, then gray and black. A course's are cpDefaults[3] to [5]: a
     # white (0) ring and a Color Cycle (16) end ring (user, 2026-11-23) with a gray (13)
     # light shaft, unless it changes them.
@@ -834,46 +838,29 @@ rule "Load Objects":
             _("Course Default"),
             _("None")
         ],
-        [
-            "<fgFFFFFFFF>",
-            "<fgFFFF00FF>",
-            "<fgA0E81BFF>",
-            "<fg45FF57FF>",
-            "<fg00E697FF>",
-            "<fg00EAEAFF>",
-            "<fg6CBEF4FF>",
-            "<fg27AAFFFF>",
-            "<fg6432FFFF>",
-            "<fgA149C5FF>",
-            "<fgFF3291FF>",
-            "<fgC80013FF>",
-            "<fgEC9900FF>",
-            "<fg7F7F7FFF>",
-            "<fg000000FF>",
-            "<fgFFFFFFFF>",
-            "<fgFFFFFFFF>",
-            "<fgFFFFFFFF>",
-            "<fgFFFFFFFF>"
-        ],
+        "<fgFFFFFFFF>`<fgFFFF00FF>`<fgA0E81BFF>`<fg45FF57FF>`<fg00E697FF>`<fg00EAEAFF>`<fg6CBEF4FF>`<fg27AAFFFF>`<fg6432FFFF>`<fgA149C5FF>`<fgFF3291FF>`<fgC80013FF>`<fgEC9900FF>`<fg7F7F7FFF>`<fg000000FF>`<fgFFFFFFFF>`<fgFFFFFFFF>`<fgFFFFFFFF>`<fgFFFFFFFF>".split(
+            "`"
+        ),
         # [3] Rainbow Rings' effects, made when they're needed
         [],
         # [4] The flag's Color Cycle (Flag Cycle): ringCycleIndex's colors as RGB, in its
         # order, their <fg> tags' (red, orange, yellow, lime green, green, turquoise, aqua,
-        # sky blue, blue, violet, purple, rose)
+        # sky blue, blue, violet, purple, rose), each as one number, as 3 in a vector cost 5
+        # elements more
         [
-            vect(200, 0, 19),
-            vect(236, 153, 0),
-            vect(255, 255, 0),
-            vect(160, 232, 27),
-            vect(69, 255, 87),
-            vect(0, 230, 151),
-            vect(0, 234, 234),
-            vect(108, 190, 244),
-            vect(39, 170, 255),
-            vect(100, 50, 255),
-            vect(161, 73, 197),
-            vect(255, 50, 145)
-        ]
+            0xC80013,
+            0xEC9900,
+            0xFFFF00,
+            0xA0E81B,
+            0x45FF57,
+            0x00E697,
+            0x00EAEA,
+            0x6CBEF4,
+            0x27AAFF,
+            0x6432FF,
+            0xA149C5,
+            0xFF3291
+        ].map(lambda tag: vect(floor(tag / 65536), floor(tag / 256) % 256, tag % 256))
     ]
     # Two start rings and two end rings that follow the checkpoint, shown in turn so neither
     # moves while shown (Show CP Rings), each end ring with its light shaft. Per-size rings
@@ -945,7 +932,7 @@ rule "Load Objects":
     waitUntil(hostPlayer.hasSpawned(), Math.INFINITY)
     wait()
     addEffectSlots()
-    if not isEditorOn:
+    if HAS_FREEWALK and not isEditorOn:
         # Each start ring size, for the freewalk effects
         cpRingSizes = []
         for index in range(lastCp):
@@ -968,25 +955,43 @@ macro isViewingRule(player, WALK):
     (isViewingStart(player) and isWalkOf(player.viewCpData[18], WALK))
 
 
-# A freewalk's effect in the start rings of one size (cpRingSizes[onDemandFx[3]]), if a CP
-# of that size has it
-macro freewalkEffect(WALK, FX_TYPE, FX_COLOR):
-    if cps.any(
-        lambda cp: cp[1] == cpRingSizes[onDemandFx[3]] and isWalkOf(cp[18], WALK)
-    ):
-        wait()
+# The effect in the start rings of CPs with freewalk WALK, RADIUS wide: that size's rings
+# only, unless in the editor, where one effect fits every size
+macro freewalkEffect(WALK, RADIUS):
+    if WALK == FREEWALK_ON:
         createEffect(
             getAllPlayers().filter(
-                lambda localPlayer: isViewingRule(localPlayer, WALK)
-                and localPlayer.viewCpData[1] == evalOnce(cpRingSizes[onDemandFx[3]])
+                lambda localPlayer: (isEditorOn or localPlayer.viewCpData[1] == RADIUS)
+                and isViewingRule(localPlayer, evalOnce(WALK))
             ),
-            FX_TYPE,
-            FX_COLOR,
+            Effect.CLOUD,
+            Color.WHITE,
             localPlayer.viewCpData[0],
-            evalOnce(cpRingSizes[onDemandFx[3]]),
+            RADIUS,
             EffectReeval.VISIBILITY_POSITION_AND_RADIUS
         )
-        onDemandFx[5].append(getLastCreatedEntity())
+    else:
+        createEffect(
+            getAllPlayers().filter(
+                lambda localPlayer: (isEditorOn or localPlayer.viewCpData[1] == RADIUS)
+                and isViewingRule(localPlayer, evalOnce(WALK))
+            ),
+            Effect.SPARKLES,
+            Color.AQUA if WALK == FREEWALK_GRAPPLE else Color.ORANGE,
+            localPlayer.viewCpData[0],
+            RADIUS,
+            EffectReeval.VISIBILITY_POSITION_AND_RADIUS
+        )
+    onDemandFx[5].append(getLastCreatedEntity())
+
+
+# Which start ring size (cpRingSizes) and freewalk Freewalk Effects is making effects for.
+# Their own counters, as global rules that loop with index ran during the waits: reaching the
+# CP refreshes the scorecard (Update Scorecard), which left index at the player count, so the
+# effect was made for another ring size and showed on no freewalk CP. Every global is taken,
+# so they're ones builds without the editor never use.
+macro fxSize = grabCycle
+macro fxWalk = grabCycleStep
 
 
 # Sparkles filling a freewalk CP's start ring, orange for Fireball and aqua for
@@ -996,56 +1001,25 @@ macro freewalkEffect(WALK, FX_TYPE, FX_COLOR):
 # CP with the freewalk has, as a changing radius animates; the editor builds' one follows the
 # ring's size.
 rule "Freewalk Effects":
-    @Condition HAS_FREEWALK
+    @Condition HAS_FREEWALK and not isLobbyFinderOn
     @Condition getAllPlayers().any(lambda p: isViewingFreewalk(p))
 
     if not onDemandFx[5]:
         if isEditorOn:
-            createEffect(
-                getAllPlayers().filter(
-                    lambda localPlayer: isViewingRule(localPlayer, FREEWALK_FIREBALL)
-                ),
-                Effect.SPARKLES,
-                Color.ORANGE,
-                localPlayer.viewCpData[0],
-                localPlayer.viewCpData[1],
-                EffectReeval.VISIBILITY_POSITION_AND_RADIUS
-            )
-            onDemandFx[5].append(getLastCreatedEntity())
-            createEffect(
-                getAllPlayers().filter(
-                    lambda localPlayer: isViewingRule(localPlayer, FREEWALK_GRAPPLE)
-                ),
-                Effect.SPARKLES,
-                Color.AQUA,
-                localPlayer.viewCpData[0],
-                localPlayer.viewCpData[1],
-                EffectReeval.VISIBILITY_POSITION_AND_RADIUS
-            )
-            onDemandFx[5].append(getLastCreatedEntity())
-            createEffect(
-                getAllPlayers().filter(
-                    lambda localPlayer: isViewingRule(localPlayer, FREEWALK_ON)
-                ),
-                Effect.CLOUD,
-                Color.WHITE,
-                localPlayer.viewCpData[0],
-                localPlayer.viewCpData[1],
-                EffectReeval.VISIBILITY_POSITION_AND_RADIUS
-            )
-            onDemandFx[5].append(getLastCreatedEntity())
+            for index in range(FREEWALK_GRAPPLE, FREEWALK_FIREBALL + 1):
+                freewalkEffect(index, localPlayer.viewCpData[1])
         else:
             waitUntil(len(cpRingSizes) > 0, Math.INFINITY)
-            # One per tick, like Load Objects' rings. Its own counter, as global rules
-            # that loop with index ran during the waits: reaching the CP refreshes the
-            # scorecard (Update Scorecard), which left index at the player count, so the
-            # effect was made for another ring size and showed on no freewalk CP.
-            onDemandFx[3] = 0
-            while onDemandFx[3] < len(cpRingSizes):
-                freewalkEffect(FREEWALK_FIREBALL, Effect.SPARKLES, Color.ORANGE)
-                freewalkEffect(FREEWALK_GRAPPLE, Effect.SPARKLES, Color.AQUA)
-                freewalkEffect(FREEWALK_ON, Effect.CLOUD, Color.WHITE)
-                onDemandFx[3] += 1
+            for fxSize in range(len(cpRingSizes)):
+                for fxWalk in range(FREEWALK_GRAPPLE, FREEWALK_FIREBALL + 1):
+                    # If a CP of that size has it
+                    if cps.any(
+                        lambda cp: cp[1] == cpRingSizes[fxSize]
+                        and isWalkOf(cp[18], fxWalk)
+                    ):
+                        # One per tick, like Load Objects' rings
+                        wait()
+                        freewalkEffect(fxWalk, evalOnce(cpRingSizes[fxSize]))
     # Kept while the rule's condition holds, checked every FX_KEEP s (its condition once,
     # not again in a Wait Until)
     wait(FX_KEEP)
@@ -1078,6 +1052,7 @@ macro RAINBOW_KEEP = 5
 
 
 rule "Rainbow Rings":
+    @Condition isLobbyFinderOn == false
     @Condition isRainbowInUse()
 
     waitUntil(hostPlayer.hasSpawned(), Math.INFINITY)
@@ -1143,7 +1118,7 @@ def faceNextCp():
             eventPlayer.getEyePosition(),
             (
                 cps[eventPlayer.spectating[4]][7]
-                if eventPlayer.spectating[0]
+                if isSpectating(eventPlayer)
                 else eventPlayer.cpData[7]
             )
         ),
@@ -1151,24 +1126,27 @@ def faceNextCp():
     )
 
 
-def cpResetPlayer():
-    @Name "Reset Player"
+# Takes the ball's speed away
+def stopBall():
+    @Name "Stop Ball"
 
-    stopChasingVariable(eventPlayer.cpTime)
-    eventPlayer.cpTime = 0
-    # The run can be paused here (in freemode), which stops the formatting loop
-    eventPlayer.cpTimeFormatted = "0.00"
-    eventPlayer.timesRed -= eventPlayer.timesRed % 2
-    if not eventPlayer.spectating[0]:
-        eventPlayer.teleport(eventPlayer.cpData[0])
-    else:
-        eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
     eventPlayer.applyImpulse(
         eventPlayer.getVelocity() * -0.001,
         0.001,
         Relativity.TO_WORLD,
         Impulse.CANCEL_CONTRARY_MOTION_XYZ
     )
+
+
+def cpResetPlayer():
+    @Name "Reset Player"
+
+    resetCpTimer()
+    if not isSpectating(eventPlayer):
+        eventPlayer.teleport(eventPlayer.cpData[0])
+    else:
+        eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
+    stopBall()
     eventPlayer.setStatusEffect(null, Status.ROOTED, 0.3)
     # The editor's finish too, as its abilities count per attempt (Load Data)
     if isEditorOn or eventPlayer.runCurrentCp < lastCp:

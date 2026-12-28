@@ -208,7 +208,7 @@ def switchToNearbyCp():
     # Select on a ring Show Nearby CPs draws (GRAB_NEARBY_CP): that CP becomes the current one,
     # with the host left where they are, so in Freemode, as they're off its ring (user,
     # 2026-11-21: just switch, no grab). Onto the last CP past the furthest cleared, it
-    # disqualifies the run, as Next Checkpoint does.
+    # disqualifies the run, as Next CP does.
     if isEditorOn:
         eventPlayer.isLoading = true
         if not eventPlayer.isInFreemode:
