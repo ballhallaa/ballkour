@@ -147,7 +147,16 @@ rule "Restart Checkpoint Timer":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.isCpTimerActive == true
+    # Left the ring. But once a grapple orb is grappled, whose bits sit above the goal orbs'
+    # (Checkpoint: hasGrappleOrbsLeft), slower than STILL_SPEED instead, whether the ball has
+    # left the ring or not (user, 2026-12-28): one grappled from inside the ring stayed used,
+    # and one grappled outside came back as the ball rolled back in with no keys held. The
+    # time waits with it, so an attempt can't start over with the orb already grappled.
+    @Condition (
+        eventPlayer.getSpeed() < STILL_SPEED
+        if HAS_OBJECTS and eventPlayer.usedThings > eventPlayer.cpData[6]
+        else eventPlayer.isCpTimerActive
+    ) == true
     @Condition eventPlayer.isInLobby == false
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.runCurrentCp < lastCp
@@ -168,7 +177,7 @@ rule "Restart Checkpoint Timer":
     eventPlayer.isCpTimerActive = false
     stopChasingVariable(eventPlayer.cpTime)
     eventPlayer.cpTime = 0
-    # The attempt starts over, so its goal orbs come back
+    # The attempt starts over, so its goal orbs and grapple orbs come back
     eventPlayer.usedThings = 0
     # The run can be paused here (after freemode), which stops the formatting loop
     eventPlayer.cpTimeFormatted = "0.00"
