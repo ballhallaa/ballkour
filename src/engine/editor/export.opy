@@ -47,6 +47,8 @@ macro liveLog(TEXT):
 #   when a hint changed or Undo or Redo ran (liveHints): the importers keep each CP's hint
 #   through its other edits and shifts. The last line's zeroes were the light shafts' colors,
 #   kept so every number stays where the importers read it.
+# In a code from ballkour.com, the makers come in the author line's place (MAKER_LINES),
+#   editor maker <who> <name> each. The importers put the names together as the author.
 # A line of its own for each CP the editor clears outside Assist Mode, editor cleared <cp>
 #   <whether goal orbs were being recorded> (Checkpoint (No Skipping)), and editor cleared
 #   none before each whole course, so ballkour.com can tell its maker which CPs they haven't
@@ -212,7 +214,9 @@ rule "Live Export":
     liveLog("editor cleared none")
     logDefaults()
     liveLog("editor export course {} {}".format(COURSE_ID, COURSE_NAME))
-    liveLog("editor export author {}".format(COURSE_AUTHOR))
+    # Who made it: the author line, or a line for each maker (game-settings.opy)
+    for liveCp in range(len(MAKER_LINES)):
+        liveLog(MAKER_LINES[liveCp])
     liveLog("editor export map {}".format(getCurrentMap()))
     liveLog("editor export mode {}".format(getCurrentGamemode()))
     # The team players start on (PLAYER_TEAM), which the import keeps
