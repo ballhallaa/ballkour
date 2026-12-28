@@ -1039,8 +1039,8 @@ macro FREEWALK_GRAPPLE = 1
 # CP_WALK alone: anywhere, unless standing still (On)
 macro FREEWALK_ON = 2
 # Standing still: under this speed (m/s) with no movement input, on freewalk ground (user,
-# 2026-12-27) or in the start ring after grappling a grapple orb (Timer: Restart Checkpoint
-# Timer; user, 2026-12-28)
+# 2026-12-27) or back in the start ring (Timer: Restart Checkpoint Timer, Record Route;
+# user, 2026-12-28)
 macro STILL_SPEED = 1
 # Both: only at 15+ m/s (Fireball)
 macro FREEWALK_FIREBALL = 3
