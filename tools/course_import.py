@@ -26,7 +26,7 @@ from translations import write_packed_labels
 ROOT = SRC.parent
 MY_COURSES = ROOT / "my-courses"
 EXPORT_RE = re.compile(r"\beditor export (\w+)\b ?(.*?)\s*$")
-# The lobby finder's Set and Reset (src/engine/lobby-finder.opy): the course's number, the
+# The lobby finder's Start, Set and Reset (src/engine/lobby-finder.opy): the course's number, the
 # lobby's spot (a vector, or 0 for the usual one), its angle, its tilt, then the course's
 # name
 LOBBY_RE = re.compile(
@@ -981,8 +981,8 @@ def new_course(args):
 
 
 def set_lobby(args):
-    """The lobby finder's newest Set or Reset into its course's checkpoints.opy, then the
-    course's builds again."""
+    """The lobby finder's newest lobby (Set, Reset, or the one the course had as the match
+    started) into its course's checkpoints.opy, then the course's builds again."""
     for log in inspector_logs(args.file):
         found = None
         for line in read_text(log).splitlines():

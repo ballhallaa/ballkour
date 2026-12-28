@@ -929,11 +929,21 @@ macro isLobbySubPage(player):
     (hasSettingsPage and player.lobbyPage >= HUD_PAGE)
 
 
+# Whether the main page's texts show a player: on it, but in the lobby finder not while its
+# Controls list does (Lobby Finder: Controls Input), which is where the buttons are
+macro isMainPageShown(player):
+    (
+        (player.lobbyPage == 1 and not player.isViewingCtrlsHud)
+        if isLobbyFinderOn
+        else player.lobbyPage == 1
+    )
+
+
 # Whether the main page's texts that are also the HUD page's (Lobby: Load Buttons, Load
 # Languages) show a player either page: on the HUD page, only once its own texts exist, so
 # its two sides show up together
 macro isLobbyPageShown(player):
-    (player.lobbyPage == 1 or isHudPage(player) and isHudPageReady)
+    (isMainPageShown(player) or isHudPage(player) and isHudPageReady)
 
 
 # Whether the main page's first 3 buttons show a player: those pages, and the Settings page

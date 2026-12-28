@@ -123,16 +123,29 @@ macro scorecardHasRows(player):
 
 
 # Whether the scorecard and the Top 3s list rows: with players or runs to list, or on the
-# HUD page, which lists made-up ones (Lobby: Load HUD Page), unless they're turned off.
+# HUD page, which lists made-up ones (Lobby: Load HUD Page), unless they're turned off. In the
+# lobby finder, the made-up scorecard and Lobby Top 3 show with the lobby's page (Lobby
+# Finder: Load HUD).
 macro isScorecardShown(player):
     (
-        (scorecardHasRows(player) or isHudPage(player))
-        and isHudLineOn(player, HUD_SCORECARD)
+        player.lobbyPage == 1
+        if isLobbyFinderOn
+        else (
+            (scorecardHasRows(player) or isHudPage(player))
+            and isHudLineOn(player, HUD_SCORECARD)
+        )
     )
 
 
 macro isLobbyTopShown(player):
-    ((len(topRuns) > 0 or isHudPage(player)) and isHudLineOn(player, HUD_LOBBY_TOP))
+    (
+        player.lobbyPage == 1
+        if isLobbyFinderOn
+        else (
+            (len(topRuns) > 0 or isHudPage(player))
+            and isHudLineOn(player, HUD_LOBBY_TOP)
+        )
+    )
 
 
 # Whether the viewed run is for the assisted leaderboard: in Assist Mode now, or left it
@@ -561,7 +574,11 @@ rule "Load HUD":
                     "{}{}{}".format(
                         "\n\n" if isAllTimeTopShown(localPlayer) else "",
                         _(topRunsHudText),
-                        (hudPageTopRunsText if isHudPage(localPlayer) else topRunsText)
+                        (
+                            hudPageTopRunsText
+                            if isLobbyFinderOn or isHudPage(localPlayer)
+                            else topRunsText
+                        )
                     )
                     if isLobbyTopShown(localPlayer)
                     else ""
@@ -581,11 +598,17 @@ rule "Load HUD":
                     localPlayer.faqPage == 0 and isScorecardShown(localPlayer)
                 )
             ),
-            "{}\n\n{}".format(
-                # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them and
-                # it starts on the 6th line there too, without moving when the player leaves
-                ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
-                hudPageScorecard if isHudPage(localPlayer) else scorecard
+            (
+                # On the 6th line in the lobby finder too, with only its Controls line above it
+                "\n\n\n\n{}".format(hudPageScorecard)
+                if isLobbyFinderOn
+                else "{}\n\n{}".format(
+                    # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them
+                    # and it starts on the 6th line there too, without moving when the player
+                    # leaves
+                    ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
+                    hudPageScorecard if isHudPage(localPlayer) else scorecard
+                )
             ),
             HudPosition.LEFT,
             3,
