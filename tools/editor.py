@@ -115,6 +115,7 @@ Making a course:
        file        an Inspector log to read, instead of the newest with a course
   5. Where the lobby goes: host <name> (lobby finder).txt. You start in the sky where the lobby is, flying as
      Freecam's Jetpack Cat (Secondary Fire held is faster, Ability 2 slows it down).
+     Hold Ultimate for its controls:
      Interact shows or hides the lobby's main page, which follows you: it's where your
      eyes are, toward the way you face, up and down too. Primary Fire sets the lobby there,
      Reload goes back to the usual spot, 500 m above CP 0, at the usual height up. Ability 1 shows the lobby as players will, as Wrecking
