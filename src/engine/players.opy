@@ -102,37 +102,7 @@ rule "Joins":
     # The host's language from ballkour.com, as if picked in the lobby (Select Input)
     if HOST_SETTINGS and HOST_LANGUAGE >= 0 and eventPlayer == hostPlayer:
         eventPlayer.__languageIndex__ = HOST_LANGUAGE
-    if nameplateObjs[eventPlayer.getSlot()] != null:
-        destroyInWorldText(nameplateObjs[eventPlayer.getSlot()])
-    # A second, smaller one while they're tiny, which nobody turns in the editor (Turn Inactive
-    # Players Tiny)
-    if hasSettingsPage:
-        if tinyNameplateObjs[eventPlayer.getSlot()] != null:
-            destroyInWorldText(tinyNameplateObjs[eventPlayer.getSlot()])
-    createInWorldText(
-        getAllPlayers().filter(
-            lambda localPlayer: (not hasSettingsPage or not eventPlayer.isTiny)
-            and localPlayer != eventPlayer
-        ),
-        _(eventPlayer.nameplate),
-        eventPlayer,
-        1,
-        Clip.SURFACES,
-        WorldTextReeval.VISIBILITY_POSITION_AND_STRING
-    )
-    nameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
-    if hasSettingsPage:
-        createInWorldText(
-            getAllPlayers().filter(
-                lambda localPlayer: localPlayer != eventPlayer and eventPlayer.isTiny
-            ),
-            _(eventPlayer.nameplate),
-            eventPlayer,
-            0.5,
-            Clip.SURFACES,
-            WorldTextReeval.VISIBILITY_POSITION_AND_STRING
-        )
-        tinyNameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
+    makeNameplate()
     wait()
     # Facing the next CP as a new run does, as finding the language turned them
     if isEditorOn:
@@ -170,6 +140,27 @@ rule "Joins":
         eventPlayer.isLoading = false
 
 
+# Their name tag, half the size while they're tiny (Turn Inactive Players Tiny). A text's size
+# can't change once it's made, so it's made again whenever they turn tiny or back: one for each
+# size took 12 more of the server's 128 texts (Lobby: Load Buttons). It replaces their slot's,
+# which someone who left may have had.
+def makeNameplate():
+    @Name "Make Nameplate"
+
+    if nameplateObjs[eventPlayer.getSlot()] != null:
+        destroyInWorldText(nameplateObjs[eventPlayer.getSlot()])
+    createInWorldText(
+        getAllPlayers().filter(lambda localPlayer: localPlayer != eventPlayer),
+        _(eventPlayer.nameplate),
+        eventPlayer,
+        # Nobody turns tiny in the editor or the lobby finder
+        0.5 if hasSettingsPage and eventPlayer.isTiny else 1,
+        Clip.SURFACES,
+        WorldTextReeval.VISIBILITY_POSITION_AND_STRING
+    )
+    nameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
+
+
 def showCpNameplate():
     @Name "Show Checkpoint On Nameplate"
 
@@ -204,8 +195,8 @@ rule "Leaves":
                     and p.spectating[1] == getAllPlayers()[index]
                 )
             )
-    # Their nameplates go with them: Joins only replaces a slot's when someone new takes it,
-    # so they'd hold 2 of the server's 128 texts until then. The player who left can't be
+    # Their nameplate goes with them: Joins only replaces a slot's when someone new takes it,
+    # so it'd hold one of the server's 128 texts until then. The player who left can't be
     # read anymore, so it's every slot left empty.
     for index in range(getNumberOfSlots(PLAYER_TEAM)):
         if (
@@ -214,9 +205,6 @@ rule "Leaves":
         ):
             destroyInWorldText(nameplateObjs[index])
             nameplateObjs[index] = null
-            if hasSettingsPage:
-                destroyInWorldText(tinyNameplateObjs[index])
-                tinyNameplateObjs[index] = null
     if hasSettingsPage:
         # Drops the run info they had open
         showRunInfo()
@@ -238,6 +226,7 @@ rule "Turn Inactive Players Tiny":
 
     wait(60, Wait.ABORT_WHEN_FALSE)
     eventPlayer.isTiny = true
+    makeNameplate()
     eventPlayer.startScalingSize(0.1, false)
     waitUntil(
         eventPlayer.getThrottle() != vect(0, 0, 0)
@@ -251,6 +240,7 @@ rule "Turn Inactive Players Tiny":
         Math.INFINITY
     )
     eventPlayer.isTiny = false
+    makeNameplate()
     eventPlayer.stopScalingSize()
     if RULE_CONDITION:
         loop()
