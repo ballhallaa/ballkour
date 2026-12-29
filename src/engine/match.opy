@@ -19,7 +19,7 @@ rule "Source Code":
 rule "Initialize":
     # First, before any text reads them (atMark, lineColors)
     if isEditorOn:
-        hudPageTexts = AT_MARKS
+        hudPageTexts = AT_MARKS_AND_COLORS
         topRunsHudText = LINE_COLORS
     else:
         editorItems = AT_MARKS_AND_COLORS

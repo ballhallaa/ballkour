@@ -458,7 +458,7 @@ rule "Load HUD":
     # The All-Time Top 3 lists the leaderboard's runs, with (Unassisted) after its title, or
     # in Assist Mode the assisted one's, with a pink (Assisted). The Lobby Top 3 lists the
     # lobby's assisted runs with the rest, marked with a pink •.
-    # The editor has no Top 3s or scorecard
+    # The editor has no Top 3s
     if not isEditorOn:
         allTimeRunsHudText = _("All-Time Top 3")
         topRunsHudText = _("Lobby Top 3")
@@ -513,32 +513,32 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        # Under Hints, the scorecard, which only shows while someone other than the viewer is on
-        # it, as their own run is on the right. Its icons stand taller than a line, so two blank
-        # lines keep it off the player's name tag on the 4th line, and it starts on the 6th.
-        hudSubheader(
-            getAllPlayers().filter(
-                lambda localPlayer: controlsVisible(
-                    not isFaqOpen(localPlayer) and isScorecardShown(localPlayer)
-                )
-            ),
-            (
-                # On the 6th line in the lobby finder too, with only its Controls line above it
-                "\n\n\n\n{}".format(hudPageScorecard)
-                if isLobbyFinderOn
-                else "{}\n\n{}".format(
-                    # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them
-                    # and it starts on the 6th line there too, without moving when the player
-                    # leaves
-                    ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
-                    hudPageScorecard if isHudPage(localPlayer) else scorecard
-                )
-            ),
-            HudPosition.LEFT,
-            3,
-            HUD_ORANGE,
-            HudReeval.VISIBILITY_AND_STRING
-        )
+    # Under Hints, the scorecard, which only shows while someone other than the viewer is on
+    # it, as their own run is on the right. Its icons stand taller than a line, so two blank
+    # lines keep it off the player's name tag on the 4th line, and it starts on the 6th.
+    hudSubheader(
+        getAllPlayers().filter(
+            lambda localPlayer: controlsVisible(
+                not isFaqOpen(localPlayer) and isScorecardShown(localPlayer)
+            )
+        ),
+        (
+            # On the 6th line in the lobby finder too, with only its Controls line above it
+            "\n\n\n\n{}".format(hudPageScorecard)
+            if isLobbyFinderOn
+            else "{}\n\n{}".format(
+                # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them
+                # and it starts on the 6th line there too, without moving when the player
+                # leaves
+                ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
+                hudPageScorecard if isHudPage(localPlayer) else scorecard
+            )
+        ),
+        HudPosition.LEFT,
+        3,
+        HUD_ORANGE,
+        HudReeval.VISIBILITY_AND_STRING
+    )
 
 
 # A Top 3 row (Lobby: Load Leaderboard, Completion: Record Top Run) for the run in lbObj, into
@@ -583,7 +583,7 @@ def loadTopRow():
 
 
 rule "Update Scorecard":
-    @Condition hasSettingsPage == true
+    @Condition hasScorecard == true
     scorecardDirty = false
     # One sort split into its sections in order, instead of a sort with an offset per section
     # that would cost the times' precision
@@ -708,7 +708,7 @@ rule "Update Scorecard":
 
 rule "Refresh Scorecard On Change":
     @Event eachPlayer
-    @Condition hasSettingsPage == true
+    @Condition hasScorecard == true
     @Condition eventPlayer.scorecardKey != scorecardKey(
         eventPlayer, scorecardSectionOf(eventPlayer)
     )
