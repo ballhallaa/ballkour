@@ -45,6 +45,46 @@ OBJECT_ORB = 12
 OBJECT_BOUNCE_PAD = 9
 
 
+# The editor's cp, last, and object lines since 2026-12-29 (src/engine/editor/export.opy)
+NEW_LINES = {
+    "cp": re.compile(
+        r"(\d+ \([^()]*\)) \(([^\s(),]+), ([^\s(),]+), ([^\s(),]+)\)"
+        r" ([^\s()]+ [^\s()]+ \([^()]*\)) (\([^()]*\))"
+    ),
+    "last": re.compile(
+        r"(\([^()]*\) [^\s()]+) ([^\s()]+) \(([^\s(),]+), ([^\s(),]+), ([^\s(),]+)\)"
+    ),
+    "object": re.compile(r"(\d+ \d+) ([^\s()]+) (\([^()]*\))"),
+}
+
+
+def full_line(m):
+    """An export's line (an EXPORT_RE match) as builds from before 2026-12-29 logged it, which
+    is how the rest here reads it. Three kinds of line had numbers nothing used any more: a
+    0 between the grapples and the piledriver (shield bounces), with the rules on their own,
+    two zeroes after the last CP's ring color (light shafts), and an object's size again (a
+    bounce pad's strength). ballkour.com's editor/import.js does the same (exportLine), so an
+    unchanged course's lines stay the same as the ones it has saved."""
+    new = m[1] in NEW_LINES and NEW_LINES[m[1]].fullmatch(m[2])
+    if not new:
+        return m
+    if m[1] == "cp":
+        start, grapples, piledriver, rules, rings, colors = new.groups()
+        line = f"{start} ({grapples}, 0.00, {piledriver}) {rings} {float(rules):g} {colors}"
+    elif m[1] == "last":
+        start, color, grapples, piledriver, rules = new.groups()
+        # One reset to the course's is null, should the log ever have it as a word
+        color = color if NUMBER_RE.fullmatch(color) else 0
+        line = (
+            f"{start} ({float(color):.2f}, 0.00, 0.00) ({grapples}, 0.00, {piledriver})"
+            f" {float(rules):g}"
+        )
+    else:
+        start, size, location = new.groups()
+        line = f"{start} {size} {size} {location}"
+    return EXPORT_RE.search(f"editor export {m[1]} {line}")
+
+
 def numbers(text):
     return [float(n) for n in NUMBER_RE.findall(text)]
 
@@ -212,9 +252,9 @@ MAKER_RE = re.compile(r"\beditor maker (?:-|\d{54}) (.+?)\s*$")
 
 
 def with_author(lines):
-    """The export's lines (EXPORT_RE matches), with an author line in place of the makers'
-    after a course line. Codes from before the makers took its place (December 2026) logged
-    only those tagged, ahead of the start line, so those are skipped."""
+    """The export's lines (EXPORT_RE matches, see full_line), with an author line in place of
+    the makers' after a course line. Codes from before the makers took its place (December
+    2026) logged only those tagged, ahead of the start line, so those are skipped."""
     out, names = [], []
     for line in lines:
         if m := MAKER_RE.search(line):
@@ -226,7 +266,7 @@ def with_author(lines):
                 author = " & ".join(names) if len(names) < 3 else several
                 out.append(EXPORT_RE.search(f"editor export author {author}"))
                 names = []
-            out.append(m)
+            out.append(full_line(m))
     return out
 
 
