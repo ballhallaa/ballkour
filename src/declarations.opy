@@ -5,8 +5,8 @@
 #   +load (or +server-load): the host's Server Load HUD
 #   +stats: Lobby Stats
 #   +editor: the course editor (hold Interact, press Crouch for its wheel): checkpoints,
-#     objects and hints, exported for tools/editor.py import. It leaves out the lobby,
-#     the run's end, the Top 3s, spectating and the FAQ, which it has no use for, to save
+#     objects, and hints, exported for tools/editor.py import. It leaves out the lobby,
+#     the run's end, the Top 3s, spectating, and the FAQ, which it has no use for, to save
 #     elements.
 #   +all-ctrls: every Controls line on screen at once, the ones a text switches to (Press,
 #     Lobby) in texts of their own, for checking their padding
@@ -31,9 +31,9 @@ macro isLobbyFinderOn = strContains(VERSION, "+lobby-finder")
 macro EDITOR_OBJECT_SLOTS = 24
 # How many CPs the editor lets a course have, past CP 0 (user, 2026-11-21: 250, was 200):
 # the longest course run so far (the 250-CP lab, 2026-11-20). ~5.7 elements a CP with its
-# hint, ~2.5 more with an orb, object and DED each: 250 CPs with a hint on each came to
+# hint, ~2.5 more with an orb, object, and DED each: 250 CPs with a hint on each came to
 # 28,611 of 32,768 to play and 31,455 in the editor (31,459 / 30,019 with ORB_SIZES,
-# CP_OBJECTS and FREEWALK on, 2026-11-21). Past ~333, cps' 3 entries a CP may pass a
+# CP_OBJECTS, and FREEWALK on, 2026-11-21). Past ~333, cps' 3 entries a CP may pass a
 # 1,000-entry array cap (untested).
 macro MAX_CPS = 250
 # What an Undo step keeps, its [0] (Editor: Save Undo): one CP and the one before it, one
@@ -89,7 +89,7 @@ macro RING_COLORS = 17
 macro RING_RAINBOW = 15
 macro RING_CYCLE = 16
 # A light shaft has no Rainbow: its index is None there, no light shaft (user, 2026-11-23),
-# named at RING_NONE_NAME. A course, a CP or a player's lobby pick can be None.
+# named at RING_NONE_NAME. A course, a CP, or a player's lobby pick can be None.
 macro RING_NONE = 15
 macro RING_NONE_NAME = 18
 # The lobby's Course Default: the course's color for the CP (its own, else cpDefaults), which
@@ -138,7 +138,7 @@ globalvar effectSlots = [0, 0, false]
 # CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
 globalvar cpRules
 # Each checkpoint's other objects, as pairs: vect(checkpoint, value, kind), then where it is.
-# Kinds (OBJECT_*): an anti-orb, an anti-grapple orb or a freewalk cloud. The value is its
+# Kinds (OBJECT_*): an anti-orb, an anti-grapple orb, or a freewalk cloud. The value is its
 # size.
 globalvar cpObjects
 # A grapple as it's fired (Movement: Grapple Use): where the claw pulls from, and from
@@ -208,7 +208,7 @@ macro allColors():
 
 
 globalvar hintColors = allColors()
-# The HUD's orange, red, the editor's violet and the green (ballkour.com, the wheel's pick)
+# The HUD's orange, red, the editor's violet, and the green (ballkour.com, the wheel's pick)
 macro HUD_ORANGE = hintColors[0]
 macro HUD_RED = hintColors[8]
 macro EDITOR_VIOLET = hintColors[6]
@@ -306,7 +306,7 @@ macro atMark(MARK):
     (hudPageTexts if isEditorOn else editorItems)[MARK]
 
 
-# A leaderboard rank's color, by its rank: gold, silver and bronze, then the rest (4), or gray
+# A leaderboard rank's color, by its rank: gold, silver, and bronze, then the rest (4), or gray
 # without a run (RANK_OPEN)
 macro rankColor(RANK):
     atMark(8 + (RANK))
@@ -322,7 +322,7 @@ macro sectionColor(SECTION):
 
 
 globalvar editorText
-# The view when the wheel opened or turned a page, which its options circle: ahead, right
+# The view when the wheel opened or turned a page, which its options circle: ahead, right,
 # and up
 globalvar editorDir
 globalvar editorRight
@@ -335,12 +335,12 @@ globalvar editorAim
 # only editor builds use.
 macro lobbyFinderSpot = editorEye
 macro lobbyFinderAngle = editorDir
-# And the lobby as last set (Set, Reset), which Preview shows: editorAim, editorRight and
+# And the lobby as last set (Set, Reset), which Preview shows: editorAim, editorRight, and
 # editorUp
 macro lobbySetSpot = editorAim
 macro lobbySetAngle = editorRight
 macro lobbySetTilt = editorUp
-# Interact, Primary Fire and Secondary Fire in the wheel: 1 held, 0 not, -1 held since a pick
+# Interact, Primary Fire, and Secondary Fire in the wheel: 1 held, 0 not, -1 held since a pick
 # (no pick when let go of)
 globalvar editorInteract
 # The checkpoint an edit changes, and scratch for building its new data
@@ -748,9 +748,9 @@ playervar editorWheelIds
 playervar editorFreecamAt
 # Misc.'s Show Nearby CPs (Editor: Sync Nearby CPs): the CPs it draws
 # (editorNearIdx), each one's [location, size, where its jump lands, end ring size, whether
-# that's its own end ring] as drawn (editorNearCps), its ring's, beam's and own end ring's
+# that's its own end ring] as drawn (editorNearCps), its ring's, beam's, and own end ring's
 # effects and its number's text, four each, null for no own end ring, after 3 slots: where
-# it last sorted, the CP it was on (-1 off, NEAR_EDITED after an edit) and the last CP
+# it last sorted, the CP it was on (-1 off, NEAR_EDITED after an edit), and the last CP
 # (editorNearIds), the drawn CPs to take down (editorNearNext), and the CPs to draw
 # (editorNearPick)
 # Both start as [] (Editor: Load Wheel), as the rule appends to them: appending to an unset
@@ -874,7 +874,7 @@ subroutine goToLobby
 subroutine hudInput
 
 
-# Turning Freemode off, Practice Mode on or a new run leaves the editor's Freecam first,
+# Turning Freemode off, Practice Mode on, or a new run leaves the editor's Freecam first,
 # as they'd play the course as the cat (Editor: Freecam)
 macro leaveEditorFreecam():
     if isEditorOn:
@@ -1126,7 +1126,7 @@ macro STILL_SPEED = 1
 macro FREEWALK_FIREBALL = 3
 
 
-# A CP's freewalk from its rules: 0 for Off, or FREEWALK_GRAPPLE, FREEWALK_ON or
+# A CP's freewalk from its rules: 0 for Off, or FREEWALK_GRAPPLE, FREEWALK_ON, or
 # FREEWALK_FIREBALL
 macro freewalkOf(RULES):
     (floor(RULES / CP_FREEWALK) % 4)
@@ -1196,7 +1196,7 @@ def checkOffCp():
     eventPlayer.isOffCp = not isInStartRing(eventPlayer, eventPlayer.getPosition())
 
 
-# Reset CP, a pause or spectating, which are a mistake away from the CP
+# Reset CP, a pause, or spectating, which are a mistake away from the CP
 def mistakeOffCp():
     @Name "Mistake Off CP"
 
@@ -1205,7 +1205,7 @@ def mistakeOffCp():
         addMistake()
 
 
-# Freemode, Practice Mode or Assist Mode turned off, which puts the player back on the CP if
+# Freemode, Practice Mode, or Assist Mode turned off, which puts the player back on the CP if
 # they're away from it: a mistake only in a run that's going, never from Freemode
 def resetOffCp():
     @Name "Reset Off CP"

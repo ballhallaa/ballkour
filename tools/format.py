@@ -138,7 +138,7 @@ def check_compiled_output(changed):
     """Exits unless every course compiles exactly the same with the changed files."""
     names = [course.relative_to(SRC) for course in courses()]
     # Tagged for every dev-only feature (declarations.opy), so their code is checked too.
-    # +editor leaves the lobby, FAQ and spectating out, so it gets builds of its own.
+    # +editor leaves the lobby, FAQ, and spectating out, so it gets builds of its own.
     tag_sets = ("+inspector+load+stats", "+editor")
     builds = [(tags, name) for tags in tag_sets for name in names]
     with tempfile.TemporaryDirectory() as tmp:
@@ -202,7 +202,7 @@ def check_editor_labels(text):
     start = text.find("    editorText = [\n")
     if start < 0:
         return ["editorText = [ not found"]
-    # The array's items, split at its own commas (not ones in strings, comments or calls),
+    # The array's items, split at its own commas (not ones in strings, comments, or calls),
     # each with the lines up to the end of its comma's line, where its comment goes
     i, depth, item_start, items = start + len("    editorText = ["), 0, None, []
     item_start = i

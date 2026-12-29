@@ -72,13 +72,13 @@ macro LB_ANGLE = ROW_ANGLE + ROW_SPACING
 # to line up after it. Every row starts with the same invisible line, wider than any row, as a
 # text's lines start at its widest one's left edge (HUD_LEFT_PAD). It's 10 of these 11 parts on
 # the regular board, and all of them on the assisted one, whose scores are wider.
-# A name in Chinese, Japanese, Korean or Thai switches its whole row to another font, where a
+# A name in Chinese, Japanese, Korean, or Thai switches its whole row to another font, where a
 # space is wider and the icons are narrower, so the pads are made of spaces whose widths there
 # make up for it, all measured in game at 1080p (normal font / other font): space 4.9 / 5.4,
-# U+2004 6.9 / 6.6, U+2005 5.2 / 4.9, U+2007 11.8 / 5.5, U+2009 4.1 / 0, U+200A 1.3 / 0 and
+# U+2004 6.9 / 6.6, U+2005 5.2 / 4.9, U+2007 11.8 / 5.5, U+2009 4.1 / 0, U+200A 1.3 / 0, and
 # U+205F 4.6 / 20.4, next to a digit's 11.8 / 11.2 and an icon's 31 / 24.9.
 macro LB_ROW_PAD = "\u00ad        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009        \u2009"
-# As wide as a digit, for a rank, time or score that has fewer of them
+# As wide as a digit, for a rank, time, or score that has fewer of them
 macro LB_DIGIT_PAD = "\u2004\u2005"
 # Before an icon: 6.4 wider in the other font, which makes up for its narrower icon
 macro LB_ICON_GAP = "\u205f\u2009\u2009\u200a"
@@ -94,7 +94,7 @@ macro LANGUAGE_ACROSS = 30
 macro LANGUAGE_SPACING = 2.3
 # The Settings page (SETTINGS_PAGE) has the main page's first 3 buttons too (Resume Run,
 # Customize HUD, Back), with the ring colors where the leaderboard is: their title where its
-# title is, then a row each, CP ring, end ring and its light shaft (Load Ring Colors). Under
+# title is, then a row each, CP ring, end ring, and its light shaft (Load Ring Colors). Under
 # them is Misc, its title and rows as far apart as Colors', a row each for Reset CP and
 # Reset Run. The HUD page (HUD_PAGE) has the main page's layout: its 3 buttons where the
 # main page's first 3 are, and ballkour.com's row where the leaderboard's title is, with the
@@ -115,7 +115,7 @@ macro HUD_LINE_GAP = 1.85
 macro HUD_LEFT_PAD = "­                                                                                                                                            ­"
 macro HUD_LEFT_ACROSS = -2
 macro HUD_LEFT_AIM = -15
-# The right column's boxes that are one text each on the HUD (Runs, the stats and the Top 3s)
+# The right column's boxes that are one text each on the HUD (Runs, the stats, and the Top 3s)
 # line up the same way, each row its own text with this invisible line on top. It only has to
 # clear those rows, so it's narrower, and the rows' spot moves less from where they were.
 macro HUD_RIGHT_PAD = (
@@ -362,7 +362,7 @@ def resumeRun():
     @Name "Resume Run"
 
     if hasSettingsPage:
-        # Back to the paused run's CP: Resume Run on the main page, the HUD page or the Settings
+        # Back to the paused run's CP: Resume Run on the main page, the HUD page, or the Settings
         # page, which is grayed out without one, or Settings (Controls) on the Settings page
         if not canResumeRun(eventPlayer):
             return
@@ -605,14 +605,14 @@ macro BUTTON_LABELS = [
 ]
 
 
-# The page's spots from lobbyCam, lobbyAngle and lobbyTilt (Load Buttons; the lobby finder's
-# Follow, Set, Reset and Preview, as its page moves)
+# The page's spots from lobbyCam, lobbyAngle, and lobbyTilt (Load Buttons; the lobby finder's
+# Follow, Set, Reset, and Preview, as its page moves)
 def placeLobby():
     @Name "Place"
 
     # Not in editor builds, which have no lobby
     if not isEditorOn:
-        # The view from LOOK_ANGLE, tilted down lobbyTilt: ahead, up and to the right.
+        # The view from LOOK_ANGLE, tilted down lobbyTilt: ahead, up, and to the right.
         # Every look at the page and every spot on it measures from them, so they're
         # worked out once here instead of in each text.
         lobbyForward = directionFromAngles(lobbyAngle, LOOK_ANGLE + lobbyTilt)
@@ -664,7 +664,7 @@ rule "Load Buttons":
     placeLobby()
     # An arrow by the crosshair pointing back to the page, for players who looked away and
     # only see sky. It shows once the page's middle is off their screen, so it never covers
-    # the page, and points left, right, up or down, whichever way the page is furthest.
+    # the page, and points left, right, up, or down, whichever way the page is furthest.
     # Icons can't be resized, so it's text.
     createInWorldText(
         getAllPlayers().filter(lambda localPlayer: isPageLost(localPlayer)),
@@ -1032,7 +1032,7 @@ rule "Load Leaderboard":
     # link, and [2] above the close line, which is its 14th of 21 lines, and [3] below the
     # [4] line under it. Each is a soft hyphen, as Overwatch drops empty lines. [4] is as
     # wide as the longest link: a text's lines start at the left edge of its widest line, so
-    # with this in them the overlaid texts, the row and the close line all start at the same
+    # with this in them the overlaid texts, the row, and the close line all start at the same
     # spot, whatever their link.
     lbRunPad = [
         "­\n­\n­\n­\n­\n­\n­\n­\n­\n",
@@ -1437,8 +1437,8 @@ rule "Load HUD Page":
         HUD_ACROSS
     ]
     # hudBoxTop[i]: the page angle of box i's first line. ballkour.com stays at TITLE_ANGLE,
-    # with the credit under it. The left column's boxes start on its 1st, 4th, 7th, 9th and
-    # 11th lines, and the right column's on its 1st, 4th, 7th and 13th, each a line's gap
+    # with the credit under it. The left column's boxes start on its 1st, 4th, 7th, 9th, and
+    # 11th lines, and the right column's on its 1st, 4th, 7th, and 13th, each a line's gap
     # further down than the one above. Checkpoint Messages is in the middle at the bottom,
     # about where the game shows them (user, 2026-12-22), a line's gap under the right
     # column's last line, so a long translation doesn't run into it.

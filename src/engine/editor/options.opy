@@ -91,7 +91,7 @@ def addCp():
         # one ring (user, 2026-11-23: Place Start sized only the new CP's ring). Slot by
         # slot, so the CP keeps its own colors (CP_COLOR_SLOT).
         # Past the last CP, it becomes a CP with a jump, and the new one the last. It keeps the
-        # abilities, goal orbs and objects it had as the last CP, which were for this jump
+        # abilities, goal orbs, and objects it had as the last CP, which were for this jump
         # (user, 2026-11-23).
         readCpRow()
         cpOrbScratch[7] = editorAim
@@ -136,7 +136,7 @@ def deleteCp():
         if lastCp < 2:
             # One of the last two: the course goes back to blank (Blank Course), to start
             # over without pasting a new build (user, 2026-11-22). Both CPs come back as a
-            # blank course's, where the host is, without their orbs, objects or hints. One
+            # blank course's, where the host is, without their orbs, objects, or hints. One
             # Undo step brings it all back: both CPs and blankCps, as a blank course's Place
             # keeps them (Checkpoint Option), then the hints (hintScratch).
             editorNearIds[1] = NEAR_EDITED
@@ -216,7 +216,7 @@ def deleteCp():
                 # hint for the jump that went here (user, 2026-11-23: it still counted, 8/7
                 # hints). Undo puts it back (Save Undo's [7]). It keeps its own ring color,
                 # which a finish has too (CP_COLOR_SLOT), and its orbs,
-                # objects, abilities and rules (cpRules), as the last CP can
+                # objects, abilities, and rules (cpRules), as the last CP can
                 # have them for the next CP added (user, 2026-11-23).
                 cpOrbScratch = editorScratch.slice(0, 7)
                 cpOrbScratch[18] = editorScratch[18]
@@ -348,7 +348,7 @@ def cpOption():
             return
         if repeatPage != editorPage and isAimedCpOption():
             # Picked on the wheel, it closes into Grab, holding its ring where the
-            # crosshair is, with Grab's keys to move, size and lock it (user, 2026-11-21:
+            # crosshair is, with Grab's keys to move, size, and lock it (user, 2026-11-21:
             # as adding objects), until Interact places it (Drop Grab). Refused here, not
             # after aiming.
             if blankCps == 2 and editorChoice == L_END_HERE:

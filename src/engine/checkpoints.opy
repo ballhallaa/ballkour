@@ -95,7 +95,7 @@ rule "Expand Data":
             cpDefaults[0],
             # How many grapples each attempt gets, and their cooldown (ABILITY_ANY),
             # rounded so they compare exactly. The line's shield bounces are left out (gone,
-            # user, 2026-12-20), so the editor logs 0 for them.
+            # user, 2026-12-20).
             round(hintScratch[index * 3 + 1].x),
             0,
             hintScratch[index * 3 + 1].z != 0,
@@ -437,7 +437,7 @@ macro isViewingCpObjects(player):
     (not inLobby(player) and (isEditorOn or player.viewCp != lastCp))
 
 
-# Its end ring, flag and light shaft, though, show nothing on a blank course until its finish
+# Its end ring, flag, and light shaft, though, show nothing on a blank course until its finish
 # is placed (Editor: Blank Course), nor on the last CP, which has no end (its cpData[7] is
 # null, so the flag sat at the map's origin: user, 2026-11-23). The whole macro picks, so
 # builds without the editor keep the plain check.
@@ -515,7 +515,7 @@ macro isGroundAllowed(player):
     )
 
 
-# Every goal orb and object, used or not, for the editor while the wheel, Select or Grab is
+# Every goal orb and object, used or not, for the editor while the wheel, Select, or Grab is
 # up (editorPage != -1), as those can pick any of them: Select's pick sat on orbs grabbed on the
 # run, hidden, so it looked off the ones shown (user's video, 2026-11-24)
 macro editorSeesAll(player):
@@ -554,7 +554,7 @@ macro ringColorIndex(player, PART):
     player.ringColor[CP_SHOWN_AT + (PART)]
 
 
-# Whenever the CP they view, their lobby picks or the course's colors change (Load Data, Sync
+# Whenever the CP they view, their lobby picks, or the course's colors change (Load Data, Sync
 # Viewed Checkpoint, Lobby: Select Input, the editor's Colors pages). Each is their lobby
 # pick, unless it's Course Default (RING_COURSE), which they start on: their pick wins over a
 # CP's own color (user, 2026-11-23). Then the CP's own (CP_COLOR_SLOT, the editor's CP Colors
@@ -610,7 +610,7 @@ def resolveCpColors():
 # as no effect's color reaches players more often than about once a second: a smooth cycle
 # held, then jumped 25 to 60 degrees, whatever drove it (2026-11-23 labs: chased timers,
 # Update Every Frame, steps, swapped or recreated rings). Timed by elapsedTime, a chased
-# global (Start Elapsed Timer). Every Workshop color but white, gray and black (user,
+# global (Start Elapsed Timer). Every Workshop color but white, gray, and black (user,
 # 2026-11-23), red first: ringColors[0] has them hue by hue from yellow (1) to orange (12),
 # so red (11) starts the lap.
 macro CYCLE_COLORS = 12
@@ -682,7 +682,7 @@ def addEffectSlots():
     # the same. One effect per slot, as many as the checkpoint with the most things needs. Only
     # that many: each effect costs frames even while it shows nothing, and the editor's 6 spare
     # orbs and 8 spare objects took 360 FPS down to 120 (2026-11-19 lab), so the editor adds
-    # one when an edit needs it (Editor: Drop Grab, Undo or Redo). Goal orbs orange, anti-orbs
+    # one when an edit needs it (Editor: Drop Grab, Undo, or Redo). Goal orbs orange, anti-orbs
     # red, anti-grapple orbs purple (user, 2026-11-25), grapple orbs sky blue (2026-12-20).
     # Freewalk clouds have a cloud instead (below).
     while effectSlots[0] < sorted(cps.map(lambda cp: len(cp[5]))).last():

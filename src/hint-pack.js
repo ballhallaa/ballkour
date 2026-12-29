@@ -4,7 +4,7 @@
 // 7 in all instead of 10.
 // Numbers keep 2 decimals, from -HINT_OFFSET to HINT_BASE² / 100 - HINT_OFFSET (±1230).
 // Symbols only, like OverPy's own alphabet, which leaves out letters and digits: arrows
-// (U+2190-21FF), mathematical operators (U+2200-22FF) and box drawing (U+2500-257F).
+// (U+2190-21FF), mathematical operators (U+2200-22FF), and box drawing (U+2500-257F).
 //
 // hintPack([vect(...), ...]): the vectors as one string literal (Hints: Decompress Scratch)
 // hintAlphabet(1): the alphabet, as a string literal (hintAlphabetText)

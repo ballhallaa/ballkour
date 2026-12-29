@@ -9,7 +9,7 @@ import { api, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, bare, config } from "./forums.mjs";
 
 const DRY_RUN = process.env.DRY_RUN !== "";
-// The channels ballkour.com's Worker posts in (RUNS_CHANNEL, ASSISTED_RUNS_CHANNEL, CLAIMS_CHANNEL and
+// The channels ballkour.com's Worker posts in (RUNS_CHANNEL, ASSISTED_RUNS_CHANNEL, CLAIMS_CHANNEL, and
 // COURSES_CHANNEL in its wrangler.toml)
 const KEEP = new Set(["1569040889756655658", "1569881952658399394", "1569164212901773453"]);
 const TYPES = { 0: "#", 2: "🔊", 5: "📢", 13: "🎤", 15: "💬" };

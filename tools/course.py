@@ -1,7 +1,7 @@
 """Adds a course: one published from ballkour.com (Submit your course, under Make
 your own; until December 2026, a moderator approved each one there first). It becomes one of
-Ballkour's courses, with its own number, folder in src/courses/ and in-game top 10 in
-leaderboards/, so it gets a board, runs and ratings like the others. And writes one again
+Ballkour's courses, with its own number, folder in src/courses/, and in-game top 10 in
+leaderboards/, so it gets a board, runs, and ratings like the others. And writes one again
 once whoever sent it, or an admin, has changed it there.
 
 Its files are live data, like the in-game top 10s, so they go on the live-data
@@ -13,7 +13,7 @@ workflow), then commits what it wrote to live-data:
 
     python3 tools/course.py add <id> --data <live-data checkout>
 
-and with update, when its name, maker, map, layout, lobby or hints changed on the website: its files are
+and with update, when its name, maker, map, layout, lobby, or hints changed on the website: its files are
 written again in place, from its line (it keeps the folder it was sent with, so its links stay
 where they are), and its in-game top 10 stays as it is. Every course is on that list, Ballkour's
 first ones (1-15) too, whose files were made by hand, so update only changes what the line says:
@@ -29,7 +29,7 @@ or neither without any:
     python3 tools/course.py update <id> --data <live-data checkout>
 
 and with delete, once it was deleted there (its line says "deleted"): its folder, its in-game
-top 10 and its export come off the live-data checkout. Its runs are already on a legacy board
+top 10, and its export come off the live-data checkout. Its runs are already on a legacy board
 (the website moved them there), and it stays on the website, retired:
 
     python3 tools/course.py delete <id> --data <live-data checkout>
@@ -78,7 +78,7 @@ from overpy import SRC, compile_files
 
 LEADERBOARDS = ROOT / "leaderboards"
 # The same checks as the website's (COURSE_NAME_OK and COURSE_TEXT_OK in ballkour.com's
-# cloudflare/worker.js): letters in any language (with their accents), numbers, spaces and a
+# cloudflare/worker.js): letters in any language (with their accents), numbers, spaces, and a
 # little punctuation, so nothing in them can be read as OverPy (quotes, backslashes, # comments,
 # {placeholders}, macro names with _). A course's name is up to 25 characters, and its maker's
 # up to 100 (user, 2026-12-10).

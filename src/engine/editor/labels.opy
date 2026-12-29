@@ -7,7 +7,7 @@
 # and tools/format.py checks it's up to date.
 
 
-# A label in the editor's language (Editor Language), for a HUD text, in-world text or
+# A label in the editor's language (Editor Language), for a HUD text, in-world text, or
 # message only the editor sees
 macro editorLabel(LABEL):
     editorText[LABEL]
@@ -127,7 +127,7 @@ macro L_SET_ORB = 76
 # (gone, user, 2026-12-20).
 macro L_SET_ANTI_ORB = 98
 # Where openers' labels are counted from, for their pages (EDITOR_SET_OPENED). Defaults:
-# Objects' were the refresh orb's, jump cloud's and bounce pad's, all gone (user,
+# Objects' were the refresh orb's, jump cloud's, and bounce pad's, all gone (user,
 # 2026-11-29 and 2026-12-20).
 macro L_SET_OPENERS = 164
 # Defaults: Checkpoints' Grapple and Ring Size (+ 2), which open their pages
@@ -136,8 +136,8 @@ macro L_SET_OPENERS = 164
 macro L_SET_CP_OPENERS = 176
 # One per page, in EDITOR_* order
 macro L_TITLES = 81
-# Cancel, for a CP ring being placed (Load HUD). 13, 91, 105 and 106 were Export Course's,
-# its message, its page's title and its Confirm (user, 2026-12-19: the course is logged as
+# Cancel, for a CP ring being placed (Load HUD). 13, 91, 105, and 106 were Export Course's,
+# its message, its page's title, and its Confirm (user, 2026-12-19: the course is logged as
 # it's edited, export.opy).
 macro L_CANCEL = 107
 # Add CP past MAX_CPS
@@ -378,7 +378,7 @@ rule "Label Sources":
         _("Bhops"),  # 139 L_BHOPS + 1
         _("Done"),  # 140 L_DONE
         _("Discard"),  # 141 L_DISCARD
-        # Place first, then Discard, Done or Cancel (user, 2026-11-22)
+        # Place first, then Discard, Done, or Cancel (user, 2026-11-22)
         _("@0: Place | @0 + @1: @2"),  # 142 L_HUD_GRAB_PLACE
         _("@2 + @4 + @0 / @1: Smaller / Bigger (@3)"),  # 143 L_HUD_GRAB_SIZE
         # The Abilities pages' values (Load Wheel), and any number's

@@ -26,7 +26,7 @@ from translations import write_packed_labels
 ROOT = SRC.parent
 MY_COURSES = ROOT / "my-courses"
 EXPORT_RE = re.compile(r"\beditor export (\w+)\b ?(.*?)\s*$")
-# The lobby finder's Start, Set and Reset (src/engine/lobby-finder.opy): the course's number, the
+# The lobby finder's Start, Set, and Reset (src/engine/lobby-finder.opy): the course's number, the
 # lobby's spot (a vector, or 0 for the usual one), its angle, its tilt, then the course's
 # name
 LOBBY_RE = re.compile(
@@ -43,6 +43,46 @@ RECORD_STEP = 0.1
 OBJECT_ORB = 12
 # A bounce pad's kind, gone (2026-12-20): an older log's are left out
 OBJECT_BOUNCE_PAD = 9
+
+
+# The editor's cp, last, and object lines since 2026-12-29 (src/engine/editor/export.opy)
+NEW_LINES = {
+    "cp": re.compile(
+        r"(\d+ \([^()]*\)) \(([^\s(),]+), ([^\s(),]+), ([^\s(),]+)\)"
+        r" ([^\s()]+ [^\s()]+ \([^()]*\)) (\([^()]*\))"
+    ),
+    "last": re.compile(
+        r"(\([^()]*\) [^\s()]+) ([^\s()]+) \(([^\s(),]+), ([^\s(),]+), ([^\s(),]+)\)"
+    ),
+    "object": re.compile(r"(\d+ \d+) ([^\s()]+) (\([^()]*\))"),
+}
+
+
+def full_line(m):
+    """An export's line (an EXPORT_RE match) as builds from before 2026-12-29 logged it, which
+    is how the rest here reads it. Three kinds of line had numbers nothing used any more: a
+    0 between the grapples and the piledriver (shield bounces), with the rules on their own,
+    two zeroes after the last CP's ring color (light shafts), and an object's size again (a
+    bounce pad's strength). ballkour.com's editor/import.js does the same (exportLine), so an
+    unchanged course's lines stay the same as the ones it has saved."""
+    new = m[1] in NEW_LINES and NEW_LINES[m[1]].fullmatch(m[2])
+    if not new:
+        return m
+    if m[1] == "cp":
+        start, grapples, piledriver, rules, rings, colors = new.groups()
+        line = f"{start} ({grapples}, 0.00, {piledriver}) {rings} {float(rules):g} {colors}"
+    elif m[1] == "last":
+        start, color, grapples, piledriver, rules = new.groups()
+        # One reset to the course's is null, should the log ever have it as a word
+        color = color if NUMBER_RE.fullmatch(color) else 0
+        line = (
+            f"{start} ({float(color):.2f}, 0.00, 0.00) ({grapples}, 0.00, {piledriver})"
+            f" {float(rules):g}"
+        )
+    else:
+        start, size, location = new.groups()
+        line = f"{start} {size} {size} {location}"
+    return EXPORT_RE.search(f"editor export {m[1]} {line}")
 
 
 def numbers(text):
@@ -212,9 +252,9 @@ MAKER_RE = re.compile(r"\beditor maker (?:-|\d{54}) (.+?)\s*$")
 
 
 def with_author(lines):
-    """The export's lines (EXPORT_RE matches), with an author line in place of the makers'
-    after a course line. Codes from before the makers took its place (December 2026) logged
-    only those tagged, ahead of the start line, so those are skipped."""
+    """The export's lines (EXPORT_RE matches, see full_line), with an author line in place of
+    the makers' after a course line. Codes from before the makers took its place (December
+    2026) logged only those tagged, ahead of the start line, so those are skipped."""
     out, names = [], []
     for line in lines:
         if m := MAKER_RE.search(line):
@@ -226,7 +266,7 @@ def with_author(lines):
                 author = " & ".join(names) if len(names) < 3 else several
                 out.append(EXPORT_RE.search(f"editor export author {author}"))
                 names = []
-            out.append(m)
+            out.append(full_line(m))
     return out
 
 
@@ -296,7 +336,7 @@ def latest_export(file=None):
 
 def parse_export(lines):
     """The export as a course: cps as tools/editor.py's read_cps gives them, the
-    defaults, hint recordings and what it says about itself."""
+    defaults, hint recordings, and what it says about itself."""
     export = SimpleNamespace(
         defaults={},
         course_id=-1,
@@ -328,7 +368,7 @@ def parse_export(lines):
         elif kind == "point":
             export.point = int(float(rest))
         elif kind == "lobby":
-            # Its spot (a vector, or 0 for the usual one above CP 0), its angle and its tilt
+            # Its spot (a vector, or 0 for the usual one above CP 0), its angle, and its tilt
             values = numbers(rest)
             spot = tuple(round(c, 2) for c in values[:3]) if len(values) > 4 else None
             export.lobby = (spot, round(values[-2], 2), round(values[-1], 2))
@@ -393,7 +433,7 @@ def parse_export(lines):
                 "landing": None if close(landing, locs[i + 1]) else landing,
                 "rules": int(round(values[11])) if len(values) > 11 else 0,
                 "objects": objects.get(i, []),
-                # Its own ring, end ring and light shaft colors (CP_COLOR_SLOT), each a
+                # Its own ring, end ring, and light shaft colors (CP_COLOR_SLOT), each a
                 # ringColors index + 1, 0 for the course's
                 "colors": tuple(int(round(v)) for v in values[12:15])
                 if len(values) > 14
@@ -443,7 +483,7 @@ MAIN_TEMPLATE = """#!include "../../src/VERSION"
 # Shrinks the compiled script, so it pastes faster (see minify.js)
 #!postCompileHook "../../src/minify.js"
 
-# Made with Ballkour's editor (tools/editor.py import). The import rewrites the name, author
+# Made with Ballkour's editor (tools/editor.py import). The import rewrites the name, author,
 # and settings below each time, from the export and what it's given.
 # The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
 #!define GRAPPLE_COOLDOWN 0
@@ -632,7 +672,7 @@ def set_point(text, point):
 
 
 SETTINGS_RE = re.compile(r"^settings editorCourseSettings\((.*)\)$", re.M)
-# A course on team 2 (--team 2): PLAYER_TEAM, TEAM_NUMBER and the slots defined again, right after
+# A course on team 2 (--team 2): PLAYER_TEAM, TEAM_NUMBER, and the slots defined again, right after
 # game-settings.opy's team 1. Team 1 courses leave it out.
 TEAM_2 = """# Players start on team 2, the map's other spawn (tools/editor.py --team)
 #!allowMacroRedeclaration
@@ -650,7 +690,7 @@ def set_team(text, team):
 
 
 def update_main(main, export, args):
-    """A course of the editor's: its name, author, code and game mode."""
+    """A course of the editor's: its name, author, code, and game mode."""
     text = main.read_text()
     name = args.name or export.name
     author = args.author or export.author
@@ -713,7 +753,7 @@ def write_defaults(path, defaults):
 
 
 # The lobby's lines in checkpoints.opy, right after cpDefaults[5]: the comment, then
-# cpDefaults[9] (its spot), [6] (its angle) and [8] (its tilt), each only when set. From the
+# cpDefaults[9] (its spot), [6] (its angle), and [8] (its tilt), each only when set. From the
 # lobby finder (set_lobby), and kept by an import (parse_export).
 LOBBY_COMMENT = (
     "    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for\n"
@@ -801,7 +841,7 @@ BUILD_KINDS = {
 
 
 def compile_builds(main, kinds=tuple(BUILD_KINDS)):
-    """The course's Workshop code: to play, with the editor (+editor) and the lobby
+    """The course's Workshop code: to play, with the editor (+editor), and the lobby
     finder (+lobby-finder), in its own folder. From copies of src/ (and the course's folder),
     as each build sets its own VERSION."""
     # The editor's labels up to date with the .po files first (labels-packed.opy)
@@ -887,8 +927,8 @@ def destination(export, args):
 
 
 # The ring colors, in the game's order (ringColors, Checkpoint: Load Objects), by the names
-# --cp-color, --end-color and --shaft-color take; a course's are cpDefaults[3] to [5], white,
-# Color Cycle and gray unless changed. A light shaft's rainbow is none (SHAFT_COLORS).
+# --cp-color, --end-color, and --shaft-color take; a course's are cpDefaults[3] to [5], white,
+# Color Cycle, and gray unless changed. A light shaft's rainbow is none (SHAFT_COLORS).
 RING_COLORS = [
     "white",
     "yellow",
