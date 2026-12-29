@@ -66,6 +66,9 @@ PACKED_RULE = """# Before Load Wheel, whose texts show them
 rule "Load Labels":
     @Condition isEditorOn == true
 
+    # Once Expand Data is done, to keep the match's first ticks light: splitting them all is
+    # ~370,000 characters in one tick (2026-12-29)
+    waitUntil(lastCp >= 0, 5)
     editorText = [
 """
 

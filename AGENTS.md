@@ -97,9 +97,10 @@ something fixed.
 - **eachPlayer rules with conditions:** the server closes for "excessive Workshop script
   load" at around 62. Fold new per-player logic into an existing rule with the same
   trigger.
-- **Server load:** work in a single tick adds up. Spread big loops over ticks with
-  `wait()` (e.g. 25 CPs a tick when unpacking, one effect batch per tick). Creating ~100
-  effects in one tick closed the server.
+- **Server load:** work in a single tick adds up, in the match's first tick most of all:
+  unpacking all of Rialto in it often closed the server. Spread big loops over ticks with
+  `wait()` (e.g. 40 vectors or 10 CPs a tick when unpacking, one effect batch per tick).
+  Creating ~100 effects in one tick closed the server.
 
 ## Formatting
 

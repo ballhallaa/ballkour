@@ -67,7 +67,8 @@ globalvar timeToBeatFormatted
 
 # Checkpoints
 globalvar cps
-# -1 until Checkpoint: Expand Data sets it, so nobody counts as being on the final checkpoint
+# -1 until Checkpoint: Expand Data has built every CP, about a second in on a long course, so
+# nobody counts as being on the final checkpoint. Rules that need the CPs wait for it.
 globalvar lastCp = -1
 # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
 # ring's light shaft's color, the colors as indexes of ringColors (cpDefaults[3 + PART],
@@ -378,6 +379,25 @@ globalvar editorSettings
 # every global is taken.
 globalvar editorCounts = [hintAlphabet(1)]
 macro hintAlphabetText = editorCounts[0]
+
+
+# One symbol of a hintPack vector's, as its place in the alphabet. Not K or J for the
+# symbol's place: OverPy reads those as the Workshop's global variables (it read every
+# symbol from Global K's place, 2026-11-26).
+macro hintSymbol(PACKED, SYMBOL_AT):
+    hintAlphabetText.strIndex(PACKED.charAt(SYMBOL_AT))
+
+
+# The vector a string of hintPack's starts with (Hints: Decompress Scratch)
+macro unpacked(PACKED):
+    (
+        vect(hintSymbol(PACKED, 0), hintSymbol(PACKED, 2), hintSymbol(PACKED, 4)) * 0.01
+        + vect(hintSymbol(PACKED, 1), hintSymbol(PACKED, 3), hintSymbol(PACKED, 5))
+        * (HINT_BASE / 100)
+        - vect(HINT_OFFSET, HINT_OFFSET, HINT_OFFSET)
+    )
+
+
 # What the wheel's Grab takes and moves: [0]kind (GRAB_*) [1]its orb's or object's index
 # [2]how far from the eye [3]size [4]where it is. Editor: Find Grab picks what's nearest the
 # aim as the wheel opens, and Grab moves it while it's held.
