@@ -1,7 +1,7 @@
 // Posts each course's leaderboard to Discord when it changes: a picture of the top 10 and a
 // "Congrats @X, @Y, and @Z for the new top-10 times!" line that pings only the new runners. Each board is a new post in
 // the course's leaderboard forum (its leaderboardForum in courses.json, or the forum under Leaderboards named for it,
-// "1-🇬🇮-wp-gibraltar"), titled "Top 10 · <date>" and tagged Unassisted or Assisted. A course without one has its boards
+// "1-🇬🇮-wp-gibraltar"), titled "<date> · Top 10" and tagged Unassisted or Assisted. A course without one has its boards
 // posted to its channel and assistedChannel instead, as messages. Then it adds the
 // new board to leaderboards/history.json, which is also how it knows what it has already posted. A board is the
 // course's file and the runs sent from the website (leaderboards/runs.json) together: see ratings.mjs. Both files

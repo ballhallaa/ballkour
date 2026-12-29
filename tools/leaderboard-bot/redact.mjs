@@ -21,7 +21,7 @@ import { HERE, HISTORY, RUNS, DATA_ROOT, readData, GUILD, COURSES, DISCORD_ID, A
 import { TOKEN, api } from "./discord.mjs";
 import { sealIds } from "./refs.mjs";
 import { sameRun } from "./ratings.mjs";
-import { altText, boardDate, boardForums, dataUri, dumpHistory, fonts, freshRuns, message, person, postTitle } from "./post.mjs";
+import { altText, boardDate, boardForums, dataUri, dumpHistory, fonts, freshRuns, message, person, postTitles } from "./post.mjs";
 
 const OUT = path.join(HERE, "out");
 const DRY = !!process.env.DRY_RUN;
@@ -90,7 +90,7 @@ async function postsOf({ course, assisted, runs, filename }, forum, me) {
     runs.filter((r) => !offText(r)).every((r) => String(a.description || "").includes(` ${r.time}, `)));
   const found = [];
   if (forum) {
-    for (const thread of (await threadsIn(forum.id)).filter((t) => t.name === postTitle(runs))) {
+    for (const thread of (await threadsIn(forum.id)).filter((t) => postTitles(runs).includes(t.name))) {
       const [first] = [].concat(await orNone(api("GET", `/channels/${thread.id}/messages/${thread.id}`)));
       if (isIt(first)) found.push({ message: first, thread });
     }
