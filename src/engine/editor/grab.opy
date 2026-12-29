@@ -1,7 +1,7 @@
 #!mainFile "../../main.opy"
 #!rulePrefix "Editor"
 
-# Select (Grab): what it would take (Find Grab), holding it (Grab Mode) and dropping it
+# Select (Grab): what it would take (Find Grab), holding it (Grab Mode), and dropping it
 # (Drop Grab), and the HUD's keys for it (Sync Grab HUD)
 
 
@@ -107,7 +107,7 @@ def findGrab():
     @Name "Find Grab"
 
     # What Grab would take: of the CP's ring, its end ring (the last CP has none), its goal
-    # orbs and objects (one list, cps[i][5]) and the rings Show Nearby CPs draws
+    # orbs and objects (one list, cps[i][5]), and the rings Show Nearby CPs draws
     # (GRAB_NEARBY_CP), the one the least
     # off the view. One on the same spot as another (an end ring on the next CP) loses to
     # the one before it.

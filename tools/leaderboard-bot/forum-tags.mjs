@@ -2,7 +2,7 @@
 // ("Leaderboards": Unassisted and Assisted for every course's leaderboard forum, "Courses": Tip, Route, … for every
 // course's forum). A category matches by its name without the emoji in front, in any case; forums in other categories
 // are left alone. A forum's own tag with the same name, or the plural of it ("Clips" for Clip), keeps its id, so its
-// posts keep it, and takes the name, emoji and place of the one in forumTags. Tags a forum has that aren't in forumTags
+// posts keep it, and takes the name, emoji, and place of the one in forumTags. Tags a forum has that aren't in forumTags
 // stay, after them, so no post loses a tag. Run it again after adding a forum or changing forumTags (leaderboard-bot.yml's
 // forum_tags). It gives them forumReaction too, the emoji a post's react button starts with (⭐), and turns on Require
 // Tags (no post without a tag) for the forums in the categories forumRequireTag lists (Courses); it never turns it off.

@@ -13,7 +13,7 @@
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16│…", an answer giving the role or
 // saying "(Course 16)"), so running it twice is safe. course.yml runs it for each course published on
-// ballkour.com, once its files are on live-data. With RENAME=1 (course.yml's update, after its name, maker or
+// ballkour.com, once its files are on live-data. With RENAME=1 (course.yml's update, after its name, maker, or
 // map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
 // descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer.
 // leaderboard-bot.yml's rename_courses does that for every course at once. With DELETE=1 (course.yml's delete, after it
@@ -125,7 +125,7 @@ else {
 
 /* ---------- 2. The forums ---------- */
 const channels = await api("GET", `/guilds/${guild}/channels`);
-// Text, announcement, forum and media channels: in a category they're listed together, by position (then by when they
+// Text, announcement, forum, and media channels: in a category they're listed together, by position (then by when they
 // were made), and voice and stage channels come after them
 const LISTED_TOGETHER = new Set([0, 5, FORUM, 16]);
 const byPlace = (a, b) => a.position - b.position || (BigInt(a.id) < BigInt(b.id) ? -1 : 1);

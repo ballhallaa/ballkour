@@ -63,8 +63,8 @@ rule "Record Route":
         or getTotalTimeElapsed() - eventPlayer.hintRecordLast > 0.3
         or (
             isInStartRing(eventPlayer, eventPlayer.getPosition())
-            # In the start ring, reset (rooted) or at rest. Not just back in it: a route
-            # can go out of the start ring, back through it and end elsewhere (user,
+            # In the start ring, reset (rooted), or at rest. Not just back in it: a route
+            # can go out of the start ring, back through it, and end elsewhere (user,
             # 2026-11-25), and a failed attempt is reset anyway.
             and (
                 eventPlayer.hasStatus(Status.ROOTED)

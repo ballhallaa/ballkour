@@ -25,7 +25,7 @@ macro nearOwnEnd(JUMP_CP):
     nearOwnEndOf(cps[JUMP_CP], JUMP_CP)
 
 
-# Whether the CP drawn at STALE_AT (its index in editorNearIdx) changed since: moved, resized or deleted
+# Whether the CP drawn at STALE_AT (its index in editorNearIdx) changed since: moved, resized, or deleted
 macro nearStale(STALE_AT):
     (
         editorNearCps[STALE_AT][0] != cps[editorNearIdx[STALE_AT]][0]
@@ -129,7 +129,7 @@ rule "Sync Nearby CPs":
     ):
         # Moved, switched CP, added or deleted one, or turned off: sort again. The
         # first 3 ids are where it sorted, the CP it was on (-1 when off, so turning
-        # it on sorts) and the last CP (user, 2026-11-22: sorting 250 CPs every
+        # it on sorts), and the last CP (user, 2026-11-22: sorting 250 CPs every
         # NEAR_REFRESH held the server at 255% standing still)
         editorNearIds[0] = editorPlayer.getPosition()
         editorNearIds[2] = lastCp
@@ -178,8 +178,8 @@ rule "Sync Nearby CPs":
     else:
         # Standing still with nothing edited: nothing to do
         wait(NEAR_REFRESH)
-    # The drawn CP's rings, beam and number down: its 4 ids (the end ring's null without
-    # one), its copy and its index
+    # The drawn CP's rings, beam, and number down: its 4 ids (the end ring's null without
+    # one), its copy, and its index
     if editorNearAt >= 0:
         destroyEffect(editorNearIds[editorNearAt * 4 + 3])
         destroyEffect(editorNearIds[editorNearAt * 4 + 4])

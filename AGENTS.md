@@ -217,7 +217,9 @@ something fixed.
 - Translations are on [Weblate](https://hosted.weblate.org/projects/ballkour/), which opens
   PRs into develop. A new language also needs adding to `#!translations` in
   `src/ballkour.opy`.
-- English UI text uses the Oxford comma.
+- English lists of three or more take the Oxford comma ("CPs, orbs, and hints"), everywhere:
+  UI text, code comments, docstrings, tool and bot messages, docs, commits, and PRs. Other
+  languages follow their own rules.
 
 ## Courses and the editor
 

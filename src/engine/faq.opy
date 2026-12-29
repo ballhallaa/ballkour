@@ -39,7 +39,7 @@ rule "Open":
         50
     )
     # Each pass locks the player for the mode they're in, until the FAQ closes or they
-    # switch between playing, watching someone and freecam
+    # switch between playing, watching someone, and freecam
     while isFaqOpen(eventPlayer):
         if not eventPlayer.spectating[0]:
             # Without Rooted, which would stop mistakes and clears from counting, or
@@ -158,7 +158,7 @@ rule "Load HUD":
     faqHudText[0] = _("FAQ: <fgFFFFFFFF>@0 + @1</fg>")
     # Shown in Hints' text (Controls: Load Hints HUD)
     # Each answer is its own string in white, with its question in light blue and the game's own
-    # labels (controls, HUD and lobby names) in orange, in questions too, the ones
+    # labels (controls, HUD, and lobby names) in orange, in questions too, the ones
     # ballkour.com/faq marks. A mode or HUD text keeps its own HUD's color instead (Freemode
     # violet, Assist Mode pink, Spectator blue, (DISCONNECTED) white, disqualified red). Color tags can't nest, so a label in a
     # question closes the light blue and opens it again after. The answers are English only, with the translated ones at ballkour.com/faq: in all 14

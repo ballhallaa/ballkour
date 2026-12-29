@@ -12,7 +12,7 @@ import { api, TOKEN } from "./discord.mjs";
 
 const DRY_RUN = process.env.DRY_RUN !== "";
 const WEBHOOK_NAME = "Ballkour archive";
-const COPIED = new Set([0, 19, 20, 23]); // default, reply, slash command and context menu answers (not joins, pins, …)
+const COPIED = new Set([0, 19, 20, 23]); // default, reply, slash command, and context menu answers (not joins, pins, …)
 const GROUP_GAP = 10 * 60 * 1000; // a new group (with its time) after 10 minutes, as Discord does
 
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
@@ -32,7 +32,7 @@ const avatarOf = (u) => (u.avatar
   ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=128`
   : `https://cdn.discordapp.com/embed/avatars/${u.discriminator && u.discriminator !== "0" ? Number(u.discriminator) % 5 : Number((BigInt(u.id) >> 22n) % 6n)}.png`);
 
-// Every message in a channel, oldest first, without joins, pins and the like
+// Every message in a channel, oldest first, without joins, pins, and the like
 async function messagesIn(channel) {
   const all = [];
   for (let before = ""; ;) {

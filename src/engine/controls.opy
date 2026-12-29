@@ -161,7 +161,7 @@ macro isWheelOpenFor(player):
 
 
 # COND, and the editor's wheel not open, in editor builds: Freemode, Practice Mode, Assist
-# Mode, Hints, Prev./Next CP and the Steps work while Grab moves something placed too (user,
+# Mode, Hints, Prev./Next CP, and the Steps work while Grab moves something placed too (user,
 # 2026-11-24)
 macro unlessWheelOpen(COND):
     (((COND) and not isWheelOpenFor(localPlayer)) if isEditorOn else (COND))
@@ -440,7 +440,7 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # The editor has no spectating, lobby, FAQ or HUD page
+    # The editor has no spectating, lobby, FAQ, or HUD page
     if not isEditorOn:
         ctrlsHudText[7] = _("Spectate: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
@@ -716,7 +716,7 @@ macro ULT_SPECTATE = 64
 macro ULT_LOBBY = 128
 macro ULT_FAQ = 256
 # The modes are all Ultimate + Interact: alone for Freemode, with Reload for Practice Mode
-# (16 + 8) and with Melee for Assist Mode (16 + 256). They match ultInputKey exactly, so
+# (16 + 8), and with Melee for Assist Mode (16 + 256). They match ultInputKey exactly, so
 # holding one more button picks another mode instead.
 macro ULT_PRACTICE = 24
 macro ULT_ASSIST = 272
@@ -770,7 +770,7 @@ macro ultCourseInputReady():
                         )
                     )
                     or (ultInputIs(ULT_PREV_CP) and ownCp(eventPlayer) > 0)
-                    # Next CP on the course, Route Step and Practice Mode all need the
+                    # Next CP on the course, Route Step, and Practice Mode all need the
                     # player before the last CP, checked once for the 3 (2026-11-26 trim);
                     # the editor's checks first, so they fold away in other builds
                     or (

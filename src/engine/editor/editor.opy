@@ -11,7 +11,7 @@
 
 # The editor's files call each other's subroutines both ways (Repeat Mode runs Choose, which
 # the Wheel rule runs, as it does Repeat Mode), so they're declared here, before any file
-# calls one. Save Undo, Freecam and Blank Course are in declarations.opy, as rules before
+# calls one. Save Undo, Freecam, and Blank Course are in declarations.opy, as rules before
 # the editor's call them.
 subroutine showWheel
 subroutine showPick
@@ -39,11 +39,11 @@ subroutine readCpRow
 subroutine writeCpRow
 subroutine throttleCpEdit
 
-# The live export's own values, in lobby, leaderboard, spectator and run completion globals
+# The live export's own values, in lobby, leaderboard, spectator, and run completion globals
 # editor builds never use (not the scorecard's, which they have too):
 # the CPs to log again, from liveFrom to liveTo (liveTo -1 for none), and whether their hints
 # go too (liveHints); the CP being logged (liveCp), a copy of its row (liveRow), the item it's
-# at (liveItem) and its hint's place in the hint arrays (liveHintAt)
+# at (liveItem), and its hint's place in the hint arrays (liveHintAt)
 macro liveFrom = legacyLb
 macro liveTo = timeToBeat
 macro liveHints = timeToBeatFormatted
@@ -73,14 +73,14 @@ macro EDITOR_ROOT = 0
 macro EDITOR_GOAL_ORBS = 1
 macro EDITOR_CPS = 2
 macro EDITOR_ABILITIES = 4
-# Goal orbs, anti-orbs and the rest (user, 2026-11-20: goal orbs were on the
+# Goal orbs, anti-orbs, and the rest (user, 2026-11-20: goal orbs were on the
 # Checkpoints page). 6 was the Refresh Orb page's, gone (user, 2026-11-29).
 macro EDITOR_OBJECTS = 5
 macro EDITOR_SETTINGS = 8
 # Place Start's and Place End's edits (Checkpoint Option), pages no more (user,
 # 2026-11-21: they go straight to placing, Select does the rest), but what their edits run
 # as, for Undo's labels: a new CP or a blank course's start or finish, this CP's end,
-# Delete CP and Delete Endpoint (Select's). isAiming relies on them being 3 and 9.
+# Delete CP, and Delete Endpoint (Select's). isAiming relies on them being 3 and 9.
 macro EDITOR_START = 3
 macro EDITOR_END = 9
 # 10 was Export Course's Confirm and Cancel, gone with it (user, 2026-12-19: the course is
@@ -126,7 +126,7 @@ macro EDITOR_SET_RINGS = 40
 # While Grab holds something, with the wheel closed
 macro EDITOR_GRABBING = -2
 # Repeat mode, with the wheel closed: Primary Fire does again what was picked (repeatPage's
-# option) where you aim, until Reload (user, 2026-11-19: remove, place and grab
+# option) where you aim, until Reload (user, 2026-11-19: remove, place, and grab
 # many without reopening the wheel)
 macro EDITOR_REPEAT = -3
 
@@ -148,7 +148,7 @@ macro isShowingNearCps = lbObj
 # builds).
 macro isShowingLocation = hudPageAllTimeText
 # The option picked (editorItems[editorPick]), read once as Choose, Checkpoint Option, Object
-# Option and Reset Default start (Step Ability reads its callers'): each read of it cost 5
+# Option, and Reset Default start (Step Ability reads its callers'): each read of it cost 5
 # elements, and they read it ~90 times (−270, 2026-11-24). hudBoxAcross, which only the
 # lobby uses, and editor builds have none. Reads after an option rewrites its own label stay
 # on editorItems.
@@ -225,9 +225,9 @@ macro GRAB_OBJECT = 3
 macro GRAB_NEARBY_CP = 4
 
 
-# What Grab holds, by its noun (L_NOUNS + it): CP ring, end ring or goal orb by its
+# What Grab holds, by its noun (L_NOUNS + it): CP ring, end ring, or goal orb by its
 # kind (2, the bot spot's, unused), then an anti-orb, (refresh orbs and jump cloud, gone)
-# bounce pad (gone), grapple orb or anti-grapple orb, 11 for a freewalk cloud (kind 13).
+# bounce pad (gone), grapple orb, or anti-grapple orb, 11 for a freewalk cloud (kind 13).
 # Only a drop's label (L_CP_MOVE...) says it, so for any other edit it's whatever was held
 # last.
 macro grabNoun():
@@ -306,7 +306,7 @@ macro clipBefore = freecamQueue
 macro pasteJoin = playerToEnableFreecam
 # How many edits Undo keeps
 macro UNDO_STEPS = 100
-# Holding Primary Fire on Delete CP, Undo, Redo or a size or setting step repeats it: once on
+# Holding Primary Fire on Delete CP, Undo, Redo, or a size or setting step repeats it: once on
 # the press, again after HOLD_DELAY (Prev./Next CP's 0.25s), then every HOLD_REPEAT and the
 # edit's own wait (throttleCpEdit)
 macro HOLD_DELAY = 0.25
@@ -424,7 +424,7 @@ macro setOf(SET_LABEL):
     (SET_LABEL - L_SET_ORB)
 
 
-# Which of them its least, most and step go by: the recorded goal orbs' size (past
+# Which of them its least, most, and step go by: the recorded goal orbs' size (past
 # L_TITLES) as Orb Size's
 macro setKind(SET_LABEL):
     (setOf(SET_LABEL) * (SET_LABEL < L_TITLES))
@@ -640,7 +640,7 @@ macro wheelLookedAt():
 
 
 # The Abilities page's options, clockwise from the top: Piledriver's On or Off, Freewalk
-# right, Bhops at the bottom and Grapples left, with how many the CP gives (which opens its
+# right, Bhops at the bottom, and Grapples left, with how many the CP gives (which opens its
 # own page). Freewalk and Bhops step like the Grapples page (isStepPage) (user, 2026-11-26:
 # Freewalk and Fastball Freewalk were two; 2026-11-30: Fly-Through gone; 2026-12-20: Shield
 # Bounces gone, so the rest sit square). Picks go by label, not by place.
@@ -749,7 +749,7 @@ macro KEY_JUMP = 5
 # Grab's and repeat mode's chords are Melee's and Interact's, not Reload's, so Reload
 # resets the CP there (user, 2026-11-22, Grab 2026-11-23); it's still Discard/Done with
 # Melee. Melee and Interact swapped (user, 2026-11-23): Interact edits and selects, Melee
-# places, locks and finishes.
+# places, locks, and finishes.
 macro KEY_MELEE = 6
 # Crouch, for repeat mode's way back to the wheel (Crouch + Interact)
 macro KEY_CROUCH = 7
@@ -772,7 +772,7 @@ macro pressedKey(BUTTON, KEY):
     (eventPlayer.isHoldingButton(BUTTON) and not editorInteract[KEY])
 
 
-# What Grab last sent for Jump [0], the fires [1] and Ability 2 [2], as 1 + the state that
+# What Grab last sent for Jump [0], the fires [1], and Ability 2 [2], as 1 + the state that
 # decided it, so it sends each only as that changes: Allow/Disallow Button for all four,
 # every tick, was most of Grab's own load (resize lab H, 2026-12-13). allTimeRunsText, the
 # lobby's, which editor builds don't show.
@@ -813,7 +813,7 @@ def holdModeKeys():
             or eventPlayer.isHoldingButton(Button.INTERACT)
             or eventPlayer.isHoldingButton(Button.MELEE)
         )
-        # Secondary Fire pressed before Interact, Melee or Ultimate stays allowed until
+        # Secondary Fire pressed before Interact, Melee, or Ultimate stays allowed until
         # let go of: disallowing it lets go of the grapple, Interact retracts it (user,
         # 2026-11-23), and Is Firing Secondary turns on too late for a quick Interact
         eventPlayer.grabHeld[1] = eventPlayer.isHoldingButton(
@@ -828,7 +828,7 @@ def holdModeKeys():
         )
         # Melee too, as Select's Melee + Secondary Fire cycles rather than grapples.
         # Primary Fire alike: on its own it does nothing in these modes, so it shoots
-        # (user, 2026-11-22), and its edits all go with Melee, Interact or Ultimate.
+        # (user, 2026-11-22), and its edits all go with Melee, Interact, or Ultimate.
         # In Grab, only as what decides them changes (grabButtonsSent); repeat mode every
         # tick. Each is even while a key that holds it back is down.
         grabButtonsNow = (
@@ -941,7 +941,7 @@ macro startAddGrab(KIND, THING, LABEL):
 
 # What Grab's Reset (Melee + Jump) puts back, and what Grab gives something just added: the
 # size a new one of what it holds gets (Defaults). An object's by its kind (Defaults:
-# Objects): an anti-orb (0), a grapple orb (10) and an anti-grapple orb their own, goal orbs
+# Objects): an anti-orb (0), a grapple orb (10), and an anti-grapple orb their own, goal orbs
 # SET_ORB, and a freewalk cloud its own (1 to 8 were refresh orbs and the jump cloud's, 9
 # the bounce pad's, and GRAB 2 the bot spot's).
 macro grabDefaultSize():
@@ -1057,7 +1057,7 @@ macro stepSaidToo = isHudPageReady
 macro stepSaidAt = lobbyStats
 
 
-# A step's message: its label, CP and noun (label + UNDO_CP * CP + UNDO_NOUN * noun), as
+# A step's message: its label, CP, and noun (label + UNDO_CP * CP + UNDO_NOUN * noun), as
 # Undo says it
 macro stepMessage(SAID_STEP):
     editorSaysNounOnCp(
@@ -1138,7 +1138,7 @@ macro statsPlayer = lobbyCam
 # After a CP comes in past editorReloads[0] (editorReloads[1] 1) or goes out there (-1), once
 # lastCp has changed: the CP numbers past it move, so other players stay on their CP, those on
 # a deleted last CP going to the new last one (min()), and everyone's furthest CP and per-CP
-# stats stay with their CPs: the Splits' Best and Avg, the attempts and mistakes (user,
+# stats stay with their CPs: the Splits' Best and Avg, the attempts, and mistakes (user,
 # 2026-11-24). The editor's own CP is set by each edit.
 def shiftCps():
     @Name "Shift CPs"

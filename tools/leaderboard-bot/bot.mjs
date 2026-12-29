@@ -48,7 +48,7 @@ if (!DRY && !DATA_ROOT) {
   console.error("DATA_ROOT isn't set: point it at a checkout of the live-data branch, or set DRY_RUN=1");
   process.exit(1);
 }
-// "3", "3,5,7", "3-12" or "all" → the set of course numbers, or null when nothing is forced
+// "3", "3,5,7", "3-12", or "all" → the set of course numbers, or null when nothing is forced
 function forced(spec) {
   const s = String(spec || "").trim().toLowerCase();
   if (!s) return null;
@@ -56,7 +56,7 @@ function forced(spec) {
   const ns = new Set();
   for (const part of s.split(/[\s,]+/).filter(Boolean)) {
     const m = /^(\d+)(?:-(\d+))?$/.exec(part);
-    if (!m) throw new Error(`Can't read the course list ${JSON.stringify(spec)}: use a number (3), a list (3,5,7), a range (3-12) or all`);
+    if (!m) throw new Error(`Can't read the course list ${JSON.stringify(spec)}: use a number (3), a list (3,5,7), a range (3-12), or all`);
     const [a, b] = [Number(m[1]), Number(m[2] || m[1])];
     for (let n = Math.min(a, b); n <= Math.max(a, b); n++) ns.add(n);
   }

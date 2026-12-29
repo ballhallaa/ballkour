@@ -1,5 +1,5 @@
 // Gives every rated player on the Discord server one role for their place in the player ratings: Top 0.1%, Top 1%,
-// Top 5%, Top 10%, Top 20%, Top 30%, Top 40%, Top 50%, Top 60%, Top 70%, Top 80% or Top 90%, the best one they
+// Top 5%, Top 10%, Top 20%, Top 30%, Top 40%, Top 50%, Top 60%, Top 70%, Top 80%, or Top 90%, the best one they
 // reach, or Rated for the bottom 10%, each with "(Unassisted)" after it: Top 0.1% (Unassisted) and so on. Everyone
 // else on the server (not bots) gets Unrated (Unassisted). Their other rating roles are taken away, so nobody has two.
 // Only runs with a Discord ID count toward someone's role. The ratings are worked out in ratings.mjs.
@@ -38,7 +38,7 @@
 // or symbols around them are fine ("🥇 Top 10%", "🌐 Top-10 Rating (Global)"), and so are their color and place in
 // the list. Any that are missing are made, with no permissions. Legacy Top-10 Rating (Assisted) is found by its ID in
 // courses.json (legacyTop10Assisted), or else by name. Top-10 Run and Former Top-10 Run, the unassisted and
-// assisted Top-10 Rating roles, Former Top-10 Rating (Global) and Legacy Top-10 Rating are found by their IDs in
+// assisted Top-10 Rating roles, Former Top-10 Rating (Global), and Legacy Top-10 Rating are found by their IDs in
 // courses.json instead, and so are the ratings
 // heading (ratingsHeading), the badges heading (badgesHeading), and the other badges (badges). The bot needs Manage
 // Roles, its own role has to be above the rating roles and the badges heading in Server Settings → Roles, and it needs
@@ -218,7 +218,7 @@ try {
 const headingNamed = (id, fallback) => bare(((id && existing.find((r) => r.id === id)) || {}).name || "") || fallback;
 /* The ratings heading: an empty role whose name heads the rating roles on a member's profile (like "──── Ratings ────").
    Everyone with a rating role has it: a Top % or Rated role, unassisted, assisted, global, legacy, or legacy assisted, or Unrated
-   (Unassisted), Unrated (Assisted) or Unrated (Global), which everyone else gets, so that's every member but bots. Discord's onboarding can take it away when someone changes their Channels & Roles picks, so it's
+   (Unassisted), Unrated (Assisted), or Unrated (Global), which everyone else gets, so that's every member but bots. Discord's onboarding can take it away when someone changes their Channels & Roles picks, so it's
    given back on the next run (after a board is posted, and once a day). It used to be ball-bot's sticky role rule,
    which only knew the regular rating roles. */
 const heading = ROLES.ratingsHeading || "";

@@ -61,7 +61,7 @@ rule "Load Wheel":
     editorNearCps = []
     # An array from the start, as repeat mode writes it too (holdModeKeys)
     forgetGrabButtons()
-    # [0], [4] and [5] unused (SET_ORB; [5] was the bounce pad's strength)
+    # [0], [4], and [5] unused (SET_ORB; [5] was the bounce pad's strength)
     editorSettings = [0, cpDefaults[1], cpDefaults[0], cpDefaults[2], 0, 0]
     # And what they start at, after them (SET_DEFAULTS), for Melee's reset (Reset Default),
     # then new CPs' grapples (SET_GRAPPLE): NEW_CP_GRAPPLES and NEW_CP_COOLDOWN, and an unused slot
@@ -72,7 +72,7 @@ rule "Load Wheel":
         .concat([NEW_CP_GRAPPLES + ABILITY_COOLDOWN * NEW_CP_COOLDOWN, 0])
         .concat(cpDefaults.slice(3, 4))
         # The recorded goal orbs' size (SET_REC_ORB), then the anti-orbs', anti-grapple
-        # orbs' and grapple orbs' (SET_ANTI_ORB_SIZE on), the freewalk clouds' and an unused
+        # orbs', and grapple orbs' (SET_ANTI_ORB_SIZE on), the freewalk clouds' and an unused
         # one (the bounce pads', gone), and what each starts at, five on: the course's orb
         # size (1) and CLOUD_SIZE (3), with new CPs' rules (SET_RULES) and the slots between
         # at 0
@@ -248,7 +248,7 @@ def showWheel():
     if isEditorOn:
         eventPlayer.editorWheelIds = []
         # Where an add would put what it adds, looking as it will (Checkpoint: Load Objects): on
-        # the Objects page the goal orb, anti-orb, grapple orb or anti-grapple orb looked at (a
+        # the Objects page the goal orb, anti-orb, grapple orb, or anti-grapple orb looked at (a
         # freewalk cloud has its own, below), and on the Goal Orb and Record Goal Orbs
         # pages a goal orb wherever the crosshair is, so it stays up from Add Goal Orb on, at the recorded
         # orbs' own size on Record Goal Orbs (user, 2026-11-24)
@@ -278,7 +278,7 @@ def showWheel():
             ),
             editorOrbAt,
             # Each at the size the next of its kind gets (Defaults: Objects). Only the
-            # Objects page has the anti-orbs', grapple orbs' and anti-grapple orbs' labels.
+            # Objects page has the anti-orbs', grapple orbs', and anti-grapple orbs' labels.
             editorSettings[
                 (
                     SET_REC_ORB
@@ -496,7 +496,7 @@ def loadWheelPage():
             # Clockwise from the top left (turned half a slot, wheelTurn): Abilities, Colors,
             # Place End, Delete CP, Delete Hint, Place Start, End on the right and Start on
             # the left (user, 2026-11-19), Delete CP below End (user, 2026-11-21, 2026-11-23),
-            # Colors top right and Delete Hint bottom left (user, 2026-12-12). Place Start and Place
+            # Colors top right, and Delete Hint bottom left (user, 2026-12-12). Place Start and Place
             # End place their ring, and Delete CP deletes the CP, again and again while held
             # (Choose).
             editorItems = [
@@ -533,7 +533,7 @@ def loadWheelPage():
         elif editorPage == EDITOR_SET_CPS:
             # Where the Abilities page has them, clockwise from the top: Ring Size
             # (L_SET_CP_OPENERS + 2) where Piledriver is, Freewalk right, stepped there,
-            # Bhops at the bottom and Grapple left (user, 2026-11-26: was its own page, with
+            # Bhops at the bottom, and Grapple left (user, 2026-11-26: was its own page, with
             # Fastball Freewalk; 2026-11-30: Fly-Through gone; 2026-12-20: Shield Bounce
             # gone, so the rest sit square)
             editorItems = [
@@ -809,7 +809,7 @@ def chooseOption():
         elif editorPage == EDITOR_OBJECTS:
             objectOption()
         elif editorPage == EDITOR_SETTINGS:
-            # Colors, Objects or Checkpoints, each its own page: one place on from
+            # Colors, Objects, or Checkpoints, each its own page: one place on from
             # EDITOR_SET_OBJECTS' order (Objects, Checkpoints, Colors)
             editorPage = EDITOR_SET_OBJECTS + (editorPick + 2) % 3
             loadWheelPage()
@@ -1049,7 +1049,7 @@ rule "Wheel":
     eventPlayer.disallowButton(Button.PRIMARY_FIRE)
     eventPlayer.disallowButton(Button.SECONDARY_FIRE)
     # Melee too, the Defaults pages' reset and repeat mode's modifier, so it doesn't punch
-    # (mech form, the cat) on the wheel, in Grab or in repeat mode (user, 2026-11-22)
+    # (mech form, the cat) on the wheel, in Grab, or in repeat mode (user, 2026-11-22)
     eventPlayer.disallowButton(Button.MELEE)
     # Holding Crouch for the wheel flew Freecam's cat down (user, 2026-11-19), so it's off
     # until it's let go of, for the wheel and for what Grab or repeat mode take up after

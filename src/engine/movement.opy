@@ -53,7 +53,7 @@ rule "Bhopping":
                     loop()
 
 
-# While the editor's Grab holds something (placing, moving or adding), orbs and objects
+# While the editor's Grab holds something (placing, moving, or adding), orbs and objects
 # aren't used up: one placed where the ball is would be, and Reset CP leaves the host be
 # until it's dropped (user, 2026-11-22). They still play their sound and do what they do.
 macro isHostHolding = (

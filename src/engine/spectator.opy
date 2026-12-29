@@ -206,7 +206,7 @@ def disableSpectator():
         if not eventPlayer.spectating[3] and eventPlayer.spectating[1] != null:
             eventPlayer.spectating[4] = eventPlayer.spectating[1].runCurrentCp
         # Going in, Jetpack Cat spawns where the ball was, on the course, but Wrecking Ball spawned
-        # wherever the freecam was, which can be inside a wall, under the floor or up in the sky.
+        # wherever the freecam was, which can be inside a wall, under the floor, or up in the sky.
         # So the player is first held on the checkpoint they land on, and Wrecking Ball spawns
         # there. The camera already shows it, and they're invisible (the swap keeps it, and it
         # hides them from their own camera too) and nameless, so nobody sees them move. Freemode
@@ -347,7 +347,7 @@ rule "Watch Input":
     @Condition eventPlayer.isHoldingButton(Button.ABILITY_1) == true
     @Condition eventPlayer.spectating[0] == true
 
-    # Prev./Next Player, X-Hair Player and Reattach, in one rule that reads the buttons once a
+    # Prev./Next Player, X-Hair Player, and Reattach, in one rule that reads the buttons once a
     # tick, like Controls: Ultimate Input
     eventPlayer.watchInputKey = -1
     while eventPlayer.isHoldingButton(Button.ABILITY_1) and eventPlayer.spectating[0]:
@@ -552,7 +552,7 @@ def enableFreecamForSpectators():
     @Name "Enable Freecam For Spectators"
 
     if hasSettingsPage:
-        # For players spectating someone who enables spectator mode, goes to the lobby or leaves.
+        # For players spectating someone who enables spectator mode, goes to the lobby, or leaves.
         # Each one's in playerToEnableFreecam meanwhile, which nothing else can use before the
         # loop's done, as it never waits.
         for index in range(len(getAllPlayers())):
@@ -597,7 +597,7 @@ rule "Freecam Queue":
     @Condition len(freecamQueue) > 0
 
     # One hero swap at a time, since a hero swap spikes the server's load and several watchers can lose their
-    # target at once. Skips anyone who left, left spectator mode or started watching someone else meanwhile.
+    # target at once. Skips anyone who left, left spectator mode, or started watching someone else meanwhile.
     if (
         entityExists(freecamQueue[0])
         and freecamQueue[0].spectating[0]
