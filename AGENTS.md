@@ -138,6 +138,8 @@ something fixed.
   paste.
 - **Numbers in `.replace()`:** a raw number shows as -2147483648. Use
   `.replace(mark, "{}".format(n))`.
+- **Big numbers:** Overwatch caps a number in the script at 10,000,000, with no warning. A color
+  packed into one number goes past it from `0x989681` up.
 - **Compressed strings:** these contain raw control characters, so parse compiled output
   with `split("\n")`, not `splitlines()`.
 

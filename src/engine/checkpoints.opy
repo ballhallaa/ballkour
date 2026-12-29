@@ -845,22 +845,22 @@ rule "Load Objects":
         [],
         # [4] The flag's Color Cycle (Flag Cycle): ringCycleIndex's colors as RGB, in its
         # order, their <fg> tags' (red, orange, yellow, lime green, green, turquoise, aqua,
-        # sky blue, blue, violet, purple, rose), each as one number, as 3 in a vector cost 5
-        # elements more
+        # sky blue, blue, violet, purple, rose). Not each as one number: Overwatch caps a
+        # number at 10,000,000, which turned every color with much red gray (2026-12-28)
         [
-            0xC80013,
-            0xEC9900,
-            0xFFFF00,
-            0xA0E81B,
-            0x45FF57,
-            0x00E697,
-            0x00EAEA,
-            0x6CBEF4,
-            0x27AAFF,
-            0x6432FF,
-            0xA149C5,
-            0xFF3291
-        ].map(lambda tag: vect(floor(tag / 65536), floor(tag / 256) % 256, tag % 256))
+            vect(200, 0, 19),
+            vect(236, 153, 0),
+            vect(255, 255, 0),
+            vect(160, 232, 27),
+            vect(69, 255, 87),
+            vect(0, 230, 151),
+            vect(0, 234, 234),
+            vect(108, 190, 244),
+            vect(39, 170, 255),
+            vect(100, 50, 255),
+            vect(161, 73, 197),
+            vect(255, 50, 145)
+        ]
     ]
     # Two start rings and two end rings that follow the checkpoint, shown in turn so neither
     # moves while shown (Show CP Rings), each end ring with its light shaft. Per-size rings
