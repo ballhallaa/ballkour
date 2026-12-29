@@ -454,20 +454,11 @@ globalvar faqHudText = []
 
 
 # A line of the Controls list's colors: [0] what goes before its label and [1] before its
-# keys, as it is when OK, else grayed out. Editor builds pad every line's keys 12 spaces more
-# than its own padding, as wide as Prev./Next Language with their (Hold), which only they
-# have (user, 2026-12-24); [2] is without that, for the hints line. Kept once, as each of the
-# 12 lines writing its own out cost ~15 elements more (2026-12-28 trim). Every global is
-# taken, so it borrows one each build never uses, as atMark does: the Lobby Top 3's title in
-# editor builds, the wheel's labels in the others.
-macro LINE_COLORS = (
-    [
-        ["<fg808080FF>", "            ", ""],
-        ["", "            <fgFFFFFFFF>", "<fgFFFFFFFF>"]
-    ]
-    if isEditorOn
-    else [["<fg808080FF>", "", ""], ["", "<fgFFFFFFFF>", "<fgFFFFFFFF>"]]
-)
+# keys, as it is when OK, else grayed out. Kept once, as each of the 12 lines writing its own
+# out cost ~15 elements more (2026-12-28 trim). Every global is taken, so it borrows one each
+# build never uses, as atMark does: the Lobby Top 3's title in editor builds, the wheel's
+# labels in the others.
+macro LINE_COLORS = [["<fg808080FF>", ""], ["", "<fgFFFFFFFF>"]]
 
 
 macro lineColors(OK):
@@ -800,7 +791,6 @@ playervar pickCp
 playervar grabHeld
 # The run's slowest CPs, for the run completion text (Completion: Load Slowest CPs): during
 # the run, each cleared CP's [split, mistakes, ground time] by its number, and at the finish
-subroutine makeNameplate
 # the text's rows. Normal builds only.
 playervar slowestCps
 # The run's ground time when the player got to the CP (Hints: Reset CP Mistakes), for its
@@ -810,6 +800,7 @@ playervar cpStartGroundTime
 playervar index 127
 
 # Player
+subroutine makeNameplate
 subroutine showCpNameplate
 subroutine hidePlayer
 

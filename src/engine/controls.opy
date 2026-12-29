@@ -194,8 +194,8 @@ rule "Load HUD":
     # The lobby finder has its own list (Lobby Finder: Load HUD)
     @Condition isLobbyFinderOn == false
 
-    # At the top, under a blank line of its own. Each line is its own HUD text, centered on
-    # its own.
+    # At the top, under a blank line of its own. Each line is its own HUD text, as Overwatch
+    # centers a text as a whole: lines sharing one start at its widest one's left edge.
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -209,37 +209,43 @@ rule "Load HUD":
     # The editor's wheel (Editor: Wheel) at the very top, as in the hints HUD's line
     if isEditorOn:
         ctrlsHudText[21] = _("Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
-        # And Freecam under it, in the same text (Editor: Freecam)
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            # Only the editor's, and not again while it's open, but in repeat mode (Select and
+            # the rest) and Grab, which it opens from (Repeat Mode, Grab Mode; user,
+            # 2026-11-23/24). The host's too while it's closed, as opening it takes it back
+            # (Editor: Wheel).
+            lineInColor(
+                _(ctrlsHudText[21]),
+                (
+                    localPlayer == editorPlayer
+                    or localPlayer == hostPlayer
+                    and editorPage == -1
+                )
+                and not isWheelOpenFor(localPlayer)
+            )
+            .replace(atMark(0), inputBindingString(Button.INTERACT))
+            .replace(atMark(1), inputBindingString(Button.CROUCH)),
+            HudPosition.TOP,
+            4.004,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        # And Freecam under it (Editor: Freecam), not while the wheel's open
         ctrlsHudText[22] = _("Freecam: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
             ),
-            "{}\n{}".format(
-                # Only the editor's, and not again while it's open, but in repeat mode
-                # (Select and the rest) and Grab, which it opens from (Repeat Mode, Grab
-                # Mode; user, 2026-11-23/24). The host's too while it's closed, as opening
-                # it takes it back (Editor: Wheel).
-                lineInColor(
-                    _(ctrlsHudText[21]),
-                    (
-                        localPlayer == editorPlayer
-                        or localPlayer == hostPlayer
-                        and editorPage == -1
-                    )
-                    and not isWheelOpenFor(localPlayer)
-                )
-                .replace(atMark(0), inputBindingString(Button.INTERACT))
-                .replace(atMark(1), inputBindingString(Button.CROUCH)),
-                # Not while the wheel's open
-                lineInColor(
-                    _(ctrlsHudText[22]), localPlayer != editorPlayer or editorPage < 0
-                )
-                .replace(atMark(0), inputBindingString(Button.ULTIMATE))
-                .replace(atMark(1), inputBindingString(Button.ABILITY_1))
-            ),
+            lineInColor(
+                _(ctrlsHudText[22]), localPlayer != editorPlayer or editorPage < 0
+            )
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.ABILITY_1)),
             HudPosition.TOP,
-            4.005,
+            4.006,
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
@@ -277,40 +283,39 @@ rule "Load HUD":
     # gray on CP 0 and Next on the last CP; back from CP 0's own end still works. Both work
     # while Grab moves something placed too (unlessWheelOpen).
     if isEditorOn:
-        ctrlsHudText[20] = _(
-            "@0Prev. Step: @1@2 + @3 + @4</fg>"
-            "\n@5Next Step: @6@2 + @3 + @7</fg>"
-        )
+        ctrlsHudText[20] = _("@0Prev. Step: @1@2 + @3 + @4</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
             ),
-            # Back's line (@0, @1), then Next's (@5, @6), each test worked out once
-            [
-                [
-                    lineColors(
-                        unlessWheelOpen(
-                            localPlayer.runCurrentCp > 0 or isAtOwnEnd(localPlayer)
-                        )
-                    ),
-                    lineColors(
-                        unlessWheelOpen(localPlayer.runCurrentCp < placedLastCp)
-                    )
-                ]
-            ]
-            .map(
-                lambda colors: _(ctrlsHudText[20])
-                .replace(atMark(0), colors[0][0])
-                .replace(atMark(1), colors[0][1])
-                .replace(atMark(5), colors[1][0])
-                .replace(atMark(6), colors[1][1])
-            )[0]
+            grayUnless(
+                _(ctrlsHudText[20]),
+                unlessWheelOpen(
+                    localPlayer.runCurrentCp > 0 or isAtOwnEnd(localPlayer)
+                )
+            )
             .replace(atMark(2), inputBindingString(Button.ULTIMATE))
             .replace(atMark(3), inputBindingString(Button.INTERACT))
-            .replace(atMark(4), inputBindingString(Button.PRIMARY_FIRE))
-            .replace(atMark(7), inputBindingString(Button.SECONDARY_FIRE)),
+            .replace(atMark(4), inputBindingString(Button.PRIMARY_FIRE)),
             HudPosition.TOP,
-            4.025,
+            4.024,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        ctrlsHudText[30] = _("@0Next Step: @1@2 + @3 + @4</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            grayUnless(
+                _(ctrlsHudText[30]),
+                unlessWheelOpen(localPlayer.runCurrentCp < placedLastCp)
+            )
+            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(3), inputBindingString(Button.INTERACT))
+            .replace(atMark(4), inputBindingString(Button.SECONDARY_FIRE)),
+            HudPosition.TOP,
+            4.026,
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
@@ -373,40 +378,51 @@ rule "Load HUD":
             HudReeval.VISIBILITY_AND_STRING
         )
     ctrlsHudText[4] = _("@0Freemode: @1@2 + @3</fg>")
-    # Practice Mode and Assist Mode are Freemode's keys and one more, so they're under it,
-    # in the same text, which saves two of the 128 texts per server (Lobby: Load Buttons)
+    hudSubheader(
+        getAllPlayers().filter(
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+        ),
+        grayUnless(
+            _(ctrlsHudText[4]),
+            (
+                unlessWheelOpen(canToggleFreemode(localPlayer))
+                if isEditorOn
+                else canUseCpControls(localPlayer)
+            )
+        )
+        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(3), inputBindingString(Button.INTERACT)),
+        HudPosition.TOP,
+        4.05,
+        HUD_ORANGE,
+        HudReeval.VISIBILITY_AND_STRING
+    )
+    # Practice Mode and Assist Mode are Freemode's keys and one more, so they're under it
     ctrlsHudText[19] = _("@0Practice Mode: @1@2 + @3 + @4</fg>")
+    hudSubheader(
+        getAllPlayers().filter(
+            lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+        ),
+        grayUnless(_(ctrlsHudText[19]), unlessWheelOpen(canUseCpControls(localPlayer)))
+        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(3), inputBindingString(Button.INTERACT))
+        .replace(atMark(4), inputBindingString(Button.RELOAD)),
+        HudPosition.TOP,
+        4.052,
+        HUD_ORANGE,
+        HudReeval.VISIBILITY_AND_STRING
+    )
     ctrlsHudText[18] = _("@0Assist Mode: @1@2 + @3 + @4</fg>")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        "{}\n{}\n{}".format(
-            grayUnless(
-                _(ctrlsHudText[4]),
-                (
-                    unlessWheelOpen(canToggleFreemode(localPlayer))
-                    if isEditorOn
-                    else canUseCpControls(localPlayer)
-                )
-            )
-            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
-            .replace(atMark(3), inputBindingString(Button.INTERACT)),
-            grayUnless(
-                _(ctrlsHudText[19]), unlessWheelOpen(canUseCpControls(localPlayer))
-            )
-            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
-            .replace(atMark(3), inputBindingString(Button.INTERACT))
-            .replace(atMark(4), inputBindingString(Button.RELOAD)),
-            grayUnless(
-                _(ctrlsHudText[18]), unlessWheelOpen(not isSpectating(localPlayer))
-            )
-            .replace(atMark(2), inputBindingString(Button.ULTIMATE))
-            .replace(atMark(3), inputBindingString(Button.INTERACT))
-            .replace(atMark(4), inputBindingString(Button.MELEE))
-        ),
+        grayUnless(_(ctrlsHudText[18]), unlessWheelOpen(not isSpectating(localPlayer)))
+        .replace(atMark(2), inputBindingString(Button.ULTIMATE))
+        .replace(atMark(3), inputBindingString(Button.INTERACT))
+        .replace(atMark(4), inputBindingString(Button.MELEE)),
         HudPosition.TOP,
-        4.05,
+        4.054,
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
@@ -504,10 +520,7 @@ rule "Load HUD":
         )
     # Last in the editor's list, for everyone in it (HUD Input)
     if isEditorOn:
-        ctrlsHudText[16] = _(
-            "Prev. Language: <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>"
-            "\nNext Language: <fgFFFFFFFF>@0 + @1 + @3 (Hold)</fg>"
-        )
+        ctrlsHudText[16] = _("Prev. Language: <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -515,31 +528,66 @@ rule "Load HUD":
             _(ctrlsHudText[16])
             .replace(atMark(0), inputBindingString(Button.ULTIMATE))
             .replace(atMark(1), inputBindingString(Button.JUMP))
-            .replace(atMark(2), inputBindingString(Button.PRIMARY_FIRE))
-            .replace(atMark(3), inputBindingString(Button.SECONDARY_FIRE)),
+            .replace(atMark(2), inputBindingString(Button.PRIMARY_FIRE)),
             HudPosition.TOP,
             4.12,
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
+        ctrlsHudText[31] = _("Next Language: <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
+            ),
+            _(ctrlsHudText[31])
+            .replace(atMark(0), inputBindingString(Button.ULTIMATE))
+            .replace(atMark(1), inputBindingString(Button.JUMP))
+            .replace(atMark(2), inputBindingString(Button.SECONDARY_FIRE)),
+            HudPosition.TOP,
+            4.122,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
     # The editor has no spectating
     if not isEditorOn:
-        ctrlsHudText[10] = _(
-            "<fg808080FF>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</fg>\n"
-            "<fgF99E1AFF>Spectator Controls</fg>\n"
-            "Disable: <fgFFFFFFFF>@0 + @1</fg>"
-        )
+        # What only works while spectating, under a line and a title of its own
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
                     isViewingCtrlsList(localPlayer) and isSpectating(localPlayer)
                 )
             ),
-            _(ctrlsHudText[10])
+            "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
+            HudPosition.TOP,
+            4.13,
+            rgb(128, 128, 128),
+            HudReeval.VISIBILITY
+        )
+        ctrlsHudText[10] = _("Spectator Controls")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and isSpectating(localPlayer)
+                )
+            ),
+            _(ctrlsHudText[10]),
+            HudPosition.TOP,
+            4.132,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        ctrlsHudText[32] = _("Disable: <fgFFFFFFFF>@0 + @1</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and isSpectating(localPlayer)
+                )
+            ),
+            _(ctrlsHudText[32])
             .replace(atMark(0), inputBindingString(Button.ULTIMATE))
             .replace(atMark(1), inputBindingString(Button.ABILITY_1)),
             HudPosition.TOP,
-            4.13,
+            4.134,
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
@@ -576,10 +624,7 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        ctrlsHudText[13] = _(
-            "@0Prev. Player: @1@2 + @3</fg>"
-            "\n@0Next Player: @1@2 + @4</fg>"
-        )
+        ctrlsHudText[13] = _("@0Prev. Player: @1@2 + @3</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
@@ -588,38 +633,58 @@ rule "Load HUD":
             ),
             grayUnless(_(ctrlsHudText[13]), localPlayer.spectating[7])
             .replace(atMark(2), inputBindingString(Button.ABILITY_1))
-            .replace(atMark(3), inputBindingString(Button.PRIMARY_FIRE))
-            .replace(atMark(4), inputBindingString(Button.SECONDARY_FIRE)),
+            .replace(atMark(3), inputBindingString(Button.PRIMARY_FIRE)),
             HudPosition.TOP,
             4.16,
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        ctrlsHudText[14] = _("@0X-Hair Player: @1@2 + @3</fg>@4")
-        ctrlsHudText[15] = _("\nFreecam: <fgFFFFFFFF>Move</fg>")
+        ctrlsHudText[33] = _("@0Next Player: @1@2 + @3</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
                     isViewingCtrlsList(localPlayer) and isSpectating(localPlayer)
                 )
             ),
-            # Freecam shares X-Hair Player's text
+            grayUnless(_(ctrlsHudText[33]), localPlayer.spectating[7])
+            .replace(atMark(2), inputBindingString(Button.ABILITY_1))
+            .replace(atMark(3), inputBindingString(Button.SECONDARY_FIRE)),
+            HudPosition.TOP,
+            4.162,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        ctrlsHudText[14] = _("@0X-Hair Player: @1@2 + @3</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer) and isSpectating(localPlayer)
+                )
+            ),
             grayUnless(
                 _(ctrlsHudText[14]),
                 localPlayer.spectating[2] and localPlayer.spectating[7]
             )
             .replace(atMark(2), inputBindingString(Button.ABILITY_1))
-            .replace(atMark(3), inputBindingString(Button.ABILITY_2))
-            .replace(
-                atMark(4),
-                (
-                    _(ctrlsHudText[15])
-                    if allControlsOr(not localPlayer.spectating[2])
-                    else ""
-                )
-            ),
+            .replace(atMark(3), inputBindingString(Button.ABILITY_2)),
             HudPosition.TOP,
             4.17,
+            HUD_ORANGE,
+            HudReeval.VISIBILITY_AND_STRING
+        )
+        # Only out of freecam, which moving starts
+        ctrlsHudText[15] = _("Freecam: <fgFFFFFFFF>Move</fg>")
+        hudSubheader(
+            getAllPlayers().filter(
+                lambda localPlayer: controlsVisible(
+                    isViewingCtrlsList(localPlayer)
+                    and isSpectating(localPlayer)
+                    and not localPlayer.spectating[2]
+                )
+            ),
+            _(ctrlsHudText[15]),
+            HudPosition.TOP,
+            4.18,
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
@@ -1331,7 +1396,7 @@ rule "Load Hints HUD":
                     lambda canToggle: (
                         _(hintsHudText[0])
                         .replace(atMark(0), lineColors(canToggle)[0])
-                        .replace(atMark(1), lineColors(canToggle)[2])
+                        .replace(atMark(1), lineColors(canToggle)[1])
                         .replace(atMark(2), inputBindingString(Button.ULTIMATE))
                         .replace(atMark(3), inputBindingString(Button.ABILITY_2))
                         if allControlsOr(
