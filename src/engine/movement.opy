@@ -65,15 +65,22 @@ macro isHostHolding = (
 macro isObjectKept = isHostHolding or eventPlayer.isInFreemode
 
 
-# How far past a grapple orb's sphere the crosshair's line may pass and still grapple it
-# (Grapple Use). With none, aims at an orb's edge up close missed by 0.1-0.2 m, as the line
-# drifts a little from the crosshair with distance (user's labs, 2026-12-21).
-macro GRAPPLE_ORB_SLACK = 0.2
+# How far past a grapple orb's sphere the claw may land and still grapple it (Grapple Use).
+# The line drifts from the crosshair by 0.1-0.2 m with distance (user's labs, 2026-12-21), but
+# at 0.2, one landing visibly below the orb counted (user's clip, 2026-12-28).
+macro GRAPPLE_ORB_SLACK = 0.1
 
 # How far above the eyes the ball's camera looks from, rolling (Grapple Use: grapple orbs
-# and anti-grapple orbs): a line from there along the facing sat on the crosshair at ~15 m
-# (user's lab, 2026-12-20). The mech's view is first-person, from the eyes.
-macro GRAPPLE_ORB_RISE = 0.9
+# and anti-grapple orbs). A line from there along the facing sat on the crosshair with 0.9 at
+# ~15 m (user's lab, 2026-12-20), and with 0.7-0.75 at ~10 m (user's clip, 2026-12-28). The
+# mech's view is first-person, from the eyes.
+macro GRAPPLE_ORB_RISE = 0.75
+
+
+# The claw's radius (m): it catches on what's this close to the crosshair's line (Grapple Use).
+# Measured from the user's clips (2026-12-28): it grabbed a lamppost with the crosshair up to
+# ~0.3 m beside it, and a ledge ~0.27 m below, and went past the post at 0.3-0.35 m.
+macro CLAW_RADIUS = 0.3
 
 
 # How far a thing at POINT is from the grapple's line, grappleFrom to grappleFrom +
@@ -126,30 +133,55 @@ rule "Grapple Use":
         grappleFrom = eventPlayer.getEyePosition() + vect(
             0, GRAPPLE_ORB_RISE * eventPlayer.isUsingAbility1(), 0
         )
-        grappleRay = (
-            raycast(
-                grappleFrom,
-                grappleFrom + eventPlayer.getFacingDirection() * GRAPPLE_RANGE,
-                null,
-                null,
-                false
-            ).getHitPosition()
-            - grappleFrom
+        # Where the claw lands, until it's made the claw's line below: the first thing hit by
+        # the crosshair's line (angle 0) or 8 around it, CLAW_RADIUS away, as the claw is as
+        # thick as that and one line went past a post it grabbed (user, 2026-12-28). It's how
+        # far along the crosshair's line that is, not the hit itself: the nearest hit on a
+        # post was the highest line's, 0.3 m above the claw. First, sideways from the line,
+        # for those 8.
+        grappleRay = normalize(
+            crossProduct(eventPlayer.getFacingDirection(), Vector.UP)
         )
-        # A grapple orb (OBJECT_GRAPPLE_ORB) is grappled by aiming at it (user, 2026-12-20):
-        # the crosshair's line, up to its first wall, passes within GRAPPLE_ORB_SLACK of its
-        # sphere. The line stops at its own wall hit, as an orb sunk into a wall shows only
-        # a cap; run past it, the line took aims well off the orb (user's labs,
-        # 2026-12-20/21). The first not grappled yet, its place carried in [4] (Orb
-        # Checkpoint: objectsTouched). touched is Touch Object's, which writes it again next
-        # tick.
+        grappleRay = (
+            grappleFrom
+            + eventPlayer.getFacingDirection()
+            * sorted(
+                [0, 45, 90, 135, 180, 225, 270, 315, 360]
+                .map(
+                    lambda angle: grappleFrom
+                    + (
+                        grappleRay * cosDeg(angle)
+                        + crossProduct(grappleRay, eventPlayer.getFacingDirection())
+                        * sinDeg(angle)
+                    )
+                    * (CLAW_RADIUS * (angle != 0))
+                )
+                .map(
+                    lambda start: distance(
+                        start,
+                        raycast(
+                            start,
+                            start + eventPlayer.getFacingDirection() * GRAPPLE_RANGE,
+                            null,
+                            null,
+                            false
+                        ).getHitPosition()
+                    )
+                )
+            )[0]
+        )
+        # A grapple orb (OBJECT_GRAPPLE_ORB) is grappled by the claw landing in it, within
+        # GRAPPLE_ORB_SLACK of its sphere. Not by going through it to a wall or ground
+        # behind (user, 2026-12-28: the orb on a lamppost, grappled past the post). The
+        # first not grappled yet, its place carried in [4] (Orb Checkpoint: objectsTouched).
+        # touched is Touch Object's, which writes it again next tick.
         eventPlayer.touched = (
             eventPlayer.cpData[5]
             .map(lambda thing, i: thing.concat([i]))
             .filter(
                 lambda thing: thing[2] == OBJECT_GRAPPLE_ORB
                 and not hasUsedObject(eventPlayer, thing[4])
-                and grappleGap(thing[0]) <= thing[1] * 0.6 + GRAPPLE_ORB_SLACK
+                and distance(thing[0], grappleRay) <= thing[1] * 0.6 + GRAPPLE_ORB_SLACK
             )[0]
         )
         # An anti-grapple orb (OBJECT_ANTI_GRAPPLE) stops it as it's fired: the claw pulls
@@ -158,7 +190,6 @@ rule "Grapple Use":
         # starting in it, lets go at once, and grapples no grapple orb. Only as it's fired,
         # and not counted, so the grapple's back once the button is let go of (user,
         # 2026-11-25).
-        grappleRay += grappleFrom
         grappleFrom = eventPlayer.getPosition() + vect(0, 0.7, 0)
         grappleRay -= grappleFrom
         if eventPlayer.cpData[5].any(
