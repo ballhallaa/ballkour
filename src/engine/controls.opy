@@ -195,7 +195,7 @@ rule "Load HUD":
     @Condition isLobbyFinderOn == false
 
     # At the top, under a blank line of its own. Each line is its own HUD text, centered on
-    # its own, which the padding keeps lined up.
+    # its own.
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -206,14 +206,11 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # The editor's wheel (Editor: Wheel) at the very top, padded like New Run (same key
-    # count), as in the hints HUD's line
+    # The editor's wheel (Editor: Wheel) at the very top, as in the hints HUD's line
     if isEditorOn:
-        ctrlsHudText[21] = _("Editor:         <fgFFFFFFFF>@0 (Hold) + @1</fg>")
+        ctrlsHudText[21] = _("Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
         # And Freecam under it, in the same text (Editor: Freecam)
-        ctrlsHudText[22] = _(
-            "Freecam:                          <fgFFFFFFFF>@0 + @1</fg>"
-        )
+        ctrlsHudText[22] = _("Freecam: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -246,9 +243,9 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    # Each line is one translated string with its padding inside, so a translation can
-    # pad its own label. Grayed-out lines take their colors as arguments for the same reason.
-    ctrlsHudText[0] = _("@0Prev. CP:                                  @1@2 + @3</fg>")
+    # Each line is one translated string. Grayed-out lines take their colors as arguments, so
+    # they don't need a second one.
+    ctrlsHudText[0] = _("@0Prev. CP: @1@2 + @3</fg>")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -261,7 +258,7 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    ctrlsHudText[1] = _("@0Next CP:                                   @1@2 + @3</fg>")
+    ctrlsHudText[1] = _("@0Next CP: @1@2 + @3</fg>")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -281,8 +278,8 @@ rule "Load HUD":
     # while Grab moves something placed too (unlessWheelOpen).
     if isEditorOn:
         ctrlsHudText[20] = _(
-            "@0Prev. Step:                        @1@2 + @3 + @4</fg>"
-            "\n@5Next Step:                        @6@2 + @3 + @7</fg>"
+            "@0Prev. Step: @1@2 + @3 + @4</fg>"
+            "\n@5Next Step: @6@2 + @3 + @7</fg>"
         )
         hudSubheader(
             getAllPlayers().filter(
@@ -317,21 +314,13 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    ctrlsHudText[2] = _("@0Reset CP:                               @1@2 (Hold)</fg>")
-    ctrlsHudText[3] = _("New Run:                     <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
+    ctrlsHudText[2] = _("@0Reset CP: @1@2 (Hold)</fg>")
+    ctrlsHudText[3] = _("New Run: <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
     # Their lines for players who set them to Press on the lobby's Settings page
-    # (resetLine), without (Hold). The lines are centered, so the label's padding grows by
-    # the (Hold) it drops: the line keeps its width and stays put, with its keys at the
-    # column's right edge like the other lines' (user, 2026-12-01: dropping it moved the
-    # whole line half its width, and see-through text still draws its outline). Each
-    # language pads its own.
+    # (resetLine), without (Hold)
     if hasSettingsPage:
-        ctrlsHudText[27] = _(
-            "@0Reset CP:                                             @1@2</fg>"
-        )
-        ctrlsHudText[28] = _(
-            "New Run:                                   <fgFFFFFFFF>@0 + @1</fg>"
-        )
+        ctrlsHudText[27] = _("@0Reset CP: @1@2</fg>")
+        ctrlsHudText[28] = _("New Run: <fgFFFFFFFF>@0 + @1</fg>")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -347,7 +336,7 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     # ALL_CONTROLS shows each line a text can switch to as well, in a text of its own under
-    # it, for checking their padding: here the Press lines (resetLine)
+    # it, for checking how they look: here the Press lines (resetLine)
     if ALL_CONTROLS and hasSettingsPage:
         hudSubheader(
             getAllPlayers().filter(lambda localPlayer: controlsVisible(false)),
@@ -383,11 +372,11 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    ctrlsHudText[4] = _("@0Freemode:                                @1@2 + @3</fg>")
+    ctrlsHudText[4] = _("@0Freemode: @1@2 + @3</fg>")
     # Practice Mode and Assist Mode are Freemode's keys and one more, so they're under it,
     # in the same text, which saves two of the 128 texts per server (Lobby: Load Buttons)
-    ctrlsHudText[19] = _("@0Practice Mode:                @1@2 + @3 + @4</fg>")
-    ctrlsHudText[18] = _("@0Assist Mode:               @1@2 + @3 + @4</fg>")
+    ctrlsHudText[19] = _("@0Practice Mode: @1@2 + @3 + @4</fg>")
+    ctrlsHudText[18] = _("@0Assist Mode: @1@2 + @3 + @4</fg>")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -422,9 +411,7 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     # Toggles them either way, so it's one line whether they're on or off
-    ctrlsHudText[5] = _(
-        "@0Hints:                                         @1@2 + @3</fg>"
-    )
+    ctrlsHudText[5] = _("@0Hints: @1@2 + @3</fg>")
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -439,9 +426,7 @@ rule "Load HUD":
     )
     # The editor has no spectating, lobby, FAQ or HUD page
     if not isEditorOn:
-        ctrlsHudText[7] = _(
-            "Spectate:                           <fgFFFFFFFF>@0 + @1</fg>"
-        )
+        ctrlsHudText[7] = _("Spectate: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
@@ -458,10 +443,8 @@ rule "Load HUD":
         )
         # Lobby/Pause, or just Lobby while spectating. One text for both, as texts are capped at
         # 128 per server, HUD texts included (Lobby: Load Buttons).
-        ctrlsHudText[8] = _("Lobby/Pause:             <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
-        ctrlsHudText[9] = _(
-            "Lobby:                          <fgFFFFFFFF>@0 + @1 (Hold)</fg>"
-        )
+        ctrlsHudText[8] = _("Lobby/Pause: <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
+        ctrlsHudText[9] = _("Lobby: <fgFFFFFFFF>@0 + @1 (Hold)</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -492,9 +475,7 @@ rule "Load HUD":
             )
         # Under Lobby/Pause (or Lobby), for everyone, as it works anywhere but first person,
         # where the list doesn't show (HUD Input)
-        ctrlsHudText[6] = _(
-            "FAQ:                                     <fgFFFFFFFF>@0 + @1</fg>"
-        )
+        ctrlsHudText[6] = _("FAQ: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -508,7 +489,7 @@ rule "Load HUD":
             HudReeval.VISIBILITY_AND_STRING
         )
         # Under FAQ, for everyone, as it works wherever FAQ does (Controls: Settings)
-        ctrlsHudText[17] = _("Settings:                   <fgFFFFFFFF>@0 + @1</fg>")
+        ctrlsHudText[17] = _("Settings: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
@@ -524,8 +505,8 @@ rule "Load HUD":
     # Last in the editor's list, for everyone in it (HUD Input)
     if isEditorOn:
         ctrlsHudText[16] = _(
-            "Prev. Language:  <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>"
-            "\nNext Language:  <fgFFFFFFFF>@0 + @1 + @3 (Hold)</fg>"
+            "Prev. Language: <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>"
+            "\nNext Language: <fgFFFFFFFF>@0 + @1 + @3 (Hold)</fg>"
         )
         hudSubheader(
             getAllPlayers().filter(
@@ -545,8 +526,8 @@ rule "Load HUD":
     if not isEditorOn:
         ctrlsHudText[10] = _(
             "<fg808080FF>- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</fg>\n"
-            "<fgF99E1AFF>        Spectator Controls</fg>\n"
-            "Disable:                             <fgFFFFFFFF>@0 + @1</fg>"
+            "<fgF99E1AFF>Spectator Controls</fg>\n"
+            "Disable: <fgFFFFFFFF>@0 + @1</fg>"
         )
         hudSubheader(
             getAllPlayers().filter(
@@ -562,7 +543,7 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        ctrlsHudText[11] = _("@0Reattach:                          @1@2 + @3</fg>")
+        ctrlsHudText[11] = _("@0Reattach: @1@2 + @3</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
@@ -580,7 +561,7 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        ctrlsHudText[12] = _("@0First Person:                   @1@2 + @3</fg>")
+        ctrlsHudText[12] = _("@0First Person: @1@2 + @3</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
@@ -596,8 +577,8 @@ rule "Load HUD":
             HudReeval.VISIBILITY_AND_STRING
         )
         ctrlsHudText[13] = _(
-            "@0Prev. Player:                  @1@2 + @3</fg>"
-            "\n@0Next Player:                   @1@2 + @4</fg>"
+            "@0Prev. Player: @1@2 + @3</fg>"
+            "\n@0Next Player: @1@2 + @4</fg>"
         )
         hudSubheader(
             getAllPlayers().filter(
@@ -614,10 +595,8 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        ctrlsHudText[14] = _("@0X-Hair Player:                 @1@2 + @3</fg>@4")
-        ctrlsHudText[15] = _(
-            "\nFreecam:                                  <fgFFFFFFFF>Move</fg>"
-        )
+        ctrlsHudText[14] = _("@0X-Hair Player: @1@2 + @3</fg>@4")
+        ctrlsHudText[15] = _("\nFreecam: <fgFFFFFFFF>Move</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
