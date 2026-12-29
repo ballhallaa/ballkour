@@ -61,7 +61,6 @@ rule "Initialize":
                         )
                 timeToBeat[lbRank] += lbObj / 100
     nameplateObjs = []
-    tinyNameplateObjs = []
 
 
 rule "Inspector After Startup":

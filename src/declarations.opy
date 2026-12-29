@@ -397,7 +397,6 @@ globalvar serverLoadAvg
 globalvar players
 globalvar hostPlayerName
 globalvar nameplateObjs
-globalvar tinyNameplateObjs
 globalvar scorecard
 # The player whose row Update Scorecard is on
 globalvar scorecardPlayer
@@ -801,6 +800,7 @@ playervar pickCp
 playervar grabHeld
 # The run's slowest CPs, for the run completion text (Completion: Load Slowest CPs): during
 # the run, each cleared CP's [split, mistakes, ground time] by its number, and at the finish
+subroutine makeNameplate
 # the text's rows. Normal builds only.
 playervar slowestCps
 # The run's ground time when the player got to the CP (Hints: Reset CP Mistakes), for its
