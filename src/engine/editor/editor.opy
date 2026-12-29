@@ -130,18 +130,6 @@ macro EDITOR_GRABBING = -2
 macro EDITOR_REPEAT = -3
 
 
-# While the wheel's open, or Grab moves something already placed, which stays on its CP. Not
-# in repeat mode (Select and the rest) or while adding (Grab with an add's next copy), which
-# ignore their own keys while Ultimate is held, and whose edits follow the CP the editor is
-# on (user, 2026-11-23: Prev./Next CP; 2026-11-24: every combo). editorPage is -1 when idle.
-macro isEditorBusy():
-    (
-        editorPage != -1
-        and editorPage != EDITOR_REPEAT
-        and not (editorPage == EDITOR_GRABBING and editorGrab[6])
-    )
-
-
 # The page repeat mode repeats an option of: EDITOR_ROOT for Grab (grab mode), or -1 for
 # none. Place Start and Place End keep their page here while Grab holds the ring
 # (isAiming). Every global was taken, so it's lbRunCount, which editor builds never use (as
@@ -313,8 +301,8 @@ macro pasteAt = hudBoxLines
 macro clipBefore = scorecardSorted
 # While Paste adds its CPs, true once it has saved an Undo step: each later step is marked
 # joined to the one before it ([8] of an Add Checkpoint step), so Undo and Redo take the
-# whole paste back or do it again at once (user, 2026-11-27). scorecardRows, as above.
-macro pasteJoin = scorecardRows
+# whole paste back or do it again at once (user, 2026-11-27). scorecardPlayer, as above.
+macro pasteJoin = scorecardPlayer
 # How many edits Undo keeps
 macro UNDO_STEPS = 100
 # Holding Primary Fire on Delete CP, Undo, Redo or a size or setting step repeats it: once on
@@ -854,7 +842,7 @@ def holdModeKeys():
         )
         if editorPage != EDITOR_GRABBING or grabButtonsSent[1] != grabButtonsNow:
             grabButtonsSent[1] = grabButtonsNow
-            if grabButtonsNow % 2 == 0:
+            if not grabButtonsNow % 2:
                 eventPlayer.disallowButton(Button.PRIMARY_FIRE)
                 # Not one held first, which doesn't edit either (Grab Mode)
                 if not eventPlayer.grabHeld[1]:
@@ -877,7 +865,7 @@ def holdModeKeys():
         )
         if editorPage != EDITOR_GRABBING or grabButtonsSent[2] != grabButtonsNow:
             grabButtonsSent[2] = grabButtonsNow
-            if grabButtonsNow % 2 == 0:
+            if not grabButtonsNow % 2:
                 eventPlayer.disallowButton(Button.ABILITY_2)
             else:
                 allowAbility(Button.ABILITY_2)
@@ -1046,13 +1034,8 @@ macro editorSays(LABEL):
     editorText[LABEL]
 
 
-# An edit's message with the CP it was made on, as Undo and Redo say it (user, 2026-11-21).
-# NUMBER must be set before the press, like LABEL.
-macro editorSaysOnCp(LABEL, NUMBER):
-    "{} (CP {})".format(editorSays(LABEL), NUMBER)
-
-
-# The same with NOUN (L_NOUNS + NOUN) in a drop's label: "Move Anti-Orb (CP 5)"
+# An edit's message with the CP it was made on, as Undo and Redo say it (user, 2026-11-21),
+# and NOUN (L_NOUNS + NOUN) in a drop's label: "Move Anti-Orb (CP 5)"
 macro editorSaysNounOnCp(LABEL, NOUN, NUMBER):
     "{} (CP {})".format(
         editorSays(LABEL).replace(atMark(0), editorSays(L_NOUNS + (NOUN))), NUMBER
@@ -1305,8 +1288,7 @@ rule "Editor Language":
 
 # Keeps wheelEditor to the editor while their wheel is open, a tick behind at most. Only
 # the wheel's state: the Controls list's lines were only ever gray while it was open, Grab
-# moving something placed included (user, 2026-11-24), so the rest of isEditorBusy went
-# unread (−~90, 2026-11-24).
+# moving something placed included (user, 2026-11-24).
 rule "Sync Wheel Editor":
     @Condition isEditorOn == true
     @Condition wheelEditor != (editorPlayer if editorPage >= 0 else null)

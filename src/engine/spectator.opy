@@ -6,7 +6,7 @@
 def toggleSpectator():
     @Name "Toggle"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # spectating[i]: [0]isSpectating [1]whoPlayerIsSpectating [2]isInFreecam [3]isInDisconnectedFreecam [4]disconnectedFreecamCp [5]isFirstPersonSpectating [6]isTransitioningIntoFirstPerson [7]hasSpectatableTargets [8]crosshairTarget [9]crosshairTargetDelay [10]spectatorAmnt [11]queuedCamPos [12]queuedCamLookAt
         if not eventPlayer.spectating[0]:
             enableSpectator()
@@ -15,13 +15,13 @@ def toggleSpectator():
 
 
 rule "Load HUD":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     # The HUD page shows these lines even when they're not in use, without a player's name,
     # so they can be turned off ahead of time
     # With the name of who they're watching, if anyone. One text for both, as texts are
     # capped at 128 per server, HUD texts included (Lobby: Load Buttons).
-    spectatorHudText[0] = _("\nSpectating")
-    spectatorHudText[1] = _("\nSpectating @0")
+    spectatorHudText[0] = _("Spectating")
+    spectatorHudText[1] = _("Spectating @0")
     spectatorHudText[2] = _("Freecam On")
     hudSubtext(
         getAllPlayers().filter(
@@ -30,7 +30,7 @@ rule "Load HUD":
                 and localPlayer.spectating[2]
                 or isHudPage(localPlayer)
             )
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
             and isHudLineOn(localPlayer, HUD_FREECAM)
         ),
         _(spectatorHudText[2]),
@@ -47,7 +47,7 @@ rule "Load HUD":
                 and localPlayer.spectating[3]
                 or isHudPage(localPlayer)
             )
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
             and isHudLineOn(localPlayer, HUD_DISCONNECTED)
         ),
         _(spectatorHudText[3]),
@@ -61,10 +61,10 @@ rule "Load HUD":
     # white, like the HUD's other numbers, so the label stays blue.
     # Spectating is under it in the same text, as texts are capped at 128 per server (Lobby:
     # Load Buttons), each left out while it's turned off
-    spectatorHudText[4] = _("\nSpectators: @0")
+    spectatorHudText[4] = _("Spectators: @0")
     hudSubtext(
         getAllPlayers().filter(
-            lambda localPlayer: localPlayer.faqPage == 0
+            lambda localPlayer: not isFaqOpen(localPlayer)
             and (
                 (localPlayer.spectating[10] > 0 or isHudPage(localPlayer))
                 and isHudLineOn(localPlayer, HUD_SPECTATORS)
@@ -72,42 +72,43 @@ rule "Load HUD":
                 and isHudLineOn(localPlayer, HUD_SPECTATING)
             )
         ),
-        "{}{}".format(
-            (
-                _(spectatorHudText[4]).replace(
-                    atMark(0),
-                    "<fgFFFFFFFF>{}</fg>".format(
-                        HUD_PAGE_SPECTATORS
-                        if isHudPage(localPlayer)
-                        else localPlayer.spectating[10]
-                    )
-                )
-                if (localPlayer.spectating[10] > 0 or isHudPage(localPlayer))
-                and isHudLineOn(localPlayer, HUD_SPECTATORS)
-                else ""
-            ),
-            (
-                "{}{}".format(
-                    (
-                        "\n"
-                        if (localPlayer.spectating[10] > 0 or isHudPage(localPlayer))
-                        and isHudLineOn(localPlayer, HUD_SPECTATORS)
-                        else ""
-                    ),
-                    (
-                        _(spectatorHudText[1]).replace(
-                            atMark(0), localPlayer.spectating[1]
+        [
+            (localPlayer.spectating[10] > 0 or isHudPage(localPlayer))
+            and isHudLineOn(localPlayer, HUD_SPECTATORS)
+        ].map(
+            lambda hasSpectators: "\n{}{}".format(
+                (
+                    _(spectatorHudText[4]).replace(
+                        atMark(0),
+                        "<fgFFFFFFFF>{}</fg>".format(
+                            HUD_PAGE_SPECTATORS
+                            if isHudPage(localPlayer)
+                            else localPlayer.spectating[10]
                         )
-                        if localPlayer.spectating[0]
-                        and localPlayer.spectating[1] != null
-                        else _(spectatorHudText[0])
                     )
+                    if hasSpectators
+                    else ""
+                ),
+                (
+                    "{}{}".format(
+                        "\n\n" if hasSpectators else "",
+                        (
+                            _(spectatorHudText[1]).replace(
+                                atMark(0), localPlayer.spectating[1]
+                            )
+                            if localPlayer.spectating[0]
+                            and localPlayer.spectating[1] != null
+                            else _(spectatorHudText[0])
+                        )
+                    )
+                    if (localPlayer.spectating[0] or isHudPage(localPlayer))
+                    and isHudLineOn(localPlayer, HUD_SPECTATING)
+                    else ""
                 )
-                if (localPlayer.spectating[0] or isHudPage(localPlayer))
-                and isHudLineOn(localPlayer, HUD_SPECTATING)
-                else ""
             )
-        ),
+        )[
+            0
+        ],
         HudPosition.LEFT,
         1.1,
         rgb(0, 190, 255),
@@ -118,7 +119,7 @@ rule "Load HUD":
 def enableSpectator():
     @Name "Enable"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         eventPlayer.isViewingRunCompletionText = false
         stopChasingVariable(eventPlayer.runTime)
         eventPlayer.isRunPaused = true
@@ -145,12 +146,7 @@ def enableSpectator():
         if eventPlayer.isInLobby:
             leaveLobby()
             eventPlayer.teleport(cps[eventPlayer.runCurrentCp][0])
-            eventPlayer.setFacing(
-                directionTowards(
-                    eventPlayer.getEyePosition(), cps[eventPlayer.runCurrentCp][7]
-                ),
-                Relativity.TO_WORLD
-            )
+            faceNextCp()
             wait()
         enableFreecam()
         wait()
@@ -181,18 +177,19 @@ macro spectatorCamPos(target):
 def startSpectatorCamera():
     @Name "Start Spectator Camera"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         eventPlayer.startCamera(
             spectatorCamPos(eventPlayer.spectating[1]),
             eventPlayer.spectating[1].getEyePosition()
             + eventPlayer.spectating[1].getFacingDirection(),
-            250
+            # Quicker to follow in first person (Enable First Person)
+            evalOnce(500 if eventPlayer.spectating[6] else 250)
         )
 
 
 rule "Hold Queued Camera":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer in freecamQueue
     @Condition eventPlayer.spectating[2] == false
     @Condition eventPlayer.faqPage == 0
@@ -204,7 +201,7 @@ rule "Hold Queued Camera":
 def disableSpectator():
     @Name "Disable"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         eventPlayer.isLoading = true
         if not eventPlayer.spectating[3] and eventPlayer.spectating[1] != null:
             eventPlayer.spectating[4] = eventPlayer.spectating[1].runCurrentCp
@@ -216,7 +213,7 @@ def disableSpectator():
         # leaves them where they are instead, unless the nearest walkable spot can't see their feet
         # or head, which means they're inside the map, so they're dropped on that spot.
         if not eventPlayer.isInFreemode:
-            if eventPlayer.faqPage == 0:
+            if not isFaqOpen(eventPlayer):
                 eventPlayer.startCamera(
                     cps[eventPlayer.spectating[4]][0] + vect(0, 1.7, 0),
                     cps[eventPlayer.spectating[4]][0]
@@ -224,8 +221,7 @@ def disableSpectator():
                     + eventPlayer.getFacingDirection(),
                     0
                 )
-            eventPlayer.setInvisibility(Invis.ALL)
-            eventPlayer.nameplate = _("{}").format("")
+            hidePlayer()
             eventPlayer.startForcingPosition(cps[eventPlayer.spectating[4]][0], false)
             # The camera gets its own tick too, so the swap still happens alone
             wait()
@@ -247,7 +243,7 @@ def disableSpectator():
         # mistakes, movement, orbs). The hold on the checkpoint lasts until the run's teleport.
         eventPlayer.enableEnvironmentCollision()
         eventPlayer.setMoveSpeed(100)
-        if eventPlayer.faqPage == 0:
+        if not isFaqOpen(eventPlayer):
             eventPlayer.stopCamera()
         eventPlayer.setInvisibility(Invis.NONE)
         eventPlayer.allowButton(Button.PRIMARY_FIRE)
@@ -299,7 +295,7 @@ macro spectatablePlayers(player):
 
 rule "Track If Anyone Is Spectatable":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.spectating[0] == true
     @Condition eventPlayer.spectating[7] != (len(spectatablePlayers(eventPlayer)) > 0)
 
@@ -327,100 +323,73 @@ macro watchInputKeyNow():
 macro watchInputReady():
     (
         not eventPlayer.watchInputDone
-        and eventPlayer.faqPage == 0
+        and not isFaqOpen(eventPlayer)
         and not eventPlayer.spectating[5]
+        # Prev. and Next Player work out of freecam too. Reattach needs the player it goes back
+        # to, and the others someone to go to.
         and (
-            (
-                (
-                    eventPlayer.watchInputKey % 512 == WATCH_PREV_PLAYER
-                    or eventPlayer.watchInputKey % 512 == WATCH_NEXT_PLAYER
-                )
-                and eventPlayer.spectating[7]
-            )
-            or (
-                eventPlayer.watchInputKey % 512 == WATCH_CROSSHAIR_PLAYER
-                and eventPlayer.spectating[2]
-                and eventPlayer.spectating[7]
-            )
-            or (
-                eventPlayer.watchInputKey % 512 == WATCH_REATTACH
-                and eventPlayer.spectating[1] != null
-                and eventPlayer.spectating[2]
-            )
+            eventPlayer.watchInputKey % 512 in [WATCH_PREV_PLAYER, WATCH_NEXT_PLAYER]
+            or eventPlayer.spectating[2]
+        )
+        and (
+            eventPlayer.spectating[1] != null
+            if eventPlayer.watchInputKey % 512 == WATCH_REATTACH
+            else eventPlayer.spectating[7]
+            and eventPlayer.watchInputKey % 512
+            in [WATCH_PREV_PLAYER, WATCH_NEXT_PLAYER, WATCH_CROSSHAIR_PLAYER]
         )
     )
 
 
 rule "Watch Input":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.isHoldingButton(Button.ABILITY_1) == true
     @Condition eventPlayer.spectating[0] == true
 
-    # Prev./Next Player, X-Hair Player and Reattach, in one rule like Controls: Ultimate Input
+    # Prev./Next Player, X-Hair Player and Reattach, in one rule that reads the buttons once a
+    # tick, like Controls: Ultimate Input
     eventPlayer.watchInputKey = -1
     while eventPlayer.isHoldingButton(Button.ABILITY_1) and eventPlayer.spectating[0]:
-        waitUntil(
-            not eventPlayer.isHoldingButton(Button.ABILITY_1)
-            or not eventPlayer.spectating[0]
-            or watchInputKeyNow() != eventPlayer.watchInputKey
-            or watchInputReady(),
-            Math.INFINITY
-        )
         eventPlayer.watchInputLastKey = eventPlayer.watchInputKey
         eventPlayer.watchInputKey = watchInputKeyNow()
         if eventPlayer.watchInputKey != eventPlayer.watchInputLastKey:
             eventPlayer.watchInputDone = false
-        elif (
-            eventPlayer.isHoldingButton(Button.ABILITY_1) and eventPlayer.spectating[0]
-        ):
-            # Like Ultimate Input, the input can run
+        if watchInputReady():
             eventPlayer.watchInputDone = true
-            if eventPlayer.watchInputKey % 512 == WATCH_PREV_PLAYER:
-                prevPlayerInput()
-            elif eventPlayer.watchInputKey % 512 == WATCH_NEXT_PLAYER:
-                nextPlayerInput()
+            if eventPlayer.watchInputKey % 512 in [
+                WATCH_PREV_PLAYER,
+                WATCH_NEXT_PLAYER
+            ]:
+                otherPlayerInput()
             elif eventPlayer.watchInputKey % 512 == WATCH_CROSSHAIR_PLAYER:
                 crosshairPlayerInput()
             elif eventPlayer.watchInputKey % 512 == WATCH_REATTACH:
                 reattachToSpectatingTarget()
+        else:
+            wait()
 
 
-def prevPlayerInput():
-    @Name "Prev. Player"
+def otherPlayerInput():
+    @Name "Prev./Next Player"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         if not (eventPlayer.spectating[2] and eventPlayer.spectating[3]):
             eventPlayer.spectating[1].spectating[10]--
         eventPlayer.spectateTargets = spectatablePlayers(eventPlayer)
-        # index() is -1 if they aren't spectatable, which starts from the first player
+        # One on in the list, or with Next Player one back. index() is -1 if they aren't
+        # spectatable, which starts from the first player.
         eventPlayer.spectating[1] = eventPlayer.spectateTargets[
-            (eventPlayer.spectateTargets.index(eventPlayer.spectating[1]) + 1)
+            [eventPlayer.spectateTargets.index(eventPlayer.spectating[1])].map(
+                lambda at: at
+                + (
+                    1
+                    if at < 0 or eventPlayer.watchInputKey % 512 == WATCH_PREV_PLAYER
+                    else len(eventPlayer.spectateTargets) - 1
+                )
+            )[0]
             % len(eventPlayer.spectateTargets)
         ]
-        reattachToSpectatingTarget()
-        eventPlayer.spectating[1].spectating[10]++
-        eventPlayer.spectating[4] = eventPlayer.spectating[1].runCurrentCp
-
-
-def nextPlayerInput():
-    @Name "Next Player"
-
-    if not isEditorOn:
-        if not (eventPlayer.spectating[2] and eventPlayer.spectating[3]):
-            eventPlayer.spectating[1].spectating[10]--
-        eventPlayer.spectateTargets = spectatablePlayers(eventPlayer)
-        if eventPlayer.spectating[1] in eventPlayer.spectateTargets:
-            eventPlayer.spectating[1] = eventPlayer.spectateTargets[
-                (
-                    eventPlayer.spectateTargets.index(eventPlayer.spectating[1])
-                    + len(eventPlayer.spectateTargets)
-                    - 1
-                )
-                % len(eventPlayer.spectateTargets)
-            ]
-        else:
-            eventPlayer.spectating[1] = eventPlayer.spectateTargets[0]
         reattachToSpectatingTarget()
         eventPlayer.spectating[1].spectating[10]++
         eventPlayer.spectating[4] = eventPlayer.spectating[1].runCurrentCp
@@ -429,7 +398,7 @@ def nextPlayerInput():
 def crosshairPlayerInput():
     @Name "Crosshair Player"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # The one closest to the crosshair, not the first in slot order
         eventPlayer.spectating[8] = sorted(
             getAllPlayers().filter(
@@ -466,7 +435,7 @@ def crosshairPlayerInput():
 
 rule "Enable Freecam Input":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.spectating[0] == true
     @Condition eventPlayer.spectating[2] == false
     @Condition magnitude(eventPlayer.getThrottle()) > 0 or (
@@ -489,17 +458,19 @@ rule "Enable Freecam Input":
 def enableFreecam():
     @Name "Enable Freecam"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         if playerToEnableFreecam == null:
             playerToEnableFreecam = eventPlayer
         # The player is already Jetpack Cat: callers swap first, so the swap gets its own moment
         playerToEnableFreecam.disableEnvironmentCollision(true)
-        if playerToEnableFreecam.faqPage == 0:
+        if not playerToEnableFreecam.faqPage:
             playerToEnableFreecam.stopCamera()
         playerToEnableFreecam.stopForcingPosition()
         if entityExists(playerToEnableFreecam.spectating[1]):
             # Starts the freecam where the spectator camera was
-            freecamStartPos = spectatorCamPos(playerToEnableFreecam.spectating[1])
+            freecamStartPos = [playerToEnableFreecam.spectating[1]].map(
+                lambda watched: spectatorCamPos(watched)
+            )[0]
             playerToEnableFreecam.teleport(
                 freecamStartPos
                 - (
@@ -535,7 +506,7 @@ def enableFreecam():
 def swapToJetpackCat():
     @Name "Swap To Jetpack Cat"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         if eventPlayer.getHero() != Hero.JETPACK_CAT:
             eventPlayer.startForcingHero(Hero.JETPACK_CAT)
 
@@ -543,7 +514,7 @@ def swapToJetpackCat():
 def swapToWreckingBall():
     @Name "Swap To Wrecking Ball"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # Like Swap To Jetpack Cat
         if eventPlayer.getHero() != Hero.WRECKING_BALL:
             eventPlayer.startForcingHero(Hero.WRECKING_BALL)
@@ -551,7 +522,7 @@ def swapToWreckingBall():
 
 rule "Freecam Start":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.spectating[2] == true
     @Condition eventPlayer.spectating[0] == true
     @Condition eventPlayer.getHero() == Hero.JETPACK_CAT
@@ -567,7 +538,7 @@ rule "Freecam Start":
 
 rule "Environment Death":
     @Event playerDied
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.spectating[0] == true
     @Condition eventPlayer.spectating[6] == false
 
@@ -580,41 +551,47 @@ rule "Environment Death":
 def enableFreecamForSpectators():
     @Name "Enable Freecam For Spectators"
 
-    if not isEditorOn:
-        # For players spectating someone who enables spectator mode, goes to the lobby or leaves
+    if hasSettingsPage:
+        # For players spectating someone who enables spectator mode, goes to the lobby or leaves.
+        # Each one's in playerToEnableFreecam meanwhile, which nothing else can use before the
+        # loop's done, as it never waits.
         for index in range(len(getAllPlayers())):
-            if getAllPlayers()[index].spectating[0] == true:
-                if getAllPlayers()[index].spectating[1] == eventPlayer:
-                    if getAllPlayers()[index].spectating[5] == true:
-                        getAllPlayers()[index].resurrect()
-                        getAllPlayers()[index].spectating[5] = false
-                    if getAllPlayers()[index].spectating[2] == false:
-                        # Its swap to Jetpack Cat waits its turn in Freecam Queue, with the camera held where it was
-                        if entityExists(eventPlayer):
-                            getAllPlayers()[index].spectating[11] = spectatorCamPos(
-                                eventPlayer
-                            )
-                            getAllPlayers()[index].spectating[12] = (
-                                eventPlayer.getEyePosition()
-                                + eventPlayer.getFacingDirection()
-                            )
-                        else:
-                            getAllPlayers()[index].spectating[11] = getAllPlayers()[
-                                index
-                            ].getEyePosition()
-                            getAllPlayers()[index].spectating[12] = (
-                                getAllPlayers()[index].getEyePosition()
-                                + getAllPlayers()[index].getFacingDirection()
-                            )
-                        getAllPlayers()[index].stopForcingPosition()
-                        freecamQueue.append(getAllPlayers()[index])
-                    getAllPlayers()[index].spectating[1] = null
-                    getAllPlayers()[index].spectating[3] = true
-                    eventPlayer.spectating[10]--
+            playerToEnableFreecam = getAllPlayers()[index]
+            if (
+                playerToEnableFreecam.spectating[0]
+                and playerToEnableFreecam.spectating[1] == eventPlayer
+            ):
+                if playerToEnableFreecam.spectating[5]:
+                    playerToEnableFreecam.resurrect()
+                    playerToEnableFreecam.spectating[5] = false
+                if not playerToEnableFreecam.spectating[2]:
+                    # Its swap to Jetpack Cat waits its turn in Freecam Queue, with the camera held where it was
+                    if entityExists(eventPlayer):
+                        playerToEnableFreecam.spectating[11] = spectatorCamPos(
+                            eventPlayer
+                        )
+                        playerToEnableFreecam.spectating[12] = (
+                            eventPlayer.getEyePosition()
+                            + eventPlayer.getFacingDirection()
+                        )
+                    else:
+                        playerToEnableFreecam.spectating[11] = (
+                            playerToEnableFreecam.getEyePosition()
+                        )
+                        playerToEnableFreecam.spectating[12] = (
+                            playerToEnableFreecam.getEyePosition()
+                            + playerToEnableFreecam.getFacingDirection()
+                        )
+                    playerToEnableFreecam.stopForcingPosition()
+                    freecamQueue.append(playerToEnableFreecam)
+                playerToEnableFreecam.spectating[1] = null
+                playerToEnableFreecam.spectating[3] = true
+                eventPlayer.spectating[10]--
+        playerToEnableFreecam = null
 
 
 rule "Freecam Queue":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     # Enable Freecam only falls back to the event player when playerToEnableFreecam isn't set, which it always is here
     @SuppressWarnings w_mismatched_subroutine_event
     @Condition len(freecamQueue) > 0
@@ -626,15 +603,9 @@ rule "Freecam Queue":
         and freecamQueue[0].spectating[0]
         and freecamQueue[0].spectating[3]
         and not freecamQueue[0].spectating[2]
-        and freecamQueue[0].getHero() != Hero.JETPACK_CAT
     ):
-        freecamQueue[0].startForcingHero(Hero.JETPACK_CAT)
-    if (
-        entityExists(freecamQueue[0])
-        and freecamQueue[0].spectating[0]
-        and freecamQueue[0].spectating[3]
-        and not freecamQueue[0].spectating[2]
-    ):
+        if freecamQueue[0].getHero() != Hero.JETPACK_CAT:
+            freecamQueue[0].startForcingHero(Hero.JETPACK_CAT)
         playerToEnableFreecam = freecamQueue[0]
         enableFreecam()
         # Starts the freecam where its camera was held
@@ -657,7 +628,7 @@ rule "Freecam Queue":
 def syncSpectatorCps():
     @Name "Sync Spectators' Checkpoint"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # For players spectating someone whose checkpoint changed
         getAllPlayers().filter(
             lambda p: p.spectating[1] == eventPlayer and not p.spectating[3]
@@ -667,27 +638,21 @@ def syncSpectatorCps():
 def reattachToSpectatingTarget():
     @Name "Reattach"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # Watching someone as Jetpack Cat would play its sounds at their position. Out of freecam,
         # the camera goes to the target first, and Wrecking Ball spawns on the checkpoint being
         # viewed rather than wherever the freecam is (see Disable), with the player hidden and nameless.
         if eventPlayer.getHero() != Hero.WRECKING_BALL:
-            if eventPlayer.faqPage == 0:
+            if not isFaqOpen(eventPlayer):
                 startSpectatorCamera()
-            eventPlayer.setInvisibility(Invis.ALL)
-            eventPlayer.nameplate = _("{}").format("")
+            hidePlayer()
             eventPlayer.startForcingPosition(cps[eventPlayer.spectating[4]][0], false)
             wait()
         swapToWreckingBall()
-        eventPlayer.applyImpulse(
-            eventPlayer.getVelocity() * -0.001,
-            0.001,
-            Relativity.TO_WORLD,
-            Impulse.CANCEL_CONTRARY_MOTION_XYZ
-        )
-        eventPlayer.setInvisibility(Invis.ALL)
+        stopBall()
+        hidePlayer()
         eventPlayer.startForcingPosition(eventPlayer.spectating[1].getPosition())
-        if eventPlayer.faqPage == 0:
+        if not isFaqOpen(eventPlayer):
             startSpectatorCamera()
         eventPlayer.disallowButton(Button.PRIMARY_FIRE)
         eventPlayer.disallowButton(Button.SECONDARY_FIRE)
@@ -696,15 +661,13 @@ def reattachToSpectatingTarget():
         eventPlayer.setAbility1Enabled(false)
         eventPlayer.disallowButton(Button.ABILITY_2)
         eventPlayer.setAbility2Enabled(false)
-        # Nameplates are shown with _(), so a blank one has to be a translated string too
-        eventPlayer.nameplate = _("{}").format("")
         eventPlayer.spectating[2] = false
         eventPlayer.spectating[3] = false
 
 
 rule "Enable First Person Input":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
     @Condition eventPlayer.isHoldingButton(Button.PRIMARY_FIRE) == false
     @Condition eventPlayer.isHoldingButton(Button.SECONDARY_FIRE) == false
@@ -731,22 +694,17 @@ def enableFirstPersonSpectator():
     @Name "Enable First Person"
     @SuppressWarnings w_chase_9999
 
-    if not isEditorOn:
+    if hasSettingsPage:
         eventPlayer.setRespawnTime(Math.INFINITY)
         eventPlayer.spectating[6] = true
         kill(eventPlayer)
         eventPlayer.firstPersonSpectatingTime = 0
         chaseAtRate(eventPlayer.firstPersonSpectatingTime, 9999, 1)
         wait()
-        eventPlayer.spectating[6] = false
         eventPlayer.spectating[5] = true
         eventPlayer.enableDeathSpectateTargetHud()
-        eventPlayer.startCamera(
-            spectatorCamPos(eventPlayer.spectating[1]),
-            eventPlayer.spectating[1].getEyePosition()
-            + eventPlayer.spectating[1].getFacingDirection(),
-            500
-        )
+        startSpectatorCamera()
+        eventPlayer.spectating[6] = false
         eventPlayer.spectating[2] = false
         eventPlayer.spectating[3] = false
         waitUntil(
@@ -769,13 +727,13 @@ def enableFirstPersonSpectator():
                 )
             )
             wait(3, Wait.RESTART_WHEN_TRUE)
-            if eventPlayer.spectating[5] == false:
+            if not eventPlayer.spectating[5]:
                 return
 
 
 rule "First Person Expires":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.firstPersonSpectatingTime == 9999
     @Condition eventPlayer.spectating[5] == true
     @SuppressWarnings w_ow2_rule_condition_chase
@@ -787,7 +745,7 @@ rule "First Person Expires":
 
 rule "Disable First Person Input":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition (
         eventPlayer.isHoldingButton(Button.ULTIMATE)
         or eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)

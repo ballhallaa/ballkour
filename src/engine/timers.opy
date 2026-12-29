@@ -9,16 +9,22 @@ rule "Start/Resume Run":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     # Practice Mode's run waits until it's turned off
     @Condition (eventPlayer.isInFreemode or eventPlayer.isInPracticeMode) == false
     @Condition eventPlayer.isRunPaused == true
     @Condition eventPlayer.runCurrentCp < lastCp
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition not isInStartRing(eventPlayer, eventPlayer.getPosition())
 
-    # Leaving a CP skipped to is what disqualifies the skip (Run: isOnSkippedCp). A run only
-    # resumes here or in Mistake: Missed Checkpoint, and a skip always pauses it first.
+    startRunTimer()
+
+
+# Leaving a CP skipped to is what disqualifies the skip (Run: isOnSkippedCp). A run only
+# resumes above or in Mistake: Missed Checkpoint, and a skip always pauses it first.
+def startRunTimer():
+    @Name "Start Run Timer"
+
     if isOnSkippedCp(eventPlayer):
         eventPlayer.isRunLegit = false
     eventPlayer.isRunPaused = false
@@ -49,10 +55,11 @@ rule "Update Run Format":
         eventPlayer.timeToFormat = eventPlayer.runTime
         formatTime()
         eventPlayer.runTimeFormatted = eventPlayer.timeFormatted
-        # The scorecard's time column ticks with each runner's own seconds
-        if floor(eventPlayer.timeToFormat) != eventPlayer.scorecardSecond:
-            eventPlayer.scorecardSecond = floor(eventPlayer.timeToFormat)
-            scorecardDirty = true
+        # The scorecard's time column ticks with each runner's own seconds. The editor has none.
+        if hasSettingsPage:
+            if floor(eventPlayer.timeToFormat) != eventPlayer.scorecardSecond:
+                eventPlayer.scorecardSecond = floor(eventPlayer.timeToFormat)
+                scorecardDirty = true
         eventPlayer.timeToFormat = eventPlayer.runTime - eventPlayer.splitStart
         formatTime()
         eventPlayer.splitTimeFormatted = eventPlayer.timeFormatted
@@ -75,8 +82,9 @@ rule "Update Run Format":
             eventPlayer.paceEtaFormatted = eventPlayer.timeFormatted
     # The scorecard shows ground times under a minute in hundredths, which change between
     # its rebuilds, so it rebuilds once more with the paused run's final ground time
-    if eventPlayer.isRunAssisted:
-        scorecardDirty = true
+    if hasSettingsPage:
+        if eventPlayer.isRunAssisted:
+            scorecardDirty = true
     eventPlayer.isTimerActive = false
 
 
@@ -113,10 +121,10 @@ rule "Start Checkpoint Timer":
         and not eventPlayer.isLoading
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.runCurrentCp < lastCp
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition not isInStartRing(eventPlayer, eventPlayer.getPosition())
 
     eventPlayer.isCpTimerActive = true
@@ -140,6 +148,17 @@ rule "Start Checkpoint Timer":
         eventPlayer.cpData[26] = 2
 
 
+# The attempt's time back to 0, also while the run is paused (in or after Freemode), which
+# stops the formatting loop
+def resetCpTimer():
+    @Name "Reset Checkpoint Timer"
+
+    stopChasingVariable(eventPlayer.cpTime)
+    eventPlayer.cpTime = 0
+    eventPlayer.cpTimeFormatted = "0.00"
+    eventPlayer.timesRed -= eventPlayer.timesRed % 2
+
+
 rule "Restart Checkpoint Timer":
     @Event eachPlayer
     @Condition (
@@ -155,10 +174,10 @@ rule "Restart Checkpoint Timer":
         or HAS_OBJECTS
         and eventPlayer.usedThings > eventPlayer.cpData[6]
     ) == true
-    @Condition eventPlayer.isInLobby == false
+    @Condition inLobby(eventPlayer) == false
     @Condition eventPlayer.isInFreemode == false
     @Condition eventPlayer.runCurrentCp < lastCp
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition isInStartRing(eventPlayer, eventPlayer.getPosition())
     # Not back in an end ring on the start ring, where the clear takes the CP's time
     @Condition not isInEndRing(eventPlayer, eventPlayer.getPosition())
@@ -176,10 +195,6 @@ rule "Restart Checkpoint Timer":
     ) == true
 
     eventPlayer.isCpTimerActive = false
-    stopChasingVariable(eventPlayer.cpTime)
-    eventPlayer.cpTime = 0
+    resetCpTimer()
     # The attempt starts over, so its goal orbs and grapple orbs come back
     eventPlayer.usedThings = 0
-    # The run can be paused here (after freemode), which stops the formatting loop
-    eventPlayer.cpTimeFormatted = "0.00"
-    eventPlayer.timesRed -= eventPlayer.timesRed % 2

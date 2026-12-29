@@ -981,16 +981,6 @@ msgstr "Skor tablosu"
 msgid "Checkpoint Messages"
 msgstr "Kontrol noktası mesajları"
 
-# TODO: check if all occurrences have the same translation
-#. 4 occurrences:
-#.  - file lobby.opy, rule "Subroutine loadLobby"
-#.  - file spectator.opy, rule "Subroutine disableSpectator"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#, hasMultipleOccurrencesNotification
-msgid "{0}"
-msgstr "{0}"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Yavaş serbest kamera: açık"
@@ -1002,6 +992,12 @@ msgstr "Yavaş serbest kamera: kapalı"
 #. file movement.opy, rule "Piledriving"
 msgid "Piledriver Disabled"
 msgstr "Kazık Çakma devre dışı"
+
+# TODO: check if all occurrences have the same translation
+#. file players.opy, rule "Subroutine hidePlayer"
+#, hasMultipleOccurrencesNotification
+msgid "{0}"
+msgstr "{0}"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -1048,14 +1044,6 @@ msgid "Redos: @0"
 msgstr "Tekrarlar: @0"
 
 #. file run.opy, rule "Load HUD"
-msgid "All-Time Top 3"
-msgstr "Tüm Zamanların İlk 3'ü"
-
-#. file run.opy, rule "Load HUD"
-msgid "Lobby Top 3"
-msgstr "Lobi İlk 3"
-
-#. file run.opy, rule "Load HUD"
 msgid "Disqualified"
 msgstr "Diskalifiye"
 
@@ -1067,13 +1055,13 @@ msgstr "Yardım modu açık"
 msgid "Assisted Run"
 msgstr "Yardımlı deneme"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "Freecam On"
-msgstr "Serbest kamera açık"
+#. file run.opy, rule "Load HUD"
+msgid "All-Time Top 3"
+msgstr "Tüm Zamanların İlk 3'ü"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "(Disconnected)"
-msgstr "(Bağlantı kesildi)"
+#. file run.opy, rule "Load HUD"
+msgid "Lobby Top 3"
+msgstr "Lobi İlk 3"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating"
@@ -1082,6 +1070,14 @@ msgstr "İzleniyor"
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating @0"
 msgstr "@0 izleniyor"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "Freecam On"
+msgstr "Serbest kamera açık"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "(Disconnected)"
+msgstr "(Bağlantı kesildi)"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectators: @0"

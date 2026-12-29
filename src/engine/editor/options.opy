@@ -15,7 +15,7 @@ def findRemovePick():
     if isEditorOn:
         editorScratch = cps[editorCp][5] if cps[editorCp][5] else []
         editorGrab[11] = -1
-        if len(editorScratch) > 0:
+        if len(editorScratch):
             editorGrab[11] = sorted(
                 editorScratch.map(lambda thing, i: i),
                 lambda i: angleBetweenVectors(
@@ -112,7 +112,7 @@ def addCp():
             .concat([-1])
             .concat(hintScratch.slice(editorCp + 1, Math.INFINITY))
         )
-        # The host goes onto the new CP at once, as Next Checkpoint would (user,
+        # The host goes onto the new CP at once, as Next CP would (user,
         # 2026-11-24). Checkpoint Option loads it and puts them on its ring.
         pauseRun()
         if editorCp + 1 == lastCp and eventPlayer.runFurthestCp < lastCp:
@@ -512,7 +512,7 @@ def objectOption():
             saveUndo()
             editorScratch = cps[editorCp][5]
             del editorScratch[editorGrab[11]]
-            setCpSlot(5, editorScratch if len(editorScratch) > 0 else null)
+            setCpSlot(5, editorScratch if len(editorScratch) else null)
             # The next one marked right away
             findRemovePick()
         else:

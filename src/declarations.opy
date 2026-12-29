@@ -114,8 +114,7 @@ macro rainbowRings = ringColors[3]
 # Effects that show only now and then, made while someone sees them and destroyed after, as
 # effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
 # [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
-# Lobby Eye), [3] the ring size Checkpoint: Freewalk Effects is making effects for, [4]
-# unused (the boop-practice bots' arrows, gone; user, 2026-12-20), [5] the sparkles in
+# Lobby Eye), [3] and [4] unused, [5] the sparkles in
 # Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the clouds in
 # On ones' (Checkpoint: Freewalk Effects)
 globalvar onDemandFx = [null, null, null, null, 0, []]
@@ -187,20 +186,21 @@ macro cpHint(CP_NUMBER):
     )
 
 
-# The hint actions' colors (indexed by an action's kind, Hints: Playback): movement, grapple,
-# piledrive, then the shield bounce's (gone, user, 2026-12-20), which old hints still hold,
-# drawn as movement, then jump (user, 2026-11-26): the piledrive pure red, as the HUD's red
-# (255, 70, 70) it shared read pink beside the movement's violet. Then the HUD's custom colors, read
-# from here as each rgb() written out cost 9 elements and a read 5. Set here, so in the
-# first rule, before any text takes its color.
+# The HUD's orange, first as a read of it costs 3 elements there and 5 further on, and it has
+# the most. Then the hint actions' colors (an action's kind + 1, Hints: Playback): movement,
+# grapple, piledrive, then the shield bounce's (gone, user, 2026-12-20), which old hints still
+# hold, drawn as movement, then jump (user, 2026-11-26): the piledrive pure red, as the HUD's red
+# (255, 70, 70) it shared read pink beside the movement's violet. Then the HUD's other custom
+# colors, read from here as each rgb() written out cost 9 elements. Set here, so in the first
+# rule, before any text takes its color.
 macro allColors():
     [
+        rgb(249, 158, 26),
         Color.VIOLET,
         rgb(255, 210, 0),
         Color.RED,
         Color.VIOLET,
         Color.WHITE,
-        rgb(249, 158, 26),
         Color.LIGHT_VIOLET,
         rgb(0, 223, 176),
         rgb(255, 70, 70)
@@ -209,7 +209,7 @@ macro allColors():
 
 globalvar hintColors = allColors()
 # The HUD's orange, red, the editor's violet and the green (ballkour.com, the wheel's pick)
-macro HUD_ORANGE = hintColors[5]
+macro HUD_ORANGE = hintColors[0]
 macro HUD_RED = hintColors[8]
 macro EDITOR_VIOLET = hintColors[6]
 macro HUD_GREEN = hintColors[7]
@@ -294,11 +294,31 @@ globalvar editorItems
 # a Custom String costs 4 elements wherever it's written, a read of this 2 or 3 (2026-11-26
 # trim, ~130 in editor builds). Every global is taken, so it borrows one each build never
 # uses: the HUD page's texts in editor builds (no lobby), the wheel's options in the others.
-macro AT_MARKS = ["@0", "@1", "@2", "@3", "@4", "@5", "@6", "@7", "@8"]
+# One text split up, as each in a list of them costs 5 (2026-12-28 trim).
+macro AT_MARKS = "@0`@1`@2`@3`@4`@5`@6`@7`@8".split("`")
+# In the others, then the leaderboards' colors (rankColor) and the scorecard's (sectionColor)
+macro AT_MARKS_AND_COLORS = "@0`@1`@2`@3`@4`@5`@6`@7`@8`<fgFFFF00FF>`<fgB0C4DEFF>`<fgC46A30FF>`<fgFFFFFFFF>``<fgFF4646FF>`<fgFF80C0FF>`<fgCB87FFFF>`<fg00BEFFFF>`<fg808080FF>".split(
+    "`"
+)
 
 
 macro atMark(MARK):
     (hudPageTexts if isEditorOn else editorItems)[MARK]
+
+
+# A leaderboard rank's color, by its rank: gold, silver and bronze, then the rest (4), or gray
+# without a run (RANK_OPEN)
+macro rankColor(RANK):
+    atMark(8 + (RANK))
+
+
+macro RANK_OPEN = 10
+
+
+# The color of a section of the scorecard (scorecardSectionOf), none for the runners' (Run:
+# Update Scorecard)
+macro sectionColor(SECTION):
+    atMark(13 + (SECTION))
 
 
 globalvar editorText
@@ -379,7 +399,8 @@ globalvar hostPlayerName
 globalvar nameplateObjs
 globalvar tinyNameplateObjs
 globalvar scorecard
-globalvar scorecardRows
+# The player whose row Update Scorecard is on
+globalvar scorecardPlayer
 globalvar scorecardDirty
 globalvar scorecardPlayers
 globalvar scorecardSorted
@@ -395,6 +416,15 @@ globalvar topRunsScratch
 globalvar topRunsText = ""
 globalvar allTimeRunsText = ""
 globalvar allTimeAssistedText = ""
+# A row of the leaderboards or a Top 3 as it's built, with its rank in lbRank and its run in
+# lbObj, [0]name [1]time (Lobby: Load Leaderboard, Run: Load Top 3 Row): its score, which is
+# mistakes, or an assisted run's ground time, whether it's an assisted run's, whether no run
+# holds it yet, and the Top 3 row. Every global is taken, so they're ones the scorecard and the
+# slowest CPs only use within a tick too.
+macro lbScore = topRunsScratch
+macro isLbAssisted = scorecardHasGround
+macro isLbOpen = scorecardTime
+macro topRow = scorecardRow
 
 # Spectating
 globalvar playerToEnableFreecam
@@ -423,6 +453,28 @@ globalvar allTimeRunsHudText
 globalvar lobbyHudText = []
 globalvar faqHudText = []
 
+
+# A line of the Controls list's colors: [0] what goes before its label and [1] before its
+# keys, as it is when OK, else grayed out. Editor builds pad every line's keys 12 spaces more
+# than its own padding, as wide as Prev./Next Language with their (Hold), which only they
+# have (user, 2026-12-24); [2] is without that, for the hints line. Kept once, as each of the
+# 12 lines writing its own out cost ~15 elements more (2026-12-28 trim). Every global is
+# taken, so it borrows one each build never uses, as atMark does: the Lobby Top 3's title in
+# editor builds, the wheel's labels in the others.
+macro LINE_COLORS = (
+    [
+        ["<fg808080FF>", "            ", ""],
+        ["", "            <fgFFFFFFFF>", "<fgFFFFFFFF>"]
+    ]
+    if isEditorOn
+    else [["<fg808080FF>", "", ""], ["", "<fgFFFFFFFF>", "<fgFFFFFFFF>"]]
+)
+
+
+macro lineColors(OK):
+    (topRunsHudText if isEditorOn else editorText)[OK]
+
+
 globalvar index 127
 
 # Player
@@ -437,8 +489,8 @@ playervar isTiny
 # on the way into the lobby opens it on the Settings page (Lobby: Load).
 playervar lobbyPage
 playervar lobbyAim
-# Where they looked on the page as they last clicked: vect(lookUp, pageAcross, langUp)
-# (Lobby: Select Input)
+# Where they look on the page: vect(lookDown, pageAcross, langDown), the last only as they
+# click (Lobby: Lobby Aim, Select Input)
 playervar lobbyLook
 # The button they're looking at, from 0 (Lobby: Lobby Aim), and on the HUD page the HUD line
 # (HUD_ number, -1 if none), which the page's texts show their arrows from; the next value
@@ -533,6 +585,8 @@ macro isOutsideRings(player):
     )
 
 
+# Whether the player is outside their start ring, as of the last checkOffCp()
+playervar isOffCp
 # Whether a player has left their start ring this attempt: by cpData[12], which leaving it by
 # height sets too (Timer: Start Checkpoint Timer), or by distance alone, for the tick before
 macro hasLeftStart(player):
@@ -757,6 +811,7 @@ playervar index 127
 
 # Player
 subroutine showCpNameplate
+subroutine hidePlayer
 
 # Lobby
 subroutine loadLobby
@@ -770,18 +825,23 @@ subroutine loadHudRows
 subroutine loadRunInfo
 
 # Run
+subroutine loadTopRow
 subroutine newRun
 subroutine resetRun
 subroutine updateStats
 subroutine pauseRun
+subroutine startRunTimer
 
 # Checkpoints
 subroutine loadCpData
 subroutine resolveCpColors
 subroutine setCpAbilities
 subroutine cpResetPlayer
+subroutine resetCpTimer
+subroutine stopBall
+subroutine checkOffCp
+subroutine useTouchedOrb
 subroutine cpTips
-subroutine missMessages
 subroutine faceNextCp
 
 # Splits
@@ -808,8 +868,8 @@ subroutine sayHintSaved
 subroutine formatTime
 
 # Controls
-subroutine prevCpInput
-subroutine nextCpInput
+subroutine syncCtrlsList
+subroutine changeCpInput
 subroutine newRunInput
 subroutine freemodeInput
 # The editor's Freecam, which leaveEditorFreecam calls from rules before editor/freecam.opy
@@ -840,8 +900,7 @@ macro allowAbility(BUTTON):
 
 
 # Spectating
-subroutine prevPlayerInput
-subroutine nextPlayerInput
+subroutine otherPlayerInput
 subroutine crosshairPlayerInput
 subroutine toggleSpectator
 subroutine enableSpectator
@@ -909,6 +968,36 @@ macro HUD_PAGE_SPECTATORS = 2
 macro hasSettingsPage = not isEditorOn and not isLobbyFinderOn
 
 
+# Whether a player is in the lobby: never in the editor, which has none, and always in the lobby
+# finder, so what's only for the course folds out of it
+macro inLobby(player):
+    (isLobbyFinderOn or not isEditorOn and player.isInLobby)
+
+
+# Whether a player reads the FAQ, spectates, does so in first person, or flies a disconnected
+# freecam, which follows nobody. Only the builds with the Settings page have any of them, so the
+# others leave these checks out.
+macro isFaqOpen(player):
+    (hasSettingsPage and player.faqPage)
+
+
+macro isSpectating(player):
+    (hasSettingsPage and player.spectating[0])
+
+
+macro isInFirstPerson(player):
+    (hasSettingsPage and player.spectating[5])
+
+
+macro isFreecamDisconnected(player):
+    (hasSettingsPage and player.spectating[3])
+
+
+# The player whose run a player's HUD shows: viewRunner, or without spectating, themselves
+macro shownRunner(player):
+    (player.viewRunner if hasSettingsPage else player)
+
+
 # Whether a player set a reset control to Press (resetPress): KIND 0 for Reset CP, 1 for
 # Reset Run. Only builds with the Settings page (hasSettingsPage) can, so it's always Hold
 # in the others, and everything for Press folds out of them.
@@ -943,18 +1032,18 @@ macro isMainPageShown(player):
 # Languages) show a player either page: on the HUD page, only once its own texts exist, so
 # its two sides show up together
 macro isLobbyPageShown(player):
-    (isMainPageShown(player) or isHudPage(player) and isHudPageReady)
+    (isHudPage(player) and isHudPageReady or isMainPageShown(player))
 
 
 # Whether the main page's first 3 buttons show a player: those pages, and the Settings page
 macro isButtonPageShown(player):
-    (isLobbyPageShown(player) or hasSettingsPage and player.lobbyPage == SETTINGS_PAGE)
+    (hasSettingsPage and player.lobbyPage == SETTINGS_PAGE or isLobbyPageShown(player))
 
 
 # Whether a player sees the course's HUD: off the lobby, and on the HUD page, so they can see
 # what each line they turn off was
 macro isCourseHudShown(player):
-    (isHudPage(player) or not player.isInLobby)
+    (isHudPage(player) or not inLobby(player))
 
 
 macro isHudLineOn(player, line):
@@ -967,16 +1056,23 @@ macro isCpMessagesOn(player):
     (isHudLineOn(player, HUD_CP_MESSAGES) if hasSettingsPage else true)
 
 
+# Who gets the ones about the event player's CP: them and everyone spectating them
+macro cpMessageViewers():
+    (
+        getAllPlayers().filter(
+            lambda p: (
+                p == eventPlayer or (p.spectating[0] and p.spectating[1] == eventPlayer)
+            )
+            and isCpMessagesOn(p)
+        )
+        if hasSettingsPage
+        else eventPlayer
+    )
+
+
 # Whether every line that can be turned off is: all but Disqualified
 macro areHudLinesAllOff(player):
     (len(player.hudHidden.filter(lambda line: line)) == HUD_LINES - 1)
-
-
-# Whether a player turned off every one of count lines from the line first. Not for a
-# text's viewer filter: it's an array check, and the Workshop rejects one nested in another
-# ("Cannot nest more than 1 level").
-macro areHudLinesOff(player, first, count):
-    all(player.hudHidden.slice(first, count))
 
 
 # Whether the Controls list shows: while Ultimate is held (Controls: HUD Input), apart from
@@ -985,23 +1081,10 @@ macro isViewingCtrlsList(player):
     player.isViewingCtrlsHud
 
 
-# Whether the Controls list is to show now, as Ultimate's pressed or the lobby or FAQ closes
-# with it held (Controls: HUD Input): set once then, so the list's texts don't each check
-# every tick. The editor has no lobby or FAQ.
-macro ctrlsListShowsNow(player):
-    (
-        true
-        if isEditorOn
-        else player.isHoldingButton(Button.ULTIMATE)
-        and not player.isInLobby
-        and player.faqPage == 0
-    )
-
-
 # Who a control's text shows for: who it normally does, or with ALL_CONTROLS, everyone,
 # whatever they're doing, apart from in the FAQ
 macro controlsVisible(normally):
-    (localPlayer.faqPage == 0 if ALL_CONTROLS else (normally))
+    (not isFaqOpen(localPlayer) if ALL_CONTROLS else (normally))
 
 
 # Whether a control picks the text that names its keys. Builds without ALL_CONTROLS compile
@@ -1108,12 +1191,20 @@ def addMistake():
     eventPlayer.cpMistakes[eventPlayer.runCurrentCp]++
 
 
-# Reset CP, a pause or spectating, which are a mistake away from the CP. A subroutine, as each
-# check of the ring costs ~26 elements.
+# Whether the player is off their CP, into isOffCp. A subroutine, as each check of the ring
+# costs ~28 elements.
+def checkOffCp():
+    @Name "Check Off CP"
+
+    eventPlayer.isOffCp = not isInStartRing(eventPlayer, eventPlayer.getPosition())
+
+
+# Reset CP, a pause or spectating, which are a mistake away from the CP
 def mistakeOffCp():
     @Name "Mistake Off CP"
 
-    if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+    checkOffCp()
+    if eventPlayer.isOffCp:
         addMistake()
 
 
@@ -1122,7 +1213,8 @@ def mistakeOffCp():
 def resetOffCp():
     @Name "Reset Off CP"
 
-    if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+    checkOffCp()
+    if eventPlayer.isOffCp:
         if not eventPlayer.isRunPaused and not eventPlayer.isInFreemode:
             addMistake()
         cpResetPlayer()

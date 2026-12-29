@@ -37,10 +37,10 @@ macro GROUND_MARK = " _"
 macro scorecardSectionOf(player):
     (
         5
-        if player.isInLobby or not player.isRunLoaded
+        if inLobby(player) or not player.isRunLoaded
         else (
             4
-            if player.spectating[0]
+            if isSpectating(player)
             else (
                 3
                 if player.isInFreemode or player.isInPracticeMode
@@ -58,68 +58,23 @@ macro scorecardOrder(player):
 
 # Everything a player's scorecard row shows but the times, and its section, so a change to
 # them can refresh the scorecard at once. The CP stays under 1000, and the flags fit below 1:
-# the section in 16ths, the finish in 32nds.
+# the section in 16ths, the finish in 32nds. section is scorecardSectionOf's.
 # Not an assisted run's ground time: it's chased, which a rule condition can miss (OverPy
 # w_ow2_rule_condition_chase), and it only counts while the run does, when Update Run Format
 # rebuilds the scorecard each second and once more as the run pauses.
-macro scorecardKey(player):
+macro scorecardKey(player, section):
     (
         player.viewCp
         + player.runMistakes * 1000
         + player.isRunLegit * 0.5
-        + scorecardSectionOf(player) * 0.0625
+        + (section) * 0.0625
         + player.isRunFinished * 0.03125
     )
 
 
-# A Top 3 row (Lobby: Load Leaderboard, Completion: Record Top Run) added to topText: rank,
-# time, score and name, in the rank's color, with a pink • after it if topMarked. The score
-# is mistakes with a ×, or with topGround an assisted run's ground time, formatted like the
-# time, with GROUND_MARK. Padded like the scorecard's columns, but for times of 7+
-# characters, and the score's column by its length, as a digit is about 2 spaces and a × too:
-# 9 spaces wide, or 14 while topWide, for ground times, which take up to 13 (1:05.20), as :
-# is about 2 spaces and . 1. GROUND_MARK takes 3 of them. The All-Time Top 3 (Assisted)'s
-# -:--.-- placeholder, much narrower than its length says, as a - is about 1 space, gets the
-# 5-space gap the other columns have instead.
-macro topRunRow(
-    topText, topRank, topName, topScore, topGround, topTime, topMarked, topWide
-):
-    "{}\n{}{}   {}{}{}{}{}</fg>{}".format(
-        topText,
-        ["<fgFFFF00FF>", "<fgB0C4DEFF>", "<fgC46A30FF>"][topRank],
-        topRank + 1,
-        topTime,
-        "     " if strLen(topTime) < 8 else "   ",
-        "{}{}".format(topScore, GROUND_MARK) if topGround else topScore,
-        "              ".substring(
-            0,
-            (
-                5
-                if topScore == "-:--.--"
-                else max(
-                    1,
-                    (14 if topWide else 9)
-                    - [0, 2, 4, 6, 7, 9, 0, 13, 15][
-                        min(strLen("{}".format(topScore)), 8)
-                    ]
-                    - (3 if topGround else 0)
-                )
-            )
-        ),
-        topName,
-        "<fgFF80C0FF>•</fg>" if topMarked else ""
-    )
-
-
-# A Lobby Top 3 row for a rank no run holds yet, with the leaderboard's placeholders,
-# laid out like topRunRow
-macro topRunPlaceholderRow(topText, topRank, topWide):
-    topRunRow(topText, topRank, "---", "-×", false, "-:--.--", false, topWide)
-
-
 # Whether the scorecard lists its rows: not when the only player listed is the viewer
 macro scorecardHasRows(player):
-    len(scorecardPlayers.exclude(player)) > 0
+    len(scorecardPlayers.exclude(player))
 
 
 # Whether the scorecard and the Top 3s list rows: with players or runs to list, or on the
@@ -142,8 +97,7 @@ macro isLobbyTopShown(player):
         player.lobbyPage == 1
         if isLobbyFinderOn
         else (
-            (len(topRuns) > 0 or isHudPage(player))
-            and isHudLineOn(player, HUD_LOBBY_TOP)
+            (len(topRuns) or isHudPage(player)) and isHudLineOn(player, HUD_LOBBY_TOP)
         )
     )
 
@@ -151,55 +105,47 @@ macro isLobbyTopShown(player):
 # Whether the viewed run is for the assisted leaderboard: in Assist Mode now, or left it
 # mid-run (Assisted Run instead of Assist Mode On, Load HUD)
 macro isViewedRunAssisted(player):
-    (player.viewRunner.isInAssistMode or player.viewRunner.isRunAssisted)
+    (shownRunner(player).isInAssistMode or shownRunner(player).isRunAssisted)
 
 
-# Whether Disqualified's spot shows: while the viewed run doesn't count, or the viewed run is
-# assisted (see isAssistModeShown), outside disconnected freecam
-macro isDisqualifiedShown(player):
-    (
-        isCourseHudShown(player)
-        and not player.spectating[3]
-        and (
-            isHudPage(player)
-            or not player.viewRunner.isRunLegit
-            or isViewedRunAssisted(player)
-        )
-    )
-
-
-# Whether Disqualified says Assist Mode instead: while the viewed run is assisted, unless the
-# run is disqualified, which counts for neither leaderboard then (Disqualified shows Assist
-# Mode On under it then), and apart from on the HUD page, which shows both that way
+# Whether the viewed run is for the assisted leaderboard, unless it's disqualified, which counts
+# for neither leaderboard then, and apart from on the HUD page
 macro isAssistModeShown(player):
     (
         not isHudPage(player)
         and isViewedRunAssisted(player)
-        and player.viewRunner.isRunLegit
+        and shownRunner(player).isRunLegit
     )
 
 
-# Whether Disqualified's line shows. It can't be turned off, as it says the run won't count,
-# and the HUD page strikes its line through, so it's clear it stays.
+# Whether the viewed run's modes show (the 2 lines below): outside disconnected freecam
+macro isRunModeShown(player):
+    (isCourseHudShown(player) and not isFreecamDisconnected(player))
+
+
+# Whether Disqualified's line shows: while the viewed run doesn't count. It can't be turned off,
+# as it says so, and the HUD page strikes its line through, so it's clear it stays.
 macro isDisqualifiedLineShown(player):
-    (isDisqualifiedShown(player) and not isAssistModeShown(player))
-
-
-# Whether Assist Mode On's line shows: in Disqualified's place, or under it for a disqualified
-# run, unless it's turned off. It can be, as the ground time's icon on the right says so too.
-# Assisted Run, after leaving Assist Mode mid-run, can't be turned off, like Disqualified, as
-# nothing else says the run is for the assisted leaderboard then (user, 2026-11-28).
-macro isAssistLineShown(player):
     (
-        isDisqualifiedShown(player)
-        and (
-            isHudLineOn(player, HUD_ASSIST)
-            and (isHudPage(player) or player.viewRunner.isInAssistMode)
-            or not isHudPage(player)
-            and not player.viewRunner.isInAssistMode
-            and player.viewRunner.isRunAssisted
-        )
+        isRunModeShown(player)
+        and (isHudPage(player) or not shownRunner(player).isRunLegit)
     )
+
+
+# Whether Assist Mode On's line shows, under Disqualified for a disqualified run, unless it's
+# turned off. It can be, as the ground time's icon on the right says so too. Assisted Run, after
+# leaving Assist Mode mid-run, can't be turned off, like Disqualified, as nothing else says the
+# run is for the assisted leaderboard then (user, 2026-11-28).
+macro isAssistLineOn(player):
+    (
+        isHudLineOn(player, HUD_ASSIST)
+        if isHudPage(player) or shownRunner(player).isInAssistMode
+        else shownRunner(player).isRunAssisted
+    )
+
+
+macro isAssistLineShown(player):
+    (isRunModeShown(player) and isAssistLineOn(player))
 
 
 # Whether the All-Time Top 3 lists rows: with runs to list, or on the HUD page, unless it's
@@ -207,20 +153,11 @@ macro isAssistLineShown(player):
 macro isAllTimeTopShown(player):
     (
         (
-            (lbRunCount > 0 or assistedRunCount > 0)
-            and not player.isInLobby
+            not inLobby(player)
+            and (lbRunCount > 0 or assistedRunCount > 0)
             or isHudPage(player)
         )
         and isHudLineOn(player, HUD_ALL_TIME_TOP)
-    )
-
-
-# Whether the splits show any line: before the last CP or during a delta, unless they're
-# all turned off
-macro areSplitsShown(player):
-    (
-        (player.viewCp < lastCp or player.viewRunner.isShowingSplitDelta)
-        and not areHudLinesOff(player, HUD_SPLIT_CP, 6)
     )
 
 
@@ -231,6 +168,8 @@ macro scorecardPad(value):
 
 rule "Sync Viewed Runner":
     @Event eachPlayer
+    # The others show each player their own run (shownRunner)
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.viewRunner != viewedRunner(eventPlayer)
 
     eventPlayer.viewRunner = viewedRunner(eventPlayer)
@@ -245,7 +184,7 @@ rule "Load HUD":
     # under it. Every line of the HUD can be turned off on the HUD page (hudHidden).
     hudHeader(
         getAllPlayers().filter(
-            lambda localPlayer: localPlayer.faqPage == 0
+            lambda localPlayer: not isFaqOpen(localPlayer)
             and isHudLineOn(localPlayer, HUD_SITE)
         ),
         "ballkour.com",
@@ -261,7 +200,7 @@ rule "Load HUD":
     creditHudText = _("Course @1 by @0") if COURSE_ID >= 0 else _("Course by @0")
     hudSubheader(
         getAllPlayers().filter(
-            lambda localPlayer: localPlayer.faqPage == 0
+            lambda localPlayer: not isFaqOpen(localPlayer)
             and isHudLineOn(localPlayer, HUD_CREDIT)
         ),
         _(creditHudText)
@@ -276,13 +215,13 @@ rule "Load HUD":
     # seeing their own CP's. It stays up, as a Big Message went before it could be read, in
     # the middle size, broken at 70 characters (user's pick, 2026-12-18 labs). Not in editor
     # builds, whose courses have no text hints.
-    if not isEditorOn:
+    if hasSettingsPage:
         hudSubtext(
             getAllPlayers().filter(
                 lambda localPlayer: localPlayer.isHintOn
                 and localPlayer.viewHasHint >= 2
-                and not localPlayer.isInLobby
-                and localPlayer.faqPage == 0
+                and not inLobby(localPlayer)
+                and not isFaqOpen(localPlayer)
             ),
             hintTexts[1][localPlayer.viewHasHint - 2],
             HudPosition.TOP,
@@ -290,17 +229,17 @@ rule "Load HUD":
             Color.WHITE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    hudSubtext(
-        getAllPlayers().filter(
-            lambda localPlayer: localPlayer.faqPage > 0
-            and isHudLineOn(localPlayer, HUD_SITE)
-        ),
-        "ballkour.com",
-        HudPosition.TOP,
-        0,
-        HUD_GREEN,
-        HudReeval.VISIBILITY
-    )
+        hudSubtext(
+            getAllPlayers().filter(
+                lambda localPlayer: isFaqOpen(localPlayer)
+                and isHudLineOn(localPlayer, HUD_SITE)
+            ),
+            "ballkour.com",
+            HudPosition.TOP,
+            0,
+            HUD_GREEN,
+            HudReeval.VISIBILITY
+        )
     # At the top left, with FAQ and Hints under it, in the smallest text. The lobby leaves it
     # out, as its controls are buttons there. Turned off, the lines under it move up, and Hints
     # ends in a blank line in its place, so the 3 lines keep their height and the lines under
@@ -327,8 +266,8 @@ rule "Load HUD":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: isCourseHudShown(localPlayer)
-            and not localPlayer.spectating[3]
-            and localPlayer.faqPage == 0
+            and not isFreecamDisconnected(localPlayer)
+            and not isFaqOpen(localPlayer)
             and not (
                 localPlayer.hudHidden[HUD_RUNS]
                 and localPlayer.hudHidden[HUD_ATTEMPTS]
@@ -339,7 +278,7 @@ rule "Load HUD":
             (
                 _(counterHudText[0]).replace(
                     atMark(0),
-                    ("<fgFFFFFFFF>{}</fg>").format(localPlayer.viewRunner.runCount)
+                    ("<fgFFFFFFFF>{}</fg>").format(shownRunner(localPlayer).runCount)
                 )
                 if isHudLineOn(localPlayer, HUD_RUNS)
                 else ""
@@ -350,8 +289,8 @@ rule "Load HUD":
                     _(counterHudText[1]).replace(
                         atMark(0),
                         ("<fgFFFFFFFF>{}</fg>").format(
-                            localPlayer.viewRunner.cpAttempts[
-                                localPlayer.viewRunner.runCurrentCp
+                            shownRunner(localPlayer).cpAttempts[
+                                shownRunner(localPlayer).runCurrentCp
                             ]
                         )
                     )
@@ -372,14 +311,14 @@ rule "Load HUD":
                         if isHudPage(localPlayer)
                         else (
                             _(counterHudText[5])
-                            if localPlayer.viewRunner.isInAssistMode
+                            if shownRunner(localPlayer).isInAssistMode
                             else _(counterHudText[2])
                         )
                     ).replace(
                         atMark(0),
                         ("<fgFFFFFFFF>{}</fg>").format(
-                            localPlayer.viewRunner.cpMistakes[
-                                localPlayer.viewRunner.runCurrentCp
+                            shownRunner(localPlayer).cpMistakes[
+                                shownRunner(localPlayer).runCurrentCp
                             ]
                         )
                     )
@@ -405,21 +344,16 @@ rule "Load HUD":
     hudSubtext(
         getAllPlayers().filter(
             lambda localPlayer: isCourseHudShown(localPlayer)
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
             and (
                 isHudLineOn(localPlayer, HUD_CP)
-                or localPlayer.hudHidden[HUD_TIME]
-                and localPlayer.hudHidden[HUD_MISTAKES]
-                and not (
-                    localPlayer.hudHidden[HUD_RUNS]
-                    and localPlayer.hudHidden[HUD_ATTEMPTS]
-                    and localPlayer.hudHidden[HUD_CP_MISTAKES]
-                )
-                and not localPlayer.spectating[3]
-                or not localPlayer.spectating[3]
+                or not isFreecamDisconnected(localPlayer)
                 and not (
                     localPlayer.hudHidden[HUD_TIME]
                     and localPlayer.hudHidden[HUD_MISTAKES]
+                    and localPlayer.hudHidden[HUD_RUNS]
+                    and localPlayer.hudHidden[HUD_ATTEMPTS]
+                    and localPlayer.hudHidden[HUD_CP_MISTAKES]
                 )
             )
         ),
@@ -427,14 +361,14 @@ rule "Load HUD":
         # 2026-11-25 trim), with plain ands: all() inside the map would nest array lambdas
         [
             [
-                # The counters above all off (areHudLinesOff(HUD_RUNS, 3))
+                # The counters above all off
                 localPlayer.hudHidden[HUD_RUNS]
                 and localPlayer.hudHidden[HUD_ATTEMPTS]
                 and localPlayer.hudHidden[HUD_CP_MISTAKES],
                 # Time and Mistakes both off
                 localPlayer.hudHidden[HUD_TIME] and localPlayer.hudHidden[HUD_MISTAKES],
                 localPlayer.hudHidden[HUD_CP],
-                localPlayer.spectating[3]
+                isFreecamDisconnected(localPlayer)
             ]
         ].map(
             lambda hud: "{}{}{}".format(
@@ -457,18 +391,13 @@ rule "Load HUD":
                 ),
                 (
                     # Debug mode turns off Update Run Format, so it shows the raw time
-                    ("{}{}{} {}\n{}").format(
-                        (
-                            "\n"
-                            if (not hud[2] or hud[1] and not hud[0] and not hud[3])
-                            else ""
-                        ),
-                        ("" if hud[0] else "\n\n") if hud[2] else "",
+                    ("{}{} {}\n{}").format(
+                        ("" if hud[0] else "\n\n") if hud[2] else "\n",
                         iconString(Icon.BOLT),
                         (
-                            localPlayer.viewRunner.runTime
+                            shownRunner(localPlayer).runTime
                             if isDebugOn
-                            else localPlayer.viewRunner.runTimeFormatted
+                            else shownRunner(localPlayer).runTimeFormatted
                         ),
                         "\n" if localPlayer.hudHidden[HUD_MISTAKES] else ""
                     )
@@ -476,31 +405,25 @@ rule "Load HUD":
                     else ""
                 ),
                 (
-                    ("{}{}{} {}\n\n").format(
-                        (
-                            "\n"
-                            if (not hud[2] or hud[1] and not hud[0] and not hud[3])
-                            or isHudLineOn(localPlayer, HUD_TIME)
-                            else ""
-                        ),
+                    ("{}{} {}\n\n").format(
                         (
                             ("" if hud[0] else "\n\n")
                             if hud[2] and localPlayer.hudHidden[HUD_TIME]
-                            else ""
+                            else "\n"
                         ),
                         (
                             abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
-                            if localPlayer.viewRunner.isInAssistMode
+                            if shownRunner(localPlayer).isInAssistMode
                             else iconString(Icon.SKULL)
                         ),
                         (
                             (
-                                localPlayer.viewRunner.runGroundTime
+                                shownRunner(localPlayer).runGroundTime
                                 if isDebugOn
-                                else localPlayer.viewRunner.runGroundTimeFormatted
+                                else shownRunner(localPlayer).runGroundTimeFormatted
                             )
-                            if localPlayer.viewRunner.isInAssistMode
-                            else localPlayer.viewRunner.runMistakes
+                            if shownRunner(localPlayer).isInAssistMode
+                            else shownRunner(localPlayer).runMistakes
                         )
                     )
                     if not hud[3] and isHudLineOn(localPlayer, HUD_MISTAKES)
@@ -522,11 +445,11 @@ rule "Load HUD":
     # leaderboard. A disqualified run in Assist Mode shows both, Disqualified with Assist Mode
     # On under it, so the mode still shows. The HUD page shows both. They're in Freemode On's
     # text (Controls: Load Freemode HUD).
-    counterHudText[3] = _("\nDisqualified")
-    counterHudText[4] = _("\nAssist Mode On")
+    counterHudText[3] = _("Disqualified")
+    counterHudText[4] = _("Assist Mode On")
     # Once the player leaves Assist Mode mid-run, the run is still an assisted one, so the
     # line says so instead (user, 2026-11-28)
-    counterHudText[7] = _("\nAssisted Run")
+    counterHudText[7] = _("Assisted Run")
     # The All-Time Top 3, then the Lobby Top 3, at the bottom of the right column, under the
     # speedometer, in one HUD text so they left-align. Hiding the scorecard leaves them up.
     # The speedometer is always above them on the course and ends without blank lines, so
@@ -544,46 +467,47 @@ rule "Load HUD":
                 lambda localPlayer: (
                     isAllTimeTopShown(localPlayer) or isLobbyTopShown(localPlayer)
                 )
-                and localPlayer.faqPage == 0
+                and not isFaqOpen(localPlayer)
             ),
-            "{}{}{}".format(
-                ("\n\n" if isCourseHudShown(localPlayer) else ""),
-                (
-                    "{}{}{}".format(
-                        _(allTimeRunsHudText),
-                        (
-                            " <fgFF80C0FF>({})</fg>".format(_(lobbyHudText[14]))
-                            if isAssistModeShown(localPlayer)
-                            else " ({})".format(_(lobbyHudText[13]))
-                        ),
-                        (
-                            hudPageAllTimeText
-                            if isHudPage(localPlayer)
-                            else (
-                                allTimeAssistedText
-                                if isAssistModeShown(localPlayer)
-                                else allTimeRunsText
+            # Each check worked out once, as in Load Freemode HUD
+            [[isAllTimeTopShown(localPlayer), isAssistModeShown(localPlayer)]].map(
+                lambda top: "{}{}{}".format(
+                    ("\n\n" if isCourseHudShown(localPlayer) else ""),
+                    (
+                        "{}{}{}".format(
+                            _(allTimeRunsHudText),
+                            (
+                                " <fgFF80C0FF>({})</fg>".format(_(lobbyHudText[14]))
+                                if top[1]
+                                else " ({})".format(_(lobbyHudText[13]))
+                            ),
+                            (
+                                hudPageAllTimeText
+                                if isHudPage(localPlayer)
+                                else (
+                                    allTimeAssistedText if top[1] else allTimeRunsText
+                                )
                             )
                         )
-                    )
-                    if isAllTimeTopShown(localPlayer)
-                    else ""
-                ),
-                # A blank line between it and the All-Time Top 3
-                (
-                    "{}{}{}".format(
-                        "\n\n" if isAllTimeTopShown(localPlayer) else "",
-                        _(topRunsHudText),
-                        (
-                            hudPageTopRunsText
-                            if isLobbyFinderOn or isHudPage(localPlayer)
-                            else topRunsText
+                        if top[0]
+                        else ""
+                    ),
+                    # A blank line between it and the All-Time Top 3
+                    (
+                        "{}{}{}".format(
+                            "\n\n" if top[0] else "",
+                            _(topRunsHudText),
+                            (
+                                hudPageTopRunsText
+                                if isLobbyFinderOn or isHudPage(localPlayer)
+                                else topRunsText
+                            )
                         )
+                        if isLobbyTopShown(localPlayer)
+                        else ""
                     )
-                    if isLobbyTopShown(localPlayer)
-                    else ""
                 )
-            ),
+            )[0],
             HudPosition.RIGHT,
             3,
             HUD_ORANGE,
@@ -595,7 +519,7 @@ rule "Load HUD":
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(
-                    localPlayer.faqPage == 0 and isScorecardShown(localPlayer)
+                    not isFaqOpen(localPlayer) and isScorecardShown(localPlayer)
                 )
             ),
             (
@@ -617,8 +541,49 @@ rule "Load HUD":
         )
 
 
+# A Top 3 row (Lobby: Load Leaderboard, Completion: Record Top Run) for the run in lbObj, into
+# topRow: rank, time, score and name, in the rank's color. The score is mistakes with a ×, or
+# an assisted run's ground time, formatted like the time, with GROUND_MARK. Padded like the
+# scorecard's columns, but for times of 7+ characters, and the score's column by its length, as
+# a digit is about 2 spaces and a × too: 9 spaces wide, or 14 while the Top 3 lists an assisted
+# run, for ground times, which take up to 13 (1:05.20), as : is about 2 spaces and . 1.
+# GROUND_MARK takes 3 of the 14. The All-Time Top 3 (Assisted)'s -:--.-- placeholder, much
+# narrower than its length says, as a - is about 1 space, gets the 5-space gap the other columns
+# have instead. A subroutine, as the row written out 3 times cost ~470 elements (2026-12-28
+# trim).
+def loadTopRow():
+    @Name "Load Top 3 Row"
+
+    if hasSettingsPage:
+        topRow = "\n{}{}   {}{}{}{}{}</fg>".format(
+            rankColor(lbRank),
+            lbRank,
+            lbObj[1],
+            "     " if strLen(lbObj[1]) < 8 else "   ",
+            "{}{}".format(lbScore, GROUND_MARK) if isLbAssisted else lbScore,
+            "              ".substring(
+                0,
+                (
+                    5
+                    if lbScore == "-:--.--"
+                    else max(
+                        1,
+                        (
+                            11
+                            if isLbAssisted
+                            else 14 if topRuns.any(lambda run: run[3]) else 9
+                        )
+                        - 2 * strLen(lbScore)
+                        + (strLen(lbScore) > 3)
+                    )
+                )
+            ),
+            lbObj[0]
+        )
+
+
 rule "Update Scorecard":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     scorecardDirty = false
     # One sort split into its sections in order, instead of a sort with an offset per section
     # that would cost the times' precision
@@ -637,7 +602,7 @@ rule "Update Scorecard":
     # listed their column is 4 spaces wider and headed Skull/Piledriver, the 4th icon, or just
     # Piledriver while every run listed is assisted. A single icon sits 7 spaces after the
     # bolt, and Skull/Piledriver 5, so the pair sits over the column instead of past it.
-    scorecardHasGround = len(scorecardPlayers.filter(lambda p: p.isRunAssisted)) > 0
+    scorecardHasGround = scorecardPlayers.any(lambda p: p.isRunAssisted)
     scorecard = "{}    {}     {}".format(
         iconString(Icon.FLAG),
         iconString(Icon.BOLT),
@@ -647,20 +612,20 @@ rule "Update Scorecard":
                     iconString(Icon.SKULL),
                     abilityIconString(Hero.WRECKING_BALL, Button.CROUCH)
                 )
-                if len(scorecardPlayers.filter(lambda p: not p.isRunAssisted)) > 0
+                if scorecardPlayers.any(lambda p: not p.isRunAssisted)
                 else "  {}".format(abilityIconString(Hero.WRECKING_BALL, Button.CROUCH))
             )
             if scorecardHasGround
             else "  {}".format(iconString(Icon.SKULL))
         )
     )
-    scorecardRows = len(scorecardPlayers)
     for index in range(len(scorecardPlayers)):
-        scorecardTime = scorecardPlayers[index].runTimeFormatted.split(".")[0]
+        scorecardPlayer = scorecardPlayers[index]
+        scorecardTime = scorecardPlayer.runTimeFormatted.split(".")[0]
         # The time's column fits h:mm:ss. Its padding is by length, since colons are narrower than digits.
         scorecardRow = "{}{}{}{}".format(
-            scorecardPlayers[index].viewCp,
-            scorecardPad(scorecardPlayers[index].viewCp),
+            scorecardPlayer.viewCp,
+            scorecardPad(scorecardPlayer.viewCp),
             scorecardTime,
             "             ".substring(
                 0, [0, 13, 11, 0, 7, 5, 0, 2][strLen(scorecardTime)]
@@ -671,8 +636,8 @@ rule "Update Scorecard":
         # column's 13 spaces (a digit is about 2, a colon 2, a . 1, the mark 3), by length,
         # and for 4 characters by format, as 5.20 is narrower than 1:05. Mistakes sit 4
         # spaces further out, so the columns line up.
-        if scorecardPlayers[index].isRunAssisted:
-            scorecardTime = scorecardPlayers[index].runGroundTimeFormatted
+        if scorecardPlayer.isRunAssisted:
+            scorecardTime = scorecardPlayer.runGroundTimeFormatted
             if strContains(scorecardTime, ":"):
                 scorecardTime = scorecardTime.split(".")[0]
             scorecardRow = "{}{}{}{}{}".format(
@@ -685,15 +650,15 @@ rule "Update Scorecard":
                         strLen(scorecardTime) + 4 * strContains(scorecardTime, ":")
                     ]
                 ),
-                scorecardPlayers[index]
+                scorecardPlayer
             )
         else:
             scorecardRow = "{}{}{}{}{}".format(
                 scorecardRow,
-                scorecardPlayers[index].runMistakes,
-                scorecardPad(scorecardPlayers[index].runMistakes),
+                scorecardPlayer.runMistakes,
+                scorecardPad(scorecardPlayer.runMistakes),
                 "    " if scorecardHasGround else "",
-                scorecardPlayers[index]
+                scorecardPlayer
             )
         # Each section in its own color, disqualified or not: runners in the HUD's orange,
         # disqualified runners red, like Disqualified at the top left, Assist Mode pink, like
@@ -716,31 +681,23 @@ rule "Update Scorecard":
         # scorecard (scorecardKey), but finishing may not, so the key holds isRunFinished.
         scorecard = "{}\n{}{}{}{}{}{}{}".format(
             scorecard,
-            [
-                "",
-                "<fgFF4646FF>",
-                "<fgFF80C0FF>",
-                "<fgCB87FFFF>",
-                "<fg00BEFFFF>",
-                "<fg808080FF>"
-            ][scorecardPlayers[index].scorecardSection],
+            sectionColor(scorecardPlayer.scorecardSection),
             scorecardRow,
-            "</fg>" if scorecardPlayers[index].scorecardSection else "",
+            "</fg>" if scorecardPlayer.scorecardSection else "",
             (
                 "<fgFF80C0FF>•</fg>"
-                if scorecardPlayers[index].isRunAssisted
-                and not scorecardPlayers[index].isInAssistMode
+                if scorecardPlayer.isRunAssisted and not scorecardPlayer.isInAssistMode
                 else ""
             ),
             (
                 " <fgFF4646FF>»</fg>"
-                if scorecardPlayers[index].isRunLegit
-                and isOnSkippedCp(scorecardPlayers[index])
-                and scorecardPlayers[index].scorecardSection != 4
+                if scorecardPlayer.isRunLegit
+                and isOnSkippedCp(scorecardPlayer)
+                and scorecardPlayer.scorecardSection != 4
                 else ""
             ),
-            "" if scorecardPlayers[index].isRunLegit else " <fgFF4646FF>×</fg>",
-            " <fg00DFB0FF>√</fg>" if scorecardPlayers[index].isRunFinished else ""
+            "" if scorecardPlayer.isRunLegit else " <fgFF4646FF>×</fg>",
+            " <fg00DFB0FF>√</fg>" if scorecardPlayer.isRunFinished else ""
         )
     # A change or a runner's next second (see Update Run Format) rebuilds it within 0.1s. Rebuilding
     # on the next tick added ~20% to peak server load while Next CP was held with 12 rows.
@@ -751,15 +708,17 @@ rule "Update Scorecard":
 
 rule "Refresh Scorecard On Change":
     @Event eachPlayer
-    @Condition isEditorOn == false
-    @Condition eventPlayer.scorecardKey != scorecardKey(eventPlayer)
+    @Condition hasSettingsPage == true
+    @Condition eventPlayer.scorecardKey != scorecardKey(
+        eventPlayer, scorecardSectionOf(eventPlayer)
+    )
     # Not during a Prev./Next CP hold, which changes viewCp every tick (2026-11-27 lab R)
     @Condition not eventPlayer.isLoading
 
-    eventPlayer.scorecardKey = scorecardKey(eventPlayer)
     # Kept for Update Scorecard, so its rebuilds read each player's section instead of
     # working it out again
     eventPlayer.scorecardSection = scorecardSectionOf(eventPlayer)
+    eventPlayer.scorecardKey = scorecardKey(eventPlayer, eventPlayer.scorecardSection)
     scorecardDirty = true
     # Rechecks a tick later, like Sync Viewed Checkpoint
     wait()
@@ -771,9 +730,9 @@ def newRun():
     @Name "Initialize New Run"
 
     eventPlayer.isLoading = true
-    if eventPlayer.spectating[0]:
+    if isSpectating(eventPlayer):
         disableSpectator()
-    if eventPlayer.isInLobby:
+    if inLobby(eventPlayer):
         leaveLobby()
     # A run counts once it ends: here if it's restarted after leaving the first CP, or when it's finished
     if (
@@ -827,7 +786,7 @@ def resetRun():
     eventPlayer.paceSplitTotal = 0
     eventPlayer.paceSplitClears = 0
     # The run completion text's slowest CPs are this run's (Completion: Load Slowest CPs)
-    if not isEditorOn:
+    if hasSettingsPage:
         eventPlayer.slowestCps = []
     resetCpMistakes()
 

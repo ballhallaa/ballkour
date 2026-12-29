@@ -981,16 +981,6 @@ msgstr "Tabellone"
 msgid "Checkpoint Messages"
 msgstr "Messaggi del checkpoint"
 
-# TODO: check if all occurrences have the same translation
-#. 4 occurrences:
-#.  - file lobby.opy, rule "Subroutine loadLobby"
-#.  - file spectator.opy, rule "Subroutine disableSpectator"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#, hasMultipleOccurrencesNotification
-msgid "{0}"
-msgstr "{0}"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "Telecamera libera lenta: sì"
@@ -1002,6 +992,12 @@ msgstr "Telecamera libera lenta: no"
 #. file movement.opy, rule "Piledriving"
 msgid "Piledriver Disabled"
 msgstr "Battipalo disattivato"
+
+# TODO: check if all occurrences have the same translation
+#. file players.opy, rule "Subroutine hidePlayer"
+#, hasMultipleOccurrencesNotification
+msgid "{0}"
+msgstr "{0}"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -1048,14 +1044,6 @@ msgid "Redos: @0"
 msgstr "Ripetizioni: @0"
 
 #. file run.opy, rule "Load HUD"
-msgid "All-Time Top 3"
-msgstr "Top 3 di sempre"
-
-#. file run.opy, rule "Load HUD"
-msgid "Lobby Top 3"
-msgstr "Top 3 della lobby"
-
-#. file run.opy, rule "Load HUD"
 msgid "Disqualified"
 msgstr "Squalificato"
 
@@ -1067,13 +1055,13 @@ msgstr "Modalità assistita attiva"
 msgid "Assisted Run"
 msgstr "Partita assistita"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "Freecam On"
-msgstr "Telecamera libera attiva"
+#. file run.opy, rule "Load HUD"
+msgid "All-Time Top 3"
+msgstr "Top 3 di sempre"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "(Disconnected)"
-msgstr "(Disconnesso)"
+#. file run.opy, rule "Load HUD"
+msgid "Lobby Top 3"
+msgstr "Top 3 della lobby"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating"
@@ -1082,6 +1070,14 @@ msgstr "Spettatore"
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating @0"
 msgstr "Stai osservando @0"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "Freecam On"
+msgstr "Telecamera libera attiva"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "(Disconnected)"
+msgstr "(Disconnesso)"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectators: @0"

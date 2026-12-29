@@ -290,13 +290,13 @@ def packed_labels():
                     f"{language or 'en'}: {part!r} has {LABEL_SEPARATOR} or a brace,"
                     " which Load Labels can't hold"
                 )
-        rows.append(f'        "{LABEL_SEPARATOR.join(parts)}".split("{LABEL_SEPARATOR}")')
+        rows.append(f'        "{LABEL_SEPARATOR.join(parts)}"')
     return (
         PACKED_HEADER
         + f"macro EDITOR_LANG_AT = {len(labels)}\n\n\n"
         + PACKED_RULE
         + ",\n".join(rows)
-        + "\n    ]\n"
+        + f'\n    ].map(lambda labels: labels.split("{LABEL_SEPARATOR}"))\n'
         + "    editorText = editorText[0].concat([0]).concat(editorText)\n"
     )
 

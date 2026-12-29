@@ -981,16 +981,6 @@ msgstr "สกอร์บอร์ด"
 msgid "Checkpoint Messages"
 msgstr "ข้อความของเช็กพอยต์"
 
-# TODO: check if all occurrences have the same translation
-#. 4 occurrences:
-#.  - file lobby.opy, rule "Subroutine loadLobby"
-#.  - file spectator.opy, rule "Subroutine disableSpectator"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#, hasMultipleOccurrencesNotification
-msgid "{0}"
-msgstr "{0}"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "กล้องอิสระแบบช้า: เปิด"
@@ -1002,6 +992,12 @@ msgstr "กล้องอิสระแบบช้า: ปิด"
 #. file movement.opy, rule "Piledriving"
 msgid "Piledriver Disabled"
 msgstr "ไพล์ไดรเวอร์ถูกปิดใช้งาน"
+
+# TODO: check if all occurrences have the same translation
+#. file players.opy, rule "Subroutine hidePlayer"
+#, hasMultipleOccurrencesNotification
+msgid "{0}"
+msgstr "{0}"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -1048,14 +1044,6 @@ msgid "Redos: @0"
 msgstr "ทำซ้ำ: @0"
 
 #. file run.opy, rule "Load HUD"
-msgid "All-Time Top 3"
-msgstr "ท็อป 3 ตลอดกาล"
-
-#. file run.opy, rule "Load HUD"
-msgid "Lobby Top 3"
-msgstr "ท็อป 3 ล็อบบี้"
-
-#. file run.opy, rule "Load HUD"
 msgid "Disqualified"
 msgstr "ถูกตัดสิทธิ์"
 
@@ -1067,13 +1055,13 @@ msgstr "เปิดโหมดช่วยเหลือ"
 msgid "Assisted Run"
 msgstr "การเล่นแบบช่วยเหลือ"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "Freecam On"
-msgstr "เปิดกล้องอิสระ"
+#. file run.opy, rule "Load HUD"
+msgid "All-Time Top 3"
+msgstr "ท็อป 3 ตลอดกาล"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "(Disconnected)"
-msgstr "(ตัดการเชื่อมต่อ)"
+#. file run.opy, rule "Load HUD"
+msgid "Lobby Top 3"
+msgstr "ท็อป 3 ล็อบบี้"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating"
@@ -1082,6 +1070,14 @@ msgstr "กำลังชม"
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating @0"
 msgstr "กำลังชม @0"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "Freecam On"
+msgstr "เปิดกล้องอิสระ"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "(Disconnected)"
+msgstr "(ตัดการเชื่อมต่อ)"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectators: @0"

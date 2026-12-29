@@ -981,16 +981,6 @@ msgstr "計分板"
 msgid "Checkpoint Messages"
 msgstr "檢查點訊息"
 
-# TODO: check if all occurrences have the same translation
-#. 4 occurrences:
-#.  - file lobby.opy, rule "Subroutine loadLobby"
-#.  - file spectator.opy, rule "Subroutine disableSpectator"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#.  - file spectator.opy, rule "Subroutine reattachToSpectatingTarget"
-#, hasMultipleOccurrencesNotification
-msgid "{0}"
-msgstr "{0}"
-
 #. file movement.opy, rule "Freecam Speed"
 msgid "Slow Freecam: On"
 msgstr "慢速自由視角：開"
@@ -1002,6 +992,12 @@ msgstr "慢速自由視角：關"
 #. file movement.opy, rule "Piledriving"
 msgid "Piledriver Disabled"
 msgstr "重力墜擊已停用"
+
+# TODO: check if all occurrences have the same translation
+#. file players.opy, rule "Subroutine hidePlayer"
+#, hasMultipleOccurrencesNotification
+msgid "{0}"
+msgstr "{0}"
 
 # TODO: check if all occurrences have the same translation
 #. file players.opy, rule "Subroutine showCpNameplate"
@@ -1048,14 +1044,6 @@ msgid "Redos: @0"
 msgstr "重來：@0"
 
 #. file run.opy, rule "Load HUD"
-msgid "All-Time Top 3"
-msgstr "歷史前三名"
-
-#. file run.opy, rule "Load HUD"
-msgid "Lobby Top 3"
-msgstr "大廳前三名"
-
-#. file run.opy, rule "Load HUD"
 msgid "Disqualified"
 msgstr "已取消資格"
 
@@ -1067,13 +1055,13 @@ msgstr "輔助模式已開啟"
 msgid "Assisted Run"
 msgstr "輔助模式成績"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "Freecam On"
-msgstr "自由視角已開啟"
+#. file run.opy, rule "Load HUD"
+msgid "All-Time Top 3"
+msgstr "歷史前三名"
 
-#. file spectator.opy, rule "Load HUD"
-msgid "(Disconnected)"
-msgstr "(已中斷連線)"
+#. file run.opy, rule "Load HUD"
+msgid "Lobby Top 3"
+msgstr "大廳前三名"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating"
@@ -1082,6 +1070,14 @@ msgstr "觀戰中"
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectating @0"
 msgstr "正在觀戰：@0"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "Freecam On"
+msgstr "自由視角已開啟"
+
+#. file spectator.opy, rule "Load HUD"
+msgid "(Disconnected)"
+msgstr "(已中斷連線)"
 
 #. file spectator.opy, rule "Load HUD"
 msgid "Spectators: @0"

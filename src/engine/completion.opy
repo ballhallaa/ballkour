@@ -6,8 +6,8 @@
 # except for the editor recording them, as the route's own replace them (user, 2026-11-24)
 macro missingGoalOrbs(player):
     (
-        not hasAllOrbs(player)
-        and not (isEditorOn and isRecordingOrbs and player == editorPlayer)
+        not (isEditorOn and isRecordingOrbs and player == editorPlayer)
+        and not hasAllOrbs(player)
     )
 
 
@@ -17,7 +17,8 @@ macro missingOrbs(player):
 
 
 # What a CP asks for, said when the player gets to it (after Load Data) and on each of its
-# mistakes (Completion: Miss Messages), not in Freemode or Spectate:
+# mistakes that reset the CP (Mistake: Missed Checkpoint, and below), not in Freemode or
+# Spectate:
 # - Nothing else says what a Grapple/Fireball or Fireball freewalk CP's ground allows (its
 #   sparkles only show it has one), so it's said to the player and everyone spectating them
 #   (user, 2026-12-01: was every 3rd landing, to the player only). Not On, whose ground is
@@ -31,19 +32,13 @@ macro missingOrbs(player):
 def cpTips():
     @Name "CP Tips"
 
-    if eventPlayer.isInFreemode or eventPlayer.spectating[0]:
+    if isSpectating(eventPlayer) or eventPlayer.isInFreemode:
         return
     # In Assist Mode, where touching the ground isn't a mistake, worded for its ground time
     # (user, 2026-12-11)
     if HAS_FREEWALK and hasCpRule(eventPlayer, CP_FREEWALK):
         smallMessage(
-            getAllPlayers().filter(
-                lambda p: (
-                    p == eventPlayer
-                    or (p.spectating[0] and p.spectating[1] == eventPlayer)
-                )
-                and isCpMessagesOn(p)
-            ),
+            cpMessageViewers(),
             (
                 (
                     _("No ground time at 15+ m/s speed")
@@ -64,21 +59,12 @@ def cpTips():
         smallMessage(eventPlayer, _("Grapple blue orbs"))
 
 
-# What a mistake left to do: the CP's tips (user, 2026-12-01). On every mistake that resets
-# the CP (Mistake: Missed Checkpoint), not only a landing on the end ring. Before the reset,
-# which clears what it checks.
-def missMessages():
-    @Name "Miss Messages"
-
-    cpTips()
-
-
 rule "Checkpoint (No Skipping)":
     @Event eachPlayer
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
-        and not eventPlayer.isInLobby
+        and not inLobby(eventPlayer)
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
     @Condition eventPlayer.isRunLoaded == true
@@ -89,7 +75,7 @@ rule "Checkpoint (No Skipping)":
     # counts (user, 2026-11-27: was within 0.02 m, unless piledriving). Fly-through CPs, whose
     # end ring cleared in the air too, are gone (user, 2026-11-30).
     @Condition (eventPlayer.isOnGround() or eventPlayer.cpData[9]) == true
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     # Not during a landing's bhop grace (Mistake: Missed Checkpoint), or rolling in clears it
     @Condition (eventPlayer.cpData[17] if HAS_FREEWALK else false) == false
     # Not after an anti-orb or a slow freewalk exit, which Missed Checkpoint resets
@@ -107,7 +93,7 @@ rule "Checkpoint (No Skipping)":
     if missingOrbs(eventPlayer):
         eventPlayer.isLoading = true
         addMistake()
-        missMessages()
+        cpTips()
         cpResetPlayer()
         eventPlayer.isLoading = false
         return
@@ -149,15 +135,11 @@ rule "Checkpoint (No Skipping)":
     eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
     # Onto the finish too, whose ring an editor course can put away from the last jump's
     # end ring (user, 2026-11-24)
-    if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+    checkOffCp()
+    if eventPlayer.isOffCp:
         eventPlayer.isLoading = true
         eventPlayer.teleport(eventPlayer.cpData[0])
-        eventPlayer.applyImpulse(
-            eventPlayer.getVelocity() * -0.001,
-            0.001,
-            Relativity.TO_WORLD,
-            Impulse.CANCEL_CONTRARY_MOTION_XYZ
-        )
+        stopBall()
         eventPlayer.setStatusEffect(null, Status.ROOTED, 0.2)
         eventPlayer.isLoading = false
     # In editor builds the last CP's clear too, as their finish has no sound or green burst
@@ -182,7 +164,7 @@ macro SLOWEST_BARS = "||||||||||||||||||||||||"
 def loadSlowestCps():
     @Name "Load Slowest CPs"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # Each CP's number carried along, as unset slots (skipped CPs) are left out
         topRunsScratch = sorted(
             eventPlayer.slowestCps.map(
@@ -229,12 +211,12 @@ rule "Final Checkpoint Reached":
     @Condition eventPlayer.runCurrentCp == lastCp
 
     # Normal builds only, editor builds finish with the clear sound (user, 2026-11-25)
-    if not isEditorOn:
+    if hasSettingsPage:
         playEffect(
             eventPlayer, DynamicEffect.BAD_PICKUP_EFFECT, Color.GREEN, eventPlayer, 200
         )
         playEffect(eventPlayer, DynamicEffect.BUFF_IMPACT_SOUND, null, eventPlayer, 100)
-    if eventPlayer.spectating[0]:
+    if isSpectating(eventPlayer):
         return
     if not eventPlayer.isRunPaused:
         stopChasingVariable(eventPlayer.runTime)
@@ -247,23 +229,26 @@ rule "Final Checkpoint Reached":
     if not eventPlayer.isRunFinished:
         eventPlayer.runCount++
         eventPlayer.isRunFinished = true
-        # From the stopped time itself: runTimeFormatted is the timer's last pass (Timer: Update
-        # Run Format), a few hundredths behind it (user, 2026-12-27: 9:26.88 here, 9:26.91 there)
-        eventPlayer.timeToFormat = eventPlayer.runTime
-        formatTime()
-        eventPlayer.runFinalTimeFormatted = eventPlayer.timeFormatted
-        # An assisted run's score is its ground time (Mistake: Ground Time), formatted like
-        # its time, which the completion text and the Lobby Top 3 show instead of mistakes
-        if eventPlayer.isRunAssisted:
-            eventPlayer.timeToFormat = eventPlayer.runGroundTime
+        # The editor has no completion text or Top 3s
+        if hasSettingsPage:
+            # From the stopped time itself: runTimeFormatted is the timer's last pass (Timer:
+            # Update Run Format), a few hundredths behind it (user, 2026-12-27: 9:26.88 here,
+            # 9:26.91 there)
+            eventPlayer.timeToFormat = eventPlayer.runTime
             formatTime()
-            eventPlayer.runFinalMistakes = eventPlayer.timeFormatted
-        else:
-            eventPlayer.runFinalMistakes = eventPlayer.runMistakes
-        loadSlowestCps()
-        eventPlayer.isViewingRunCompletionText = true
-        if eventPlayer.isRunLegit:
-            recordTopRun()
+            eventPlayer.runFinalTimeFormatted = eventPlayer.timeFormatted
+            # An assisted run's score is its ground time (Mistake: Ground Time), formatted like
+            # its time, which the completion text and the Lobby Top 3 show instead of mistakes
+            if eventPlayer.isRunAssisted:
+                eventPlayer.timeToFormat = eventPlayer.runGroundTime
+                formatTime()
+                eventPlayer.runFinalMistakes = eventPlayer.timeFormatted
+            else:
+                eventPlayer.runFinalMistakes = eventPlayer.runMistakes
+            loadSlowestCps()
+            eventPlayer.isViewingRunCompletionText = true
+            if eventPlayer.isRunLegit:
+                recordTopRun()
     eventPlayer.isInFreemode = true
     # Practice Mode ends here (Next CP onto the last one), which is Freemode now
     eventPlayer.isInPracticeMode = false
@@ -273,75 +258,72 @@ rule "Final Checkpoint Reached":
 def recordTopRun():
     @Name "Record Top Run"
 
-    if not isEditorOn:
-        # topRuns lists runs as [0]time [1]name [2]mistakes with a ×, or an assisted run's ground
-        # time
-        # [3]timeFormatted [4]assisted
+    if hasSettingsPage:
+        # topRuns lists runs as [0]name [1]time, formatted [2]mistakes with a ×, or an assisted
+        # run's ground time [3]assisted [4]time
         # By name, so a run stays listed after its player leaves, and one player can only hold one
         # spot, with their best run, assisted or not
-        topRunsScratch = topRuns.filter(lambda run: run[1] == "{}".format(eventPlayer))
-        if len(topRunsScratch) > 0 and topRunsScratch[0][0] <= eventPlayer.runTime:
+        if topRuns.any(
+            lambda run: run[0] == "{}".format(eventPlayer)
+            and run[4] <= eventPlayer.runTime
+        ):
             return
-        topRunsScratch = topRuns.filter(lambda run: run[1] != "{}".format(eventPlayer))
-        topRunsScratch[len(topRunsScratch)] = [
-            eventPlayer.runTime,
+        topRuns = topRuns.filter(lambda run: run[0] != "{}".format(eventPlayer))
+        topRuns[len(topRuns)] = [
             "{}".format(eventPlayer),
+            eventPlayer.runFinalTimeFormatted,
             (
                 eventPlayer.runFinalMistakes
                 if eventPlayer.isRunAssisted
                 else "{}×".format(eventPlayer.runFinalMistakes)
             ),
-            eventPlayer.runFinalTimeFormatted,
-            eventPlayer.isRunAssisted
+            eventPlayer.isRunAssisted,
+            eventPlayer.runTime
         ]
-        topRunsScratch = sorted(topRunsScratch, lambda run: run[0]).slice(0, 3)
-        topRuns = topRunsScratch
+        topRuns = sorted(topRuns, lambda run: run[4]).slice(0, 3)
         topRunsText = ""
         # The mistakes get a × in the row's color, as a red one marks a disqualified run there,
         # and assisted runs show their ground time instead, with a " _" (GROUND_MARK), which
         # widens the column for every row while one's listed. Assisted runs get a pink • after the
         # name, like Assist Mode's pink, outside the row's color, as the scorecard's red × is.
-        # Ranks no run holds yet get placeholders.
-        for index in range(len(topRunsScratch)):
-            topRunsText = topRunRow(
-                topRunsText,
-                index,
-                topRunsScratch[index][1],
-                topRunsScratch[index][2],
-                topRunsScratch[index][4],
-                topRunsScratch[index][3],
-                topRunsScratch[index][4],
-                len(topRunsScratch.filter(lambda run: run[4])) > 0
+        # Ranks no run holds yet get placeholders, like the leaderboard's.
+        for lbRank in range(1, 4):
+            lbObj = (
+                topRuns[lbRank - 1]
+                if lbRank <= len(topRuns)
+                else ["---", "-:--.--", "-×"]
             )
-        for index in range(len(topRunsScratch), 3):
-            topRunsText = topRunPlaceholderRow(
-                topRunsText, index, len(topRunsScratch.filter(lambda run: run[4])) > 0
+            lbScore = lbObj[2]
+            isLbAssisted = lbObj[3]
+            loadTopRow()
+            topRunsText = "{}{}{}".format(
+                topRunsText, topRow, "<fgFF80C0FF>•</fg>" if isLbAssisted else ""
             )
 
 
 rule "Load Run Text":
     @Event eachPlayer
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     @Condition eventPlayer.isViewingRunCompletionText == true
 
     # Stays open until Interact closes it. Interact alone does nothing else on the last CP, and
     # the FAQ hides the text, so it can't close it unseen there.
     waitUntil(
-        eventPlayer.isHoldingButton(Button.INTERACT) and eventPlayer.faqPage == 0,
+        eventPlayer.isHoldingButton(Button.INTERACT) and not isFaqOpen(eventPlayer),
         Math.INFINITY
     )
     eventPlayer.isViewingRunCompletionText = false
 
 
 rule "Run Text":
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
     # A size up from the lines under it, with the name in the Top-10 Time! gold. The blank
     # lines and icons stay out of the translation, so its msgid is unchanged.
     completionHudText[0] = _("Congrats, @0!")
     hudSubtext(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
         ),
         "\n\n{0} {1} {0}\n".format(
             iconString(Icon.ASTERISK),
@@ -360,7 +342,7 @@ rule "Run Text":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
         ),
         "{} {}".format(
             iconString(Icon.BOLT),
@@ -378,7 +360,7 @@ rule "Run Text":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
         ),
         "{} {}".format(
             iconString(Icon.FIRE),
@@ -400,7 +382,7 @@ rule "Run Text":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
         ),
         "{} {}".format(
             (
@@ -428,7 +410,7 @@ rule "Run Text":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
             and localPlayer.slowestCps != ""
         ),
         "{}{}\n".format(_(completionHudText[10]), localPlayer.slowestCps),
@@ -465,25 +447,36 @@ rule "Run Text":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
         ),
         (
             _(completionHudText[6])
             if not localPlayer.isRunLegit
-            else (
-                (
-                    "{}\n{}".format(_(completionHudText[9]), _(completionHudText[4]))
-                    if timeToBeat[1] == 0 or localPlayer.runTime <= timeToBeat[1]
-                    else "{}\n{}".format(
-                        _(completionHudText[7]), _(completionHudText[4])
+            else "{}{}".format(
+                # The line above, by whether the run makes its leaderboard's top 10
+                [
+                    not timeToBeat[localPlayer.isRunAssisted]
+                    or localPlayer.runTime <= timeToBeat[localPlayer.isRunAssisted]
+                ].map(
+                    lambda isTopTen: (
+                        "{}\n".format(
+                            _(
+                                completionHudText[
+                                    (
+                                        (9 if localPlayer.isRunAssisted else 5)
+                                        if isTopTen
+                                        else 7
+                                    )
+                                ]
+                            )
+                        )
+                        if isTopTen or localPlayer.isRunAssisted
+                        else ""
                     )
-                )
-                if localPlayer.isRunAssisted
-                else (
-                    "{}\n{}".format(_(completionHudText[5]), _(completionHudText[4]))
-                    if timeToBeat[0] == 0 or localPlayer.runTime <= timeToBeat[0]
-                    else _(completionHudText[4])
-                )
+                )[
+                    0
+                ],
+                _(completionHudText[4])
             )
         ),
         HudPosition.TOP,
@@ -495,7 +488,7 @@ rule "Run Text":
     hudSubheader(
         getAllPlayers().filter(
             lambda localPlayer: localPlayer.isViewingRunCompletionText
-            and localPlayer.faqPage == 0
+            and not isFaqOpen(localPlayer)
         ),
         "\n\n{}".format(
             _(faqHudText[26]).replace(atMark(0), inputBindingString(Button.INTERACT))
@@ -510,7 +503,7 @@ rule "Run Text":
 def updateStats():
     @Name "Update Lobby Stats"
 
-    if not isEditorOn:
+    if hasSettingsPage:
         # Wrapped so builds without +stats leave the subroutine out entirely
         if isLobbyStatsOn:
             lobbyStats[2]++

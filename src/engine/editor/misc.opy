@@ -150,7 +150,7 @@ rule "Sync Nearby CPs":
             )
             .slice(0, NEAR_CPS)
             .map(lambda entry: entry.y)
-            if isShowingNearCps and blankCps == 0
+            if isShowingNearCps and not blankCps
             else []
         )
         editorNearNext = editorNearIdx.filter(
@@ -172,7 +172,7 @@ rule "Sync Nearby CPs":
                 lambda cpIndex: cpIndex not in editorNearIdx
             )
         editorNearIds[1] = (
-            editorPlayer.runCurrentCp if isShowingNearCps and blankCps == 0 else -1
+            editorPlayer.runCurrentCp if isShowingNearCps and not blankCps else -1
         )
         wait(NEAR_REFRESH)
     else:
