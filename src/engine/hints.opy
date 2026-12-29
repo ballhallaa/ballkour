@@ -2,11 +2,8 @@
 #!rulePrefix "Hints"
 
 
-# One symbol of a hintPack vector's, as its place in the alphabet. Not K or J for the
-# symbol's place: OverPy reads those as the Workshop's global variables (it read every
-# symbol from Global K's place, 2026-11-26).
-macro hintSymbol(PACKED, SYMBOL_AT):
-    hintAlphabetText.strIndex(PACKED.charAt(SYMBOL_AT))
+# How many vectors Decompress Scratch unpacks a tick
+macro DECODE_PER_TICK = 40
 
 
 def decompressScratch():
@@ -18,15 +15,22 @@ def decompressScratch():
     # hundredths, the second in HINT_BASE hundredths (hintPack). Not split into single
     # symbols with split([]) (lab H2): that leaves the string whole, and a course loaded with
     # 0 CPs in-game (2026-11-27).
-    hintScratch = hintScratch.split(null[0]).map(
-        lambda packed: vect(
-            hintSymbol(packed, 0), hintSymbol(packed, 2), hintSymbol(packed, 4)
-        )
-        * 0.01
-        + vect(hintSymbol(packed, 1), hintSymbol(packed, 3), hintSymbol(packed, 5))
-        * (HINT_BASE / 100)
-        - vect(HINT_OFFSET, HINT_OFFSET, HINT_OFFSET)
-    )
+    # A few a tick: all 561 of Rialto's in the match's first tick often closed the server
+    # (user, 2026-12-29 lab D: 0 of 8 starts closed, against 4 of 5 quick restarts before).
+    # So it waits, and hintScratch is [0]what's still packed and [1]what's unpacked until it's
+    # done.
+    hintScratch = [hintScratch.split(null[0]), []]
+    while len(hintScratch[0]):
+        hintScratch = [
+            hintScratch[0].slice(DECODE_PER_TICK, Math.INFINITY),
+            hintScratch[1].concat(
+                hintScratch[0]
+                .slice(0, DECODE_PER_TICK)
+                .map(lambda packed: unpacked(packed))
+            )
+        ]
+        wait()
+    hintScratch = hintScratch[1]
 
 
 def countHints():
@@ -50,8 +54,8 @@ rule "Decompress Routes":
     # of hintScratch as it's read, so nothing needs to keep its place.
     # One route per tick, since decoding every route at once is thousands of string lookups in the server's first tick.
     # It has its own counter because rules that can run mid-decode (Player: Leaves) loop with the global index.
-    # It waits for Expand Data, which uses hintScratch too and takes a few ticks on a long course.
-    waitUntil(lastCp >= 0 and len(cps) > lastCp, 5)
+    # It waits for Expand Data, which uses hintScratch and hintDecodeIndex too.
+    waitUntil(lastCp >= 0, 5)
     for hintDecodeIndex in range(lastCp):
         if not hintDecodeIndex % HINT_CPS:
             hintScratch = hintData[hintDecodeIndex / HINT_CPS]

@@ -67,7 +67,8 @@ globalvar timeToBeatFormatted
 
 # Checkpoints
 globalvar cps
-# -1 until Checkpoint: Expand Data sets it, so nobody counts as being on the final checkpoint
+# -1 until Checkpoint: Expand Data has built every CP, about a second in on a long course, so
+# nobody counts as being on the final checkpoint. Rules that need the CPs wait for it.
 globalvar lastCp = -1
 # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
 # ring's light shaft's color, the colors as indexes of ringColors (cpDefaults[3 + PART],
@@ -114,9 +115,9 @@ macro rainbowRings = ringColors[3]
 # Effects that show only now and then, made while someone sees them and destroyed after, as
 # effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
 # [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
-# Lobby Eye), [3] and [4] unused, [5] the sparkles in
-# Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the clouds in
-# On ones' (Checkpoint: Freewalk Effects)
+# Lobby Eye), [3] and [4] the first course log's HUD texts (Editor: Say First Log), [5] the
+# sparkles in Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the
+# clouds in On ones' (Checkpoint: Freewalk Effects)
 globalvar onDemandFx = [null, null, null, null, 0, []]
 # Seconds an on-demand effect is kept once nobody sees it, so it isn't remade at every turn
 macro FX_KEEP = 5
@@ -368,7 +369,8 @@ globalvar grabCycleStep
 globalvar liveState
 macro LIVE_AGAIN = 1
 macro LIVE_ON = 2
-# The first log, as the match starts (Decompress Routes), which has no message
+# The first log, as the match starts (Decompress Routes), whose message is a HUD text
+# (Editor: Say First Log)
 macro LIVE_FIRST = 3
 # What the next of each object gets (Editor: SET_*)
 globalvar editorSettings
@@ -378,6 +380,25 @@ globalvar editorSettings
 # every global is taken.
 globalvar editorCounts = [hintAlphabet(1)]
 macro hintAlphabetText = editorCounts[0]
+
+
+# One symbol of a hintPack vector's, as its place in the alphabet. Not K or J for the
+# symbol's place: OverPy reads those as the Workshop's global variables (it read every
+# symbol from Global K's place, 2026-11-26).
+macro hintSymbol(PACKED, SYMBOL_AT):
+    hintAlphabetText.strIndex(PACKED.charAt(SYMBOL_AT))
+
+
+# The vector a string of hintPack's starts with (Hints: Decompress Scratch)
+macro unpacked(PACKED):
+    (
+        vect(hintSymbol(PACKED, 0), hintSymbol(PACKED, 2), hintSymbol(PACKED, 4)) * 0.01
+        + vect(hintSymbol(PACKED, 1), hintSymbol(PACKED, 3), hintSymbol(PACKED, 5))
+        * (HINT_BASE / 100)
+        - vect(HINT_OFFSET, HINT_OFFSET, HINT_OFFSET)
+    )
+
+
 # What the wheel's Grab takes and moves: [0]kind (GRAB_*) [1]its orb's or object's index
 # [2]how far from the eye [3]size [4]where it is. Editor: Find Grab picks what's nearest the
 # aim as the wheel opens, and Grab moves it while it's held.

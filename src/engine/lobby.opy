@@ -641,9 +641,13 @@ def placeLobby():
 rule "Load Buttons":
     @Condition isEditorOn == false
     # The course's own lobby spot and angle (cpDefaults[9] and [6], from the lobby
-    # finder), else LOBBY_HEIGHT above CP 0, facing angle 0, tilted by lobbyTilt. Checkpoint: Expand Data has
-    # unpacked cps by now, as its file is included first.
-    lobbyCam = cpDefaults[9] if cpDefaults[9] else cps[0][0] + vect(0, LOBBY_HEIGHT, 0)
+    # finder), else LOBBY_HEIGHT above CP 0, facing angle 0, tilted by lobbyTilt. CP 0's
+    # place is the first thing in cps, which is still packed this tick (Checkpoint: Expand
+    # Data). It can't wait for that: the lobby's texts are put at these spots as they're
+    # made, this tick too.
+    lobbyCam = (
+        cpDefaults[9] if cpDefaults[9] else unpacked(cps) + vect(0, LOBBY_HEIGHT, 0)
+    )
     lobbyAngle = cpDefaults[6]
     lobbyTilt = cpDefaults[8]
     # lobbyArrows[i]: [0]notAimedAt [1]aimedAt, for lobbyButton
