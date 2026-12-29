@@ -50,10 +50,10 @@ rule "Record Route":
     @Condition (
         eventPlayer.hasSpawned()
         and not eventPlayer.isLoading
-        and not eventPlayer.isInLobby
+        and not inLobby(eventPlayer)
     ) == true
     @Condition isFreePlay(eventPlayer) == false
-    @Condition eventPlayer.spectating[0] == false
+    @Condition isSpectating(eventPlayer) == false
     # The last CP too while recording goal orbs, for the next CP's jump off it before that CP
     # exists (Missed Checkpoint places them; user, 2026-11-24)
     @Condition eventPlayer.runCurrentCp < lastCp + isRecordingOrbs
@@ -109,7 +109,8 @@ rule "Record Route":
         )
         # Out of the start ring, which it has now left (Start Checkpoint Timer says so on
         # every CP but the finish)
-        if not isInStartRing(eventPlayer, eventPlayer.getPosition()):
+        checkOffCp()
+        if eventPlayer.isOffCp:
             eventPlayer.cpData[12] = true
             # A goal orb ORB_SPACING on from the last one (or the route's start), at the
             # ball's middle, 0.7 m up, where Grab Orb reaches from. Only while Primary Fire
@@ -191,7 +192,7 @@ def saveHintRoute():
 
     # Wrapped so builds without +editor leave the subroutine out entirely
     if isEditorOn:
-        if len(eventPlayer.hintRecording) == 0 or not isInStartRing(
+        if not len(eventPlayer.hintRecording) or not isInStartRing(
             eventPlayer, eventPlayer.hintRecording[0]
         ):
             return

@@ -16,8 +16,8 @@ them, as OverPy adds a line it hasn't seen after the rest.
 
 To translate, edit src/translations/<language>.po (with a .po editor such as Poedit, or
 by hand), then recompile a course (OverPy: Compile). Keep the {0}-style placeholders and
-<fg> tags. Workshop text has no columns or centering, so the controls HUD and the run
-completion text line up with spaces: pad a translation until it lines up in-game.
+<fg> tags. Workshop text has no columns or centering, so the run completion text
+lines up with spaces: pad a translation until it lines up in-game.
 OverPy adds a line's leading and trailing spaces back to every language, so those lines
 start with a color tag to keep their padding part of the translation.
 
@@ -165,8 +165,8 @@ def recover_from_commit():
             if m[2].strip() != '""':
                 before.setdefault(spacing_key(m[1]), []).append(m[2])
         text = path.read_text()
-        # Lines alike but for their spaces (the controls HUD's padded "Editor:" and the hints
-        # HUD's) can't tell which old translation is theirs, so they're left for by hand
+        # Lines alike but for their spaces can't tell which old translation is theirs, so
+        # they're left for by hand
         keys = [spacing_key(m[1]) for m in ENTRY_RE.finditer(text)]
         recovered = 0
         for m in ENTRY_RE.finditer(text):
@@ -290,13 +290,13 @@ def packed_labels():
                     f"{language or 'en'}: {part!r} has {LABEL_SEPARATOR} or a brace,"
                     " which Load Labels can't hold"
                 )
-        rows.append(f'        "{LABEL_SEPARATOR.join(parts)}".split("{LABEL_SEPARATOR}")')
+        rows.append(f'        "{LABEL_SEPARATOR.join(parts)}"')
     return (
         PACKED_HEADER
         + f"macro EDITOR_LANG_AT = {len(labels)}\n\n\n"
         + PACKED_RULE
         + ",\n".join(rows)
-        + "\n    ]\n"
+        + f'\n    ].map(lambda labels: labels.split("{LABEL_SEPARATOR}"))\n'
         + "    editorText = editorText[0].concat([0]).concat(editorText)\n"
     )
 

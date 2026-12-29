@@ -17,11 +17,13 @@ rule "Source Code":
 
 
 rule "Initialize":
-    # First, before any text reads them (atMark)
+    # First, before any text reads them (atMark, lineColors)
     if isEditorOn:
         hudPageTexts = AT_MARKS
+        topRunsHudText = LINE_COLORS
     else:
-        editorItems = AT_MARKS
+        editorItems = AT_MARKS_AND_COLORS
+        editorText = LINE_COLORS
     disableAnnouncer()
     disableGamemodeCompletion()
     setMatchTime(0)
@@ -33,8 +35,9 @@ rule "Initialize":
         players = []
         # lobbyStats[i]: [0]players [1]rejoins [2]legitRuns [3]totalRunTime [4]totalRunTimeFormatted [5]totalMistakes [6]avgRunTime [7]avgRunTimeFormatted [8]avgMistakes
         lobbyStats = [0, 0, 0, 0, "00:00.00", 0, 0, "00:00.00", 0]
-    # Not in editor builds, which have no leaderboards (their rule is left out) or run end
-    if not isEditorOn:
+    # Not in editor builds, which have no leaderboards (their rule is left out) or run end, nor
+    # the lobby finder, which has no runs
+    if hasSettingsPage:
         # timeToBeat[0] and [1]: the regular and assisted leaderboards' 10th place times in seconds,
         # each 0 while its leaderboard has fewer than 10 runs. A run's completion text shows the one
         # for the leaderboard it goes on.
@@ -42,9 +45,9 @@ rule "Initialize":
         timeToBeatFormatted = ["00:00.00", "00:00.00"]
         for lbRank in range(2):
             if [lb, assistedLb][lbRank][10] != null:
-                timeToBeatFormatted[lbRank] = (
-                    [lb, assistedLb][lbRank][10].split(",")[1].replace(" ", "")
-                )
+                timeToBeatFormatted[lbRank] = [lb, assistedLb][lbRank][10].split(", ")[
+                    1
+                ]
                 # Reads [H:]M:SS.cc left to right: each ":" carries the units read so far into the next
                 # one, which leaves the seconds and hundredths in lbObj as one number (SScc)
                 lbObj = 0
@@ -58,7 +61,6 @@ rule "Initialize":
                         )
                 timeToBeat[lbRank] += lbObj / 100
     nameplateObjs = []
-    tinyNameplateObjs = []
 
 
 rule "Inspector After Startup":

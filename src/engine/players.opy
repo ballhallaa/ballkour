@@ -102,67 +102,63 @@ rule "Joins":
     # The host's language from ballkour.com, as if picked in the lobby (Select Input)
     if HOST_SETTINGS and HOST_LANGUAGE >= 0 and eventPlayer == hostPlayer:
         eventPlayer.__languageIndex__ = HOST_LANGUAGE
-    if nameplateObjs[eventPlayer.getSlot()] != null:
-        destroyInWorldText(nameplateObjs[eventPlayer.getSlot()])
-    if tinyNameplateObjs[eventPlayer.getSlot()] != null:
-        destroyInWorldText(tinyNameplateObjs[eventPlayer.getSlot()])
-    createInWorldText(
-        getAllPlayers().filter(
-            lambda localPlayer: localPlayer != eventPlayer and not eventPlayer.isTiny
-        ),
-        _(eventPlayer.nameplate),
-        eventPlayer,
-        1,
-        Clip.SURFACES,
-        WorldTextReeval.VISIBILITY_POSITION_AND_STRING
-    )
-    nameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
-    createInWorldText(
-        getAllPlayers().filter(
-            lambda localPlayer: localPlayer != eventPlayer and eventPlayer.isTiny
-        ),
-        _(eventPlayer.nameplate),
-        eventPlayer,
-        0.5,
-        Clip.SURFACES,
-        WorldTextReeval.VISIBILITY_POSITION_AND_STRING
-    )
-    tinyNameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
+    makeNameplate()
     wait()
     # Facing the next CP as a new run does, as finding the language turned them
     if isEditorOn:
         faceNextCp()
         eventPlayer.isLoading = false
-        return
     # The lobby finder's own start instead (Lobby Finder: Start)
-    if isLobbyFinderOn:
+    elif isLobbyFinderOn:
         startLobbyFinder()
-        return
-    loadLobby()
-    # Where the host starts from ballkour.com, as if they'd pressed Start or Spectate (Select
-    # Input), then turned on Freemode or Practice Mode
-    if HOST_SETTINGS and HOST_START and eventPlayer == hostPlayer:
-        if HOST_START == 4:
-            toggleSpectator()
-        else:
-            newRun()
-            if HOST_START == 2:
-                freemodeInput()
-            elif HOST_START == 3:
-                practiceModeInput()
+    else:
+        loadLobby()
+        # Where the host starts from ballkour.com, as if they'd pressed Start or Spectate
+        # (Select Input), then turned on Freemode or Practice Mode
+        if HOST_SETTINGS and HOST_START and eventPlayer == hostPlayer:
+            if HOST_START == 4:
+                toggleSpectator()
+            else:
+                newRun()
+                if HOST_START == 2:
+                    freemodeInput()
+                elif HOST_START == 3:
+                    practiceModeInput()
+            eventPlayer.isLoading = false
+            return
+        while (
+            angleBetweenVectors(
+                eventPlayer.getFacingDirection(),
+                directionTowards(lobbyCam, lobbyPos[0])
+            )
+            > 1
+        ):
+            eventPlayer.setFacing(
+                directionTowards(lobbyCam, lobbyPos[0]), Relativity.TO_WORLD
+            )
+            wait()
         eventPlayer.isLoading = false
-        return
-    while (
-        angleBetweenVectors(
-            eventPlayer.getFacingDirection(), directionTowards(lobbyCam, lobbyPos[0])
-        )
-        > 1
-    ):
-        eventPlayer.setFacing(
-            directionTowards(lobbyCam, lobbyPos[0]), Relativity.TO_WORLD
-        )
-        wait()
-    eventPlayer.isLoading = false
+
+
+# Their name tag, half the size while they're tiny (Turn Inactive Players Tiny). A text's size
+# can't change once it's made, so it's made again whenever they turn tiny or back: one for each
+# size took 12 more of the server's 128 texts (Lobby: Load Buttons). It replaces their slot's,
+# which someone who left may have had.
+def makeNameplate():
+    @Name "Make Nameplate"
+
+    if nameplateObjs[eventPlayer.getSlot()] != null:
+        destroyInWorldText(nameplateObjs[eventPlayer.getSlot()])
+    createInWorldText(
+        getAllPlayers().filter(lambda localPlayer: localPlayer != eventPlayer),
+        _(eventPlayer.nameplate),
+        eventPlayer,
+        # Nobody turns tiny in the editor or the lobby finder
+        0.5 if hasSettingsPage and eventPlayer.isTiny else 1,
+        Clip.SURFACES,
+        WorldTextReeval.VISIBILITY_POSITION_AND_STRING
+    )
+    nameplateObjs[eventPlayer.getSlot()] = getLastCreatedText()
 
 
 def showCpNameplate():
@@ -177,20 +173,30 @@ def showCpNameplate():
         )
 
 
+# For someone held out of sight, in the lobby or spectating: nobody sees them or their name
+def hidePlayer():
+    @Name "Hide"
+
+    if hasSettingsPage:
+        eventPlayer.setInvisibility(Invis.ALL)
+        # Nameplates are shown with _(), so a blank one has to be a translated string too
+        eventPlayer.nameplate = _("{}").format("")
+
+
 rule "Leaves":
     @Event playerLeft
 
-    enableFreecamForSpectators()
-    if not isEditorOn:
+    if hasSettingsPage:
+        enableFreecamForSpectators()
         for index in range(len(getAllPlayers())):
             getAllPlayers()[index].spectating[10] = len(
                 getAllPlayers().filter(
-                    lambda p: p.spectating[0]
+                    lambda p: isSpectating(p)
                     and p.spectating[1] == getAllPlayers()[index]
                 )
             )
-    # Their nameplates go with them: Joins only replaces a slot's when someone new takes it,
-    # so they'd hold 2 of the server's 128 texts until then. The player who left can't be
+    # Their nameplate goes with them: Joins only replaces a slot's when someone new takes it,
+    # so it'd hold one of the server's 128 texts until then. The player who left can't be
     # read anymore, so it's every slot left empty.
     for index in range(getNumberOfSlots(PLAYER_TEAM)):
         if (
@@ -198,13 +204,12 @@ rule "Leaves":
             and getPlayersInSlot(index, PLAYER_TEAM) == null
         ):
             destroyInWorldText(nameplateObjs[index])
-            destroyInWorldText(tinyNameplateObjs[index])
             nameplateObjs[index] = null
-            tinyNameplateObjs[index] = null
-    # Drops the run info they had open
-    showRunInfo()
-    # Their row comes off the scorecard
-    scorecardDirty = true
+    if hasSettingsPage:
+        # Drops the run info they had open
+        showRunInfo()
+        # Their row comes off the scorecard
+        scorecardDirty = true
 
 
 rule "Turn Inactive Players Tiny":
@@ -213,14 +218,15 @@ rule "Turn Inactive Players Tiny":
     # drifts on slopes, and drifting off its checkpoint resets it there (Mistake: Missed
     # Checkpoint), which started the 60 seconds over each time
     @Condition eventPlayer.getThrottle() == vect(0, 0, 0)
-    @Condition eventPlayer.isInLobby == false
-    @Condition eventPlayer.spectating[0] == false
+    @Condition inLobby(eventPlayer) == false
+    @Condition isSpectating(eventPlayer) == false
     @Condition eventPlayer.isDummy() == false
     # The editor's host stands still a lot, placing things
-    @Condition isEditorOn == false
+    @Condition hasSettingsPage == true
 
     wait(60, Wait.ABORT_WHEN_FALSE)
     eventPlayer.isTiny = true
+    makeNameplate()
     eventPlayer.startScalingSize(0.1, false)
     waitUntil(
         eventPlayer.getThrottle() != vect(0, 0, 0)
@@ -229,11 +235,12 @@ rule "Turn Inactive Players Tiny":
         or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
         or eventPlayer.isHoldingButton(Button.ABILITY_1)
         or eventPlayer.isHoldingButton(Button.ABILITY_2)
-        or eventPlayer.spectating[0]
-        or eventPlayer.isInLobby,
+        or isSpectating(eventPlayer)
+        or inLobby(eventPlayer),
         Math.INFINITY
     )
     eventPlayer.isTiny = false
+    makeNameplate()
     eventPlayer.stopScalingSize()
     if RULE_CONDITION:
         loop()
