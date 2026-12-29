@@ -55,8 +55,8 @@ rule "Update Run Format":
         eventPlayer.timeToFormat = eventPlayer.runTime
         formatTime()
         eventPlayer.runTimeFormatted = eventPlayer.timeFormatted
-        # The scorecard's time column ticks with each runner's own seconds. The editor has none.
-        if hasSettingsPage:
+        # The scorecard's time column ticks with each runner's own seconds
+        if hasScorecard:
             if floor(eventPlayer.timeToFormat) != eventPlayer.scorecardSecond:
                 eventPlayer.scorecardSecond = floor(eventPlayer.timeToFormat)
                 scorecardDirty = true
@@ -82,7 +82,7 @@ rule "Update Run Format":
             eventPlayer.paceEtaFormatted = eventPlayer.timeFormatted
     # The scorecard shows ground times under a minute in hundredths, which change between
     # its rebuilds, so it rebuilds once more with the paused run's final ground time
-    if hasSettingsPage:
+    if hasScorecard:
         if eventPlayer.isRunAssisted:
             scorecardDirty = true
     eventPlayer.isTimerActive = false
