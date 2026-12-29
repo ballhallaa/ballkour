@@ -92,7 +92,7 @@ something fixed.
   element cap. Keep data rules around 1k elements.
 - **Texts:** HUD, in-world, and progress bar in-world texts share **one cap of 128 per
   server**. A create past the cap silently does nothing. A full server uses 111 in play, 119
-  with the HUD page open, and 124 with a run's info open too, or ~115 in the editor with
+  with the HUD page open, and 124 with a run's info open too, or ~116 in the editor with
   Show Nearby CPs on, so count them before adding any.
 - **eachPlayer rules with conditions:** the server closes for "excessive Workshop script
   load" at around 62. Fold new per-player logic into an existing rule with the same

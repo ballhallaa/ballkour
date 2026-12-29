@@ -208,6 +208,7 @@ rule "Leaves":
     if hasSettingsPage:
         # Drops the run info they had open
         showRunInfo()
+    if hasScorecard:
         # Their row comes off the scorecard
         scorecardDirty = true
 

@@ -15,7 +15,7 @@ Making a course:
      compile it with +editor on the end of src/VERSION (e.g. 2026.11.17-beta.00+editor), after
      python3 tools/pull_courses.py has copied the courses here.
      Editor builds start you straight on CP 0, without the lobby, the run's end, the
-     scorecard, spectating or the FAQ. Ultimate + Ability 1, which spectates in other builds, is Freecam there:
+     Top 3s, spectating or the FAQ. The scorecard shows once someone else is in. Ultimate + Ability 1, which spectates in other builds, is Freecam there:
      you fly as Jetpack Cat in Freemode, through walls, and leaving it drops Wrecking
      Ball on the walkable spot nearest you, still in Freemode. It works while Select holds
      something too.

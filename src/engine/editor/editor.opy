@@ -39,7 +39,8 @@ subroutine readCpRow
 subroutine writeCpRow
 subroutine throttleCpEdit
 
-# The live export's own values, in lobby and leaderboard globals editor builds never use:
+# The live export's own values, in lobby, leaderboard, spectator and run completion globals
+# editor builds never use (not the scorecard's, which they have too):
 # the CPs to log again, from liveFrom to liveTo (liveTo -1 for none), and whether their hints
 # go too (liveHints); the CP being logged (liveCp), a copy of its row (liveRow), the item it's
 # at (liveItem) and its hint's place in the hint arrays (liveHintAt)
@@ -47,9 +48,9 @@ macro liveFrom = legacyLb
 macro liveTo = timeToBeat
 macro liveHints = timeToBeatFormatted
 macro liveCp = topRunsScratch
-macro liveRow = scorecardTime
-macro liveItem = scorecardRow
-macro liveHintAt = scorecardHasGround
+macro liveRow = spectatorHudText
+macro liveItem = completionHudText
+macro liveHintAt = allTimeRunsHudText
 # Whether Live Edits is logging, as Live Export waits for it: the two share liveCp and the
 # others above, so a whole course logged while an edit's hint lines waited mixed them
 macro liveBusy = assistedLb
@@ -296,13 +297,13 @@ macro OBJECT_CP = -2
 # hudBoxLines, which only the lobby uses
 macro pasteAt = hudBoxLines
 # The clipboard as it was before Copy opened, which Copy's Discard (Melee + Secondary Fire)
-# puts back (user, 2026-11-27): scorecardSorted, which only the scorecard uses (not in
-# editor builds)
-macro clipBefore = scorecardSorted
+# puts back (user, 2026-11-27): freecamQueue, which only spectating uses (not in editor
+# builds)
+macro clipBefore = freecamQueue
 # While Paste adds its CPs, true once it has saved an Undo step: each later step is marked
 # joined to the one before it ([8] of an Add Checkpoint step), so Undo and Redo take the
-# whole paste back or do it again at once (user, 2026-11-27). scorecardPlayer, as above.
-macro pasteJoin = scorecardPlayer
+# whole paste back or do it again at once (user, 2026-11-27). playerToEnableFreecam, as above.
+macro pasteJoin = playerToEnableFreecam
 # How many edits Undo keeps
 macro UNDO_STEPS = 100
 # Holding Primary Fire on Delete CP, Undo, Redo or a size or setting step repeats it: once on

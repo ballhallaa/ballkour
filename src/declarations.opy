@@ -6,7 +6,7 @@
 #   +stats: Lobby Stats
 #   +editor: the course editor (hold Interact, press Crouch for its wheel): checkpoints,
 #     objects and hints, exported for tools/editor.py import. It leaves out the lobby,
-#     the run's end and scorecard, spectating and the FAQ, which it has no use for, to save
+#     the run's end, the Top 3s, spectating and the FAQ, which it has no use for, to save
 #     elements.
 #   +all-ctrls: every Controls line on screen at once, the ones a text switches to (Press,
 #     Lobby) in texts of their own, for checking their padding
@@ -294,9 +294,9 @@ globalvar editorItems
 # a Custom String costs 4 elements wherever it's written, a read of this 2 or 3 (2026-11-26
 # trim, ~130 in editor builds). Every global is taken, so it borrows one each build never
 # uses: the HUD page's texts in editor builds (no lobby), the wheel's options in the others.
-# One text split up, as each in a list of them costs 5 (2026-12-28 trim).
-macro AT_MARKS = "@0`@1`@2`@3`@4`@5`@6`@7`@8".split("`")
-# In the others, then the leaderboards' colors (rankColor) and the scorecard's (sectionColor)
+# One text split up, as each in a list of them costs 5 (2026-12-28 trim). Then the
+# leaderboards' colors (rankColor), which editor builds don't use, and the scorecard's
+# (sectionColor), which they do.
 macro AT_MARKS_AND_COLORS = "@0`@1`@2`@3`@4`@5`@6`@7`@8`<fgFFFF00FF>`<fgB0C4DEFF>`<fgC46A30FF>`<fgFFFFFFFF>``<fgFF4646FF>`<fgFF80C0FF>`<fgCB87FFFF>`<fg00BEFFFF>`<fg808080FF>".split(
     "`"
 )
@@ -957,6 +957,12 @@ macro HUD_PAGE_SPECTATORS = 2
 # builds, which have no lobby, nor the lobby finder, whose page is only to look at (it only
 # uses pages 0 and 1). Everything for them folds out of those builds.
 macro hasSettingsPage = not isEditorOn and not isLobbyFinderOn
+
+
+# Whether the build keeps the scorecard (Run: Update Scorecard): editor builds too, for whoever
+# plays the course while it's made (user, 2026-12-29), but not the lobby finder, which only
+# shows a made-up one
+macro hasScorecard = not isLobbyFinderOn
 
 
 # Whether a player is in the lobby: never in the editor, which has none, and always in the lobby
