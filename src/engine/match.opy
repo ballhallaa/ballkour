@@ -112,7 +112,7 @@ rule "Start Editor":
     # rings and flag showed under them (user, 2026-11-21).
     # And so does Record Hints, on every course (user, 2026-11-22)
     isRecordingHints = true
-    waitUntil(lastCp >= 0 and len(cps) > lastCp, Math.INFINITY)
+    waitUntil(lastCp >= 0, Math.INFINITY)
     if lastCp == 1 and cps[0][0] == vect(0, 0, 0) and cps[1][0] == vect(0, 0, 0):
         blankCps = 2
 

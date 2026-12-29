@@ -49,6 +49,11 @@ rule "Expand Data":
     # cpSize and nextCpSize come from cpDefaults, unless the map's cpSizes changes them
     # nextCpLocation is the next checkpoint's, unless the map's cpLandings puts it elsewhere.
     # Checkpoint (No Skipping) then teleports the player from there to the checkpoint.
+    # It all takes a while, as Decompress Scratch waits between ticks, so its loops with a
+    # wait() count with hintDecodeIndex (Decompress Routes starts after it): other rules loop
+    # with index meanwhile. Whatever needs the CPs waits for lastCp, set at the end.
+    # ballkour.com's Import knows the packed blocks by the order they're unpacked in here
+    # (editor/import.js blockNames), so keep it.
     cpOrbScratch = []
     if cpExtraOrbs:
         hintScratch = cpExtraOrbs
@@ -75,36 +80,48 @@ rule "Expand Data":
         hintScratch = cpLandings
         decompressScratch()
         cpLandings = hintScratch
+    # cps stays packed until after its first wait, as the lobby reads CP 0's place in the
+    # match's first tick (Lobby: Load Buttons)
     hintScratch = cps
     decompressScratch()
-    # Rounded down, as the last CP's line can have a second vector (its abilities, below)
-    lastCp = floor((len(hintScratch) - 1) / 3)
     cps = []
-    for index in range(lastCp):
-        # 25 CPs a tick, as building a 250-CP course's in one tick closed the server (2026-11-20 lab)
-        if index % 25 == 24:
+    # Up to the last CP, rounded down, as its line can have a second vector (its abilities,
+    # below)
+    for hintDecodeIndex in range(floor((len(hintScratch) - 1) / 3)):
+        # 10 CPs a tick, as building a 250-CP course's in one tick closed the server
+        # (2026-11-20 lab), and 25 were Rialto's heaviest ticks after unpacking (2026-12-29)
+        if hintDecodeIndex % 10 == 9:
             wait()
         # The orbs first, so the list can be checked for being empty
-        cps[index] = (
-            [[hintScratch[index * 3 + 2], cpDefaults[1], OBJECT_ORB, cpDefaults[1]]]
-            if hintScratch[index * 3 + 2] != vect(0, 0, 0)
+        cps[hintDecodeIndex] = (
+            [
+                [
+                    hintScratch[hintDecodeIndex * 3 + 2],
+                    cpDefaults[1],
+                    OBJECT_ORB,
+                    cpDefaults[1]
+                ]
+            ]
+            if hintScratch[hintDecodeIndex * 3 + 2] != vect(0, 0, 0)
             else []
-        ).concat(orbsOnCp(index))
-        cps[index] = [
-            hintScratch[index * 3],
+        ).concat(orbsOnCp(hintDecodeIndex))
+        cps[hintDecodeIndex] = [
+            hintScratch[hintDecodeIndex * 3],
             cpDefaults[0],
             # How many grapples each attempt gets, and their cooldown (ABILITY_ANY),
             # rounded so they compare exactly. The line's shield bounces are left out (gone,
             # user, 2026-12-20).
-            round(hintScratch[index * 3 + 1].x),
+            round(hintScratch[hintDecodeIndex * 3 + 1].x),
             0,
-            hintScratch[index * 3 + 1].z != 0,
-            cps[index] if len(cps[index]) else null,
+            hintScratch[hintDecodeIndex * 3 + 1].z != 0,
+            cps[hintDecodeIndex] if len(cps[hintDecodeIndex]) else null,
             null,
-            hintScratch[(index + 1) * 3],
+            hintScratch[(hintDecodeIndex + 1) * 3],
             cpDefaults[2]
         ]
-    cps[lastCp] = [hintScratch[lastCp * 3], cpDefaults[0]]
+    wait()
+    # The last CP, where the loop leaves hintDecodeIndex
+    cps[hintDecodeIndex] = [hintScratch[hintDecodeIndex * 3], cpDefaults[0]]
     # The last CP has no jump, so no line orb, but the editor can put orbs on it for the jump
     # its next CP will take, before that CP exists (user, 2026-11-23): all in cpExtraOrbs,
     # which editor builds read here and play builds leave out, as a run ends on the last CP.
@@ -113,13 +130,13 @@ rule "Expand Data":
     # piledriver (what new CPs once got, so older courses' data leaves it out).
     if isEditorOn:
         editorScratch = (
-            hintScratch[lastCp * 3 + 1]
-            if len(hintScratch) > lastCp * 3 + 1
+            hintScratch[hintDecodeIndex * 3 + 1]
+            if len(hintScratch) > hintDecodeIndex * 3 + 1
             else vect(ABILITY_ANY, 0, 1)
         )
-        hintScratch = orbsOnCp(lastCp)
-        cps[lastCp] = [
-            cps[lastCp][0],
+        hintScratch = orbsOnCp(hintDecodeIndex)
+        cps[hintDecodeIndex] = [
+            cps[hintDecodeIndex][0],
             cpDefaults[0],
             round(editorScratch.x),
             0,
@@ -150,7 +167,7 @@ rule "Expand Data":
                 # Enable Freecam's freecamStartPos, which sets it before reading it)
                 editorScratch = hintScratch[index]
                 # The last CP's only in editor builds, as its orbs (above)
-                if not isEditorOn and editorScratch.x >= lastCp:
+                if not isEditorOn and editorScratch.x >= len(cps) - 1:
                     continue
                 cpOrbScratch = cps[editorScratch.x]
                 # A freewalk cloud's cloud effects are made only once a CP has one
@@ -173,8 +190,10 @@ rule "Expand Data":
                 cps[editorScratch.x] = cpOrbScratch
     # Through cpOrbScratch, done with by now, as each nested write cost ~30 elements more
     # (−~50, 2026-11-24), and the line itself in hintScratch, which is read 5 times
-    for index in range(len(cpSizes)):
-        hintScratch = cpSizes[index]
+    for hintDecodeIndex in range(len(cpSizes)):
+        if hintDecodeIndex % 25 == 24:
+            wait()
+        hintScratch = cpSizes[hintDecodeIndex]
         cpOrbScratch = cps[hintScratch.x]
         if hintScratch.y:
             cpOrbScratch[1] = hintScratch.y
@@ -197,6 +216,8 @@ rule "Expand Data":
             cpOrbScratch[CP_COLOR_SLOT + hintScratch[index].y] = hintScratch[index].z
             cps[hintScratch[index].x] = cpOrbScratch
         cpDefaults[7] = 0
+    # Every CP is ready
+    lastCp = len(cps) - 1
 
 
 # A CP's start and end ring for cpRings, and its CP + 1, so an unset slot holds none
@@ -921,9 +942,9 @@ rule "Load Objects":
             else cpColorOf(localPlayer, 1)
         )
     )
-    # Once Expand Data has built every CP, which takes a few ticks on a long course
-    waitUntil(lastCp >= 0 and len(cps) > lastCp, 5)
-    # The rest only once the host is in: created the few ticks in that Expand Data takes,
+    # Once Expand Data has built every CP
+    waitUntil(lastCp >= 0, 5)
+    # The rest only once the host is in: created the few ticks in that Expand Data took,
     # the rings and orbs never showed in normal builds (one created at match start did), and a
     # fixed second later worked once but not on the next build. Likely effects created while
     # the host's client is still loading get lost. 2026-11-21 ring labs. A tick after the
