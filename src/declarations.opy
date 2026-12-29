@@ -114,9 +114,9 @@ macro rainbowRings = ringColors[3]
 # Effects that show only now and then, made while someone sees them and destroyed after, as
 # effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
 # [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
-# Lobby Eye), [3] and [4] unused, [5] the sparkles in
-# Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the clouds in
-# On ones' (Checkpoint: Freewalk Effects)
+# Lobby Eye), [3] and [4] the first course log's HUD texts (Editor: Say First Log), [5] the
+# sparkles in Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the
+# clouds in On ones' (Checkpoint: Freewalk Effects)
 globalvar onDemandFx = [null, null, null, null, 0, []]
 # Seconds an on-demand effect is kept once nobody sees it, so it isn't remade at every turn
 macro FX_KEEP = 5
@@ -368,7 +368,8 @@ globalvar grabCycleStep
 globalvar liveState
 macro LIVE_AGAIN = 1
 macro LIVE_ON = 2
-# The first log, as the match starts (Decompress Routes), which has no message
+# The first log, as the match starts (Decompress Routes), whose message is a HUD text
+# (Editor: Say First Log)
 macro LIVE_FIRST = 3
 # What the next of each object gets (Editor: SET_*)
 globalvar editorSettings

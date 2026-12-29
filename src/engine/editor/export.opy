@@ -182,12 +182,13 @@ def logCp():
 
 # The whole course as the match starts, once Decompress Routes has decoded the hints
 # (LIVE_FIRST) and the Fence Breaker is done, a few seconds in. It doesn't wait for the host
-# to load in (user, 2026-12-26): the log keeps lines from before that, and a blank course's
-# CPs, which go where they stand, are logged as an edit (Blank Course). One CP a tick, as one
-# tick of it all could close the server. A CP coming in or going out meanwhile (LIVE_AGAIN)
-# starts it over: its end line never comes, so the importers read the next one. Again with
-# liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new host (Log For
-# New Host), and the editor passed on (handEditor), as their game's log may have none of it.
+# to load in (user, 2026-12-26 and 2026-12-29): the log keeps lines from before that, and a
+# blank course's CPs, which go where they stand, are logged as an edit (Blank Course). One CP
+# a tick, as one tick of it all could close the server. A CP coming in or going out meanwhile
+# (LIVE_AGAIN) starts it over: its end line never comes, so the importers read the next one.
+# Again with liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new
+# host (Log For New Host), and the editor passed on (handEditor), as their game's log may
+# have none of it.
 # The importers take the newest whole course and the edits after it. After Live Edits is
 # done, as they share liveCp and the others (liveBusy): what it's logging comes again here.
 rule "Live Export":
@@ -198,8 +199,8 @@ rule "Live Export":
     liveFrom = MAX_CPS + 1
     liveHints = false
     waitUntil(hintData == null and fenceBreaker == null and not liveBusy, Math.INFINITY)
-    # So they know it's going (user, 2026-12-21). None as it ends, which showed late, or for
-    # the first one, done before the host has loaded in (user, 2026-12-26).
+    # So they know it's going (user, 2026-12-21). None as it ends, which showed late. The
+    # first one has its own (Say First Log).
     if liveState == LIVE_AGAIN:
         smallMessage(editorPlayer, editorSays(L_LOGGING))
     # After the wait, so one set meanwhile doesn't start it over
@@ -233,6 +234,54 @@ rule "Live Export":
     liveLog("editor export end {}".format(blankCps))
     # Edits made meanwhile are logged again (Live Edits)
     liveState = LIVE_ON
+
+
+# Live Export's message for the log at the start, near the middle of the screen as Export
+# Reminder's was (user, 2026-12-29): the header in the HUD's red, past the editor's lines and
+# before the controls list (at 4), under blank lines, as a HUD text can't sit lower than its
+# stack. Up from the first tick, not from the host's spawn, until FIRST_LOG_SHOWN seconds
+# after the log is done (user, 2026-12-29): the host's game often gets in only as the log
+# ends, ~5 s into the match, so 3 seconds from the start could be over before they see it.
+# Hero select shows no HUD texts or messages (user, 2026-12-29).
+macro FIRST_LOG_SHOWN = 3
+
+
+rule "Say First Log":
+    @Condition isEditorOn == true
+
+    hudSubtext(
+        hostPlayer,
+        "\n\n\n\n\n\n\n\n\n\n\n",
+        HudPosition.TOP,
+        3,
+        Color.WHITE,
+        HudReeval.VISIBILITY
+    )
+    onDemandFx[3] = getLastCreatedText()
+    hudHeader(
+        hostPlayer,
+        # In their game's language, as Player: Joins finds it, which it only does once they've
+        # spawned. The first is English, which one it can't tell gets too. Overwatch won't
+        # import the map's name split without updateEveryFrame.
+        editorText[
+            EDITOR_LANG_AT
+            + max(
+                1,
+                __overpyTranslationHelper__.index(
+                    updateEveryFrame(Map.ILIOS_RUINS).split([])
+                )
+            )
+        ][L_LOGGING],
+        HudPosition.TOP,
+        3.01,
+        HUD_RED,
+        HudReeval.VISIBILITY_AND_STRING
+    )
+    onDemandFx[4] = getLastCreatedText()
+    waitUntil(liveState == LIVE_ON, Math.INFINITY)
+    wait(FIRST_LOG_SHOWN)
+    destroyHudText(onDemandFx[3])
+    destroyHudText(onDemandFx[4])
 
 
 # The whole course again for a new host, as the one before left (Live Export), each host
