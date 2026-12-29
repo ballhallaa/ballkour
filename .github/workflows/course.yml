@@ -3,9 +3,9 @@ name: Course
 # Adds a course: one published from ballkour.com (Submit your course, under Make your own). The website starts
 # this as it's published, with the submission's id; the submission itself (its line in courses.json, with the
 # number and folder it goes in, and its export in exports/) is on the live-data branch. With update, it writes
-# any course's files again once its name, maker, map, layout, lobby or text hints changed on the website (its folder and in-game top 10
-# stay; 1–15 too, which are on the same list), and renames its role, forums and Onboarding answer to match. With delete, after it was deleted on the website,
-# it takes its files off live-data (its folder, in-game top 10 and export) and its role and Onboarding answer off
+# any course's files again once its name, maker, map, layout, lobby, or text hints changed on the website (its folder and in-game top 10
+# stay; 1–15 too, which are on the same list), and renames its role, forums, and Onboarding answer to match. With delete, after it was deleted on the website,
+# it takes its files off live-data (its folder, in-game top 10, and export) and its role and Onboarding answer off
 # Discord; its forums stay, renamed with "-retired" on the end, and so does the course on the website, retired, with
 # its runs on a legacy board.
 # tools/course.py writes the course's files and its empty in-game top 10, checks that it compiles and
@@ -109,7 +109,7 @@ jobs:
 
       # Not needed for the course to be added: if Discord fails, run it again by hand
       # (DISCORD_BOT_TOKEN=… DATA_ROOT=… node course-discord.mjs <n>, with RENAME=1 after a change, DELETE=1 after a
-      # deletion). With update, its role, forums and Onboarding answer are renamed to match it; with delete, its role and
+      # deletion). With update, its role, forums, and Onboarding answer are renamed to match it; with delete, its role and
       # Onboarding answer are deleted, and its forums get "-retired" on the end of their names.
       - name: Set it up on Discord (role, forums, Onboarding), or take it off with delete
         continue-on-error: true

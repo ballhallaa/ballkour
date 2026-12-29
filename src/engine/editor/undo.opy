@@ -130,7 +130,7 @@ def saveUndo():
 
 
 # Primary Fire back for PLAYER as Record Goal Orbs turns off (isPrimaryHeldBack), unless
-# the wheel, Grab, repeat mode or the Controls list (Ultimate) hold it, which each give it
+# the wheel, Grab, repeat mode, or the Controls list (Ultimate) hold it, which each give it
 # back as they close
 macro givePrimaryBack(PLAYER):
     if editorPage == -1 and not PLAYER.isHoldingButton(Button.ULTIMATE):

@@ -10,7 +10,7 @@ import { CATEGORY, FORUM, bare, numberOf } from "./forums.mjs";
 /* ---------- History ---------- */
 // The player is their Discord ID when both runs have one, and their name otherwise
 const samePlayer = (a, b) => (a.discord && b.discord ? a.discord === b.discord : a.name.toUpperCase() === b.name.toUpperCase());
-// The runs that weren't on the board before: each old run matches one new run with the same player, time and
+// The runs that weren't on the board before: each old run matches one new run with the same player, time, and
 // mistakes (or ground time, on an assisted board), so a new run that ties an old one exactly still counts
 export function freshRuns(runs, before) {
   const left = [...before];

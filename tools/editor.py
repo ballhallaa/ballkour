@@ -15,7 +15,7 @@ Making a course:
      compile it with +editor on the end of src/VERSION (e.g. 2026.11.17-beta.00+editor), after
      python3 tools/pull_courses.py has copied the courses here.
      Editor builds start you straight on CP 0, without the lobby, the run's end, the
-     Top 3s, spectating or the FAQ. The scorecard shows once someone else is in. Ultimate + Ability 1, which spectates in other builds, is Freecam there:
+     Top 3s, spectating, or the FAQ. The scorecard shows once someone else is in. Ultimate + Ability 1, which spectates in other builds, is Freecam there:
      you fly as Jetpack Cat in Freemode, through walls, and leaving it drops Wrecking
      Ball on the walkable spot nearest you, still in Freemode. It works while Select holds
      something too.
@@ -28,7 +28,7 @@ Making a course:
      own every key is the game's (the ball grapples, the cat boosts,
      Reload resets the CP); hold the modifier first. Melee doesn't punch meanwhile.
        Select        Marks what's nearest your crosshair in green: this CP's ring, its
-                     end ring, one of its orbs or an object. Interact +
+                     end ring, one of its orbs, or an object. Interact +
                      Primary Fire selects it, locked where it keeps its exact spot.
                      Unlocked (Melee + Secondary Fire), it follows your crosshair (rings
                      dropped onto what's under it).
@@ -49,7 +49,7 @@ Making a course:
                      back onto the next CP's start, a goal orb or object is removed.
        Checkpoints   Place Start (a new CP after this one, which you go onto),
                      Place End (where this CP's jump lands), Colors (this CP's own ring,
-                     end ring and end ring light shaft colors, stepped like the Defaults'
+                     end ring, and end ring light shaft colors, stepped like the Defaults'
                      below, Course Default among them for the course's; Melee puts one
                      back to it) and
                      Abilities: Grapples
@@ -66,11 +66,11 @@ Making a course:
                      an object does: it follows your crosshair, Interact + fire moves
                      it, Interact + Jump + fire sizes it, Melee + Secondary Fire locks
                      it, Melee places it and Melee + Reload cancels. Select
-                     moves, sizes, deletes and resets them after.
+                     moves, sizes, deletes, and resets them after.
        Record Hints  On, completing a CP saves the path you took as its hint, as with
                      tools/hints.py.
        Objects       Add Goal Orb (the orbs a CP needs grabbed), Anti-Orb, Anti-Grapple
-                     Orb (the grapple can't be fired into it or through it) and
+                     Orb (the grapple can't be fired into it or through it), and
                      Freewalk Cloud at aim. Select
                      removes them (Melee + Ability 2). Adds hold the new one like
                      Select, unlocked: Melee places it and hands
@@ -85,7 +85,7 @@ Making a course:
                      which Place Start gives the CP it adds). Primary Fire a step
                      less, Secondary Fire a step more, past the most back to the
                      least and the other way round. A third page, Colors, has the
-                     course's CP Ring, End Ring and Light Shaft (on the end ring;
+                     course's CP Ring, End Ring, and Light Shaft (on the end ring;
                      Rainbow is None there) colors, every CP's without its own at
                      once: Primary Fire the color before, Secondary Fire the next.
                      Players start on these and can pick their own in the lobby.
@@ -95,16 +95,16 @@ Making a course:
   4. Import the course as the newest log leaves it:
        python3 tools/editor.py import
      It needs nothing else, so it works on any computer: the log has the whole course
-     (CPs, orbs, objects, hints), the map, mode and team it was made on, and its name.
+     (CPs, orbs, objects, hints), the map, mode, and team it was made on, and its name.
      It writes the course's OverPy files into my-courses/<name>/, then compiles <name>.txt to
-     play (copied to the clipboard), <name> (editor).txt to keep editing and <name> (lobby
+     play (copied to the clipboard), <name> (editor).txt to keep editing, and <name> (lobby
      finder).txt to find its lobby (below), beside them. One of Ballkour's courses is changed on
      ballkour.com instead: paste the log in its Edit form there.
        --name, --author   rename it or credit someone else
        --map, --mode      the map's or mode's settings key, if the export's isn't found
        --team      1 or 2: the team players start on, in place of the
                    export's. Team 2 starts at the map's other spawn.
-       --point     1, 2 or 3: on a Control map (Ilios, Nepal, ...), the control point
+       --point     1, 2, or 3: on a Control map (Ilios, Nepal, ...), the control point
                    the course is on, in place of the export's
        --cp-color, --end-color   the course's CP ring and end ring colors, in place of
                    the export's (Defaults): white, yellow, lime-green, green, turquoise,

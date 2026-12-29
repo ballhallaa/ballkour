@@ -15,7 +15,7 @@ jobs:
           # Stable vYYYY.MM.DD.NN, or pre-release vYYYY.MM.DD-beta.NN / vYYYY.MM.DD-rc.NN
           # The counter is two digits so GitHub, which sorts it as text, keeps .10 after .09
           if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]{2}|-(beta|rc)\.[0-9]{2})$ ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME should look like v2026.11.03.00, v2026.11.03-beta.00 or v2026.11.03-rc.00"
+            echo "::error::Tag $GITHUB_REF_NAME should look like v2026.11.03.00, v2026.11.03-beta.00, or v2026.11.03-rc.00"
             exit 1
           fi
 

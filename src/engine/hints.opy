@@ -45,7 +45,7 @@ rule "Decompress Routes":
     @Condition isLobbyFinderOn == false
     # hintData[b] holds CPs 10b to 10b + 9 (HINT_CPS) as one compressed vector array: per CP,
     # vect(keyframe count, action count, anchor count), then hintRoutes, hintTimes three to a
-    # vector, hintActions and hintAnchors (one per action, or none). A CP without a hint is
+    # vector, hintActions, and hintAnchors (one per action, or none). A CP without a hint is
     # vect(0, 0, 0), and the block's last ones can be left out. Each CP is cut off the front
     # of hintScratch as it's read, so nothing needs to keep its place.
     # One route per tick, since decoding every route at once is thousands of string lookups in the server's first tick.
@@ -61,7 +61,7 @@ rule "Decompress Routes":
             else:
                 hintScratch = []
         hintRoutes[hintDecodeIndex] = hintScratch.slice(1, hintScratch[0].x)
-        # Time i is the x, y or z of its vector, which a dot product with Left, Up or Forward picks out
+        # Time i is the x, y, or z of its vector, which a dot product with Left, Up, or Forward picks out
         hintTimes[hintDecodeIndex] = hintRoutes[hintDecodeIndex].map(
             lambda keyframe, i: dotProduct(
                 hintScratch[1 + hintScratch[0].x + floor(i / 3)],
@@ -170,7 +170,7 @@ def resetCpMistakes():
     @Name "Reset CP Mistakes"
 
     # Called when the player moves to another CP (a clear, Prev/Next CP, a new run, or leaving
-    # spectator on a different CP). Resetting the CP, the lobby, freemode and spectating don't
+    # spectator on a different CP). Resetting the CP, the lobby, freemode, and spectating don't
     # call it, so the CP's mistakes there keep counting toward hints
     eventPlayer.cpStartMistakes = eventPlayer.runMistakes
     if not isEditorOn:
@@ -207,7 +207,7 @@ rule "Playback":
         eventPlayer.hintStep < eventPlayer.hintKeyframeTimes.last()
         and eventPlayer.hintPlayCp == eventPlayer.viewCp
     ):
-        # Once per step, so the orb, trail and grapple beam don't each work these out every tick
+        # Once per step, so the orb, trail, and grapple beam don't each work these out every tick
         eventPlayer.hintColor = hintColors[
             sorted(activeHintActions(eventPlayer), lambda span: -(span.z % 4))[0].z + 1
         ]

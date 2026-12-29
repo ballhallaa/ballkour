@@ -37,7 +37,7 @@ macro liveLog(TEXT):
 #   Then each edit: defaults, as start, then each CP it changed (Log CP), and shift <CP> 1
 #   for a CP that came in there, shift <CP> -1 for one that went out.
 # Log CP's lines: cp <cp> <location> <vect(abilities)> <ring> <end ring> <where its jump
-#   lands> <rules> <vect(its own ring, end ring and light shaft colors)> (CP_COLOR_SLOT), or
+#   lands> <rules> <vect(its own ring, end ring, and light shaft colors)> (CP_COLOR_SLOT), or
 #   for the last CP last <location> <ring> <vect(its own ring color, 0, 0)> <vect(abilities)>
 #   <rules> (its abilities and rules, for its next CP's jump); then its goal orbs and objects,
 #   object <cp> <kind> <size> <size again, once a bounce pad's strength> <location>, and,
@@ -193,7 +193,7 @@ def logCp():
 # tick of it all could close the server. A CP coming in or going out meanwhile (LIVE_AGAIN)
 # starts it over: its end line never comes, so the importers read the next one. Again with
 # liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new host (Log For
-# New Host) and the editor passed on (handEditor), as their game's log may have none of it.
+# New Host), and the editor passed on (handEditor), as their game's log may have none of it.
 # The importers take the newest whole course and the edits after it. After Live Edits is
 # done, as they share liveCp and the others (liveBusy): what it's logging comes again here.
 rule "Live Export":
@@ -224,8 +224,8 @@ rule "Live Export":
     # The control point it's on (CONTROL_POINT, 0 for none), which the import keeps
     liveLog("editor export point {}".format(CONTROL_POINT))
     # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
-    # eyes, 0 for the usual spot above CP 0, the horizontal angle they face and how far
-    # down it's tilted (cpDefaults[9], [6] and [8]), so an import keeps it
+    # eyes, 0 for the usual spot above CP 0, the horizontal angle they face, and how far
+    # down it's tilted (cpDefaults[9], [6], and [8]), so an import keeps it
     liveLog(
         "editor export lobby {} {} {}".format(
             cpDefaults[9], cpDefaults[6], cpDefaults[8]

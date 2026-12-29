@@ -3,7 +3,7 @@
 
 # The lobby finder (+lobby-finder builds, tools/editor.py): a course's build only for finding
 # where its lobby goes (user, 2026-11-29). Players spawn in the sky where the lobby is, as
-# Freecam's Jetpack Cat (Editor: Freecam), with no run, HUD or rings. The host's Interact
+# Freecam's Jetpack Cat (Editor: Freecam), with no run, HUD, or rings. The host's Interact
 # shows or hides the lobby's main page, which follows the cat, where its eyes are and the
 # way it faces (user, 2026-11-29, after trying it fixed at the set lobby), up and down too
 # (lobbyTilt: it was always the usual height up, user, 2026-11-29), Primary Fire sets the
@@ -46,7 +46,7 @@ def toggleLobbyPreview():
             lobbyTilt = lobbySetTilt
             placeLobby()
             hostPlayer.lobbyPage = 1
-            # Its abilities off, as in the lobby, the fires, Reload and Ability 1 still read
+            # Its abilities off, as in the lobby, the fires, Reload, and Ability 1 still read
             hostPlayer.disallowButton(Button.SECONDARY_FIRE)
             hostPlayer.disallowButton(Button.ABILITY_1)
             hostPlayer.disallowButton(Button.ABILITY_2)
@@ -139,14 +139,14 @@ def startLobbyFinder():
                     COURSE_NAME
                 )
             )
-        # In the lobby, which hides the run's HUD, rings and hints and stops its rules, with
+        # In the lobby, which hides the run's HUD, rings, and hints and stops its rules, with
         # the page hidden until Interact
         eventPlayer.isInLobby = true
         eventPlayer.lobbyPage = 0
         # Freecam's cat, as the editor's (Editor: Freecam): through walls and floors, Jump
         # flies up, Ability 2 shows as there but only reads as held, Ability 1 shows as off,
-        # the crawl's off and a key still down isn't a tap (Movement: Freecam Speed). The
-        # fires, Reload and Ability 1 only read as held, for the inputs below.
+        # the crawl's off, and a key still down isn't a tap (Movement: Freecam Speed). The
+        # fires, Reload, and Ability 1 only read as held, for the inputs below.
         eventPlayer.startForcingHero(Hero.JETPACK_CAT)
         waitUntil(eventPlayer.getHero() == Hero.JETPACK_CAT, 1)
         eventPlayer.disableEnvironmentCollision(true)

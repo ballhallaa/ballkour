@@ -28,7 +28,7 @@ macro SCORECARD_SECTIONS = 6
 
 
 # Marks a ground time on the scorecard and the Top 3s, as × marks mistakes: a line like the
-# ground, after a space. It's ASCII, so it keeps the base font: ▼, ↓ and most other symbols
+# ground, after a space. It's ASCII, so it keeps the base font: ▼, ↓, and most other symbols
 # switch a whole text to the fallback font, as a CJK character does (tested 2026-11-13).
 # With its space, about 3 spaces wide.
 macro GROUND_MARK = " _"
@@ -527,7 +527,7 @@ rule "Load HUD":
             "\n\n\n\n{}".format(hudPageScorecard)
             if isLobbyFinderOn
             else "{}\n\n{}".format(
-                # The lobby hides Controls, FAQ and Hints, so 3 blank lines stand in for them
+                # The lobby hides Controls, FAQ, and Hints, so 3 blank lines stand in for them
                 # and it starts on the 6th line there too, without moving when the player
                 # leaves
                 ("" if isCourseHudShown(localPlayer) else "\n\n\n"),
@@ -542,7 +542,7 @@ rule "Load HUD":
 
 
 # A Top 3 row (Lobby: Load Leaderboard, Completion: Record Top Run) for the run in lbObj, into
-# topRow: rank, time, score and name, in the rank's color. The score is mistakes with a ×, or
+# topRow: rank, time, score, and name, in the rank's color. The score is mistakes with a ×, or
 # an assisted run's ground time, formatted like the time, with GROUND_MARK. Padded like the
 # scorecard's columns, but for times of 7+ characters, and the score's column by its length, as
 # a digit is about 2 spaces and a × too: 9 spaces wide, or 14 while the Top 3 lists an assisted

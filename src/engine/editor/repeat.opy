@@ -47,7 +47,7 @@ def repeatMode():
             ):
                 # Grab mode: what Grab would take, marked as on the wheel, made again where
                 # it moves to (Show Pick), and what Melee + Ability 2 would delete. Only as
-                # the view, the CP or the nearby rings change: every tick, Select held the
+                # the view, the CP, or the nearby rings change: every tick, Select held the
                 # server at 85% looking around, 50% this way (selectlab S3/S4, 2026-11-25).
                 eventPlayer.pickView = [
                     eventPlayer.getEyePosition(),
@@ -141,7 +141,7 @@ def repeatMode():
                     editorPage = EDITOR_GRABBING
                     doneSound()
                 elif repeatPage == EDITOR_COPY:
-                    # Copy: the goal orb, object or ring picked (not a nearby
+                    # Copy: the goal orb, object, or ring picked (not a nearby
                     # CP's or a blank course's hidden one; user, 2026-11-26) goes on the
                     # clipboard, or off it if it's on it already (by where it is), marked
                     # meanwhile (a rose sphere, below). As in cps[i][5], from what Find Grab read of
