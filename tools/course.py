@@ -327,6 +327,7 @@ MAP_FLAGS = {
     "lijiangTower": "🇨🇳",
     "lijiangTowerLny": "🇨🇳",
     "malevento": "🇮🇹",
+    "midtown": "🇺🇸",
     "necropolis": "🇪🇬",
     "neonJunction": "🇯🇵",
     "nepal": "🇳🇵",
