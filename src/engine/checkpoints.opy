@@ -95,7 +95,7 @@ rule "Expand Data":
             cpDefaults[0],
             # How many grapples each attempt gets, and their cooldown (ABILITY_ANY),
             # rounded so they compare exactly. The line's shield bounces are left out (gone,
-            # user, 2026-12-20), so the editor logs 0 for them.
+            # user, 2026-12-20).
             round(hintScratch[index * 3 + 1].x),
             0,
             hintScratch[index * 3 + 1].z != 0,
