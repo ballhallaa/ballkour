@@ -91,8 +91,12 @@ export async function boardForums() {
   }
   return found;
 }
-// A board's post title: the day of its newest run (today for a board with none)
-export const postTitle = (runs) => `Top 10 · ${boardDate(runs).slice(0, 10) || new Date().toISOString().slice(0, 10)}`;
+// A board's post title: the day of its newest run (today for a board with none), first, as it's the only part that
+// differs from post to post in a forum
+const postDay = (runs) => boardDate(runs).slice(0, 10) || new Date().toISOString().slice(0, 10);
+export const postTitle = (runs) => `${postDay(runs)} · Top 10`;
+// Every title a board's post can have: the ones from before the date went first (December 2026) keep it last
+export const postTitles = (runs) => [postTitle(runs), `Top 10 · ${postDay(runs)}`];
 
 /* ---------- The message ---------- */
 const mdEscape = (s) => String(s).replace(/([\\*_~`|>#-])/g, "\\$1");
