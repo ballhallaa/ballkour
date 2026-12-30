@@ -272,7 +272,7 @@ rule "Checkpoints":
             vect(8, 2, 0),
             vect(11, 2, 0),
             vect(20, 10, 0),
-            vect(21, 2, 0),
+            vect(21, 10, 0),
             vect(23, 2, 0),
             vect(25, 2, 0),
             vect(27, 56, 0),
