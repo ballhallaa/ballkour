@@ -215,6 +215,9 @@ something fixed.
   line's leading and trailing spaces, so translators can only add padding.
 - After adding a course or language, or changing an English line's spacing, run
   `python3 tools/translations.py`.
+- Translate new and reworded English into every `src/translations/*.po` in the same branch,
+  matching how each language already words things. Don't leave it for a separate branch. Only
+  changes to the translations themselves, and Weblate's own pull requests, get their own.
 - Translations are on [Weblate](https://hosted.weblate.org/projects/ballkour/), which opens
   PRs into develop. A new language also needs adding to `#!translations` in
   `src/ballkour.opy`.
