@@ -44,6 +44,8 @@ something fixed.
 - Releases go: merge main into a branch off develop (merge commit, keep develop's
   `src/VERSION`), bump VERSION, merge a develop → main PR with a merge commit, then tag a
   GitHub release.
+- The date in VERSION is today's in UTC (`date -u +%Y.%m.%d`), not in your time zone. The
+  number after it starts over at `00` with each new date (`2026.12.30-beta.00`).
 
 ## Commits and PRs
 
