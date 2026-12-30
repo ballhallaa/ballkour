@@ -233,8 +233,11 @@ def deleteCp():
                 # held with This Ring Only (grabShared): the CP before ends there and
                 # teleports to the next CP's start (user, 2026-11-25). The wheel's Delete
                 # has neither, as Find Grab rebuilt editorGrab.
+                # At that start's size, as they're one ring now (user, 2026-12-30: it kept the
+                # deleted one's).
                 cpOrbScratch = editorScratch
                 cpOrbScratch[7] = cps[editorCp + 1][0]
+                cpOrbScratch[8] = cps[editorCp + 1][1]
                 cps[editorCp - 1] = cpOrbScratch
             cps = cps.slice(0, editorCp).concat(cps.slice(editorCp + 1, Math.INFINITY))
             lastCp--
@@ -468,14 +471,16 @@ def cpOption():
             setCpSlot(4, cps[editorCp][4] == 0)
         else:
             saveUndo()
-            # The jump lands where Grab put it, at its size, or back on the next CP
+            # The jump lands where Grab put it, at its size, or back on the next CP, at its
+            # ring's size (user, 2026-12-30: Delete Endpoint kept the deleted one's)
+            readCpRow()
             if editorChoice == L_END_HERE:
-                readCpRow()
                 cpOrbScratch[7] = editorAim
                 cpOrbScratch[8] = editorGrab[3]
-                writeCpRow()
             else:
-                setCpSlot(7, cps[editorCp + 1][0])
+                cpOrbScratch[7] = cps[editorCp + 1][0]
+                cpOrbScratch[8] = cps[editorCp + 1][1]
+            writeCpRow()
         # The host plays the CP as it is now
         eventPlayer.runCurrentCp = min(eventPlayer.runCurrentCp, lastCp)
         loadCpData()
