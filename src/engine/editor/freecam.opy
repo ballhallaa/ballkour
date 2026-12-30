@@ -51,6 +51,9 @@ def editorFreecam():
             # Freemode's rules: no mistakes, no clears, every ability
             if not eventPlayer.isInFreemode:
                 freemodeInput()
+            # The orbs grabbed or grappled this attempt come back, as the cat looks around the
+            # whole CP, and Freemode doesn't use them up (user, 2026-12-30)
+            eventPlayer.usedThings = 0
             eventPlayer.startForcingHero(Hero.JETPACK_CAT)
             waitUntil(eventPlayer.getHero() == Hero.JETPACK_CAT, 1)
             eventPlayer.disableEnvironmentCollision(true)

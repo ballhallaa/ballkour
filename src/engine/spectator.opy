@@ -125,6 +125,9 @@ def enableSpectator():
         eventPlayer.isRunPaused = true
         # Loading keeps mistakes from counting while the swap finishes
         eventPlayer.isLoading = true
+        # The attempt is over, as Disable starts a new one, so its orbs come back now, for
+        # freecam to show them all (user, 2026-12-30)
+        eventPlayer.usedThings = 0
         swapToJetpackCat()
         # Like Disable, the rest is spread over ticks instead of landing on one, as a server closed
         # going in too: first the run and the flags, as starting spectating switches off the
