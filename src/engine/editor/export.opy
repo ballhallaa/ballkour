@@ -199,10 +199,11 @@ rule "Live Export":
     liveFrom = MAX_CPS + 1
     liveHints = false
     waitUntil(hintData == null and fenceBreaker == null and not liveBusy, Math.INFINITY)
-    # So they know it's going (user, 2026-12-21). None as it ends, which showed late. The
-    # first one has its own (Say First Log).
+    # So everyone knows it's going, as they all get the lag (user, 2026-12-21 and
+    # 2026-12-30), each in their own language. None as it ends, which showed late. The first
+    # one has its own (Say First Log).
     if liveState == LIVE_AGAIN:
-        smallMessage(editorPlayer, editorSays(L_LOGGING))
+        smallMessage(getAllPlayers(), editorLabelFor(localPlayer, L_LOGGING))
     # After the wait, so one set meanwhile doesn't start it over
     liveState = 0
     # That this build logs the CPs the editor clears
@@ -236,8 +237,8 @@ rule "Live Export":
     liveState = LIVE_ON
 
 
-# Live Export's message for the log at the start, near the middle of the screen as Export
-# Reminder's was (user, 2026-12-29): the header in the HUD's red, past the editor's lines and
+# Live Export's message for the log at the start, for everyone (user, 2026-12-30), near the
+# middle of the screen as Export Reminder's was (user, 2026-12-29): the header in the HUD's red, past the editor's lines and
 # before the controls list (at 4), under blank lines, as a HUD text can't sit lower than its
 # stack. Up from the first tick, not from the host's spawn, until FIRST_LOG_SHOWN seconds
 # after the log is done (user, 2026-12-29): the host's game often gets in only as the log
@@ -250,7 +251,7 @@ rule "Say First Log":
     @Condition isEditorOn == true
 
     hudSubtext(
-        hostPlayer,
+        getAllPlayers(),
         "\n\n\n\n\n\n\n\n\n\n\n",
         HudPosition.TOP,
         3,
@@ -259,9 +260,9 @@ rule "Say First Log":
     )
     onDemandFx[3] = getLastCreatedText()
     hudHeader(
-        hostPlayer,
-        # In their game's language, as Player: Joins finds it, which it only does once they've
-        # spawned. The first is English, which one it can't tell gets too. Overwatch won't
+        getAllPlayers(),
+        # In each one's game's language, as Player: Joins finds it, which it only does once
+        # they've spawned. The first is English, which one it can't tell gets too. Overwatch won't
         # import the map's name split without updateEveryFrame.
         editorText[
             EDITOR_LANG_AT
