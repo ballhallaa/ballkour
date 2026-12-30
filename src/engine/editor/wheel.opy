@@ -980,6 +980,11 @@ def chooseOption():
 macro WHEEL_CROUCH_SNAP = 0.5
 
 
+# How long (s) the host holds the wheel's keys to take the editor back after Transfer Control
+# (Wheel; user, 2026-12-30: a press took it straight away). L_TAKE_BACK says it too.
+macro TAKE_BACK_HOLD = 3
+
+
 rule "Wheel":
     @Event eachPlayer
     @Condition isEditorOn == true
@@ -988,11 +993,29 @@ rule "Wheel":
     # Not part of an Ultimate input
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
 
-    # Everyone sees its keys (Controls). The host takes the editor back while it's closed;
-    # anyone else is told who has it.
+    # Everyone sees its keys (Controls). The host takes the editor back while it's closed, by
+    # holding them for TAKE_BACK_HOLD; anyone else is told who has it. Only Interact has to
+    # stay held, as with the wheel open (below).
     if eventPlayer != editorPlayer:
         if eventPlayer == hostPlayer and editorPage == -1:
-            handEditor(editorPlayer, eventPlayer)
+            smallMessage(
+                eventPlayer,
+                editorLabelFor(eventPlayer, L_TAKE_BACK)
+                .replace(atMark(0), inputBindingString(Button.INTERACT))
+                .replace(atMark(1), inputBindingString(Button.CROUCH))
+            )
+            # Or until it's theirs anyway, as whoever had it left (Keep Editor)
+            waitUntil(
+                not eventPlayer.isHoldingButton(Button.INTERACT)
+                or eventPlayer == editorPlayer,
+                TAKE_BACK_HOLD
+            )
+            if not eventPlayer.isHoldingButton(Button.INTERACT):
+                return
+        # Checked again, as the editor may have opened the wheel during the hold
+        if eventPlayer == hostPlayer and editorPage == -1:
+            if eventPlayer != editorPlayer:
+                handEditor(editorPlayer, eventPlayer)
         else:
             smallMessage(
                 eventPlayer,
@@ -1200,6 +1223,6 @@ rule "Wheel":
     # twice at once, the second press was lost and left a crab (user, 2026-11-19). Only
     # for whoever still has the editor: the host handing it on with Transfer Control still
     # held Crouch + Interact, so it started over and took it straight back (user,
-    # 2026-11-22). They press again to take it back.
+    # 2026-11-22). They press again, and hold, to take it back.
     if RULE_CONDITION and eventPlayer == editorPlayer:
         loop()

@@ -768,6 +768,10 @@ msgid "@0 is now editing"
 msgstr "Ora @0 sta modificando"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Hold @0 + @1 for 3s to take control back"
+msgstr "Tieni premuto @0 + @1 per 3 s per riprendere il controllo"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Bhops: @0"
 msgstr "Bhop: @0"
 

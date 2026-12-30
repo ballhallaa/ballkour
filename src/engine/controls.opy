@@ -215,7 +215,7 @@ rule "Load HUD":
             ),
             # Only the editor's, and not again while it's open, but in repeat mode (Select and
             # the rest) and Grab, which it opens from (Repeat Mode, Grab Mode; user,
-            # 2026-11-23/24). The host's too while it's closed, as opening it takes it back
+            # 2026-11-23/24). The host's too while it's closed, as holding them takes it back
             # (Editor: Wheel).
             lineInColor(
                 _(ctrlsHudText[21]),
