@@ -768,6 +768,10 @@ msgid "@0 is now editing"
 msgstr "@0が編集を引き継ぎました"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Hold @0 + @1 for 3s to take control back"
+msgstr "@0 + @1を3秒長押しすると操作権を取り戻せます"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Bhops: @0"
 msgstr "バニーホップ：@0"
 

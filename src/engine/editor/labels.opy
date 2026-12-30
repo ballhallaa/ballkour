@@ -157,6 +157,9 @@ macro L_BLANK_FINISH = 173
 # Who has the editor, for anyone else opening it (Wheel), and as it's passed on (handEditor)
 macro L_IS_EDITOR = 150
 macro L_NOW_EDITOR = 136
+# What the host holds to take it back, said as they press the keys (Wheel): its 3s is
+# TAKE_BACK_HOLD
+macro L_TAKE_BACK = 137
 # Set Endpoint on a blank course before its start is placed (Checkpoint Option)
 macro L_BLANK_START_FIRST = 158
 # CP Start's and CP End's edits by their full names, for messages and Undo (user,
@@ -370,7 +373,7 @@ rule "Label Sources":
         _("Logging course to Inspector, expect lag"),  # 134 L_LOGGING
         null,  # 135 unused
         _("@0 is now editing"),  # 136 L_NOW_EDITOR
-        null,  # 137 unused
+        _("Hold @0 + @1 for 3s to take control back"),  # 137 L_TAKE_BACK
         # The CP's bhops with their number, on the Abilities page and Defaults: Checkpoints
         # (Load Wheel takes every label from L_BHOPS up for an ability), then the name its
         # edits say (grabOrOptionLabel)
