@@ -108,7 +108,7 @@ macro GRAPPLE_SLOW_COOLDOWN = 1
 
 
 # The goal orb or grapple orb in touched, used until the next attempt (Checkpoint: Reset
-# Player) or coming to rest back on the CP (Timer: Restart Checkpoint Timer): its bit in
+# Player) or being back on the CP's ground (Timer: Restart Checkpoint Timer): its bit in
 # usedThings, by its place in the checkpoint's things, unless the editor's Grab holds
 # something or in Freemode (isObjectKept), and its sound
 def useTouchedOrb():
@@ -272,10 +272,6 @@ rule "Piledriving":
     eventPlayer.cpData[15] = false
 
 
-# The 3D speed (m/s) below which the start ring gives back used grapples
-macro ABILITY_REFUND_SPEED = 2
-
-
 rule "Reset Useless Jump/Grapple/Bhop":
     @Event eachPlayer
     @Condition (
@@ -285,8 +281,7 @@ rule "Reset Useless Jump/Grapple/Bhop":
     ) == true
     # Grapples used, once below ABILITY_REFUND_SPEED, so one used in the
     # start ring doesn't come straight back while the ball still has its speed (user,
-    # 2026-11-30). Not grabbed orbs, which only come back at rest in the start ring (Timer:
-    # Restart Checkpoint Timer), as a route can pass back through it (user, 2026-11-26).
+    # 2026-11-30). The used orbs come back in Timer: Restart Checkpoint Timer, by then too.
     # Nor while the grapple is out: one fired at rest in the ring came back in its own tick,
     # so its release got no cooldown (Grapple Use) and it could fire again at any speed.
     @Condition (

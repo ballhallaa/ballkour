@@ -487,7 +487,7 @@ macro hasAllOrbs(player):
 
 # A grapple orb (OBJECT_GRAPPLE_ORB) the attempt hasn't grappled yet: its bit is in
 # usedThings too, by its place in [5], past the goal orbs' (Movement: Grapple Use), so a
-# reset or coming to rest back on the CP brings it back like a goal orb. Not in [6], which
+# reset or being back on the CP's ground brings it back like a goal orb. Not in [6], which
 # would need a loop to work out, and whose goal orbs alone turn off Mistake: Jumping.
 macro hasGrappleOrbsLeft(player):
     (

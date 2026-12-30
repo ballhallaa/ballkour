@@ -1143,6 +1143,9 @@ macro FREEWALK_ON = 2
 # 2026-12-27) or back in the start ring (Timer: Restart Checkpoint Timer, Record Route;
 # user, 2026-12-28)
 macro STILL_SPEED = 1
+# The 3D speed (m/s) below which the start ring gives back used grapples (Movement: Reset
+# Useless Jump/Grapple/Bhop), and the used orbs with them (Timer: Restart Checkpoint Timer)
+macro ABILITY_REFUND_SPEED = 2
 # Both: only at 15+ m/s (Fireball)
 macro FREEWALK_FIREBALL = 3
 
