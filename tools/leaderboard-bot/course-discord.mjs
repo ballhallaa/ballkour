@@ -3,7 +3,7 @@
 //      role, right under it.
 //   2. Its two forums, one in each category forumTags in courses.json lists (Leaderboards and Courses), named like
 //      theirs ("16│🇬🇮-gibby-test": number, flag, and the course's name, not its map's or its folder's), with the same
-//      settings, permissions, tags, and default reaction as the newest course's forum there. A permission the newest
+//      settings, permissions, tags, and default reaction as the newest course's forum there (not a hidden one's). A permission the newest
 //      course's role has on its forum is given to this course's role instead. A new one goes right under the forum of the course before it (placeAfter),
 //      not at the bottom of its category under the other channels there (#new-courses, #new-runs). The bot finds them
 //      by their number, like the others' (bot.mjs boardForums).
@@ -145,8 +145,9 @@ for (const category of channels.filter((c) => c.type === CATEGORY).sort((a, b) =
   if (!tags || !KINDS.includes(key)) continue;
   const inside = channels.filter((c) => c.type === FORUM && c.parent_id === category.id);
   const have = inside.find((c) => numberOf(c) === n);
-  // The newest other course's forum there: the one with the highest number
-  const like = inside.filter((c) => numberOf(c) > 0 && numberOf(c) !== n).sort((a, b) => numberOf(b) - numberOf(a))[0];
+  // The newest other course's forum there: the one with the highest number, of the courses on the list. A course hidden on
+  // ballkour.com isn't, and only moderators and admins see its forums, so a new one like them would be private too.
+  const like = inside.filter((c) => numberOf(c) !== n && courses.some((x) => x.n === numberOf(c))).sort((a, b) => numberOf(b) - numberOf(a))[0];
   // The forum of the course before it there (the highest number below its own), for a new one to go right after
   const before = inside.filter((c) => numberOf(c) > 0 && numberOf(c) < n).sort((a, b) => numberOf(b) - numberOf(a))[0];
   const forumName = `${n}│${course.flag}-${nameSlug(course.name)}`.toLowerCase().slice(0, 100);
