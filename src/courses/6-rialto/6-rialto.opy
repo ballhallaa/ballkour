@@ -11,7 +11,7 @@
 # Published from ballkour.com (tools/course.py)
 # The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
 #!define GRAPPLE_COOLDOWN 0
-#!define COURSE_ID 16
+#!define COURSE_ID 6
 #!define COURSE_NAME "Rialto"
 # Who made the course, credited under BALLKOUR.COM
 #!define COURSE_AUTHOR "JakobOnEdge & ballhallaa"
@@ -23,7 +23,7 @@ settings courseSettings("skirmish": {"enabledMaps": ["rialto"], "enablePerks": f
 # Fewer elements for a little more server work (OverPy)
 #!optimizeForSize
 #!rulePrefix "Course"
-#!include "../../../leaderboards/16-rialto.opy"
+#!include "../../../leaderboards/6-rialto.opy"
 #!include "checkpoints.opy"
 #!include "hints.opy"
 #!include "../../ballkour.opy"

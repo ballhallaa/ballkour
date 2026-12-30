@@ -1,4 +1,4 @@
-#!mainFile "../src/courses/16-rialto/16-rialto.opy"
+#!mainFile "../src/courses/6-rialto/6-rialto.opy"
 
 rule "Leaderboard":
     # Not in editor builds, which have no lobby or run end to show it

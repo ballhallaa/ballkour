@@ -1,4 +1,4 @@
-#!mainFile "16-rialto.opy"
+#!mainFile "6-rialto.opy"
 # Written by tools/editor.py import from the course the editor logged.
 # 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
 # freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
