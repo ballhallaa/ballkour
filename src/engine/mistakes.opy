@@ -141,7 +141,9 @@ rule "Already Bhopped":
     @Condition isFreePlay(eventPlayer) == false
     @Condition eventPlayer.isJumping() == true
     # Past the bhops the CP allows (bhopLimit). With none allowed, a jump begun out here
-    # (cpData[9]), not the CP's own jump that was still rising as it left the ring.
+    # (cpData[9]), not the CP's own jump that was still rising as it left the ring. On CPs with
+    # goal orbs too: left out, from when their ground was safe, they had no limit past one bhop,
+    # as Missed Checkpoint's grace leaves the jump to this rule (user's clip, 2026-12-30).
     @Condition (
         (
             eventPlayer.cpData[11] >= bhopLimit(eventPlayer)
@@ -150,13 +152,13 @@ rule "Already Bhopped":
         if HAS_FREEWALK
         else eventPlayer.cpData[11]
     ) == true
-    # Not on a CP with goal orbs (cpData[6], its orb mask)
-    @Condition eventPlayer.cpData[6] == 0
     @Condition isSpectating(eventPlayer) == false
     @Condition isOutsideRings(eventPlayer)
 
     eventPlayer.isLoading = true
     addMistake()
+    # What's left to do on the CP, as in Missed Checkpoint
+    cpTips()
     cpResetPlayer()
     eventPlayer.isLoading = false
 
