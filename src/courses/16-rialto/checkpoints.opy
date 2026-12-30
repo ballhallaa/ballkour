@@ -1,0 +1,350 @@
+#!mainFile "16-rialto.opy"
+# Written by tools/editor.py import from the course the editor logged.
+# 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
+# freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
+#!define CP_OBJECTS 1
+#!define FREEWALK 1
+
+rule "Checkpoints":
+    # cpDefaults[i]: [0]cpSize [1]orbSize [2]nextCpSize [3]cpColor [4]nextCpColor [5]the end
+    # ring's light shaft's color, the colors as indexes of ringColors (0 white, 13 gray, 15
+    # Rainbow, None for the light shaft, 16 Color Cycle; Checkpoint: Load Objects)
+    cpDefaults = []
+    cpDefaults[0] = 2.5
+    cpDefaults[1] = 1
+    cpDefaults[2] = 2.5
+    cpDefaults[3] = 0
+    cpDefaults[4] = 16
+    cpDefaults[5] = 13
+    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for
+    # 500 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees
+    # lower than usual they look
+    cpDefaults[9] = vect(-15.03, 38.71, 1.87)
+    cpDefaults[6] = -65.51
+    # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
+    # its location, vect(grapples, 0, isPiledriverAllowed), and its
+    # orb location, or vect(0, 0, 0) without an orb. The final checkpoint only has its location,
+    # then its abilities for editor builds unless they're vect(7, 0, 1).
+    # Grapples: how many each attempt gets (0 to 5, 7 for any number), + 8 times the seconds
+    # between them (0 to 5). The 0 was the shield bounces', gone.
+    # Sizes come from cpDefaults. hintPack() keeps 2 decimals.
+    cps = hintPack(
+        [
+            vect(144.06, 8.69, -21.02), vect(41, 0, 1), vect(0, 0, 0),
+            vect(113.78, -1.25, -20.94), vect(41, 0, 1), vect(0, 0, 0),
+            vect(106.82, -1.25, 0.23), vect(41, 0, 1), vect(0, 0, 0),
+            vect(88.14, -0.45, 0.36), vect(41, 0, 1), vect(0, 0, 0),
+            vect(84.82, 3.75, -26), vect(41, 0, 1), vect(0, 0, 0),
+            vect(56.06, 4.75, -39.31), vect(41, 0, 0), vect(0, 0, 0),
+            vect(42.71, 5.75, -49.38), vect(41, 0, 1), vect(0, 0, 0),
+            vect(44.44, 4.74, -85.81), vect(0, 0, 1), vect(0, 0, 0),
+            vect(40.67, 5.75, -70.22), vect(41, 0, 1), vect(38.1, 5.39, -62.96),
+            vect(56.56, 4.75, -40.2), vect(0, 0, 0), vect(0, 0, 0),
+            vect(44.29, 0.81, -40.22), vect(0, 0, 1), vect(0, 0, 0),
+            vect(43.4, 5.75, -43.99), vect(1, 0, 0), vect(0, 0, 0),
+            vect(40.88, 5.75, -66.84), vect(0, 0, 1), vect(0, 0, 0),
+            vect(60.62, -0.25, -73.08), vect(0, 0, 1), vect(0, 0, 0),
+            vect(54.8, 1.95, -59.83), vect(41, 0, 1), vect(0, 0, 0),
+            vect(42.37, 5.79, -51.77), vect(41, 0, 1), vect(0, 0, 0),
+            vect(41.26, 5.75, -66.85), vect(1, 0, 1), vect(0, 0, 0),
+            vect(20.33, 1.78, -65.3), vect(41, 0, 1), vect(0, 0, 0),
+            vect(1.29, 5.75, -53.02), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-14.72, 5.74, -50.1), vect(0, 0, 1), vect(0, 0, 0),
+            vect(-2.04, 5.75, -41.57), vect(41, 0, 1), vect(0, 0, 0),
+            vect(54.79, 4.75, -34.22), vect(41, 0, 1), vect(0, 0, 0),
+            vect(66.02, -0.25, -71.16), vect(0, 0, 1), vect(0, 0, 0),
+            vect(55, -0.25, -72.21), vect(41, 0, 1), vect(0, 0, 0),
+            vect(55.4, 4.75, -39.63), vect(0, 0, 1), vect(0, 0, 0),
+            vect(48.28, -0.25, -48.72), vect(41, 0, 1), vect(0, 0, 0),
+            vect(63.46, 4.75, -39.72), vect(0, 0, 1), vect(0, 0, 0),
+            vect(67.24, 4.75, -30.85), vect(0, 0, 1), vect(0, 0, 0),
+            vect(69.16, -0.4, -48.93), vect(41, 0, 1), vect(0, 0, 0),
+            vect(43.17, 5.75, -51.53), vect(41, 0, 1), vect(0, 0, 0),
+            vect(20.18, 1.6, -65.72), vect(41, 0, 1), vect(29.42, 4.44, -62.03),
+            vect(35.13, 5.75, -68.43), vect(0, 0, 1), vect(0, 0, 0),
+            vect(34.82, 5.75, -77.98), vect(0, 0, 1), vect(0, 0, 0),
+            vect(34.55, 5.75, -86.05), vect(41, 0, 1), vect(0, 0, 0),
+            vect(40.96, 5.75, -70.12), vect(41, 0, 1), vect(37.37, 5.46, -74.68),
+            vect(6.99, -0.25, -76.45), vect(0, 0, 1), vect(0, 0, 0),
+            vect(1.5, 5.75, -72.68), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-1.96, 5.75, -41.94), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-27.59, -1.25, -32.95), vect(0, 0, 1), vect(0, 0, 0),
+            vect(-27.46, -1.75, -37.04), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-27.95, 1.86, -75.01), vect(0, 0, 1), vect(0, 0, 0),
+            vect(-36.12, 4.8, -75.75), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-14.17, 5.74, -49.99), vect(0, 0, 1), vect(0, 0, 0),
+            vect(-23.92, -1.25, -33.68), vect(0, 0, 0), vect(0, 0, 0),
+            vect(-18.77, 2.22, -38.66), vect(0, 0, 1), vect(0, 0, 0),
+            vect(-14.46, 5.74, -48.13), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-14.44, 5.74, -48.15), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-43.52, 2.74, -87), vect(0, 0, 0), vect(0, 0, 0),
+            vect(-21.71, -0.67, -84.98), vect(0, 0, 1), vect(0, 0, 0),
+            vect(-25.91, 4.8, -84.12), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-14.43, 5.74, -52.11), vect(41, 0, 1), vect(0, 0, 0),
+            vect(48.97, -1.25, 11.3), vect(41, 0, 1), vect(0, 0, 0),
+            vect(46.91, 2.75, 25.5), vect(41, 0, 1), vect(0, 0, 0),
+            vect(36.65, -1.25, 67.75), vect(0, 0, 1), vect(0, 0, 0),
+            vect(25.38, -2.05, 73.68), vect(41, 0, 1), vect(0, 0, 0),
+            vect(20.36, -0.15, 20.78), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-7.92, 4.75, 42.01), vect(41, 0, 1), vect(0, 0, 0),
+            vect(23.54, 4.75, 40.97), vect(41, 0, 1), vect(34.69, 2.92, 39.38),
+            vect(16.21, 0.75, 44.29), vect(0, 0, 1), vect(0, 0, 0),
+            vect(3.17, 5.75, 48.03), vect(41, 0, 1), vect(0, 0, 0),
+            vect(18.41, 0.75, 43.44), vect(41, 0, 1), vect(0, 0, 0),
+            vect(20.66, -0.18, 19.33), vect(41, 0, 1), vect(0, 0, 0),
+            vect(52.57, -1.25, 4.23), vect(40, 0, 1), vect(0, 0, 0),
+            vect(62.68, -1.25, -7.5), vect(41, 0, 1), vect(0, 0, 0),
+            vect(96.79, -0.25, -45.58), vect(0, 0, 1), vect(0, 0, 0),
+            vect(89.33, -1.8, -37.58), vect(0, 0, 1), vect(0, 0, 0),
+            vect(94.87, -1.21, -30.5), vect(41, 0, 1), vect(0, 0, 0),
+            vect(88.25, -0.45, 0.07), vect(41, 0, 1), vect(0, 0, 0),
+            vect(98.56, -0.25, -46.87), vect(41, 0, 1), vect(0, 0, 0),
+            vect(110.98, 5.75, -11.59), vect(41, 0, 1), vect(0, 0, 0),
+            vect(111.92, 5.75, -32.49), vect(41, 0, 1), vect(0, 0, 0),
+            vect(84.19, 3.75, -33.99), vect(1, 0, 1), vect(0, 0, 0),
+            vect(74.01, -0.25, -42.62), vect(41, 0, 1), vect(0, 0, 0),
+            vect(63.54, 4.75, -40.13), vect(41, 0, 1), vect(0, 0, 0),
+            vect(41.64, 6, -68.53), vect(41, 0, 1), vect(0, 0, 0),
+            vect(43.32, 5.75, -52.79), vect(41, 0, 1), vect(0, 0, 0),
+            vect(20.13, -2.22, -14.27), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-1.35, 5.75, -41.96), vect(1, 0, 1), vect(0, 0, 0),
+            vect(-10.25, -0.25, -55.35), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-10.29, 5.75, -78.29), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-14.4, -0.25, -78.46), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-22.69, -1.25, -73.55), vect(1, 0, 1), vect(0, 0, 0),
+            vect(-83.32, 1.75, -105.01), vect(1, 0, 1), vect(-76.98, 2.89, -88.96),
+            vect(-57.06, 1.6, -114.02), vect(41, 0, 1), vect(-60.09, 2.45, -119.7),
+            vect(-57.03, 11.56, -139.15), vect(1, 0, 1), vect(0, 0, 0),
+            vect(-29.25, -1.25, -64.31), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-31.34, -1.75, -59.52), vect(1, 0, 1), vect(-30.23, -1.81, -49.34),
+            vect(-27.82, -1.25, -33.85), vect(1, 0, 1), vect(-21.09, -1.51, -34.06),
+            vect(-14.61, 5.74, -49.77), vect(1, 0, 1), vect(0, 0, 0),
+            vect(-10.33, 5.75, -78.32), vect(1, 0, 1), vect(0, 0, 0),
+            vect(31.21, -1.25, -91.9), vect(1, 0, 1), vect(0, 0, 0),
+            vect(54.14, 3.74, -86.13), vect(1, 0, 1), vect(0, 0, 0),
+            vect(43.41, 5.75, -54.03), vect(0, 0, 1), vect(0, 0, 0),
+            vect(40.92, 5.75, -66.42), vect(1, 0, 1), vect(0, 0, 0),
+            vect(44.22, -0.25, -72.62), vect(1, 0, 1), vect(0, 0, 0),
+            vect(55.46, 4.75, -39.71), vect(1, 0, 1), vect(0, 0, 0),
+            vect(41.31, 5.75, -66.75), vect(1, 0, 1), vect(0, 0, 0),
+            vect(-1.84, 5.75, -41.85), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-36.16, 4.75, -79.07), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-56.92, 1.6, -106.29), vect(41, 0, 1), vect(0, 0, 0),
+            vect(-57.02, 11.63, -139.59)
+        ]
+    )
+    # More orbs, for checkpoints with several: the checkpoint's number, then the orb. All of a
+    # checkpoint's orbs have to be grabbed, in any order.
+    cpExtraOrbs = hintPack(
+        [
+            vect(4, 7, 0), vect(84.23, 4.14, -49.97),
+            vect(4, 8, 0), vect(91.28, 2.96, -39.33),
+            vect(8, 0, 0), vect(42.05, 5.36, -51.53),
+            vect(11, 0.4, 0), vect(43.88, 6.45, -50.39),
+            vect(11, 0.4, 0), vect(43.7, 6.86, -56.54),
+            vect(11, 0.4, 0), vect(43.36, 7.37, -62.58),
+            vect(14, 1.5, 0), vect(61.75, 3.11, -61.99),
+            vect(14, 1.5, 0), vect(63.55, 3.29, -54.24),
+            vect(15, 3, 0), vect(55.8, 2.67, -47.23),
+            vect(15, 5, 0), vect(62.09, 1.29, -54.58),
+            vect(20, 1.55, 0), vect(35.44, 0.56, -34.21),
+            vect(21, 2.5, 0), vect(59.02, 7.21, -64.01),
+            vect(21, 6.3, 0), vect(54.57, -2.7, -57.89),
+            vect(23, 2, 0), vect(54.45, -1.14, -66.13),
+            vect(25, 2, 0), vect(42.02, -1.07, -51.62),
+            vect(25, 2, 0), vect(37.86, -1.07, -63.08),
+            vect(25, 2, 0), vect(52.65, -1.13, -55.57),
+            vect(28, 2, 0), vect(58.98, -0.82, -50.5),
+            vect(33, 0.6, 0), vect(42.75, 5.44, -85.24),
+            vect(33, 0.6, 0), vect(45.14, 7.53, -77.09),
+            vect(39, 2, 0), vect(-32.56, -2.73, -43.17),
+            vect(39, 0, 0), vect(-35.72, -2.38, -49.72),
+            vect(39, 0, 0), vect(-41.65, -1.52, -60.41),
+            vect(41, 2.45, 0), vect(-42.5, 0.48, -59.73),
+            vect(45, 3.5, 0), vect(-1.66, 0.47, -41.92),
+            vect(45, 5, 0), vect(3.82, 5.02, -41.19),
+            vect(45, 15, 0), vect(5.27, 17.01, -43.37),
+            vect(45, 3.45, 0), vect(-8.47, 1.97, -42.58),
+            vect(52, 2.5, 0), vect(41.49, 6.11, 50.72),
+            vect(52, 2, 0), vect(45.39, 1.96, 32.8),
+            vect(52, 2, 0), vect(42.82, 1.67, 44.11),
+            vect(53, 3.45, 0), vect(36.86, 1.94, 64.91),
+            vect(54, 2.7, 0), vect(12.36, -1.76, 66.83),
+            vect(55, 3.05, 0), vect(-3.9, 2.78, 26.99),
+            vect(55, 0, 0), vect(11.86, -1.56, 19.87),
+            vect(55, 0, 0), vect(2.52, -1.57, 23.18),
+            vect(56, 1.65, 0), vect(-2.92, 5.27, 47.05),
+            vect(59, 2, 0), vect(0.87, 4.92, 53.18),
+            vect(59, 2, 0), vect(-1.34, 4.82, 56.8),
+            vect(59, 2, 0), vect(-4.51, 7.33, 61.73),
+            vect(61, 0.9, 0), vect(33.83, 2.17, 15.75),
+            vect(61, 0.9, 0), vect(42.09, 2.24, 16.55),
+            vect(63, 7.05, 0), vect(79.11, 1.93, 6.68),
+            vect(63, 5, 0), vect(90.1, -2.81, -25.71),
+            vect(63, 2.95, 0), vect(89.11, -2.56, -38.99),
+            vect(66, 5, 0), vect(89.82, -2.79, -16.3),
+            vect(67, 2.95, 0), vect(89.11, -2.56, -38.99),
+            vect(67, 5, 0), vect(90.1, -2.81, -25.71),
+            vect(68, 3.6, 0), vect(105.72, 4.1, -17.06),
+            vect(68, 2, 0), vect(100.1, -1.11, -34.87),
+            vect(69, 2, 0), vect(111.75, 4.87, -21.86),
+            vect(70, 2, 0), vect(103.48, 4.91, -32.89),
+            vect(71, 9.5, 0), vect(78.49, 3.76, -11.58),
+            vect(71, 2, 0), vect(84.43, 3.2, -26.1),
+            vect(73, 2.5, 0), vect(57.35, 3.89, -53.28),
+            vect(74, 4, 0), vect(34.78, 1.36, -69.33),
+            vect(74, 7.5, 0), vect(29.31, 7.69, -68.5),
+            vect(74, 10, 0), vect(33.4, 20.16, -67.43),
+            vect(78, 4, 0), vect(-14.39, 5.86, -49.47),
+            vect(82, 1.3, 0), vect(-62.77, 2.75, -89.87),
+            vect(83, 0, 0), vect(-63.13, 5.35, -125.19),
+            vect(87, 0, 0), vect(-13.53, -1.53, -34.72),
+            vect(87, 1.85, 0), vect(-7.75, 1.36, -35.53),
+            vect(88, 2.5, 0), vect(-12.19, 12.87, -50.08),
+            vect(88, 2.5, 0), vect(-9.49, 19.83, -53.15),
+            vect(88, 2.5, 0), vect(-9.85, 20.89, -61.26),
+            vect(88, 2.5, 0), vect(-10.21, 18.99, -69.08),
+            vect(88, 2.5, 0), vect(-10.25, 14.33, -76.37),
+            vect(90, 2.5, 0), vect(25.2, 3.19, -103.54),
+            vect(90, 2.5, 0), vect(31.28, 8.7, -115.57),
+            vect(91, 1.5, 0), vect(54.53, -0.57, -64.83),
+            vect(93, 2, 0), vect(37.34, 4.94, -73.89),
+            vect(93, 2, 0), vect(39.81, 4.94, -86.07),
+            vect(93, 2, 0), vect(44.09, 4.02, -83.94),
+            vect(94, 1.5, 0), vect(43.97, -0.72, -63.58),
+            vect(94, 2.05, 0), vect(43.5, 3.63, -55.99),
+            vect(95, 2.6, 0), vect(44.45, 4.44, -57.2),
+            vect(95, 4, 0), vect(67.09, -1.44, -52.19),
+            vect(95, 4, 0), vect(59.75, -1.19, -63.94),
+            vect(95, 4, 0), vect(48.08, -2.13, -59.84),
+            vect(98, 3, 0), vect(-46.76, -2.21, -71.17),
+            vect(98, 5, 0), vect(-52.87, 0.28, -83.86),
+            vect(99, 2, 0), vect(-58.64, 1.85, -120.76),
+            vect(99, 3, 0), vect(-58.62, 9.1, -139.92)
+        ]
+    )
+    # Sizes past cpDefaults: vect(checkpoint, cpSize, nextCpSize), 0 keeps the default
+    cpSizes = hintPack(
+        [
+            vect(0, 1.1, 2.85), vect(1, 2.85, 2.65), vect(2, 2.65, 3.5), vect(3, 3.5, 10.8),
+            vect(4, 10.8, 10.55), vect(5, 10.55, 7.4), vect(6, 7.4, 0), vect(7, 2.75, 3.05),
+            vect(8, 3.05, 3.7), vect(9, 3.7, 2), vect(10, 2.9, 1.7), vect(11, 1.7, 2.2),
+            vect(12, 2.2, 3.35), vect(13, 3.35, 1.7), vect(14, 1.7, 4.8), vect(15, 4.8, 1.9),
+            vect(16, 1.9, 5), vect(17, 5, 3.3), vect(18, 3.3, 2.95), vect(19, 4.05, 3.8),
+            vect(20, 3.8, 8), vect(21, 8, 0), vect(23, 0, 3), vect(24, 3, 0),
+            vect(29, 0, 4), vect(30, 4, 3.8), vect(31, 3.8, 2), vect(32, 2, 2),
+            vect(33, 2, 2.6), vect(34, 2.6, 5.95), vect(35, 5.95, 0), vect(36, 0, 3.5),
+            vect(37, 3.5, 0), vect(40, 1.45, 0), vect(41, 0, 4.35), vect(42, 4.35, 1.4),
+            vect(43, 3.4, 0), vect(44, 0, 2.45), vect(45, 2.45, 0), vect(46, 0, 3.6),
+            vect(47, 3.6, 0), vect(48, 0, 2.85), vect(49, 2.85, 0), vect(51, 4.95, 3),
+            vect(52, 3, 3.7), vect(53, 3.7, 4.4), vect(54, 4.4, 4), vect(55, 4, 4.3),
+            vect(56, 4.3, 2.05), vect(57, 2.05, 4.3), vect(58, 4.3, 0), vect(59, 0, 5.5),
+            vect(60, 5.5, 4.55), vect(61, 4.55, 0), vect(65, 4.8, 1.7), vect(66, 1.7, 2.9),
+            vect(67, 2.9, 4.35), vect(68, 4.35, 4.6), vect(69, 4.6, 3.2), vect(70, 3.2, 0),
+            vect(72, 3.6, 0), vect(73, 0, 3.7), vect(74, 3.7, 3.5), vect(75, 3.5, 3.3),
+            vect(76, 3.3, 3.25), vect(77, 3.25, 3), vect(78, 3, 2.95), vect(79, 2.95, 0),
+            vect(83, 0, 1.9), vect(84, 1.9, 3.25), vect(87, 0, 3.25), vect(88, 3.25, 0),
+            vect(90, 0, 3.3), vect(91, 3.3, 0), vect(93, 0, 3.15), vect(94, 3.15, 4),
+            vect(95, 4, 0), vect(96, 0, 3.65), vect(97, 3.65, 4.75), vect(98, 4.75, 4.75),
+            vect(99, 4.75, 1.6), vect(100, 1.6, 0)
+        ]
+    )
+    # Landings away from a checkpoint, as pairs: vect(checkpoint, 0, 0), then where the jump to
+    # it lands. Clearing it there teleports the player to the checkpoint.
+    cpLandings = hintPack(
+        [
+            vect(2, 0, 0), vect(113.11, 5.76, -4.92),
+            vect(10, 0, 0), vect(43.6, 5.75, -44.21),
+            vect(19, 0, 0), vect(-15.1, 5.74, -50.2),
+            vect(40, 0, 0), vect(-36.09, 4.75, -76.4),
+            vect(48, 0, 0), vect(-35.97, 4.76, -81.81),
+            vect(51, 0, 0), vect(-11.95, -1.25, -22.61),
+            vect(62, 0, 0), vect(47.17, -1.25, 18.77),
+            vect(72, 0, 0), vect(79.51, -0.25, -43.09),
+            vect(85, 0, 0), vect(-27.84, -1.19, -66.94)
+        ]
+    )
+    # Checkpoint rules: vect(checkpoint, rules, 0), rules adding up the freewalk (2
+    # Grapple/Fireball, 4 On, 6 Fireball) and 8 * ((bhops + 7) % 8) (0 to 5 bhops, 7 for any
+    # number)
+    cpRules = hintPack(
+        [
+            vect(8, 2, 0),
+            vect(11, 2, 0),
+            vect(20, 10, 0),
+            vect(21, 2, 0),
+            vect(23, 2, 0),
+            vect(25, 2, 0),
+            vect(27, 56, 0),
+            vect(28, 2, 0),
+            vect(30, 2, 0),
+            vect(33, 2, 0),
+            vect(34, 2, 0),
+            vect(39, 2, 0),
+            vect(41, 2, 0),
+            vect(52, 2, 0),
+            vect(55, 2, 0),
+            vect(56, 2, 0),
+            vect(57, 2, 0),
+            vect(59, 2, 0),
+            vect(63, 20, 0),
+            vect(66, 2, 0),
+            vect(67, 20, 0),
+            vect(68, 2, 0),
+            vect(69, 2, 0),
+            vect(70, 2, 0),
+            vect(71, 10, 0),
+            vect(77, 2, 0),
+            vect(78, 4, 0),
+            vect(81, 58, 0),
+            vect(82, 2, 0),
+            vect(83, 2, 0),
+            vect(86, 2, 0),
+            vect(87, 2, 0),
+            vect(91, 2, 0),
+            vect(93, 2, 0),
+            vect(94, 2, 0),
+            vect(95, 2, 0),
+            vect(98, 2, 0),
+            vect(99, 2, 0)
+        ]
+    )
+    # Other objects, as pairs: vect(checkpoint, value, code), then where it is. The code is
+    # (kind + 14 * size * 20) / 100. Kinds: 0 anti-orb, 10 grapple orb, 11 anti-grapple orb,
+    # 13 freewalk cloud. The value is its size.
+    cpObjects = hintPack(
+        [
+            vect(4, 8, 22.4), vect(74.4, 6.76, -21.72),
+            vect(8, 7, 19.6), vect(45.73, 8.12, -67.86),
+            vect(16, 6.65, 18.62), vect(33.64, 8.15, -68.55),
+            vect(17, 2.1, 5.98), vect(11.16, 1.45, -61.86),
+            vect(21, 5.85, 16.49), vect(58.38, 5.68, -55.84),
+            vect(23, 1, 2.9), vect(54.69, 0.93, -60.78),
+            vect(31, 4, 11.2), vect(36.91, 7.84, -74.11),
+            vect(32, 4.25, 11.9), vect(36.78, 7.87, -81.92),
+            vect(33, 3.35, 9.38), vect(37.18, 7.78, -82.67),
+            vect(33, 4.2, 11.76), vect(47.96, 7.2, -85.75),
+            vect(33, 6.6, 18.59), vect(40.39, 10.34, -80.53),
+            vect(34, 6.05, 16.94), vect(35.09, 7.54, -69.04),
+            vect(41, 11.7, 32.76), vect(-29.49, 4.26, -67.67),
+            vect(51, 2, 5.7), vect(51.01, -0.59, 17.32),
+            vect(56, 8, 22.4), vect(-2.44, 6.92, 38.03),
+            vect(57, 2.65, 7.42), vect(26.69, 6.12, 35.65),
+            vect(57, 2.65, 7.42), vect(23.59, 6.11, 37.08),
+            vect(57, 2.15, 6.02), vect(37.48, 4.63, 43.63),
+            vect(57, 5.95, 16.77), vect(31.25, 5.96, 34.89),
+            vect(59, 3.4, 9.52), vect(-2.36, 7.14, 47.27),
+            vect(63, 5.05, 14.14), vect(67.06, 1.6, -11.96),
+            vect(77, 3.15, 8.82), vect(-1.91, 7.86, -38.39),
+            vect(77, 4.2, 11.76), vect(-5.44, 7.42, -42.04),
+            vect(77, 4.2, 11.76), vect(-2, 6.84, -47.81),
+            vect(77, 10.2, 28.56), vect(2.13, -1.28, -42.07),
+            vect(80, 3.3, 9.24), vect(-15.87, -1.08, -73.91),
+            vect(82, 7.7, 21.56), vect(-56.98, -1.07, -104.48),
+            vect(90, 6.75, 18.9), vect(37.95, 1.66, -94.16),
+            vect(90, 6.75, 18.9), vect(38.73, 6.97, -94.16),
+            vect(90, 6.75, 18.9), vect(40.47, 12.31, -94.41),
+            vect(90, 6.75, 18.9), vect(42.75, 17.9, -94.9),
+            vect(98, 5, 14), vect(-57.1, 1.34, -96.8)
+        ]
+    )
