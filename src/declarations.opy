@@ -348,7 +348,7 @@ globalvar editorInteract
 globalvar editorCp
 globalvar editorScratch
 # Who uses the editor: the host, until the wheel's Switch Editor passes it on, and the host
-# again as the editor leaves or the host takes it back (Editor: Keep Editor, Wheel)
+# again as the editor leaves or the host holds the wheel's keys (Editor: Keep Editor, Wheel)
 globalvar editorPlayer
 # Hint Recorder: Record Route only records while the wheel has it on
 globalvar isRecordingHints
