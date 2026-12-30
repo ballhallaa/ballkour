@@ -8,7 +8,7 @@
 //      not at the bottom of its category under the other channels there (#new-courses, #new-runs). The bot finds them
 //      by their number, like the others' (bot.mjs boardForums).
 //      The one under Courses gets its pinned general post, "💬│general" (generalPost; forums.mjs ensureGeneralPost).
-//   3. Its answer in Onboarding: "Gibby Test (Course 16)", "Course by <author>" (creditOf), its flag, giving the role (and
+//   3. Its answer in Onboarding: "Gibby Test (Course 16)", "By <author>" (creditOf), its flag, giving the role (and
 //      no channels). It goes in the last of the questions with the course answers ("Which Ball parkour maps do you play?
 //      (Pt. 2)"), or in a new one like it ("… (Pt. 3)") once that has MAX_ANSWERS.
 // Each step keeps what's already there (a role named "16 …", a forum named "16│…", an answer giving the role or
@@ -211,7 +211,7 @@ const coursePrompts = onboarding.prompts.filter(isCourseQuestion);
 const answered = coursePrompts.flatMap((p) => p.options)
   .find((o) => (role && (o.role_ids || []).includes(role.id)) || o.title.includes(`(Course ${n})`));
 const answerTitle = `${course.name} (Course ${n})`.slice(0, 50);
-const answerDescription = `Course by ${creditOf(course)}`.slice(0, 100);
+const answerDescription = `By ${creditOf(course)}`.slice(0, 100);
 // Discord hands answers' emoji back as an object, and takes them as these fields
 const asSent = (o) => {
   const { emoji, ...rest } = o;
