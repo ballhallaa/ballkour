@@ -241,9 +241,9 @@ rule "Live Export":
 # before the controls list (at 4), under blank lines, as a HUD text can't sit lower than its
 # stack. Up from the first tick, not from the host's spawn, until FIRST_LOG_SHOWN seconds
 # after the log is done (user, 2026-12-29): the host's game often gets in only as the log
-# ends, ~5 s into the match, so 3 seconds from the start could be over before they see it.
+# ends, ~5 s into the match, so 5 seconds from the start could be over before they see it.
 # Hero select shows no HUD texts or messages (user, 2026-12-29).
-macro FIRST_LOG_SHOWN = 3
+macro FIRST_LOG_SHOWN = 5
 
 
 rule "Say First Log":
