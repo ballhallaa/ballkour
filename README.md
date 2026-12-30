@@ -20,7 +20,7 @@ Get every course's code at [ballkour.com/courses](https://ballkour.com/courses).
 
 Every course has a top 10 on [ballkour.com/courses](https://ballkour.com/courses), and the [Player ratings](https://ballkour.com/ratings) rank everyone over every course.
 
-To submit a run, sign in with Discord at [ballkour.com/submit](https://ballkour.com/submit) and send your time with a link to your video. It goes on the board straight away, and a new top-10 time goes up once a moderator checks the video.
+To submit a run, sign in with Discord at [ballkour.com/submit-run](https://ballkour.com/submit-run) and send your time with a link to your video. It goes on the board straight away, and a new top-10 time goes up once a moderator checks the video.
 
 Every run is also posted in the runs channels on our [Discord](https://ballkour.com/discord), with a picture of what it did: its time and mistakes (or ground time), its course rating and rank, and the player's rating, rank, Top %, courses run, Top 10s, Podiums, and Records, for its kind of board and over every board. The picture is drawn by [run-picture.yml](.github/workflows/run-picture.yml) in the same look as the website.
 
@@ -48,7 +48,7 @@ Every run is also posted in the runs channels on our [Discord](https://ballkour.
 
 Answers to questions like what counts as a valid run or a mistake are on [ballkour.com/faq](https://ballkour.com/faq). They're the same as the in-game FAQ, which opens with **Ultimate + Melee** in a match.
 
-Something missing? [Suggest it on GitHub](https://ballkour.com/issues).
+Something missing? [Suggest it on GitHub here](https://ballkour.com/feedback/game).
 
 ## Discord
 
