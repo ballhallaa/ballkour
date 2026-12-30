@@ -1,7 +1,7 @@
 // Checks every course answer in Onboarding ("Which Ball parkour maps do you play?"): each one should give its course's
 // role ("16 🇬🇮 …") and no other course's, no course forum (under Leaderboards and Courses, found by their number), and
-// credit who made it, as the game does: "Course by " and its credit in courses.json, or else its by ("Course by
-// Spiz & ballhallaa", "Course by Senimar"; else its Made by).
+// credit who made it, with the names the game shows: "By " and its credit in courses.json, or else its Made by
+// ("By Spiz & ballhallaa", "By Senimar").
 // A course answer is one giving a course's role or titled "… (Course 16)". Anything else an answer gives (a channel
 // that isn't a course forum, a role that isn't a course role) stays, but a channel that's been deleted goes. Lists each
 // answer that's off and how; a run that isn't a dry run fixes them, leaving their titles and emoji, and every other
@@ -58,7 +58,7 @@ const prompts = onboarding.prompts.map((p) => ({
     answered.add(n);
     const role = roleOf.get(n);
     const course = COURSES.find((c) => c.n === n);
-    const description = course ? `Course by ${creditOf(course)}`.slice(0, 100) : o.description;
+    const description = course ? `By ${creditOf(course)}`.slice(0, 100) : o.description;
     const channelIds = (o.channel_ids || []).filter((id) => byId.has(id) && !courseForumIds.has(id));
     const roleIds = [...(role ? [role.id] : []), ...(o.role_ids || []).filter((id) => !courseRoleIds.has(id))];
     const problems = [
