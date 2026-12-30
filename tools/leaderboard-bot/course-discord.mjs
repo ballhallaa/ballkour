@@ -36,8 +36,8 @@ const RENAME = !!process.env.RENAME;
 const DELETE = !!process.env.DELETE;
 // The categories a course has a forum in
 const KINDS = ["leaderboards", "courses"];
-// The most course answers in one Onboarding question
-const MAX_ANSWERS = 13;
+// The most course answers in one Onboarding question: Discord takes no more than 12
+const MAX_ANSWERS = 12;
 // A course's role: its number, a space, then its flag and name ("1 🇬🇮 Watchpoint: Gibraltar")
 const roleNumber = (role) => Number((/^(\d+)\s/.exec(role.name) || [])[1]);
 // A Discord id for something new in Onboarding (it takes the ids it's given, like the app does)
