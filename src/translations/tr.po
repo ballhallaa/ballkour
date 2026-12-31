@@ -313,8 +313,8 @@ msgstr "Türkçe SSS: <fgFFFFFFFF>ballkour.com/faq</fg>"
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file controls.opy, rule "Load HUD"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Editör: <fgFFFFFFFF>@0 (basılı tut) + @1</fg>"
+msgid "Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Parkur oluşturucu: <fgFFFFFFFF>@0 (basılı tut) + @1</fg>"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Checkpoints"
@@ -457,8 +457,8 @@ msgid "Remove Object"
 msgstr "Nesne kaldır"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Editor | CP @0"
-msgstr "Editör | CP @0"
+msgid "Course Maker | CP @0"
+msgstr "Parkur oluşturucu | CP @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "CP @0 of @1"
