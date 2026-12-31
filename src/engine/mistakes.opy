@@ -26,14 +26,7 @@ rule "Missed Checkpoint":
                 and eventPlayer.cpData[11]
             )
         )
-        # Or, on the editor's finish, which has no end ring, back in its own ring once Record
-        # Goal Orbs' route left it, for a next CP that ends where it starts (user, 2026-11-25)
-        and (
-            isEditorOn
-            and eventPlayer.runCurrentCp >= lastCp
-            and eventPlayer.cpData[12]
-            or isOutsideRings(eventPlayer)
-        )
+        and isOutsideRings(eventPlayer)
     ) == true
     @Condition (
         eventPlayer.hasSpawned()
@@ -74,16 +67,6 @@ rule "Missed Checkpoint":
     # What's left to do on the CP (user, 2026-12-01), before the reset, which clears what it
     # checks
     cpTips()
-    # The editor's last CP has no end ring to clear, so Record Goal Orbs places the goal orbs
-    # its jump recorded as it ends on the ground, for the CP that comes next, again on each
-    # landing until the editor leaves it (user, 2026-11-24)
-    if (
-        isEditorOn
-        and isRecordingOrbs
-        and eventPlayer == editorPlayer
-        and eventPlayer.runCurrentCp >= lastCp
-    ):
-        recordGoalOrbs()
     cpResetPlayer()
     # Practice Mode's run stays paused, and so does a finished one (editor builds' finish
     # without Freemode)

@@ -87,20 +87,6 @@ rule "Load HUD":
         EDITOR_VIOLET,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # Under it while Record Goal Orbs is on and the wheel's closed: Primary Fire, which
-    # turns placing goal orbs on and off (Place Goal Orbs), and whether it's on (user,
-    # 2026-11-26)
-    hudSubtext(
-        editorSees(isRecordingOrbs and editorPage == -1),
-        "{}: {}".format(
-            white(inputBindingString(Button.PRIMARY_FIRE)),
-            editorLabel(L_ORB_PLACE_OFF + isPlacingOrbs)
-        ),
-        HudPosition.TOP,
-        2.005,
-        EDITOR_VIOLET,
-        HudReeval.VISIBILITY_AND_STRING
-    )
     # Under it while Grab holds something, its size, with Reset (Melee + Jump) once it
     # would change something (grabNeedsReset), again by label.
     hudSubtext(

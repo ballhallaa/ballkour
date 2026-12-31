@@ -484,8 +484,7 @@ msgstr "@0 nesne kopyalandı"
 msgid "Copied @0 Objects"
 msgstr "@0 nesne kopyalandı"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "Hedef küre boyutu: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "Yeniler için varsayılanlar"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "Küre boyutu: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "İnişi yerleştir"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "Hedef küre yerleştirme: kapalı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "Hedef küre yerleştirme: açık"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "İnişi taşı"
 
@@ -672,24 +659,6 @@ msgstr "İpucunu sil"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "Kanca"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "Hedef küre kaydı: kapalı"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "Hedef küre kaydı: açık"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "Hedef küreler kaydedildi"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "Hedef küre"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0 düzenliyor"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "Hedef küre kaydı"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "CP halkası"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "Bitiş halkası"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "Hedef küre"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"

@@ -484,8 +484,7 @@ msgstr "@0 objeto copiado"
 msgid "Copied @0 Objects"
 msgstr "@0 objetos copiados"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "Tamanho do orbe objetivo: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "Padrões para novos"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "Tamanho do orbe: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "Colocar chegada"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "Colocar orbes objetivo: não"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "Colocar orbes objetivo: sim"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "Mover a chegada"
 
@@ -672,24 +659,6 @@ msgstr "Excluir dica"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "Gancho"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "Gravar orbes objetivo: não"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "Gravar orbes objetivo: sim"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "Orbes objetivo gravados"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "Orbe objetivo"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0 está editando"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "Gravar orbes objetivo"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "Anel do CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "Anel de chegada"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "Orbe objetivo"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"

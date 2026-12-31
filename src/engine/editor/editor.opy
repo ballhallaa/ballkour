@@ -67,10 +67,9 @@ macro liveMark(FROM, TO, HINTS):
 
 
 # Pages, as editorPage. 1 was the DEDs page, gone with the DEDs (2026-11-23: Match: Fence
-# Breaker breaks every course's props).
+# Breaker breaks every course's props), then the Goal Orb page, gone with Record Goal Orbs
+# (user, 2026-12-31), as was 19.
 macro EDITOR_ROOT = 0
-# The Objects page's Add Goal Orb: Record Goal Orbs and Place (user, 2026-11-24)
-macro EDITOR_GOAL_ORBS = 1
 macro EDITOR_CPS = 2
 macro EDITOR_ABILITIES = 4
 # Goal orbs, anti-orbs, and the rest (user, 2026-11-20: goal orbs were on the
@@ -109,10 +108,6 @@ macro EDITOR_SET_CPS = 16
 # EDITOR_SET_OBJECTS, so steps with Melee's reset too, but CP Colors' are edits (Choose).
 macro EDITOR_SET_COLORS = 17
 macro EDITOR_CP_COLORS = 18
-# The Goal Orb page's Record Goal Orbs (user, 2026-11-24): its On/Off and the size recorded
-# goal orbs get (SET_REC_ORB). Past EDITOR_SET_COLORS, so its size steps and resets as the
-# Defaults pages' do, and its title is L_COLOR_TITLES + 2.
-macro EDITOR_ORB_REC = 19
 # Openers' pages from here, each L_SET_OPENERS + (page - EDITOR_SET_OPENED), so their titles
 # are their openers' labels. Defaults: Objects' (26 to 28) are gone: the Refresh Orb and
 # Jump Cloud pages (user, 2026-11-29), then Bounce Pad's (user, 2026-12-20).
@@ -276,7 +271,7 @@ macro PICK_REDO = -4
 # Copy above Undo and Paste above Redo (user, 2026-11-26), this far up in the wheel's radii.
 # Looked at in the row, a look more than COPY_ROW_SPLIT up (along editorUp, a radius long)
 # picks the upper one, halfway. Their picks are Undo's and Redo's 4 on, past the hint
-# recorder's PICK_HINT and PICK_ORBS.
+# recorder's PICK_HINT.
 macro COPY_ROW_UP = 0.6
 macro COPY_ROW_SPLIT = 0.15
 macro PICK_COPY = -7
@@ -400,11 +395,8 @@ macro NEW_CP_COOLDOWN = 5
 # And the course's colors as it started (cpDefaults[3] and [4], then 2 slots the light shafts'
 # had), for Melee's reset (Reset Default)
 macro SET_COLORS = 13
-# Then the size recorded goal orbs get (Record Goal Orbs), where its label's setOf puts it,
-# and SET_DEFAULTS - 1 on what it starts at (Load Wheel)
-macro SET_REC_ORB = 17
-# New CPs' rules (cpRules; Defaults: Checkpoints), none to start,
-# in one of the slots before SET_REC_ORB's start
+# New CPs' rules (cpRules; Defaults: Checkpoints), none to start. 17 was the recorded goal
+# orbs' size (gone, user, 2026-12-31).
 macro SET_RULES = 18
 # Then the sizes new anti-orbs and anti-grapple orbs get (Defaults: Objects; user,
 # 2026-11-26: SET_ORB was every orb's), where their labels' setOf puts them, and
@@ -424,8 +416,8 @@ macro setOf(SET_LABEL):
     (SET_LABEL - L_SET_ORB)
 
 
-# Which of them its least, most, and step go by: the recorded goal orbs' size (past
-# L_TITLES) as Orb Size's
+# Which of them its least, most, and step go by: the anti-orbs' and other orbs' sizes
+# (past L_TITLES) as Orb Size's
 macro setKind(SET_LABEL):
     (setOf(SET_LABEL) * (SET_LABEL < L_TITLES))
 
@@ -532,7 +524,7 @@ macro keepCrab():
         eventPlayer.forceButtonPress(Button.ABILITY_1)
 
 
-# English's longest such label (Record Goal Orbs: Off) fits; Off and On the same way in
+# English's longest such label fits; Off and On the same way in
 # every language so far, so a toggle doesn't move as it flips
 macro WHEEL_PAIR_CHARS = 21
 
@@ -730,7 +722,7 @@ macro editLabel():
     (
         L_HINT_SAVED
         if editorPick == PICK_HINT
-        else (L_ORBS_RECORDED if editorPick == PICK_ORBS else grabOrOptionLabel())
+        else grabOrOptionLabel()
         # CP Start's and CP End's by their full names (L_CP_ADD_NAME...)
         + (editorPage == EDITOR_START) * (L_CP_ADD_NAME - L_CP_ADD)
         + (editorPage == EDITOR_END) * (L_END_MOVE_NAME - L_END_HERE)
@@ -839,7 +831,6 @@ def holdModeKeys():
                 or eventPlayer.isHoldingButton(Button.MELEE)
             )
             + 2 * eventPlayer.grabHeld[1]
-            + 4 * isPrimaryHeldBack(eventPlayer)
         )
         if editorPage != EDITOR_GRABBING or grabButtonsSent[1] != grabButtonsNow:
             grabButtonsSent[1] = grabButtonsNow
@@ -849,9 +840,7 @@ def holdModeKeys():
                 if not eventPlayer.grabHeld[1]:
                     eventPlayer.disallowButton(Button.SECONDARY_FIRE)
             else:
-                # Not while Record Goal Orbs holds it back (isPrimaryHeldBack)
-                if not isPrimaryHeldBack(eventPlayer):
-                    eventPlayer.allowButton(Button.PRIMARY_FIRE)
+                eventPlayer.allowButton(Button.PRIMARY_FIRE)
                 eventPlayer.allowButton(Button.SECONDARY_FIRE)
         # The hero too, as allowAbility leaves the cat's alone
         grabButtonsNow = (
@@ -1079,7 +1068,7 @@ macro stepMessage(SAID_STEP):
 # after a hint save, which writes the big route globals: 0.25 s and 0.5 s were still
 # sometimes wrong, 1 s always right (saylab.04/.05, 2026-12-14, beside a HUD line the server
 # worked out). Two saves in different ticks within 1 s say the last one's; two in one tick
-# say both (stepSaidToo). A hint's and its goal orbs' are said by sayRecorded.
+# say both (stepSaidToo). A hint's is said by sayRecorded.
 macro sayLater(STEP_SAID, SAID_AS):
     if stepSaidAt == getTotalTimeElapsed():
         stepSaidToo = STEP_SAID
@@ -1100,7 +1089,7 @@ macro sayRecordedAt(LABEL, SLOT):
     )
 
 
-# A clear's Hint Saved or Goal Orbs Recorded, at once. A long route's points hold up every
+# A clear's Hint Saved, at once. A long route's points hold up every
 # variable written after them on the way to a player's game, for more than sayLater's 1 s
 # after a 16 s hint: it said the edit before, Bhops (user, 2026-12-31), and evalOnce didn't
 # send the number along. So it reads nothing new: its label is a constant, and the CP's number
@@ -1253,10 +1242,6 @@ macro handEditor(FROM, TO):
     smallMessage(
         TO, editorLabelFor(TO, L_NOW_EDITOR).replace(atMark(0), "{}".format(TO))
     )
-    # Record Goal Orbs' hold on Primary Fire goes with it (isPrimaryHeldBack)
-    if isRecordingOrbs:
-        FROM.allowButton(Button.PRIMARY_FIRE)
-        TO.disallowButton(Button.PRIMARY_FIRE)
     editorPlayer = TO
     # The whole course in the Inspector log again (Live Export), in case only the new
     # editor's game is writing one (user, 2026-12-21)
@@ -1282,9 +1267,6 @@ rule "Keep Editor":
     editorPage = -1
     editorPick = -1
     editorPlayer = hostPlayer
-    # Record Goal Orbs' hold on Primary Fire with it (isPrimaryHeldBack)
-    if isRecordingOrbs:
-        editorPlayer.disallowButton(Button.PRIMARY_FIRE)
     # Until the host is in, at the start
     wait()
     if RULE_CONDITION:

@@ -484,8 +484,7 @@ msgstr "已複製 @0 個物件"
 msgid "Copied @0 Objects"
 msgstr "已複製 @0 個物件"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "目標光球大小：@0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "新建預設值"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "光球大小：@0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "放置落點"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "放置目標光球：關"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "放置目標光球：開"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "移動落點"
 
@@ -672,24 +659,6 @@ msgstr "刪除提示"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "抓鉤"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "錄製目標光球：關"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "錄製目標光球：開"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "已錄製目標光球"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "目標光球"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0 正在編輯"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "錄製目標光球"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "CP圈"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "終點圈"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "目標光球"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
