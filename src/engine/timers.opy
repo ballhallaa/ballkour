@@ -236,5 +236,11 @@ rule "Restart Checkpoint Timer":
             or isStandingStill(eventPlayer),
             Math.INFINITY
         )
+        # Never without a wait: the conditions read the ball's position only 12.5 times a
+        # second, so for up to 0.08 s after it leaves the ring they can still say it's in.
+        # The wait above is over at once then, and going around like that without end in one
+        # tick closed servers (user, 2026-12-31). By 0.1 s they know it left, so an orb
+        # grabbed at the ring's edge on the way out isn't given back either.
+        wait(0.016 if isStandingStill(eventPlayer) else 0.1)
         if RULE_CONDITION:
             loop()
