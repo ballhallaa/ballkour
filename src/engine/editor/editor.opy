@@ -1049,8 +1049,8 @@ macro stepSaid = hudPageTopRunsText
 # What Say Step puts before it: 0 nothing, 1 Undo's word, 2 Redo's (lobbyAngle, the
 # lobby's)
 macro stepSaidAs = lobbyAngle
-# A second step said after it, or -1: a clear saves its hint and its recorded goal orbs in
-# the same tick (isHudPageReady, the HUD page's)
+# A second step said after it, or -1, for two saved in the same tick (isHudPageReady, the
+# HUD page's)
 macro stepSaidToo = isHudPageReady
 # When sayLater last started Say Step, to tell a second step that tick (lobbyStats, the
 # lobby's)
@@ -1079,7 +1079,7 @@ macro stepMessage(SAID_STEP):
 # after a hint save, which writes the big route globals: 0.25 s and 0.5 s were still
 # sometimes wrong, 1 s always right (saylab.04/.05, 2026-12-14, beside a HUD line the server
 # worked out). Two saves in different ticks within 1 s say the last one's; two in one tick
-# say both (stepSaidToo).
+# say both (stepSaidToo). A hint's and its goal orbs' are said by sayRecorded.
 macro sayLater(STEP_SAID, SAID_AS):
     if stepSaidAt == getTotalTimeElapsed():
         stepSaidToo = STEP_SAID
@@ -1091,6 +1091,28 @@ macro sayLater(STEP_SAID, SAID_AS):
         # Not RESTART: a server crashes after ~465 restarts of a subroutine mid-wait (OverPy's
         # w_start_rule_crash). Say Step waits for the last one's time itself.
         startRule(sayStep, AsyncBehavior.NOOP)
+
+
+macro sayRecordedAt(LABEL, SLOT):
+    smallMessage(
+        eventPlayer,
+        "{} (CP {})".format(editorSays(LABEL), eventPlayer.hintRecordCp[SLOT])
+    )
+
+
+# A clear's Hint Saved or Goal Orbs Recorded, at once. A long route's points hold up every
+# variable written after them on the way to a player's game, for more than sayLater's 1 s
+# after a 16 s hint: it said the edit before, Bhops (user, 2026-12-31), and evalOnce didn't
+# send the number along. So it reads nothing new: its label is a constant, and the CP's number
+# was written as its recording started, or already the one before's. The CP reached next leaves
+# that slot as it is, should the message come after it.
+macro sayRecorded(LABEL):
+    if eventPlayer.runCurrentCp % 3 == 0:
+        sayRecordedAt(LABEL, 0)
+    elif eventPlayer.runCurrentCp % 3 == 1:
+        sayRecordedAt(LABEL, 1)
+    else:
+        sayRecordedAt(LABEL, 2)
 
 
 # The players Transfer Control can pass the editor to: everyone but the editor

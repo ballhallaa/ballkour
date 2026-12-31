@@ -36,7 +36,7 @@ def sayHintSaved():
     @Name "Say Hint Saved"
 
     if isEditorOn:
-        sayLater(L_HINT_SAVED + UNDO_CP * eventPlayer.runCurrentCp, 0)
+        sayRecorded(L_HINT_SAVED)
 
 
 def saveUndo():
@@ -60,7 +60,9 @@ def saveUndo():
         elif editorPage == EDITOR_START and editorItems[editorPick] == L_CP_ADD:
             editorRedo = L_CP_ADD_NAME + UNDO_CP * (editorCp + 1)
         # A hint's is said a tick ahead (Say Hint Saved)
-        if editorPick != PICK_HINT:
+        if editorPick == PICK_ORBS:
+            sayRecorded(L_ORBS_RECORDED)
+        elif editorPick != PICK_HINT:
             sayLater(editorRedo, 0)
         doneSound()
         if editorPick == PICK_HINT or editorPick == PICK_HINT_DELETE:

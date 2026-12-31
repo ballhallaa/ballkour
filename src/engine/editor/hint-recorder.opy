@@ -28,9 +28,7 @@ macro isPrimaryHeldBack(PLAYER):
 # Where those goal orbs go, picked as the route is recorded: lobbyLook, which only the
 # lobby uses, and editor builds have none
 #!define hintRecordOrbs lobbyLook
-# The CP being recorded and when its last point was, in lobby-only variables too, as every
-# player variable is taken
-#!define hintRecordCp hudAimNext
+# When its last point was, in a lobby-only variable too, as every player variable is taken
 #!define hintRecordLast hudRows
 # Whether a route's going, for the editor's HUD (Ready or Active), written only as it
 # changes: reading the route itself, the HUD updated with every point
@@ -38,6 +36,16 @@ macro isPrimaryHeldBack(PLAYER):
 # How far apart, at least (user, 2026-11-24: 7.5 m, after trying 3 and 5), until a CP's
 # EDITOR_OBJECT_SLOTS spread them out (Record Goal Orbs)
 macro ORB_SPACING = 7.5
+
+
+# The CP the hint recorder is on ([3]), and it with the one before and the one after, each at
+# its number % 3 ([0] to [2]), in a lobby-only variable, as every player variable is taken
+#!define hintRecordCp hudAimNext
+
+
+# The one of those at SLOT
+macro recordedCpAt(SLOT):
+    (eventPlayer.runCurrentCp + (SLOT + 4 - eventPlayer.runCurrentCp % 3) % 3 - 1)
 
 
 rule "Record Route":
@@ -59,7 +67,7 @@ rule "Record Route":
     @Condition eventPlayer.runCurrentCp < lastCp + isRecordingOrbs
 
     if (
-        eventPlayer.hintRecordCp != eventPlayer.runCurrentCp
+        eventPlayer.hintRecordCp[3] != eventPlayer.runCurrentCp
         or getTotalTimeElapsed() - eventPlayer.hintRecordLast > 0.3
         or (
             isInStartRing(eventPlayer, eventPlayer.getPosition())
@@ -91,7 +99,17 @@ rule "Record Route":
             )
         )
     ):
-        eventPlayer.hintRecordCp = eventPlayer.runCurrentCp
+        # Only as it changes, or the first time, not each time while standing in the ring
+        if (
+            eventPlayer.hintRecordCp[3] != eventPlayer.runCurrentCp
+            or not eventPlayer.hintRecordCp[1]
+        ):
+            eventPlayer.hintRecordCp = [
+                recordedCpAt(0),
+                recordedCpAt(1),
+                recordedCpAt(2),
+                eventPlayer.runCurrentCp
+            ]
         eventPlayer.hintRecording = [eventPlayer.getPosition()]
         if eventPlayer.isRouteActive:
             eventPlayer.isRouteActive = false
@@ -204,8 +222,7 @@ def saveHintRoute():
                 len(hintRoutes), sorted(hintScratch).last() + 1
             )
         # Hint Saved goes out a tick before the route globals and Undo's copy of them are
-        # written, as players' games got its number late after them (said "(CP 0)" for a
-        # first save, user, 2026-12-14). Say Step's 1 s wait is what made it always right.
+        # written, though it reads nothing they'd make late (sayRecorded)
         sayHintSaved()
         wait()
         # Save Undo's message names the CP from editorCp (Record Goal Orbs sets it too)
