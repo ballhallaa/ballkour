@@ -133,7 +133,7 @@ def startLobbyFinder():
             # Logged too, as Set and Reset log theirs, so the log has the lobby from the start
             # (user, 2026-12-28), with 0 for the usual spot (cpDefaults[9], as Live Export)
             liveLog(
-                "editor lobby {} {} {}".format(
+                "l {} {} {}".format(
                     COURSE_ID,
                     "{} {} {}".format(cpDefaults[9], cpDefaults[6], cpDefaults[8]),
                     COURSE_NAME
@@ -203,7 +203,7 @@ rule "Show Input":
 
 # Primary Fire: the course's lobby where the host's eyes are, facing their horizontal
 # angle and tilted to their vertical one (hostTilt), in the Inspector log for
-# tools/editor.py lobby: "editor lobby <course> <spot> <angle> <tilt> <name>". The page moves
+# tools/editor.py lobby: "l <course> <spot> <angle> <tilt> <name>". The page moves
 # there and shows (Lobby: Place, REEVAL_STRING).
 rule "Set Input":
     @Condition isLobbyFinderOn == true
@@ -225,7 +225,7 @@ rule "Set Input":
     hostPlayer.lobbyPage = 1
     enableInspector()
     logToInspector(
-        "editor lobby {} {} {}".format(
+        "l {} {} {}".format(
             COURSE_ID,
             "{} {} {}".format(lobbySetSpot, lobbySetAngle, lobbySetTilt),
             COURSE_NAME
@@ -270,9 +270,7 @@ rule "Reset Input":
     )
     hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
     enableInspector()
-    logToInspector(
-        "editor lobby {} 0 {} 0 {}".format(COURSE_ID, lobbyFinderAngle, COURSE_NAME)
-    )
+    logToInspector("l {} 0 {} 0 {}".format(COURSE_ID, lobbyFinderAngle, COURSE_NAME))
     if not isDebugOn:
         disableInspector()
     playEffect(hostPlayer, SOUND_DONE, null, hostPlayer, SOUND_VOLUME)
