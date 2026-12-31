@@ -1,8 +1,8 @@
 // Gives the forum channels on the server their tags, in order: forumTags in courses.json, by the category they're in
 // ("Leaderboards": Unassisted and Assisted for every course's leaderboard forum, "Courses": Tip, Route, … for every
 // course's forum). A category matches by its name without the emoji in front, in any case; forums in other categories
-// are left alone. A forum's own tag with the same name, or the plural of it ("Clips" for Clip), keeps its id, so its
-// posts keep it, and takes the name, emoji, and place of the one in forumTags. Tags a forum has that aren't in forumTags
+// are left alone, and so is the route ideas one (route-ideas.mjs). A forum's own tag with the same name, or the plural of
+// it ("Clips" for Clip), keeps its id, so its posts keep it, and takes the name, emoji, and place of the one in forumTags. Tags a forum has that aren't in forumTags
 // stay, after them, so no post loses a tag. Run it again after adding a forum or changing forumTags (leaderboard-bot.yml's
 // forum_tags). It gives them forumReaction too, the emoji a post's react button starts with (⭐), and turns on Require
 // Tags (no post without a tag) for the forums in the categories forumRequireTag lists (Courses); it never turns it off.
@@ -10,7 +10,7 @@
 //   DISCORD_BOT_TOKEN=… node forum-tags.mjs            dry run: says what it would change
 //   DISCORD_BOT_TOKEN=… DRY_RUN= node forum-tags.mjs   changes them
 import { api, TOKEN } from "./discord.mjs";
-import { CATEGORY, FORUM, MAX_TAGS, REQUIRE_TAG, bare, config, requireTagIn, show, tagKey, tagLists, tagsFor } from "./forums.mjs";
+import { CATEGORY, FORUM, MAX_TAGS, REQUIRE_TAG, bare, config, isRouteIdeas, requireTagIn, show, tagKey, tagLists, tagsFor } from "./forums.mjs";
 
 const DRY_RUN = process.env.DRY_RUN !== "";
 const { guild, forumTags, forumReaction, forumRequireTag } = config();
@@ -29,6 +29,10 @@ for (const f of forums) {
   const tags = category && lists.get(bare(category.name));
   if (!tags) {
     console.log(`#${f.name}: in ${category ? `"${category.name}"` : "no category"}, which forumTags doesn't list, so it's left as it is`);
+    continue;
+  }
+  if (isRouteIdeas(f)) {
+    console.log(`#${f.name}: for route ideas, not a course's, so it's left as it is`);
     continue;
   }
   const have = f.available_tags || [];
