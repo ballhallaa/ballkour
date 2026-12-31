@@ -313,8 +313,8 @@ msgstr "FAQ ภาษาไทย: <fgFFFFFFFF>ballkour.com/faq</fg>"
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file controls.opy, rule "Load HUD"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "ตัวแก้ไข: <fgFFFFFFFF>@0 (กดค้าง) + @1</fg>"
+msgid "Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "เครื่องมือสร้างด่าน: <fgFFFFFFFF>@0 (กดค้าง) + @1</fg>"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Checkpoints"
@@ -457,8 +457,8 @@ msgid "Remove Object"
 msgstr "ลบวัตถุ"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Editor | CP @0"
-msgstr "ตัวแก้ไข | CP @0"
+msgid "Course Maker | CP @0"
+msgstr "เครื่องมือสร้างด่าน | CP @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "CP @0 of @1"

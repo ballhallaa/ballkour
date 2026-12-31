@@ -313,8 +313,8 @@ msgstr "ЧаВо на русском: <fgFFFFFFFF>ballkour.com/faq</fg>"
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file controls.opy, rule "Load HUD"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Редактор: <fgFFFFFFFF>@0 (удерживать) + @1</fg>"
+msgid "Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Конструктор трасс: <fgFFFFFFFF>@0 (удерживать) + @1</fg>"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Checkpoints"
@@ -457,8 +457,8 @@ msgid "Remove Object"
 msgstr "Убрать объект"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Editor | CP @0"
-msgstr "Редактор | CP @0"
+msgid "Course Maker | CP @0"
+msgstr "Конструктор трасс | CP @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "CP @0 of @1"

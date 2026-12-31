@@ -257,7 +257,7 @@ rule "Label Sources":
         _("Off"),  # 36 L_HUD_HINTS_OFF
         _("Ready"),  # 37 L_HUD_HINTS_READY
         _("<fgFF4646FF>Active</fg>"),  # 38 L_HUD_HINTS_RECORDING
-        _("Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"),  # 39 L_MENU_KEYS
+        _("Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"),  # 39 L_MENU_KEYS
         _("Freewalk: Off"),  # 40 L_WALK_OFF
         _("Freewalk: Grapple/Fireball"),  # 41 L_WALK_OFF + FREEWALK_GRAPPLE
         _("Freewalk: On"),  # 42 L_WALK_OFF + FREEWALK_ON
@@ -306,7 +306,7 @@ rule "Label Sources":
         _("End Ring: @0"),  # 78 L_SET_ORB + 2
         null,  # 79 unused
         null,  # 80 unused
-        _("Editor | CP @0"),  # 81 L_TITLES + EDITOR_ROOT
+        _("Course Maker | CP @0"),  # 81 L_TITLES + EDITOR_ROOT
         null,  # 82 unused
         _("CP @0 of @1"),  # 83 L_TITLES + EDITOR_CPS
         null,  # 84 unused

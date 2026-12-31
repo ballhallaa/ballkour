@@ -206,7 +206,7 @@ rule "Load HUD":
     )
     # The editor's wheel (Editor: Wheel) at the very top, as in the hints HUD's line
     if isEditorOn:
-        ctrlsHudText[21] = _("Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
+        ctrlsHudText[21] = _("Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))

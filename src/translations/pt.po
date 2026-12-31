@@ -313,8 +313,8 @@ msgstr "FAQ em português: <fgFFFFFFFF>ballkour.com/faq</fg>"
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file controls.opy, rule "Load HUD"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Editor: <fgFFFFFFFF>@0 (segurar) + @1</fg>"
+msgid "Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Criador de percursos: <fgFFFFFFFF>@0 (segurar) + @1</fg>"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Checkpoints"
@@ -457,8 +457,8 @@ msgid "Remove Object"
 msgstr "Remover objeto"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Editor | CP @0"
-msgstr "Editor | CP @0"
+msgid "Course Maker | CP @0"
+msgstr "Criador de percursos | CP @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "CP @0 of @1"
