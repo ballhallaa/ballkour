@@ -278,7 +278,7 @@ def showCpRings():
 def loadCpData():
     @Name "Load Data"
 
-    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]0 [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13] and [14] unused (the shield bounce's, gone) [15]isPiledriving [16]unused (usedThings, now) [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
+    # eventPlayer.cpData[i]: [0]cpLocation [1]cpSize [2]grapples [3]0 [4]isPiledriverAllowed [5]things (Expand Data) [6]orbMask [7]nextCpLocation [8]nextCpSize [9]isJumping [10]hasJumped [11]hasBhopped [12]hasLeftStart [13]with HAS_FREEWALK, until when a piledrive's landing may stand still (PILEDRIVE_GRACE) [14]unused (the shield bounce's, gone) [15]isPiledriving [16]unused (usedThings, now) [17]with HAS_FREEWALK, whether in a landing's bhop grace (Mistake: Missed Checkpoint)
     # [19]grapplesUsed; with HAS_FREEWALK,
     # [18]rules; with HAS_OBJECTS, [26]3 while in a freewalk cloud, 2 once
     # an anti-orb is touched (Orb Checkpoint: Touch Object) or, with HAS_FREEWALK, a freewalk CP's start ring is left too slowly
@@ -513,7 +513,8 @@ macro hasUsedObject(player, objectIndex):
 # The ground outside a checkpoint that isn't a Missed Checkpoint (freewalkOf): any of it
 # with freewalk On, unless the player stands still on it (user, 2026-12-27): slower than
 # STILL_SPEED with no movement input, so turning around, which passes 0 m/s with a
-# key held, is fine; at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
+# key held, is fine, and so is a piledrive's landing, which stops the ball, for
+# PILEDRIVE_GRACE (user, 2026-12-31); at 15+ m/s with Grapple/Fireball or Fireball, and with Grapple/Fireball
 # while the grapple is out too, so the ball can spin up to it on the ground outside the
 # ring; and any of it while the ball is in a freewalk cloud (cpData[26] 3)
 # The speeds and what else allows it are listed by freewalk: Off, Grapple/Fireball, On, and
@@ -528,7 +529,10 @@ macro isGroundAllowed(player):
                 or [
                     false,
                     player.isFiringSecondaryFire(),
+                    # Its landing, whether Piledriving has seen it yet or not
                     player.getThrottle() != vect(0, 0, 0)
+                    or player.cpData[15]
+                    or getTotalTimeElapsed() < player.cpData[13]
                 ][walk]
             )
         )
