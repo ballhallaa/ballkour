@@ -1,0 +1,42 @@
+# Once a day, looks for loops in the engine that can repeat with no wait, which close servers for "excessive Workshop
+# script load" (tools/loops.py says how). It checks develop, so one can be found before it's released, with every course
+# as it is on live-data, to play and to edit. If it finds one the run fails, which GitHub emails about, and its log
+# says which rule.
+# GitHub only runs scheduled workflows from the default branch, which is main, and can start them hours late, which
+# doesn't matter here. Run it by hand on another branch, tag, or commit that has tools/loops.py:
+#   gh workflow run loop-check.yml --ref main -f ref=fix/some-branch
+name: Loop check
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "The branch, tag, or commit to check"
+        type: string
+        default: develop
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || 'develop' }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Get the courses
+        run: python3 tools/pull_courses.py
+
+      - name: Look for loops with no wait
+        run: python3 tools/loops.py
