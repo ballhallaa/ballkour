@@ -30,8 +30,9 @@ something fixed.
   branch**, where the bot rewrites them; here they're copies from `tools/pull_courses.py`.
 - `tools/`: Python tooling (see below). `tools/leaderboard-bot/`: the Discord/leaderboard
   bot (Node).
-- `.github/workflows/`: the bot, run pictures, courses, and version check.
-  **Every workflow checks out `main`**, so a bot change only runs after a release.
+- `.github/workflows/`: the bot, run pictures, courses, version check, and loop check.
+  **Every workflow checks out `main`**, so a bot change only runs after a release. Only the
+  loop check, once a day, checks out `develop`.
 - `my-courses/`: git-ignored output from `tools/editor.py`.
 
 ## Branches and releases
@@ -156,7 +157,8 @@ something fixed.
   server for "excessive Workshop script load". A `waitUntil` doesn't count, as it can pass at
   once, and conditions read positions only every 0.08 s, so `RULE_CONDITION` can still be true
   just after what it checks has changed. Run `python3 tools/loops.py` after adding or changing
-  one: it finds them in every course's build.
+  one: it finds them in every course's build. Add a `6` to check only course 6, which has
+  every loop there is (2026-12-31), in a few seconds while you work.
 - **Null and booleans:** `x == null` is true for 0. Use -1 sentinels for indexes, CPs, and
   spots. A stored `true` equals any nonzero number.
 - **Unset arrays:** an unset variable acts like `[0]` in `.any()` / `.filter()`, so guard
