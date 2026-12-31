@@ -36,7 +36,7 @@ def sayHintSaved():
     @Name "Say Hint Saved"
 
     if isEditorOn:
-        sayLater(L_HINT_SAVED + UNDO_CP * eventPlayer.runCurrentCp, 0)
+        sayRecorded(L_HINT_SAVED)
 
 
 def saveUndo():
@@ -127,114 +127,6 @@ def saveUndo():
         if len(editorUndo) > UNDO_STEPS:
             del editorUndo[0]
         editorRedo = []
-
-
-# Primary Fire back for PLAYER as Record Goal Orbs turns off (isPrimaryHeldBack), unless
-# the wheel, Grab, repeat mode, or the Controls list (Ultimate) hold it, which each give it
-# back as they close
-macro givePrimaryBack(PLAYER):
-    if editorPage == -1 and not PLAYER.isHoldingButton(Button.ULTIMATE):
-        PLAYER.allowButton(Button.PRIMARY_FIRE)
-
-
-def recordGoalOrbs():
-    @Name "Record Goal Orbs"
-
-    # A clear with Record Goal Orbs on (Completion): the CP's goal orbs become those the route
-    # rolled picked (Record Route), one Undo step. Not one in the end ring, where the clear
-    # lands, and not for a route that didn't start in the CP's own ring, as a hint isn't.
-    if isEditorOn:
-        # One CP's worth, saved or not, then it turns itself off, but not in Practice Mode,
-        # whose clears replay the same CP (user, 2026-11-24), nor on the finish, whose
-        # landings do, until the editor leaves it (Record Goal Orbs Off the Finish)
-        if not eventPlayer.isInPracticeMode and eventPlayer.runCurrentCp < lastCp:
-            isRecordingOrbs = false
-            givePrimaryBack(eventPlayer)
-        if not len(eventPlayer.hintRecording) or not isInStartRing(
-            eventPlayer, eventPlayer.hintRecording[0]
-        ):
-            return
-        editorScratch = eventPlayer.hintRecordOrbs.filter(
-            lambda orb: not isInEndRing(eventPlayer, orb - Vector.UP * 0.7)
-        )
-        if not len(editorScratch):
-            return
-        # Before cpOrbScratch, which Save Undo uses as its own scratch: set after it, the
-        # undo step's CP number landed in the CP's things as an object (user's export,
-        # 2026-11-25: "object 52 0 0 0 52", which broke the import)
-        editorCp = eventPlayer.runCurrentCp
-        editorPick = PICK_ORBS
-        saveUndo()
-        editorPick = -1
-        # The CP's objects stay, after the orbs (cps[i][5]), and the orbs get what's left of
-        # what a CP holds (EDITOR_OBJECT_SLOTS): more, spread evenly along them, first one kept
-        cpOrbScratch = (
-            cps[eventPlayer.runCurrentCp][5] if cps[eventPlayer.runCurrentCp][5] else []
-        ).filter(lambda thing: thing[2] != OBJECT_ORB)
-        if len(editorScratch) > EDITOR_OBJECT_SLOTS - len(cpOrbScratch):
-            editorScratch = editorScratch.filter(
-                lambda orb, i: floor(
-                    i * (EDITOR_OBJECT_SLOTS - len(cpOrbScratch)) / len(editorScratch)
-                )
-                > floor(
-                    (i - 1)
-                    * (EDITOR_OBJECT_SLOTS - len(cpOrbScratch))
-                    / len(editorScratch)
-                )
-            )
-        # Its orb mask, as Load Data works it out
-        eventPlayer.cpData[6] = 2 ** len(editorScratch) - 1
-        # At its page's Orb Size (user, 2026-11-24: their own, not the Defaults page's)
-        editorScratch = editorScratch.map(
-            lambda orb: [
-                orb,
-                editorSettings[SET_REC_ORB],
-                OBJECT_ORB,
-                editorSettings[SET_REC_ORB]
-            ]
-        ).concat(cpOrbScratch)
-        setCpSlot(5, editorScratch if len(editorScratch) else null)
-        # And in the editor's own copy, which Practice Mode's clears and the finish's
-        # landings replay without loading the CP again: the old orbs came back there (user,
-        # 2026-11-24). Only the orbs, as loading it would reset Practice Mode's paused split.
-        eventPlayer.cpData[5] = editorScratch
-        eventPlayer.viewCpData[5] = editorScratch
-        addEffectSlots()
-
-
-# Record Goal Orbs stays on while the editor is on the finish, where each landing records the
-# jump off it again (Mistake: Missed Checkpoint), and turns off once they leave it, Add CP
-# moving the finish past them included (user, 2026-11-24). A global rule, as eachPlayer ones
-# are full (workshop-eachplayer-rule-budget).
-rule "Record Goal Orbs Off the Finish":
-    @Condition isEditorOn == true
-    @Condition isRecordingOrbs == true
-    @Condition editorPlayer.runCurrentCp >= lastCp
-
-    waitUntil(editorPlayer.runCurrentCp < lastCp, Math.INFINITY)
-    isRecordingOrbs = false
-    givePrimaryBack(editorPlayer)
-
-
-# With Record Goal Orbs on, Primary Fire turns goal orbs along the route on (Record Route)
-# and off again (user, 2026-11-25: a toggle, after holding it). With the wheel closed and
-# not in Grab or repeat mode, whose picks it is. A global rule, like the one above.
-rule "Place Goal Orbs":
-    @Condition isEditorOn == true
-    @Condition isRecordingOrbs == true
-    @Condition editorPage == -1
-    @Condition editorPlayer.isHoldingButton(Button.PRIMARY_FIRE) == true
-
-    # Not with Ultimate (Prev. CP, Prev. Language), as it goes down: in a condition, letting
-    # go of Ultimate first would have toggled it
-    if editorPlayer.isHoldingButton(Button.ULTIMATE):
-        return
-    isPlacingOrbs = not isPlacingOrbs
-    # A fixed label each way, like Record Goal Orbs
-    if isPlacingOrbs:
-        smallMessage(editorPlayer, editorSays(L_ORB_PLACE_OFF + 1))
-    else:
-        smallMessage(editorPlayer, editorSays(L_ORB_PLACE_OFF))
 
 
 def stepEdits():

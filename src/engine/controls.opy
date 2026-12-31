@@ -98,9 +98,7 @@ rule "HUD Input":
         eventPlayer.allowButton(Button.MELEE)
     if isEditorOn or not isSpectating(eventPlayer) or eventPlayer.spectating[2]:
         if not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1):
-            # Nor while Record Goal Orbs holds Primary Fire back (isPrimaryHeldBack)
-            if not isPrimaryHeldBack(eventPlayer):
-                eventPlayer.allowButton(Button.PRIMARY_FIRE)
+            eventPlayer.allowButton(Button.PRIMARY_FIRE)
             eventPlayer.allowButton(Button.SECONDARY_FIRE)
     if not isSpectating(eventPlayer):
         allowAbility(Button.ABILITY_1)
@@ -208,7 +206,7 @@ rule "Load HUD":
     )
     # The editor's wheel (Editor: Wheel) at the very top, as in the hints HUD's line
     if isEditorOn:
-        ctrlsHudText[21] = _("Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
+        ctrlsHudText[21] = _("Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
                 lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))

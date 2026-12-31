@@ -25,6 +25,9 @@ from translations import write_packed_labels
 
 ROOT = SRC.parent
 MY_COURSES = ROOT / "my-courses"
+# The lines are read as builds from before 2026-12-31 logged them, "editor export cp ..." and so
+# on, which older logs and the courses' saved exports have. Newer builds' go through
+# old_lines first.
 EXPORT_RE = re.compile(r"\beditor export (\w+)\b ?(.*?)\s*$")
 # The lobby finder's Start, Set, and Reset (src/engine/lobby-finder.opy): the course's number, the
 # lobby's spot (a vector, or 0 for the usual one), its angle, its tilt, then the course's
@@ -83,6 +86,107 @@ def full_line(m):
         start, size, location = new.groups()
         line = f"{start} {size} {size} {location}"
     return EXPORT_RE.search(f"editor export {m[1]} {line}")
+
+
+# A line of a build from 2026-12-31 on: its time in the match, a letter, and the rest
+# (src/engine/editor/export.opy lists them)
+SHORT_RE = re.compile(r"(\s*(?:\[[^\]]*\]\s*)*)([a-z@+-])(?: (.*?))?\s*")
+_N = r"-?\d+(?:\.\d+)?"
+_V = f"{_N},{_N},{_N}"
+# The ones that are an older line written shorter: its first words, and what's after them
+SHORT_LINES = {
+    "s": ("export start", rf"\d+ {_V} {_V} \d+"),
+    "d": ("export defaults", rf"\d+ {_V} {_V} \d+"),
+    "c": ("export cp", rf"\d+ {_V} {_V} {_N} {_N} {_V} {_V}"),
+    "f": ("export last", rf"{_V} {_N} {_N} {_V}"),
+    "o": ("export object", rf"\d+ \d+ {_N} {_V}"),
+    "l": ("export lobby", rf"(?:0|{_V}) {_N} {_N}"),
+    "t": ("export team", _N),
+    "p": ("export point", _N),
+    "e": ("export end", _N),
+}
+# The ones with a name, which are the same but for their first word. The lobby finder's l has
+# the course's number and name too, so it never looks like the course's own above.
+NAMED_LINES = {
+    "n": "export course",
+    "b": "export author",
+    "@": "export map",
+    "g": "export mode",
+    "m": "maker",
+    "l": "lobby",
+}
+HINT_START_RE = re.compile(r"(\d+) (\d+) (\d+) ")
+# A point, <time> <location>, or an action, <start, end, kind> <where a grapple landed, or 0>
+HINT_ITEM_RE = re.compile(f"({_V}|{_N}) ({_V}|0)")
+HINT_ITEMS_RE = re.compile(
+    rf"(?:{_N} {_V}|{_V} (?:{_V}|0))(?: (?:{_N} {_V}|{_V} (?:{_V}|0)))*"
+)
+# How many points a hint's line had
+OLD_LINE_POINTS = 5
+
+
+def widen(text):
+    """A short line's numbers as the log prints them: 14,4.88,-107.30 is (14.00, 4.88,
+    -107.30)."""
+
+    def vector(m):
+        parts = (n if "." in n else f"{n}.00" for n in m[0].split(","))
+        return f"({', '.join(parts)})"
+
+    return re.sub(_V, vector, text)
+
+
+def old_lines(lines):
+    """A log's lines with those of builds from 2026-12-31 on as older builds logged them, to
+    the letter, so a course's saved export doesn't change with them. The others are left as
+    they are. ballkour.com's editor/import.js does the same (oldLines)."""
+    # The hint being logged: its CP, how many points and actions it has, and those so far
+    out, hint = [], None
+    for line in lines:
+        m = SHORT_RE.fullmatch(line)
+        if not m:
+            out.append(line)
+            continue
+        time, kind, rest = m[1], m[2], m[3] or ""
+        add = lambda text: out.append(f"{time}editor {text}")  # noqa: E731
+        if kind in SHORT_LINES and re.fullmatch(SHORT_LINES[kind][1], rest):
+            add(f"{SHORT_LINES[kind][0]} {widen(rest)}")
+        elif kind in NAMED_LINES and rest:
+            add(f"{NAMED_LINES[kind]} {rest}")
+        elif kind == "x" and re.fullmatch(r"\d+", rest):
+            add(f"cleared {rest} False")
+        elif kind == "x" and not rest:
+            add("cleared none")
+        elif kind in "+-" and re.fullmatch(r"\d+", rest):
+            add(f"export shift {rest} {kind.strip('+')}1")
+        elif kind == "h" and re.fullmatch(r"\d+ 0", rest):
+            hint = None
+            add(f"export hint {rest[:-2]} none")
+        elif kind == "h" and (hint or HINT_START_RE.match(rest)):
+            # A hint's first line has its CP and counts ahead of its points
+            if start := HINT_START_RE.match(rest):
+                cp, points, actions = start.groups()
+                hint = cp, (int(points), int(actions)), ([], [])
+                add(f"export hint {cp} start {points}")
+                rest = rest[start.end() :]
+            cp, counts, found = hint
+            if not HINT_ITEMS_RE.fullmatch(rest):
+                hint = None
+                continue
+            for a, b in HINT_ITEM_RE.findall(rest):
+                # An action has its start, end, and kind first, a point only its time
+                found["," in a].append(f"{widen(a)} {widen(b)}")
+            if (len(found[0]), len(found[1])) == counts:
+                for i in range(0, counts[0], OLD_LINE_POINTS):
+                    points = " ".join(found[0][i : i + OLD_LINE_POINTS])
+                    add(f"export hint {cp} points {points}")
+                for action in found[1]:
+                    add(f"export hint {cp} action {action}")
+                add(f"export hint {cp} end")
+                hint = None
+        else:
+            out.append(line)
+    return out
 
 
 def numbers(text):
@@ -256,7 +360,7 @@ def with_author(lines):
     the makers' after a course line. Codes from before the makers took its place (December
     2026) logged only those tagged, ahead of the start line, so those are skipped."""
     out, names = [], []
-    for line in lines:
+    for line in old_lines(lines):
         if m := MAKER_RE.search(line):
             if out and out[-1][1] == "course":
                 names.append(m[1])
@@ -1025,7 +1129,7 @@ def set_lobby(args):
     started) into its course's checkpoints.opy, then the course's builds again."""
     for log in inspector_logs(args.file):
         found = None
-        for line in read_text(log).splitlines():
+        for line in old_lines(read_text(log).splitlines()):
             if m := LOBBY_RE.search(line):
                 found = m
         if found:

@@ -98,8 +98,6 @@ macro L_GRAPPLE_ORB = 64
 # The freewalk cloud's (OBJECT_FREEWALK_CLOUD), the same way
 macro L_WALK_CLOUD = 19
 macro L_OBJECT_REMOVE = 67
-# The Goal Orb page's add
-macro L_PLACE = 68
 macro L_NO_OBJECTS = 69
 # Freewalk's four (user, 2026-11-26), in freewalkOf's order: Off, Grapple/Fireball, On,
 # Fireball, so a CP's is L_WALK_OFF + its freewalk
@@ -108,14 +106,6 @@ macro L_WALK_OFF = 40
 macro L_BHOPS = 138
 macro L_TOO_MANY_OBJECTS = 72
 # 57 and 58 were Spawn Bot and Remove Bot (boop-practice bots, gone; user, 2026-12-20)
-# The Goal Orb page's Record Goal Orbs, Off then On, and its message on a clear (Record Goal
-# Orbs)
-macro L_ORB_REC_OFF = 59
-macro L_ORBS_RECORDED = 61
-# Its Primary Fire toggle's messages, Off then On (Editor: Place Goal Orbs)
-macro L_ORB_PLACE_OFF = 30
-# Its page's Orb Size, the recorded goal orbs' own (SET_REC_ORB, user, 2026-11-24)
-macro L_REC_ORB_SIZE = 92
 # 74 was Grab's bounce pad strength line (gone, user, 2026-12-20)
 # The Settings page and its options, in editorSettings order from SET_ORB
 macro L_SETTINGS = 75
@@ -258,8 +248,8 @@ rule "Label Sources":
         null,  # 27 L_END_DELETE
         _("Place Start"),  # 28 L_CP_START
         _("Place End"),  # 29 L_CP_END
-        _("Placing Goal Orbs: Off"),  # 30 L_ORB_PLACE_OFF
-        _("Placing Goal Orbs: On"),  # 31 L_ORB_PLACE_OFF + 1
+        null,  # 30 unused
+        null,  # 31 unused
         _("@0 + @1 / @2: @3 / @4"),  # 32 L_HUD_KEY_SPLIT
         null,  # 33 unused
         _("Hints: @0/@1 (Recorder: @2)"),  # 34 L_HUD
@@ -267,7 +257,7 @@ rule "Label Sources":
         _("Off"),  # 36 L_HUD_HINTS_OFF
         _("Ready"),  # 37 L_HUD_HINTS_READY
         _("<fgFF4646FF>Active</fg>"),  # 38 L_HUD_HINTS_RECORDING
-        _("Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"),  # 39 L_MENU_KEYS
+        _("Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"),  # 39 L_MENU_KEYS
         _("Freewalk: Off"),  # 40 L_WALK_OFF
         _("Freewalk: Grapple/Fireball"),  # 41 L_WALK_OFF + FREEWALK_GRAPPLE
         _("Freewalk: On"),  # 42 L_WALK_OFF + FREEWALK_ON
@@ -292,16 +282,16 @@ rule "Label Sources":
         _("Nothing to redo"),  # 56 L_NOTHING_REDO
         null,  # 57 unused
         null,  # 58 unused
-        _("Record Goal Orbs: Off"),  # 59 L_ORB_REC_OFF
-        _("Record Goal Orbs: On"),  # 60 L_ORB_REC_OFF + 1
-        _("Goal Orbs Recorded"),  # 61 L_ORBS_RECORDED
+        null,  # 59 unused
+        null,  # 60 unused
+        null,  # 61 unused
         _("Objects"),  # 62 L_OBJECTS
         _("Add Anti-Orb"),  # 63 L_ANTI_ORB
         _("Add Grapple Orb"),  # 64 L_GRAPPLE_ORB
         null,  # 65 unused
         null,  # 66 unused
         _("Remove Object"),  # 67 L_OBJECT_REMOVE
-        _("Place"),  # 68 L_PLACE
+        null,  # 68 unused
         _("This CP has no objects"),  # 69 L_NO_OBJECTS
         # Fly-through's Off and On were here, gone with it (2026-11-30)
         null,  # 70 unused
@@ -316,8 +306,8 @@ rule "Label Sources":
         _("End Ring: @0"),  # 78 L_SET_ORB + 2
         null,  # 79 unused
         null,  # 80 unused
-        _("Editor | CP @0"),  # 81 L_TITLES + EDITOR_ROOT
-        _("Goal Orb"),  # 82 L_TITLES + EDITOR_GOAL_ORBS
+        _("Course Maker | CP @0"),  # 81 L_TITLES + EDITOR_ROOT
+        null,  # 82 unused
         _("CP @0 of @1"),  # 83 L_TITLES + EDITOR_CPS
         null,  # 84 unused
         _("CP @0 Abilities"),  # 85 L_TITLES + EDITOR_ABILITIES
@@ -327,7 +317,7 @@ rule "Label Sources":
         _("Defaults for New Ones"),  # 89 L_TITLES + EDITOR_SETTINGS
         null,  # 90 unused
         null,  # 91 unused
-        _("Orb Size: @0"),  # 92 L_REC_ORB_SIZE
+        null,  # 92 unused
         _("Misc. | CP @0"),  # 93 L_TITLES + EDITOR_MISC
         _("CP @0 Grapple"),  # 94 L_TITLES + EDITOR_GRAPPLE
         null,  # 95 unused
@@ -404,8 +394,7 @@ rule "Label Sources":
         _("Colors"),  # 154 L_COLORS
         _("Defaults: Colors"),  # 155 L_COLOR_TITLES
         _("CP @0 Colors"),  # 156 L_COLOR_TITLES + 1
-        # Never on the wheel, so past the ability labels (L_GRAPPLES) is fine
-        _("Record Goal Orbs"),  # 157 L_COLOR_TITLES + 2
+        null,  # 157 unused
         _("Place your start first (Place Start)"),  # 158 L_BLANK_START_FIRST
         # What Select drops (grabNoun), past the rest as there's one for each kind of
         # object (user, 2026-11-23: bot goal orbs)

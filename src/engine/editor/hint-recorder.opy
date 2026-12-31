@@ -4,48 +4,32 @@
 # The editor's editorPick while a hint is saved, which can happen with the wheel open
 # (Editor: Save Undo)
 macro PICK_HINT = -5
-# And while the route's goal orbs are saved (Record Goal Orbs)
-macro PICK_ORBS = -6
 # And while the Checkpoints page's Delete Hint deletes the CP's (Editor: Choose), past
 # Copy's and Paste's picks
 macro PICK_HINT_DELETE = -9
 
-# The Goal Orb page's Record Goal Orbs, on or off (user, 2026-11-24): every CP the editor
-# clears gets goal orbs along the route it rolled while Primary Fire had them on
-# (isPlacingOrbs), in place of its own (none placed keeps them, Record Goal Orbs). Every
-# global is taken, so it's assistedRunCount, which editor builds never use (as blankCps).
-macro isRecordingOrbs = assistedRunCount
-
-
-# Meanwhile Primary Fire only toggles that (Editor: Place Goal Orbs): it's held back for the
-# editor, as it took the ball out of its roll and shot (user, 2026-11-25). Whatever gives it
-# back (Controls: HUD Input, Editor: Wheel, Hold Mode Keys) leaves it held back meanwhile,
-# and Record Goal Orbs gives it back as it turns off (givePrimaryBack).
-macro isPrimaryHeldBack(PLAYER):
-    (isEditorOn and isRecordingOrbs and PLAYER == editorPlayer)
-
-
-# Where those goal orbs go, picked as the route is recorded: lobbyLook, which only the
-# lobby uses, and editor builds have none
-#!define hintRecordOrbs lobbyLook
-# The CP being recorded and when its last point was, in lobby-only variables too, as every
-# player variable is taken
-#!define hintRecordCp hudAimNext
+# When the route's last point was, in a lobby-only variable, as every player variable is taken
 #!define hintRecordLast hudRows
 # Whether a route's going, for the editor's HUD (Ready or Active), written only as it
 # changes: reading the route itself, the HUD updated with every point
 #!define isRouteActive hudAim
-# How far apart, at least (user, 2026-11-24: 7.5 m, after trying 3 and 5), until a CP's
-# EDITOR_OBJECT_SLOTS spread them out (Record Goal Orbs)
-macro ORB_SPACING = 7.5
+
+
+# The CP the hint recorder is on ([3]), and it with the one before and the one after, each at
+# its number % 3 ([0] to [2]), in a lobby-only variable too
+#!define hintRecordCp hudAimNext
+
+
+# The one of those at SLOT
+macro recordedCpAt(SLOT):
+    (eventPlayer.runCurrentCp + (SLOT + 4 - eventPlayer.runCurrentCp % 3) % 3 - 1)
 
 
 rule "Record Route":
     @Event eachPlayer
     @Condition isEditorOn == true
-    # Turned on and off in the editor's wheel: Record Hints, or Record Goal Orbs, whose orbs
-    # go along the same route
-    @Condition (isRecordingHints or isRecordingOrbs) == true
+    # Turned on and off in the editor's wheel (Record Hints)
+    @Condition isRecordingHints == true
     @Condition eventPlayer == editorPlayer
     @Condition (
         eventPlayer.hasSpawned()
@@ -54,12 +38,10 @@ rule "Record Route":
     ) == true
     @Condition isFreePlay(eventPlayer) == false
     @Condition isSpectating(eventPlayer) == false
-    # The last CP too while recording goal orbs, for the next CP's jump off it before that CP
-    # exists (Missed Checkpoint places them; user, 2026-11-24)
-    @Condition eventPlayer.runCurrentCp < lastCp + isRecordingOrbs
+    @Condition eventPlayer.runCurrentCp < lastCp
 
     if (
-        eventPlayer.hintRecordCp != eventPlayer.runCurrentCp
+        eventPlayer.hintRecordCp[3] != eventPlayer.runCurrentCp
         or getTotalTimeElapsed() - eventPlayer.hintRecordLast > 0.3
         or (
             isInStartRing(eventPlayer, eventPlayer.getPosition())
@@ -69,14 +51,10 @@ rule "Record Route":
             and (
                 eventPlayer.hasStatus(Status.ROOTED)
                 # Back in an end ring on the start ring (a loop) is the route's end, which
-                # the clear records, not a new route, and so is the finish's own ring once
-                # left (Mistake: Missed Checkpoint; user, 2026-11-25)
+                # the clear records, not a new route (user, 2026-11-25)
                 or not (
                     eventPlayer.cpData[12]
-                    and (
-                        isInEndRing(eventPlayer, eventPlayer.getPosition())
-                        or eventPlayer.runCurrentCp >= lastCp
-                    )
+                    and isInEndRing(eventPlayer, eventPlayer.getPosition())
                 )
                 # Standing still, like Timer: Restart Checkpoint Timer: on the ground, slower
                 # than STILL_SPEED, with no movement input. Without the speed, a route
@@ -91,7 +69,17 @@ rule "Record Route":
             )
         )
     ):
-        eventPlayer.hintRecordCp = eventPlayer.runCurrentCp
+        # Only as it changes, or the first time, not each time while standing in the ring
+        if (
+            eventPlayer.hintRecordCp[3] != eventPlayer.runCurrentCp
+            or not eventPlayer.hintRecordCp[1]
+        ):
+            eventPlayer.hintRecordCp = [
+                recordedCpAt(0),
+                recordedCpAt(1),
+                recordedCpAt(2),
+                eventPlayer.runCurrentCp
+            ]
         eventPlayer.hintRecording = [eventPlayer.getPosition()]
         if eventPlayer.isRouteActive:
             eventPlayer.isRouteActive = false
@@ -99,7 +87,6 @@ rule "Record Route":
         eventPlayer.hintRecordStart = getTotalTimeElapsed()
         eventPlayer.hintRecordActions = []
         eventPlayer.hintRecordAnchors = []
-        eventPlayer.hintRecordOrbs = []
     elif len(eventPlayer.hintRecording) < 999:
         if not eventPlayer.isRouteActive:
             eventPlayer.isRouteActive = true
@@ -107,29 +94,6 @@ rule "Record Route":
         eventPlayer.hintRecordTimes.append(
             getTotalTimeElapsed() - eventPlayer.hintRecordStart
         )
-        # Out of the start ring, which it has now left (Start Checkpoint Timer says so on
-        # every CP but the finish)
-        checkOffCp()
-        if eventPlayer.isOffCp:
-            eventPlayer.cpData[12] = true
-            # A goal orb ORB_SPACING on from the last one (or the route's start), at the
-            # ball's middle, 0.7 m up, where Grab Orb reaches from. Only while Primary Fire
-            # has them on (isPlacingOrbs; user, 2026-11-25: a toggle, after holding it).
-            if (
-                isPlacingOrbs
-                and distance(
-                    eventPlayer.getPosition() + Vector.UP * 0.7,
-                    (
-                        eventPlayer.hintRecordOrbs.last()
-                        if len(eventPlayer.hintRecordOrbs)
-                        else eventPlayer.hintRecording[0]
-                    )
-                )
-                >= ORB_SPACING
-            ):
-                eventPlayer.hintRecordOrbs.append(
-                    eventPlayer.getPosition() + Vector.UP * 0.7
-                )
     eventPlayer.hintRecordLast = getTotalTimeElapsed()
     wait(0.1)
     if RULE_CONDITION:
@@ -204,11 +168,10 @@ def saveHintRoute():
                 len(hintRoutes), sorted(hintScratch).last() + 1
             )
         # Hint Saved goes out a tick before the route globals and Undo's copy of them are
-        # written, as players' games got its number late after them (said "(CP 0)" for a
-        # first save, user, 2026-12-14). Say Step's 1 s wait is what made it always right.
+        # written, though it reads nothing they'd make late (sayRecorded)
         sayHintSaved()
         wait()
-        # Save Undo's message names the CP from editorCp (Record Goal Orbs sets it too)
+        # Save Undo's step names the CP from editorCp
         editorCp = eventPlayer.runCurrentCp
         editorPick = PICK_HINT
         saveUndo()

@@ -313,8 +313,8 @@ msgstr "FAQ en français : <fgFFFFFFFF>ballkour.com/faq</fg>"
 #. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file controls.opy, rule "Load HUD"
-msgid "Editor: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
-msgstr "Éditeur : <fgFFFFFFFF>@0 (maintenir) + @1</fg>"
+msgid "Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>"
+msgstr "Créateur de parcours : <fgFFFFFFFF>@0 (maintenir) + @1</fg>"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Checkpoints"
@@ -457,8 +457,8 @@ msgid "Remove Object"
 msgstr "Retirer un objet"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Editor | CP @0"
-msgstr "Éditeur | CP @0"
+msgid "Course Maker | CP @0"
+msgstr "Créateur de parcours | CP @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "CP @0 of @1"
@@ -484,8 +484,7 @@ msgstr "@0 objet copié"
 msgid "Copied @0 Objects"
 msgstr "@0 objets copiés"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "Taille d'orbe objectif : @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "Valeurs par défaut des nouveaux"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "Taille d'orbe : @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "Placer l'arrivée"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "Placer les orbes objectifs : non"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "Placer les orbes objectifs : oui"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "Déplacer l'arrivée"
 
@@ -672,24 +659,6 @@ msgstr "Supprimer l'indice"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "Grappin"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "Enregistrer les orbes objectifs : non"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "Enregistrer les orbes objectifs : oui"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "Orbes objectifs enregistrés"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "Orbe objectif"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0 édite"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "Enregistrer les orbes objectifs"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "Anneau de CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "Anneau d'arrivée"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "Orbe objectif"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"

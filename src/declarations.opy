@@ -352,12 +352,8 @@ globalvar editorScratch
 globalvar editorPlayer
 # Hint Recorder: Record Route only records while the wheel has it on
 globalvar isRecordingHints
-# Hint Recorder: with Record Goal Orbs on, Primary Fire toggles whether goal orbs go along
-# the route (Editor: Place Goal Orbs)
-globalvar isPlacingOrbs
-# Whether the host flies the lobby finder's cat, for its HUD (Lobby Finder: Sync Cat): another
-# that only editor builds use
-macro isHostLobbyCat = isPlacingOrbs
+# Whether the host flies the lobby finder's cat, for its HUD (Lobby Finder: Sync Cat)
+globalvar isHostLobbyCat
 # When a wheel option held down repeats next (Editor: Wheel)
 globalvar nextHeldPick
 # Select's cycle (Editor: grabCycle)
@@ -867,8 +863,6 @@ subroutine loadPace
 # Hints
 subroutine decompressScratch
 subroutine saveHintRoute
-# Editor: Record Goal Orbs, which a clear calls too
-subroutine recordGoalOrbs
 subroutine resetCpMistakes
 
 # Editor: Save Route saves an undo step too
@@ -1143,6 +1137,9 @@ macro FREEWALK_ON = 2
 # 2026-12-27) or back in the start ring (Timer: Restart Checkpoint Timer, Record Route;
 # user, 2026-12-28)
 macro STILL_SPEED = 1
+# How long after a piledrive lands standing still is fine with freewalk On, in seconds, as the
+# landing stops the ball: time to roll off again (user, 2026-12-31)
+macro PILEDRIVE_GRACE = 1
 # The 3D speed (m/s) below which the start ring gives back used grapples (Movement: Reset
 # Useless Jump/Grapple/Bhop), and the used orbs with them (Timer: Restart Checkpoint Timer)
 macro ABILITY_REFUND_SPEED = 2

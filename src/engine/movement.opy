@@ -267,9 +267,16 @@ rule "Piledriving":
     ):
         smallMessage(cpMessageViewers(), _("Piledriver Disabled"))
         return
+    # Crouch on the ground is no piledrive
+    if eventPlayer.isOnGround():
+        return
     eventPlayer.cpData[15] = true
     waitUntil(eventPlayer.isOnGround(), Math.INFINITY)
     eventPlayer.cpData[15] = false
+    # The landing stops the ball, which freewalk On would take for standing still
+    # (Checkpoint: isGroundAllowed)
+    if HAS_FREEWALK:
+        eventPlayer.cpData[13] = getTotalTimeElapsed() + PILEDRIVE_GRACE
 
 
 rule "Reset Useless Jump/Grapple/Bhop":
