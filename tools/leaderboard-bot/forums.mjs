@@ -1,5 +1,5 @@
-// What forum-tags.mjs, general-posts.mjs, and course-discord.mjs share: courses.json's forumTags, by category, how a
-// forum's tags should be, and each course forum's pinned general post.
+// What forum-tags.mjs, general-posts.mjs, course-discord.mjs, and route-ideas.mjs share: courses.json's forumTags,
+// by category, how a forum's tags should be, and each course forum's pinned general post.
 import { readFileSync } from "node:fs";
 import { api } from "./discord.mjs";
 
@@ -24,6 +24,12 @@ export const requireTagIn = (forumRequireTag) => new Set((forumRequireTag || [])
 export const same = (a, b) => {
   const x = a.toLowerCase(), y = b.toLowerCase();
   return x === y || x === `${y}s` || `${x}s` === y;
+};
+// The forum for clips of routes people want in a course (courses.json's routeIdeas, made by route-ideas.mjs), by its name
+// without the emoji in front. It's no course's, so the course forums' tags aren't for it.
+export const isRouteIdeas = (channel) => {
+  const { routeIdeas } = config();
+  return !!routeIdeas && bare(channel.name) === bare(routeIdeas.name);
 };
 // What a deleted course's forums get on the end of their names (course-discord.mjs): "16│🇬🇮-gibby-test-retired"
 export const RETIRED_SUFFIX = "-retired";
@@ -57,7 +63,7 @@ let me;
 const botId = async () => (me ??= (await api("GET", "/users/@me")).id);
 
 // Every post in a forum, open or archived
-async function postsIn(guild, forum) {
+export async function postsIn(guild, forum) {
   const open = (await api("GET", `/guilds/${guild}/threads/active`)).threads.filter((t) => t.parent_id === forum.id);
   const archived = [];
   for (let before; ;) {

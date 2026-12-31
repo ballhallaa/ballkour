@@ -283,7 +283,8 @@ rule "Leaderboard":
 """
 # Each map's flag on the boards, the same as the website's (MAP_FLAGS in index.html and
 # cloudflare/worker.js): Skirmish's maps, the deathmatch maps (played in Team Deathmatch),
-# and the Practice Range
+# and the Practice Range. A new one goes in leaderboard-bot/route-ideas.mjs too, for its post
+# on Discord.
 MAP_FLAGS = {
     "aatlis": "🇲🇦",
     "antarcticPeninsula": "🇦🇶",
