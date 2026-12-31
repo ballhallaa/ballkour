@@ -50,6 +50,9 @@
 # Onboarding answer for its number, flag, and name, like course.yml does for one course after a change
 # (course-discord.mjs with RENAME=1), and posts no boards. A dry run says what it would rename:
 #   gh workflow run leaderboard-bot.yml --ref main -f rename_courses=true -f dry_run=false
+# With route_ideas, it only makes the forum for clips of routes people want in a course, with a post for each map, and
+# the posts it's missing, say after a map is added (route-ideas.mjs), and posts no boards. A dry run says what it would make:
+#   gh workflow run leaderboard-bot.yml --ref main -f route_ideas=true -f dry_run=false
 name: Leaderboard bot
 
 on:
@@ -109,6 +112,10 @@ on:
         default: false
       rename_courses:
         description: "Only name every course's role, forums, and Onboarding answer for its number, flag, and name; no boards"
+        type: boolean
+        default: false
+      route_ideas:
+        description: "Only make the route ideas forum and the maps' posts it's missing; no boards"
         type: boolean
         default: false
 
@@ -299,8 +306,34 @@ jobs:
             node course-discord.mjs "$n"
           done
 
+  route-ideas:
+    if: ${{ inputs.route_ideas }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30 # Discord can slow down a bot that makes many posts at once
+    concurrency:
+      group: route-ideas
+      cancel-in-progress: false
+    steps:
+      # tools/course.py, for the maps, comes with the folder, as the files next to it do
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: tools/leaderboard-bot
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Make the forum and its posts
+        working-directory: tools/leaderboard-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node route-ideas.mjs
+
   post:
-    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding && !inputs.general_posts && !inputs.rename_courses }}
+    if: ${{ !inputs.forum_tags && !inputs.archive && !inputs.delete_categories && !inputs.check_onboarding && !inputs.general_posts && !inputs.rename_courses && !inputs.route_ideas }}
     # Pinned: ubuntu-latest is moving to Ubuntu 26, which this Playwright version's browser setup doesn't know yet
     runs-on: ubuntu-24.04
     timeout-minutes: 25 # room for the fonts and Chromium to retry through a mirror or GitHub outage
