@@ -484,8 +484,7 @@ msgstr "คัดลอกวัตถุ @0 ชิ้นแล้ว"
 msgid "Copied @0 Objects"
 msgstr "คัดลอกวัตถุ @0 ชิ้นแล้ว"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "ขนาดออร์บเป้าหมาย: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "ค่าเริ่มต้นของอันใหม่"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "ขนาดออร์บ: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "วางจุดลง"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "วางออร์บเป้าหมาย: ปิด"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "วางออร์บเป้าหมาย: เปิด"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "ย้ายจุดลง"
 
@@ -672,24 +659,6 @@ msgstr "ลบคำใบ้"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "ตะขอเกี่ยว"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "บันทึกออร์บเป้าหมาย: ปิด"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "บันทึกออร์บเป้าหมาย: เปิด"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "บันทึกออร์บเป้าหมายแล้ว"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "ออร์บเป้าหมาย"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0 กำลังแก้ไข"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "บันทึกออร์บเป้าหมาย"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "วง CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "วงปลายทาง"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "ออร์บเป้าหมาย"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"

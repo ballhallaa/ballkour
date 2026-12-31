@@ -324,7 +324,6 @@ def resetDefault():
             # The live export's defaults line (Choose)
             liveMark(MAX_CPS, 0, false)
             resyncCpColors()
-        # Not Record Goal Orbs' On/Off, beside its size
         elif editorChoice >= L_SET_ORB:
             editorSettings[setOf(editorChoice) + 1] = slotDefault(editorChoice)
         doneSound()
@@ -502,7 +501,7 @@ def cpOption():
 def objectOption():
     @Name "Object Option"
 
-    # The Objects page's adds, the Goal Orb page's Place, and Remove Object (Select's and
+    # The Objects page's adds and Remove Object (Select's and
     # adding's Melee + Ability 2, Grab Mode). Every add starts where orbAtAim puts it,
     # then Grab holds it (startAddGrab).
     # The last CP too, for its next CP's jump before that CP exists (user, 2026-11-23)

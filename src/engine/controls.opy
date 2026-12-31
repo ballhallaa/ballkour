@@ -98,9 +98,7 @@ rule "HUD Input":
         eventPlayer.allowButton(Button.MELEE)
     if isEditorOn or not isSpectating(eventPlayer) or eventPlayer.spectating[2]:
         if not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1):
-            # Nor while Record Goal Orbs holds Primary Fire back (isPrimaryHeldBack)
-            if not isPrimaryHeldBack(eventPlayer):
-                eventPlayer.allowButton(Button.PRIMARY_FIRE)
+            eventPlayer.allowButton(Button.PRIMARY_FIRE)
             eventPlayer.allowButton(Button.SECONDARY_FIRE)
     if not isSpectating(eventPlayer):
         allowAbility(Button.ABILITY_1)

@@ -484,8 +484,7 @@ msgstr "@0 個のオブジェクトをコピーしました"
 msgid "Copied @0 Objects"
 msgstr "@0 個のオブジェクトをコピーしました"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "ゴールオーブのサイズ：@0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "新規の初期値"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "オーブのサイズ：@0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "着地点を置く"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "ゴールオーブ配置：OFF"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "ゴールオーブ配置：ON"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "着地点を移動"
 
@@ -672,24 +659,6 @@ msgstr "ヒントを削除"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "グラップリング・クロー"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "ゴールオーブ記録：OFF"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "ゴールオーブ記録：ON"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "ゴールオーブを記録しました"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "ゴールオーブ"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0が編集中です"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "ゴールオーブ記録"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "CPリング"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "終点リング"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "ゴールオーブ"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"

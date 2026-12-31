@@ -71,13 +71,13 @@ rule "Load Wheel":
         editorSettings.concat(editorSettings.slice(SET_ORB, 5))
         .concat([NEW_CP_GRAPPLES + ABILITY_COOLDOWN * NEW_CP_COOLDOWN, 0])
         .concat(cpDefaults.slice(3, 4))
-        # The recorded goal orbs' size (SET_REC_ORB), then the anti-orbs', anti-grapple
+        # An unused one (the recorded goal orbs', gone), then the anti-orbs', anti-grapple
         # orbs', and grapple orbs' (SET_ANTI_ORB_SIZE on), the freewalk clouds' and an unused
         # one (the bounce pads', gone), and what each starts at, five on: the course's orb
         # size (1) and CLOUD_SIZE (3), with new CPs' rules (SET_RULES) and the slots between
         # at 0
         .concat(
-            [1, 0, 0, 0, 0, 1, 1, 1, 1, 3, 0, 1, 1, 1, 3, 0].map(
+            [0, 0, 0, 0, 0, 0, 1, 1, 1, 3, 0, 1, 1, 1, 3, 0].map(
                 lambda slot: (slot * cpDefaults[1] if slot < 3 else CLOUD_SIZE)
             )
         )
@@ -249,23 +249,18 @@ def showWheel():
         eventPlayer.editorWheelIds = []
         # Where an add would put what it adds, looking as it will (Checkpoint: Load Objects): on
         # the Objects page the goal orb, anti-orb, grapple orb, or anti-grapple orb looked at (a
-        # freewalk cloud has its own, below), and on the Goal Orb and Record Goal Orbs
-        # pages a goal orb wherever the crosshair is, so it stays up from Add Goal Orb on, at the recorded
-        # orbs' own size on Record Goal Orbs (user, 2026-11-24)
+        # freewalk cloud has its own, below)
         createEffect(
             (
                 editorPlayer
-                if editorPage in [EDITOR_GOAL_ORBS, EDITOR_ORB_REC]
-                or editorPage == EDITOR_OBJECTS
+                if editorPage == EDITOR_OBJECTS
                 and editorItems[editorPick] != L_WALK_CLOUD
                 else null
             ),
             Effect.SPHERE,
             (
                 Color.ORANGE
-                if editorPage == EDITOR_OBJECTS
-                and editorItems[editorPick] == L_ORB_ADD
-                or editorPage in [EDITOR_GOAL_ORBS, EDITOR_ORB_REC]
+                if editorPage == EDITOR_OBJECTS and editorItems[editorPick] == L_ORB_ADD
                 else (
                     Color.RED
                     if editorItems[editorPick] == L_ANTI_ORB
@@ -281,19 +276,15 @@ def showWheel():
             # Objects page has the anti-orbs', grapple orbs', and anti-grapple orbs' labels.
             editorSettings[
                 (
-                    SET_REC_ORB
-                    if editorPage == EDITOR_ORB_REC
+                    SET_ANTI_ORB_SIZE
+                    if editorItems[editorPick] == L_ANTI_ORB
                     else (
-                        SET_ANTI_ORB_SIZE
-                        if editorItems[editorPick] == L_ANTI_ORB
+                        SET_ANTI_GRAPPLE_SIZE
+                        if editorItems[editorPick] == L_ANTI_GRAPPLE
                         else (
-                            SET_ANTI_GRAPPLE_SIZE
-                            if editorItems[editorPick] == L_ANTI_GRAPPLE
-                            else (
-                                SET_GRAPPLE_ORB_SIZE
-                                if editorItems[editorPick] == L_GRAPPLE_ORB
-                                else SET_ORB
-                            )
+                            SET_GRAPPLE_ORB_SIZE
+                            if editorItems[editorPick] == L_GRAPPLE_ORB
+                            else SET_ORB
                         )
                     )
                 )
@@ -478,13 +469,6 @@ def loadWheelPage():
                 L_SWITCH if len(otherPlayers()) else L_SWITCH_OFF,
                 L_LOCATION_OFF + isShowingLocation
             ]
-        elif editorPage == EDITOR_GOAL_ORBS:
-            # Place on the left, Record Goal Orbs on the right (wheelTurn; user's screenshot,
-            # 2026-11-24)
-            editorItems = [L_PLACE, L_ORB_REC_OFF + isRecordingOrbs]
-        elif editorPage == EDITOR_ORB_REC:
-            # Its On/Off on the left, the recorded goal orbs' size on the right (wheelTurn)
-            editorItems = [L_ORB_REC_OFF + isRecordingOrbs, L_REC_ORB_SIZE]
         elif editorPage == EDITOR_SWITCH:
             # The other players, each by name (Wheel's texts). A lobby holds 12, more than
             # the wheel's WHEEL_SLOTS, so past that the last slot is More (Choose).
@@ -671,7 +655,7 @@ def chooseOption():
                     if editorPage >= EDITOR_SET_GRAPPLE
                     else [
                         EDITOR_ROOT,
-                        EDITOR_OBJECTS,
+                        EDITOR_ROOT,
                         EDITOR_ROOT,
                         EDITOR_ROOT,
                         EDITOR_CPS,
@@ -689,8 +673,7 @@ def chooseOption():
                         EDITOR_SETTINGS,
                         EDITOR_SETTINGS,
                         EDITOR_SETTINGS,
-                        EDITOR_CPS,
-                        EDITOR_GOAL_ORBS
+                        EDITOR_CPS
                     ][editorPage]
                 )
                 loadWheelPage()
@@ -735,37 +718,6 @@ def chooseOption():
                     EDITOR_CPS
                 ][editorPick]
                 loadWheelPage()
-        elif editorPage == EDITOR_GOAL_ORBS:
-            # Place: Add Goal Orb's add (Object Option), which goes by the option's label,
-            # so it's Add Goal Orb's for the call
-            if editorChoice == L_PLACE:
-                editorItems[editorPick] = L_ORB_ADD
-                objectOption()
-                editorItems[editorPick] = L_PLACE
-            # Record Goal Orbs, its own page (user, 2026-11-24)
-            else:
-                editorPage = EDITOR_ORB_REC
-                loadWheelPage()
-        elif (
-            editorPage == EDITOR_ORB_REC
-            and editorChoice < L_SET_ORB
-            # On a click only: held, the page's fires step again and again (Wheel)
-            and not (
-                eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
-                or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
-            )
-        ):
-            # A fixed label each way, like Record Hints
-            isRecordingOrbs = not isRecordingOrbs
-            editorItems[editorPick] = L_ORB_REC_OFF + isRecordingOrbs
-            if isRecordingOrbs:
-                # Placing them until Primary Fire turns it off (Editor: Place Goal Orbs;
-                # user, 2026-11-25)
-                isPlacingOrbs = true
-                smallMessage(eventPlayer, editorSays(L_ORB_REC_OFF + 1))
-            else:
-                smallMessage(eventPlayer, editorSays(L_ORB_REC_OFF))
-            doneSound()
         elif editorPage == EDITOR_MISC:
             if editorChoice == L_SWITCH_OFF:
                 # Gray, with nobody else here: nothing to pick
@@ -803,9 +755,6 @@ def chooseOption():
                 editorPage = -1
             else:
                 refusedSound()
-        elif editorPage == EDITOR_OBJECTS and editorChoice == L_ORB_ADD:
-            editorPage = EDITOR_GOAL_ORBS
-            loadWheelPage()
         elif editorPage == EDITOR_OBJECTS:
             objectOption()
         elif editorPage == EDITOR_SETTINGS:
@@ -832,7 +781,7 @@ def chooseOption():
         elif (
             editorPage == EDITOR_SET_CPS
             and editorChoice < L_SET_ORB
-            # On a click only, like Record Goal Orbs
+            # On a click only
             and not (
                 eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
                 or eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
@@ -1122,8 +1071,7 @@ rule "Wheel":
                     editorPick >= 0
                     and editorPage >= EDITOR_SET_OBJECTS
                     # Not the click-only ones, which pick as they're let go of (Choose): the
-                    # openers, and the toggles before L_SET_ORB, Record Goal Orbs' On/Off and
-                    # new CPs' Freewalk. Their first pick came as they were pressed, which
+                    # openers, and new CPs' Freewalk, before L_SET_ORB. Their first pick came as they were pressed, which
                     # they refuse while a fire is held, so they never toggled (user,
                     # 2026-12-09).
                     and editorItems[editorPick] >= L_SET_ORB
@@ -1171,9 +1119,7 @@ rule "Wheel":
         else:
             repeatMode()
     eventPlayer.allowButton(Button.MELEE)
-    # Not while Record Goal Orbs holds it back, turned on just now included
-    if not isPrimaryHeldBack(eventPlayer):
-        eventPlayer.allowButton(Button.PRIMARY_FIRE)
+    eventPlayer.allowButton(Button.PRIMARY_FIRE)
     eventPlayer.allowButton(Button.SECONDARY_FIRE)
     if eventPlayer.getHero() == Hero.JETPACK_CAT:
         eventPlayer.allowButton(Button.CROUCH)

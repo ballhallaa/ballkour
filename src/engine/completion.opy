@@ -2,18 +2,10 @@
 #!rulePrefix "Completion"
 
 
-# The CP's goal orbs not all grabbed this attempt (hasAllOrbs holds for a CP without any),
-# except for the editor recording them, as the route's own replace them (user, 2026-11-24)
-macro missingGoalOrbs(player):
-    (
-        not (isEditorOn and isRecordingOrbs and player == editorPlayer)
-        and not hasAllOrbs(player)
-    )
-
-
-# Or its grapple orbs not all grappled (user, 2026-12-20), even while recording goal orbs
+# The CP's goal orbs not all grabbed this attempt (hasAllOrbs holds for a CP without any), or
+# its grapple orbs not all grappled (user, 2026-12-20)
 macro missingOrbs(player):
-    (missingGoalOrbs(player) or hasGrappleOrbsLeft(player))
+    (not hasAllOrbs(player) or hasGrappleOrbsLeft(player))
 
 
 # What a CP asks for, said when the player gets to it (after Load Data) and on each of its
@@ -53,7 +45,7 @@ def cpTips():
                 )
             )
         )
-    if isCpMessagesOn(eventPlayer) and missingGoalOrbs(eventPlayer):
+    if isCpMessagesOn(eventPlayer) and not hasAllOrbs(eventPlayer):
         smallMessage(eventPlayer, _("Collect orange orbs"))
     if isCpMessagesOn(eventPlayer) and hasGrappleOrbsLeft(eventPlayer):
         smallMessage(eventPlayer, _("Grapple blue orbs"))
@@ -88,8 +80,7 @@ rule "Checkpoint (No Skipping)":
     @Condition hasLeftStart(eventPlayer) == true
 
     # An orb checkpoint only clears with all its orbs, grapple orbs too, so landing here
-    # without them is a mistake, but not for the editor recording goal orbs, as the route's own replace them
-    # (user, 2026-11-24)
+    # without them is a mistake
     if missingOrbs(eventPlayer):
         eventPlayer.isLoading = true
         addMistake()
@@ -99,15 +90,12 @@ rule "Checkpoint (No Skipping)":
         return
     stopChasingVariable(eventPlayer.cpTime)
     recordSplit()
-    # Not a route played in Assist Mode, which the CP's own rules might not allow. Goal
-    # orbs first, before the hint adds the clear's spot to the route.
+    # Not a route played in Assist Mode, which the CP's own rules might not allow
     if isEditorOn and eventPlayer == editorPlayer and not eventPlayer.isInAssistMode:
-        # That they've cleared it as it is now, for ballkour.com (Live Export)
-        liveLog(
-            "editor cleared {} {}".format(eventPlayer.runCurrentCp, isRecordingOrbs)
-        )
-        if isRecordingOrbs:
-            recordGoalOrbs()
+        # That they've cleared it as it is now, for ballkour.com (Live Export). False, as
+        # nothing changes the CP on a clear: it was whether goal orbs were being recorded
+        # (gone, user, 2026-12-31).
+        liveLog("editor cleared {} False".format(eventPlayer.runCurrentCp))
         if isRecordingHints:
             saveHintRoute()
     resetCpMistakes()

@@ -484,8 +484,7 @@ msgstr "@0 oggetto copiato"
 msgid "Copied @0 Objects"
 msgstr "@0 oggetti copiati"
 
-#. 3 occurrences:
-#.  - file labels.opy, rule "Label Sources"
+#. 2 occurrences:
 #.  - file labels.opy, rule "Label Sources"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Place"
@@ -518,10 +517,6 @@ msgstr "Dimensione sfera obiettivo: @0"
 #. file labels.opy, rule "Label Sources"
 msgid "Defaults for New Ones"
 msgstr "Valori predefiniti per i nuovi"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Orb Size: @0"
-msgstr "Dimensione sfera: @0"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb Size: @0"
@@ -612,14 +607,6 @@ msgid "Place End"
 msgstr "Posiziona arrivo"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: Off"
-msgstr "Posiziona sfere obiettivo: no"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Placing Goal Orbs: On"
-msgstr "Posiziona sfere obiettivo: sì"
-
-#. file labels.opy, rule "Label Sources"
 msgid "Move Endpoint"
 msgstr "Sposta l'arrivo"
 
@@ -672,24 +659,6 @@ msgstr "Elimina suggerimento"
 #.  - file labels.opy, rule "Label Sources"
 msgid "Grapple"
 msgstr "Rampino"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: Off"
-msgstr "Registra sfere obiettivo: no"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs: On"
-msgstr "Registra sfere obiettivo: sì"
-
-#. file labels.opy, rule "Label Sources"
-msgid "Goal Orbs Recorded"
-msgstr "Sfere obiettivo registrate"
-
-#. 2 occurrences:
-#.  - file labels.opy, rule "Label Sources"
-#.  - file labels.opy, rule "Label Sources"
-msgid "Goal Orb"
-msgstr "Sfera obiettivo"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Add Anti-Grapple Orb"
@@ -796,16 +765,16 @@ msgid "@0 is editing"
 msgstr "@0 sta modificando"
 
 #. file labels.opy, rule "Label Sources"
-msgid "Record Goal Orbs"
-msgstr "Registra sfere obiettivo"
-
-#. file labels.opy, rule "Label Sources"
 msgid "CP Ring"
 msgstr "Anello CP"
 
 #. file labels.opy, rule "Label Sources"
 msgid "End Ring"
 msgstr "Anello d'arrivo"
+
+#. file labels.opy, rule "Label Sources"
+msgid "Goal Orb"
+msgstr "Sfera obiettivo"
 
 #. file labels.opy, rule "Label Sources"
 msgid "Anti-Orb"
