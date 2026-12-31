@@ -1169,7 +1169,7 @@ def shiftCps():
         if liveState == LIVE_ON:
             enableInspector()
             logToInspector(
-                "editor export shift {} {}".format(shiftAt, editorReloads[1])
+                "{} {}".format("+" if editorReloads[1] > 0 else "-", shiftAt)
             )
             if not isDebugOn:
                 disableInspector()

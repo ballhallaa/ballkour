@@ -1,14 +1,22 @@
 #!mainFile "../../main.opy"
 #!rulePrefix "Editor"
 
-# How many of a hint's points go on one line. Each line costs the server about the same
-# whatever its length, so a hint's points one to a line stuttered a CP clear with Record
-# Hints on for about a second, and a wait between lines didn't help; 5 a line was smooth
-# (user, 2026-12-21). A line over ~500 characters (20 points) stopped the logging for the
-# rest of the match, so keep lines short: 5 points are ~200 characters at most.
-macro HINT_LINE_POINTS = 5
-# How many hint lines are logged between waits
-macro EXPORT_LINES = 10
+# How long a hint's line gets before it's logged. One more point or action still goes on it, up to
+# 47 characters, and tight takes some out after. Each line costs the server about the same
+# whatever its length, so a hint's points one to a line stuttered a CP clear with Record Hints
+# on for about a second, and a wait between lines didn't help (user, 2026-12-21): each line is
+# as full as is safe (user, 2026-12-31). One over ~500 characters stopped the logging for the
+# rest of the match.
+macro HINT_LINE_LENGTH = 350
+# How many of a hint's points and actions are gathered between waits
+macro HINT_WAIT = 48
+
+
+# A line's numbers with nothing they can be read without (user, 2026-12-31: a smaller log):
+# (14.00, 4.88, -107.30) as 14,4.88,-107.30. Only for lines of nothing but numbers past their
+# letter, never one with a name.
+macro tight(TEXT):
+    TEXT.replace("(", "").replace(")", "").replace(", ", ",").replace(".00", "")
 
 
 # One line, with the Inspector recording only for it: on for a whole CP, it also recorded
@@ -27,35 +35,38 @@ macro liveLog(TEXT):
 # nothing's lost if the game closes. Once the match has started, the whole course (Live
 # Export), then each edit's CPs as they are after it (Live Edits), and a CP coming in or going
 # out as a shift line (Shift CPs). The importers play the edits onto the course
-# (course_import.py's latest_export, ballkour.com's editor/import.js). The lines, each
-# "editor export ...":
-#   start <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors and light shaft's)>
-#   <blankCps>, course <id> <name>, author <name>, map <name>, mode <name>, team <1 or 2>,
-#   point <its control point, 0 for none>, lobby <its spot, 0 for the usual one> <its angle>
-#   <its tilt>, then each CP (Log CP), and end <blankCps>. Older builds' start lines had
-#   another number past the colors, so the importers read blankCps from end and defaults.
-#   Then each edit: defaults, as start, then each CP it changed (Log CP), and shift <CP> 1
-#   for a CP that came in there, shift <CP> -1 for one that went out.
-# Log CP's lines: cp <cp> <location> <vect(grapples, piledriver, rules)> <ring> <end ring>
-#   <where its jump lands> <vect(its own ring, end ring, and light shaft colors)>
-#   (CP_COLOR_SLOT), or for the last CP last <location> <ring> <its own ring color>
-#   <vect(grapples, piledriver, rules)> (for its next CP's jump); then its goal orbs and
-#   objects, object <cp> <kind> <size> <location>, and,
-#   but for the last CP, its hint: hint <cp> start/points/action/end, points with
-#   HINT_LINE_POINTS <time> <location> pairs (read by tools/hints.py's recordings_from_log),
-#   or hint <cp> none for none. An edit's CPs log their hints only
-#   when a hint changed or Undo or Redo ran (liveHints): the importers keep each CP's hint
-#   through its other edits and shifts. The piledriver is true or false, which only a vector
-#   logs as a number. Until 2026-12-29 these lines had numbers nothing used any more (shield
-#   bounces, light shafts, and an object's size again), and the importers read both, by their
-#   shape (course_import.py's full_line).
+# (course_import.py's latest_export, ballkour.com's editor/import.js). The lines start with
+# one letter (user, 2026-12-31), and their numbers go through tight:
+#   s <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors and light shaft's)> <blankCps>:
+#     the whole course starts
+#   n <id> <name>, b <author> (by), @ <map>, g <mode>, t <team, 1 or 2>, p <its control point, 0
+#     for none>, l <the lobby's spot, 0 for the usual one> <its angle> <its tilt> (the lobby
+#     finder's l has the course's number first)
+#   then each CP (Log CP), and e <blankCps>: the whole course ends
+#   d, as s: an edit starts, then each CP it changed (Log CP)
+#   + <CP>, a CP came in there, and - <CP>, one went out
+# Log CP's lines:
+#   c <cp> <location> <vect(grapples, piledriver, rules)> <ring> <end ring> <where its jump
+#     lands> <vect(its own ring, end ring, and light shaft colors)> (CP_COLOR_SLOT)
+#   f <location> <ring> <its own ring color> <vect(grapples, piledriver, rules)>: the last CP, the
+#     finish (for its next CP's jump)
+#   o <cp> <kind> <size> <location>: each of its goal orbs and objects
+#   h <cp> <how many points> <how many actions>, its points, <time> <location> each, then its
+#     actions, <vect(start, end, kind)> <where a grapple landed, or 0> each: its hint, but for
+#     the last CP. Past HINT_LINE_LENGTH the rest goes on another line, h and the next ones,
+#     until it has as many of both as the first says. h <cp> 0 for no hint.
+# An edit's CPs log their hints only when a hint changed or Undo or Redo ran (liveHints): the
+# importers keep each CP's hint through its other edits and shifts. The piledriver is true or
+# false, which only a vector logs as a number.
+# The importers turn these into the lines builds from before 2026-12-31 logged, "editor export
+# cp ..." and so on (course_import.py's old_lines), and read those from there, so older logs work
+# as they are and a course's saved export stays the same.
 # In a code from ballkour.com, the makers come in the author line's place (MAKER_LINES),
-#   editor maker <who> <name> each. The importers put the names together as the author.
-# A line of its own for each CP the editor clears outside Assist Mode, editor cleared <cp>
-#   <whether goal orbs were being recorded> (Checkpoint (No Skipping)), and editor cleared
-#   none before each whole course, so ballkour.com can tell its maker which CPs they haven't
-#   cleared since they last changed them (clearedCps in its editor/import.js). The importers
-#   skip both.
+#   m <who> <name> each. The importers put the names together as the author.
+# A line of its own for each CP the editor clears outside Assist Mode, x <cp>
+#   (Checkpoint (No Skipping)), and x alone before each whole course, so ballkour.com can tell
+#   its maker which CPs they haven't cleared since they last changed them (clearedCps in its
+#   editor/import.js). The importers skip both.
 
 
 # A wait between lines. The Inspector's recording is only on for each line (liveLog): on,
@@ -65,7 +76,7 @@ macro liveWait():
     wait()
 
 
-# The defaults line, start in the course's and defaults in an edit's. Its last CP checks the
+# The defaults line, s in the course's and d in an edit's. Its last CP checks the
 # importers' count after the edits, and blankCps keeps a course with no start or finish
 # placed from being imported.
 def logDefaults():
@@ -73,13 +84,15 @@ def logDefaults():
 
     if isEditorOn:
         liveLog(
-            "editor export {} {} {}".format(
-                "start" if liveState != LIVE_ON else "defaults",
-                lastCp,
+            tight(
                 "{} {} {}".format(
-                    vect(cpDefaults[0], cpDefaults[1], cpDefaults[2]),
-                    vect(cpDefaults[3], cpDefaults[4], cpDefaults[5]),
-                    blankCps
+                    "s" if liveState != LIVE_ON else "d",
+                    lastCp,
+                    "{} {} {}".format(
+                        vect(cpDefaults[0], cpDefaults[1], cpDefaults[2]),
+                        vect(cpDefaults[3], cpDefaults[4], cpDefaults[5]),
+                        blankCps
+                    )
                 )
             )
         )
@@ -97,19 +110,21 @@ def logCp():
         liveRow = cps[liveCp]
         if liveCp < lastCp:
             liveLog(
-                "editor export cp {} {} {}".format(
-                    liveCp,
-                    liveRow[0],
-                    "{} {} {}".format(
-                        vect(liveRow[2], liveRow[4], liveRow[18]),
-                        liveRow[1],
+                tight(
+                    "c {} {} {}".format(
+                        liveCp,
+                        liveRow[0],
                         "{} {} {}".format(
-                            liveRow[8],
-                            liveRow[7],
-                            vect(
-                                liveRow[CP_COLOR_SLOT],
-                                liveRow[CP_COLOR_SLOT + 1],
-                                liveRow[CP_COLOR_SLOT + 2]
+                            vect(liveRow[2], liveRow[4], liveRow[18]),
+                            liveRow[1],
+                            "{} {} {}".format(
+                                liveRow[8],
+                                liveRow[7],
+                                vect(
+                                    liveRow[CP_COLOR_SLOT],
+                                    liveRow[CP_COLOR_SLOT + 1],
+                                    liveRow[CP_COLOR_SLOT + 2]
+                                )
                             )
                         )
                     )
@@ -117,12 +132,14 @@ def logCp():
             )
         else:
             liveLog(
-                "editor export last {} {} {}".format(
-                    liveRow[0],
-                    liveRow[1],
-                    "{} {}".format(
-                        liveRow[CP_COLOR_SLOT],
-                        vect(liveRow[2], liveRow[4], liveRow[18])
+                tight(
+                    "f {} {} {}".format(
+                        liveRow[0],
+                        liveRow[1],
+                        "{} {}".format(
+                            liveRow[CP_COLOR_SLOT],
+                            vect(liveRow[2], liveRow[4], liveRow[18])
+                        )
                     )
                 )
             )
@@ -130,54 +147,55 @@ def logCp():
         # the import puts back on the CP's line and cpExtraOrbs (tools/editor.py)
         for liveItem in range(len(liveRow[5])):
             liveLog(
-                "editor export object {} {} {}".format(
-                    liveCp,
-                    liveRow[5][liveItem][2],
-                    "{} {}".format(liveRow[5][liveItem][1], liveRow[5][liveItem][0])
+                tight(
+                    "o {} {} {}".format(
+                        liveCp,
+                        liveRow[5][liveItem][2],
+                        "{} {}".format(
+                            liveRow[5][liveItem][1], liveRow[5][liveItem][0]
+                        )
+                    )
                 )
             )
         if liveCp == lastCp:
             return
         liveHintAt = hintScratch[liveCp]
         if liveHintAt < 0 or len(hintRoutes[liveHintAt]) < 2:
-            liveLog("editor export hint {} none".format(liveCp))
+            liveLog("h {} 0".format(liveCp))
             return
         # The whole course's hints, but an edit's only with liveHints
         if liveState == LIVE_ON and not liveHints:
             return
-        liveLog(
-            "editor export hint {} start {}".format(liveCp, len(hintRoutes[liveHintAt]))
+        # Its points then its actions, as many to a line as fit, gathered in liveRow, which the
+        # CP's lines are done with
+        liveRow = "h {} {} {}".format(
+            liveCp, len(hintRoutes[liveHintAt]), len(hintActions[liveHintAt])
         )
-        # Its points HINT_LINE_POINTS to a line, gathered in liveRow, which the CP's lines
-        # are done with
-        liveRow = ""
-        for liveItem in range(len(hintRoutes[liveHintAt])):
-            liveRow = "{} {} {}".format(
-                liveRow,
-                hintTimes[liveHintAt][liveItem],
-                hintRoutes[liveHintAt][liveItem]
-            )
-            if (
-                liveItem % HINT_LINE_POINTS == HINT_LINE_POINTS - 1
-                or liveItem == len(hintRoutes[liveHintAt]) - 1
-            ):
-                liveLog("editor export hint {} points{}".format(liveCp, liveRow))
-                liveRow = ""
-            # A wait every EXPORT_LINES lines, as a hint just recorded has one a tick
-            if (
-                liveItem % (EXPORT_LINES * HINT_LINE_POINTS)
-                == EXPORT_LINES * HINT_LINE_POINTS - 1
-            ):
-                liveWait()
-        for liveItem in range(len(hintActions[liveHintAt])):
-            liveLog(
-                "editor export hint {} action {} {}".format(
-                    liveCp,
-                    hintActions[liveHintAt][liveItem],
-                    hintAnchors[liveHintAt][liveItem]
+        for liveItem in range(
+            len(hintRoutes[liveHintAt]) + len(hintActions[liveHintAt])
+        ):
+            if liveItem < len(hintRoutes[liveHintAt]):
+                liveRow = "{} {} {}".format(
+                    liveRow,
+                    hintTimes[liveHintAt][liveItem],
+                    hintRoutes[liveHintAt][liveItem]
                 )
-            )
-        liveLog("editor export hint {} end".format(liveCp))
+            else:
+                liveRow = "{} {} {}".format(
+                    liveRow,
+                    hintActions[liveHintAt][liveItem - len(hintRoutes[liveHintAt])],
+                    hintAnchors[liveHintAt][liveItem - len(hintRoutes[liveHintAt])]
+                )
+            if (
+                strLen(liveRow) > HINT_LINE_LENGTH
+                or liveItem
+                == len(hintRoutes[liveHintAt]) + len(hintActions[liveHintAt]) - 1
+            ):
+                liveLog(tight(liveRow))
+                liveRow = "h"
+            # A wait every HINT_WAIT of them, as a hint just recorded has one a tick
+            if liveItem % HINT_WAIT == HINT_WAIT - 1:
+                liveWait()
 
 
 # The whole course as the match starts, once Decompress Routes has decoded the hints
@@ -185,7 +203,7 @@ def logCp():
 # to load in (user, 2026-12-26 and 2026-12-29): the log keeps lines from before that, and a
 # blank course's CPs, which go where they stand, are logged as an edit (Blank Course). One CP
 # a tick, as one tick of it all could close the server. A CP coming in or going out meanwhile
-# (LIVE_AGAIN) starts it over: its end line never comes, so the importers read the next one.
+# (LIVE_AGAIN) starts it over: its e line never comes, so the importers read the next one.
 # Again with liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new
 # host (Log For New Host), and the editor passed on (handEditor), as their game's log may
 # have none of it.
@@ -207,32 +225,28 @@ rule "Live Export":
     # After the wait, so one set meanwhile doesn't start it over
     liveState = 0
     # That this build logs the CPs the editor clears
-    liveLog("editor cleared none")
+    liveLog("x")
     logDefaults()
-    liveLog("editor export course {} {}".format(COURSE_ID, COURSE_NAME))
-    # Who made it: the author line, or a line for each maker (game-settings.opy)
+    liveLog("n {} {}".format(COURSE_ID, COURSE_NAME))
+    # Who made it: the b line, or a line for each maker (game-settings.opy)
     for liveCp in range(len(MAKER_LINES)):
         liveLog(MAKER_LINES[liveCp])
-    liveLog("editor export map {}".format(getCurrentMap()))
-    liveLog("editor export mode {}".format(getCurrentGamemode()))
+    liveLog("@ {}".format(getCurrentMap()))
+    liveLog("g {}".format(getCurrentGamemode()))
     # The team players start on (PLAYER_TEAM), which the import keeps
-    liveLog("editor export team {}".format(TEAM_NUMBER))
+    liveLog("t {}".format(TEAM_NUMBER))
     # The control point it's on (CONTROL_POINT, 0 for none), which the import keeps
-    liveLog("editor export point {}".format(CONTROL_POINT))
+    liveLog("p {}".format(CONTROL_POINT))
     # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
     # eyes, 0 for the usual spot above CP 0, the horizontal angle they face, and how far
     # down it's tilted (cpDefaults[9], [6], and [8]), so an import keeps it
-    liveLog(
-        "editor export lobby {} {} {}".format(
-            cpDefaults[9], cpDefaults[6], cpDefaults[8]
-        )
-    )
+    liveLog(tight("l {} {} {}".format(cpDefaults[9], cpDefaults[6], cpDefaults[8])))
     for liveCp in range(lastCp + 1):
         logCp()
         liveWait()
         if liveState == LIVE_AGAIN:
             loop()
-    liveLog("editor export end {}".format(blankCps))
+    liveLog("e {}".format(blankCps))
     # Edits made meanwhile are logged again (Live Edits)
     liveState = LIVE_ON
 

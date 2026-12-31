@@ -92,10 +92,8 @@ rule "Checkpoint (No Skipping)":
     recordSplit()
     # Not a route played in Assist Mode, which the CP's own rules might not allow
     if isEditorOn and eventPlayer == editorPlayer and not eventPlayer.isInAssistMode:
-        # That they've cleared it as it is now, for ballkour.com (Live Export). False, as
-        # nothing changes the CP on a clear: it was whether goal orbs were being recorded
-        # (gone, user, 2026-12-31).
-        liveLog("editor cleared {} False".format(eventPlayer.runCurrentCp))
+        # That they've cleared it as it is now, for ballkour.com (Live Export)
+        liveLog("x {}".format(eventPlayer.runCurrentCp))
         if isRecordingHints:
             saveHintRoute()
     resetCpMistakes()

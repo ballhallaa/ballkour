@@ -10,9 +10,9 @@
 # it. 0 on every other map. A course on one defines it again (tools/editor.py --point).
 #!define CONTROL_POINT 0
 # The lines that say who made the course in the editor's log (Live Export). ballkour.com's
-# editor codes define it again, with a line for each maker, "editor maker <who> <name>": who
+# editor codes define it again, with a line for each maker, "m <who> <name>": who
 # is the site's token for someone tagged there, as digits, or - for a name without a tag.
-#!define MAKER_LINES ["editor export author {}".format(COURSE_AUTHOR)]
+#!define MAKER_LINES ["b {}".format(COURSE_AUTHOR)]
 # Text arguments go in without quotes, as #!define swaps them into the strings below.
 # GAMEMODE is the course's game mode entry: "skirmish" with its map, or "practiceRange".
 # Every entry turns perks off ("enablePerks": false): Overwatch keeps that per mode, not in
