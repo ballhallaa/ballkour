@@ -1,18 +1,18 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 
-# The course editor (+editor): hold Interact and press Crouch for a wheel of options around
+# The course maker (+course-maker): hold Interact and press Crouch for a wheel of options around
 # the crosshair, turn toward one and click either fire to pick it. A group opens its own
 # wheel, the middle goes back a page, and letting go of Interact closes it. Grab
 # takes what's nearest the aim and moves it with the crosshair until it's dropped.
-# The course goes into the Inspector log as it's edited (export.opy), for tools/editor.py
+# The course goes into the Inspector log as it's edited (export.opy), for tools/course_maker.py
 # import and ballkour.com.
 
-# The editor's files call each other's subroutines both ways (Repeat Mode runs Choose, which
+# The course maker's files call each other's subroutines both ways (Repeat Mode runs Choose, which
 # the Wheel rule runs, as it does Repeat Mode), so they're declared here, before any file
 # calls one. Save Undo, Freecam, and Blank Course are in declarations.opy, as rules before
-# the editor's call them.
+# the course maker's call them.
 subroutine showWheel
 subroutine showPick
 subroutine hideWheel
@@ -40,7 +40,7 @@ subroutine writeCpRow
 subroutine throttleCpEdit
 
 # The live export's own values, in lobby, leaderboard, spectator, and run completion globals
-# editor builds never use (not the scorecard's, which they have too):
+# course maker builds never use (not the scorecard's, which they have too):
 # the CPs to log again, from liveFrom to liveTo (liveTo -1 for none), and whether their hints
 # go too (liveHints); the CP being logged (liveCp), a copy of its row (liveRow), the item it's
 # at (liveItem), and its hint's place in the hint arrays (liveHintAt)
@@ -85,7 +85,7 @@ macro EDITOR_START = 3
 macro EDITOR_END = 9
 # 10 was Export Course's Confirm and Cancel, gone with it (user, 2026-12-19: the course is
 # logged as it's edited, export.opy)
-# Transfer Control: the other players, to pass the editor to (user, 2026-11-20)
+# Transfer Control: the other players, to pass the course maker to (user, 2026-11-20)
 macro EDITOR_SWITCH = 11
 # Misc., the first page's top right (user, 2026-12-21: back, with Transfer Control and
 # Location). Its Show Nearby CPs stays on the first page (user, 2026-12-19), and its Spawn
@@ -93,7 +93,7 @@ macro EDITOR_SWITCH = 11
 # went to fit 250 CPs, Out of Bounds (Freecam's exit, now always out of bounds) for more CPs
 # (user, 2026-11-27), and Go Out of Bounds (user, 2026-11-21): a CP placed out there from
 # Freecam, then Reset CP and Freemode, reaches any area. So did Clear Course: a new course is
-# tools/editor.py new's build, pasted.
+# tools/course_maker.py new's build, pasted.
 macro EDITOR_MISC = 12
 # The Abilities page's Grapples: how many the CP gives each attempt and the cooldown between
 # them (user, 2026-11-23). 14 was the Shield Bounces page, gone with the shield bounce
@@ -129,7 +129,7 @@ macro EDITOR_REPEAT = -3
 
 # The page repeat mode repeats an option of: EDITOR_ROOT for Grab (grab mode), or -1 for
 # none. Place Start and Place End keep their page here while Grab holds the ring
-# (isAiming). Every global was taken, so it's lbRunCount, which editor builds never use (as
+# (isAiming). Every global was taken, so it's lbRunCount, which course maker builds never use (as
 # blankCps).
 macro repeatPage = lbRunCount
 # grabCycle and grabCycleStep (declarations.opy), Select's cycle (Melee + Primary /
@@ -137,16 +137,17 @@ macro repeatPage = lbRunCount
 # the pick follows the crosshair, and the step a press asked for, which Find Grab takes from
 # the pick in the crosshair's order. The pick then stays put as the aim moves on (user,
 # 2026-11-21), until Select starts again.
-# The first page's Show Nearby CPs, on or off: lbObj, which editor builds never use (as blankCps)
+# The first page's Show Nearby CPs, on or off: lbObj, which course maker builds never use (as
+# blankCps)
 macro isShowingNearCps = lbObj
 # Misc.'s Location, on or off (user, 2026-12-21): the editor's position on a HUD
-# line (Load HUD). hudPageAllTimeText, which only the lobby's HUD page uses (not in editor
+# line (Load HUD). hudPageAllTimeText, which only the lobby's HUD page uses (not in course maker
 # builds).
 macro isShowingLocation = hudPageAllTimeText
 # The option picked (editorItems[editorPick]), read once as Choose, Checkpoint Option, Object
 # Option, and Reset Default start (Step Ability reads its callers'): each read of it cost 5
 # elements, and they read it ~90 times (−270, 2026-11-24). hudBoxAcross, which only the
-# lobby uses, and editor builds have none. Reads after an option rewrites its own label stay
+# lobby uses, and course maker builds have none. Reads after an option rewrites its own label stay
 # on editorItems.
 macro editorChoice = hudBoxAcross
 # An end ring this close to the next CP is that CP's start, not its own (Step Route, Show
@@ -164,7 +165,7 @@ macro hasOwnEnd(routeCp):
 # own end ring, and an in-world text with its number (NEAR_TEXT_SIZE)
 macro NEAR_CPS = 50
 macro NEAR_TEXT_SIZE = 2
-# How often Show Nearby CPs works out what to change (Editor: Sync Nearby CPs)
+# How often Show Nearby CPs works out what to change (Course Maker: Sync Nearby CPs)
 macro NEAR_REFRESH = 0.25
 # How far the editor moves before Show Nearby CPs sorts the CPs again
 macro NEAR_MOVE = 2
@@ -173,7 +174,7 @@ macro NEAR_EDITED = -2
 
 
 # Whether a closed wheel's mode reads Ability 2 now, as part of a chord with Interact or
-# Melee (Wheel), so it doesn't change the Freecam cat's speed (Editor: Freecam Speed).
+# Melee (Wheel), so it doesn't change the Freecam cat's speed (Course Maker: Freecam Speed).
 # Ability 2 held from a chord stays the chord's until it's let go of, whichever key goes up
 # first: letting go of the modifier a moment before Ability 2 shield bounced, back when
 # it did (user, 2026-11-20).
@@ -291,7 +292,7 @@ macro PICK_PASTE = -8
 macro EDITOR_COPY = -4
 # The clipboard: the goal orbs and objects Copy took, as in cps[i][5] ([location, size,
 # kind, size]), from any CP, which Paste adds to the current CP where they were.
-# lobbyArrows, which editor builds never use (as blankCps).
+# lobbyArrows, which course maker builds never use (as blankCps).
 macro editorClip = lobbyArrows
 # A CP's ring on the clipboard (user, 2026-11-26): its kind, under the objects', with the CP's
 # whole row (cps[i]) in place of a size, which Paste adds after the CP you're on as a new
@@ -301,7 +302,7 @@ macro OBJECT_CP = -2
 # hudBoxLines, which only the lobby uses
 macro pasteAt = hudBoxLines
 # The clipboard as it was before Copy opened, which Copy's Discard (Melee + Secondary Fire)
-# puts back (user, 2026-11-27): freecamQueue, which only spectating uses (not in editor
+# puts back (user, 2026-11-27): freecamQueue, which only spectating uses (not in course maker
 # builds)
 macro clipBefore = freecamQueue
 # While Paste adds its CPs, true once it has saved an Undo step: each later step is marked
@@ -470,7 +471,7 @@ macro setCpSlot(SLOT, VALUE):
 
 
 # The current CP's row into cpOrbScratch and back, as subroutines: each read cost 5
-# elements and each write 3, a call 1, and the editor does each ~20 times (−~90,
+# elements and each write 3, a call 1, and the course maker does each ~20 times (−~90,
 # 2026-11-27)
 def readCpRow():
     @Name "Read CP Row"
@@ -577,7 +578,7 @@ macro wheelTurnFor():
     )
 
 
-# Every global is taken, so it's lbRunText, which editor builds never use (as blankCps)
+# Every global is taken, so it's lbRunText, which course maker builds never use (as blankCps)
 macro wheelTurn = lbRunText
 
 
@@ -655,7 +656,8 @@ macro abilityItems():
 
 
 # Which pick Show Pick last marked: where it is, and its size a thousand times over, as a CP's
-# start and the end ring before it can share a spot. A lobby variable editor builds never use.
+# start and the end ring before it can share a spot. A lobby variable course maker builds never
+# use.
 #!define pickShown eventPlayer.buttonAim
 macro pickKey = editorGrab[4] + vect(editorGrab[3] * 1000, 0, 0)
 
@@ -666,7 +668,7 @@ macro pickKey = editorGrab[4] + vect(editorGrab[3] * 1000, 0, 0)
 macro WHEEL_STEP_NOW = (editorInteract[1] > editorInteract[0]) * 2 - 1
 
 
-# Worked out once as Choose starts, into a lobby variable editor builds never use (the
+# Worked out once as Choose starts, into a lobby variable course maker builds never use (the
 # lobby is left out of them): read 7 times, it cost ~15 elements a read (2026-11-24 trim)
 macro wheelStep():
     (eventPlayer.lobbyAim)
@@ -776,7 +778,7 @@ macro pressedKey(BUTTON, KEY):
 # What Grab last sent for Jump [0], the fires [1], and Ability 2 [2], as 1 + the state that
 # decided it, so it sends each only as that changes: Allow/Disallow Button for all four,
 # every tick, was most of Grab's own load (resize lab H, 2026-12-13). allTimeRunsText, the
-# lobby's, which editor builds don't show.
+# lobby's, which course maker builds don't show.
 macro grabButtonsSent = allTimeRunsText
 # This tick's state for one of them, worked out once (allTimeAssistedText, the lobby's too)
 macro grabButtonsNow = allTimeAssistedText
@@ -977,7 +979,7 @@ macro grabNeedsReset():
 
 
 # Where an add starts: the aim, short of what it's on and no further than ORB_REACH. Worked
-# out once a view, into editorOrbAt (Set Editor View), as Show Wheel's previews and Object
+# out once a view, into editorOrbAt (Set View), as Show Wheel's previews and Object
 # Option read it: hudBoxPos, which only the lobby uses (2026-11-26 trim).
 macro editorOrbAt = hudBoxPos
 
@@ -1011,7 +1013,7 @@ macro aimHit():
 # Select's own page keeps up only as it needs to (Repeat Mode), and the wheel sets as it opens.
 # A subroutine, as a macro's copies cost ~15 elements each (2026-11-25 trim).
 def setEditorView():
-    @Name "Set Editor View"
+    @Name "Set View"
 
     if isEditorOn:
         editorEye = eventPlayer.getEyePosition()
@@ -1020,13 +1022,13 @@ def setEditorView():
         editorOrbAt = orbAtAim()
 
 
-# An editor label in PLAYER's language, for anyone but the editor (editorLabel)
+# A course maker label in PLAYER's language, for anyone but the editor (editorLabel)
 macro editorLabelFor(PLAYER, LABEL):
     editorText[EDITOR_LANG_AT + 1 + PLAYER.__languageIndex__][LABEL]
 
 
-# An editor label in the editor's language, for a message about a variable set this tick.
-# The server works it out, as it reads no localPlayer: _() made each game work it out with
+# A course maker label in the editor's language, for a message about a variable set this
+# tick. The server works it out, as it reads no localPlayer: _() made each game work it out with
 # localPlayer, and the game hadn't got the new value yet, so a toggle's message said the
 # state from before it.
 macro editorSays(LABEL):
@@ -1042,7 +1044,7 @@ macro editorSaysNounOnCp(LABEL, NOUN, NUMBER):
 
 
 # The step Say Step says (sayLater): hudPageTopRunsText, which only the lobby's HUD page
-# uses, and editor builds have none
+# uses, and course maker builds have none
 macro stepSaid = hudPageTopRunsText
 # What Say Step puts before it: 0 nothing, 1 Undo's word, 2 Redo's (lobbyAngle, the
 # lobby's)
@@ -1113,12 +1115,12 @@ macro sayRecorded(LABEL):
         sayRecordedAt(LABEL, 2)
 
 
-# The players Transfer Control can pass the editor to: everyone but the editor
+# The players Transfer Control can pass the course maker to: everyone but the editor
 macro otherPlayers():
     getAllPlayers().filter(lambda other: other != editorPlayer)
 
 
-# The CPs Reload Others reloads, [first, last], in a lobby global editor builds never use
+# The CPs Reload Others reloads, [first, last], in a lobby global course maker builds never use
 macro editorReloads = lobbyPulled
 
 
@@ -1148,7 +1150,7 @@ macro reloadOthersOn(FROM_CP, TO_CP):
 
 # Shift CPs' slot in each player's per-CP stats (shiftAt), what goes there ([0] for a CP
 # that came in, [] for one that went out), where the rest picks up (shiftTail), and the
-# player being shifted, in lobby and leaderboard globals editor builds never use
+# player being shifted, in lobby and leaderboard globals course maker builds never use
 macro shiftAt = lbRunPad
 macro shiftGap = lbRunInfoText
 macro shiftTail = lbRowText
@@ -1241,7 +1243,7 @@ macro shiftCpsPast(AFTER_CP, STEP):
     shiftCps()
 
 
-# Passes the editor from FROM to TO (Transfer Control, or the host taking it back), telling
+# Passes the course maker from FROM to TO (Transfer Control, or the host taking it back), telling
 # both in their own language. Before editorPlayer changes: a message reading a variable just
 # set showed the old value.
 macro handEditor(FROM, TO):
@@ -1257,7 +1259,7 @@ macro handEditor(FROM, TO):
     liveState = LIVE_AGAIN
 
 
-# The setting a wheel slot's label stands for (Settings page), and what the editor starts
+# The setting a wheel slot's label stands for (Settings page), and what the course maker starts
 # it at (Load Wheel): the course's cpDefaults, kept after the settings (SET_DEFAULTS)
 macro slotSetting(ITEM):
     editorSettings[setOf(ITEM) + 1]
@@ -1267,9 +1269,9 @@ macro slotDefault(ITEM):
     editorSettings[setOf(ITEM) + SET_DEFAULTS]
 
 
-# The host edits from the start, and again as whoever had the editor leaves: whatever they
+# The host edits from the start, and again as whoever had the course maker leaves: whatever they
 # had open closes, as their own rules stopped as they left
-rule "Keep Editor":
+rule "Give To Host":
     @Condition isEditorOn == true
     @Condition entityExists(editorPlayer) == false
 
@@ -1285,7 +1287,7 @@ rule "Keep Editor":
 # Keeps the start of editorText (editorLabel) in the editor's language, as the editor changes
 # (Transfer Control) or changes language (Prev./Next Language). Rounded, as a player's
 # language is 0.1 until their game's is known (Player: Joins).
-rule "Editor Language":
+rule "Label Language":
     @Condition isEditorOn == true
     @Condition editorText[EDITOR_LANG_AT] != round(editorPlayer.__languageIndex__)
 
@@ -1303,7 +1305,7 @@ rule "Editor Language":
 # Keeps wheelEditor to the editor while their wheel is open, a tick behind at most. Only
 # the wheel's state: the Controls list's lines were only ever gray while it was open, Grab
 # moving something placed included (user, 2026-11-24).
-rule "Sync Wheel Editor":
+rule "Sync Wheel User":
     @Condition isEditorOn == true
     @Condition wheelEditor != (editorPlayer if editorPage >= 0 else null)
 

@@ -1,5 +1,5 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 
 # How far the eye moves (m) or the view turns (degrees) before Select looks again for what

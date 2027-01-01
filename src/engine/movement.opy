@@ -53,7 +53,7 @@ rule "Bhopping":
                     loop()
 
 
-# While the editor's Grab holds something (placing, moving, or adding), orbs and objects
+# While the course maker's Grab holds something (placing, moving, or adding), orbs and objects
 # aren't used up: one placed where the ball is would be, and Reset CP leaves the host be
 # until it's dropped (user, 2026-11-22). They still play their sound and do what they do.
 macro isHostHolding = (
@@ -109,7 +109,7 @@ macro GRAPPLE_SLOW_COOLDOWN = 1
 
 # The goal orb or grapple orb in touched, used until the next attempt (Checkpoint: Reset
 # Player) or being back on the CP's ground (Timer: Restart Checkpoint Timer): its bit in
-# usedThings, by its place in the checkpoint's things, unless the editor's Grab holds
+# usedThings, by its place in the checkpoint's things, unless the course maker's Grab holds
 # something or in Freemode (isObjectKept), and its sound
 def useTouchedOrb():
     @Name "Use Touched Orb"
@@ -128,7 +128,7 @@ rule "Grapple Use":
     # The claw goes where the crosshair is, up to GRAPPLE_RANGE. Rolling, the crosshair is
     # on the ball's camera, which can't be read, but looks along the facing from about
     # GRAPPLE_ORB_RISE above the eyes; the mech's view is from the eyes. In Freemode too,
-    # but not as the editor's Freecam cat.
+    # but not as the course maker's Freecam cat.
     if HAS_OBJECTS and not (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT):
         grappleFrom = eventPlayer.getEyePosition() + vect(
             0, GRAPPLE_ORB_RISE * eventPlayer.isUsingAbility1(), 0
@@ -251,8 +251,8 @@ rule "Piledriving":
     # Abilities turned it off, to the player and everyone spectating them (user,
     # 2026-12-01), apart from those with Checkpoint Messages off (HUD page). The rule ends
     # there, without the piledrive Record Piledrive waits for, so the next press runs it again.
-    # Not the editor's Interact Crouch (Wheel) or its keys while a page is open, nor Freecam's
-    # cat.
+    # Not the course maker's Interact Crouch (Wheel) or its keys while a page is open, nor
+    # Freecam's cat.
     if (
         (
             not (eventPlayer == editorPlayer and editorPage != -1)
@@ -325,7 +325,7 @@ rule "Reset Useless Jump/Grapple/Bhop":
         loop()
 
 
-# Both Freecams' speed (Editor: Freecam, Spectator: Enable Freecam): again each time a key
+# Both Freecams' speed (Course Maker: Freecam, Spectator: Enable Freecam): again each time a key
 # goes down or up, until the cat is gone. In editorFreecamAt: [4] the crawl on, [5] the keys
 # last seen.
 rule "Freecam Speed":

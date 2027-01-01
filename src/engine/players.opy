@@ -7,7 +7,7 @@ rule "Joins":
     @Condition eventPlayer.isDummy() == false
 
     eventPlayer.isLoading = true
-    # The first host's course log is the one at the start (Editor: Log For New Host)
+    # The first host's course log is the one at the start (Course Maker: Log For New Host)
     if isEditorOn and eventPlayer == hostPlayer:
         eventPlayer.lbInfoRow = 1
     # They're on the scorecard before their first run (Update Scorecard), with a 0 time and
@@ -59,7 +59,7 @@ rule "Joins":
     eventPlayer.setDamageDealt(false)
     eventPlayer.disableNameplatesFor(getAllPlayers())
     getAllPlayers().disableNameplatesFor(eventPlayer)
-    # The editor has no lobby, so it starts straight on CP 0, in ball form like Leave Lobby
+    # The course maker has no lobby, so it starts straight on CP 0, in ball form like Leave Lobby
     # puts players. Before finding their language, which takes from a tick to seconds: after
     # it, a blank course's Freemode On came well after the rest of the HUD (user, 2026-11-21).
     if isEditorOn:
@@ -153,7 +153,7 @@ def makeNameplate():
         getAllPlayers().filter(lambda localPlayer: localPlayer != eventPlayer),
         _(eventPlayer.nameplate),
         eventPlayer,
-        # Nobody turns tiny in the editor or the lobby finder
+        # Nobody turns tiny in the course maker or the lobby finder
         0.5 if hasSettingsPage and eventPlayer.isTiny else 1,
         Clip.SURFACES,
         WorldTextReeval.VISIBILITY_POSITION_AND_STRING
@@ -222,7 +222,7 @@ rule "Turn Inactive Players Tiny":
     @Condition inLobby(eventPlayer) == false
     @Condition isSpectating(eventPlayer) == false
     @Condition eventPlayer.isDummy() == false
-    # The editor's host stands still a lot, placing things
+    # The course maker's host stands still a lot, placing things
     @Condition hasSettingsPage == true
 
     wait(60, Wait.ABORT_WHEN_FALSE)

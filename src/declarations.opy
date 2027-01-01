@@ -4,8 +4,8 @@
 #   +inspector: the Workshop Inspector and its logs, and raw times in place of formatted ones
 #   +load (or +server-load): the host's Server Load HUD
 #   +stats: Lobby Stats
-#   +editor: the course editor (hold Interact, press Crouch for its wheel): checkpoints,
-#     objects, and hints, exported for tools/editor.py import. It leaves out the lobby,
+#   +course-maker: the course maker (hold Interact, press Crouch for its wheel): checkpoints,
+#     objects, and hints, exported for tools/course_maker.py import. It leaves out the lobby,
 #     the run's end, the Top 3s, spectating, and the FAQ, which it has no use for, to save
 #     elements.
 #   +all-ctrls: every Controls line on screen at once, the ones a text switches to (Press,
@@ -17,26 +17,29 @@ macro isServerLoadOn = strContains(VERSION, "+load") or strContains(
     VERSION, "+server-load"
 )
 macro isLobbyStatsOn = strContains(VERSION, "+stats")
-macro isEditorOn = strContains(VERSION, "+editor")
-# The lobby finder (+lobby-finder, tools/editor.py): a build only for finding where the course's
-# lobby goes (src/engine/lobby-finder.opy)
+# +editor was its name until 2026-12-31, and what ballkour.com still adds until it's updated
+macro isEditorOn = strContains(VERSION, "+course-maker") or strContains(
+    VERSION, "+editor"
+)
+# The lobby finder (+lobby-finder, tools/course_maker.py): a build only for finding where the
+# course's lobby goes (src/engine/lobby-finder.opy)
 macro isLobbyFinderOn = strContains(VERSION, "+lobby-finder")
 # The host's settings from ballkour.com's course compiler, off unless it wrote them in
 #!include "host-settings.opy"
-# How many goal orbs and objects the editor lets a CP have, all together: 24, the most a run
+# How many goal orbs and objects the course maker lets a CP have, all together: 24, the most a run
 # can track, as usedThings (orbs grabbed) keeps a bit each, by their place among
 # them, in a number exact to 2^24 (user, 2026-11-20: as many as can be; 2026-11-22: one cap,
 # 24 per CP). An effect each, for as many as the CP with the most needs
 # (Checkpoint: Add Effect Slots).
 macro EDITOR_OBJECT_SLOTS = 24
-# How many CPs the editor lets a course have, past CP 0 (user, 2026-11-21: 250, was 200):
+# How many CPs the course maker lets a course have, past CP 0 (user, 2026-11-21: 250, was 200):
 # the longest course run so far (the 250-CP lab, 2026-11-20). ~5.7 elements a CP with its
 # hint, ~2.5 more with an orb, object, and DED each: 250 CPs with a hint on each came to
-# 28,611 of 32,768 to play and 31,455 in the editor (31,459 / 30,019 with ORB_SIZES,
+# 28,611 of 32,768 to play and 31,455 in the course maker (31,459 / 30,019 with ORB_SIZES,
 # CP_OBJECTS, and FREEWALK on, 2026-11-21). Past ~333, cps' 3 entries a CP may pass a
 # 1,000-entry array cap (untested).
 macro MAX_CPS = 250
-# What an Undo step keeps, its [0] (Editor: Save Undo): one CP and the one before it, one
+# What an Undo step keeps, its [0] (Course Maker: Save Undo): one CP and the one before it, one
 # CP's hint, or the CP added or deleted, with the one before it and where its hint is. 1 was
 # the DEDs a step added and removed, gone with them (2026-11-23).
 macro STEP_CP = 0
@@ -97,15 +100,15 @@ macro RING_NONE_NAME = 18
 # players start on (user, 2026-11-23: a lobby pick wins over a CP's own color)
 macro RING_COURSE = 17
 # Gray: the light shaft a course has unless it changes it (user, 2026-11-23), and where the
-# editor's held ring stood (Resolve Colors)
+# course maker's held ring stood (Resolve Colors)
 macro RING_GRAY = 13
-# A CP's own colors, past its cpData's slots (Expand Data, the editor's CP Colors page):
+# A CP's own colors, past its cpData's slots (Expand Data, the course maker's CP Colors page):
 # [CP_COLOR_SLOT + PART] for PART 0 its ring, 1 its end ring, 2 its end ring's light shaft,
 # each a ringColors index + 1, or 0 (unset) for the course's (cpDefaults[3 + PART]). The
 # slot after is unused.
 macro CP_COLOR_SLOT = 27
 # Where ringColor has the colors a player sees for the CP they view, after their picks
-# (Resolve Colors, ringColorIndex). In the editor, then which of them it grays (editorHud[7])
+# (Resolve Colors, ringColorIndex). In the course maker, then which of them it grays (editorHud[7])
 # and both as they were (grabColor).
 macro CP_SHOWN_AT = 3
 macro RAINBOW_BANDS = 6
@@ -115,7 +118,7 @@ macro rainbowRings = ringColors[3]
 # Effects that show only now and then, made while someone sees them and destroyed after, as
 # effects that show nothing still cost frames (2026-11-25 FPS labs: ~25 FPS for these):
 # [0] the hint orb, [1] its grapple beam (Hints: Hint Effects), [2] the lobby's eye (Lobby:
-# Lobby Eye), [3] and [4] the first course log's HUD texts (Editor: Say First Log), [5] the
+# Lobby Eye), [3] and [4] the first course log's HUD texts (Course Maker: Say First Log), [5] the
 # sparkles in Grapple/Fireball (aqua) and Fireball (orange) freewalk CPs' start rings and the
 # clouds in On ones' (Checkpoint: Freewalk Effects)
 globalvar onDemandFx = [null, null, null, null, 0, []]
@@ -133,7 +136,7 @@ globalvar cpOrbScratch
 globalvar cpRingSizes
 # The goal orb and object effects (Checkpoint: Add Effect Slots): [0] how many slots, one per
 # thing the CP with the most of them has, [1] how many of them have a freewalk cloud's cloud,
-# [2] true once a CP has a freewalk cloud (Expand Data, the editor's Object Option)
+# [2] true once a CP has a freewalk cloud (Expand Data, the course maker's Object Option)
 globalvar effectSlots = [0, 0, false]
 # Checkpoint rules: one vect(checkpoint, rules, 0) each, rules adding up CP_FREEWALK and
 # CP_WALK (freewalkOf) and the bhops (CP_BHOPS)
@@ -160,7 +163,7 @@ macro HINT_BASE = 496
 macro HINT_OFFSET = 1230
 
 
-# Where a CP's hint is in the hint arrays: in the editor, a map (Hints: Decompress Routes)
+# Where a CP's hint is in the hint arrays: in the course maker, a map (Hints: Decompress Routes)
 macro hintCp(HINT_CP):
     (hintScratch[HINT_CP] if isEditorOn else HINT_CP)
 
@@ -209,7 +212,7 @@ macro allColors():
 
 
 globalvar hintColors = allColors()
-# The HUD's orange, red, the editor's violet, and the green (ballkour.com, the wheel's pick)
+# The HUD's orange, red, the course maker's violet, and the green (ballkour.com, the wheel's pick)
 macro HUD_ORANGE = hintColors[0]
 macro HUD_RED = hintColors[8]
 macro EDITOR_VIOLET = hintColors[6]
@@ -258,33 +261,33 @@ globalvar ringCycle
 globalvar flagColor
 # Match: Fence Breaker's points and count, -1 until it starts and null once it's done
 globalvar fenceBreaker = -1
-# A blank course's CPs still to place (Editor: Blank Course): 2 for the start and the
+# A blank course's CPs still to place (Course Maker: Blank Course): 2 for the start and the
 # finish, 1 for the finish, 0 once placed or for any other course. Every global is taken,
-# so it's lbRank, which editor builds (no leaderboard) never use: 2 elements a read where
-# an array slot cost 5, and the editor reads it ~50 times (2026-11-23). Editor code only: in other
-# builds this is the leaderboard's.
+# so it's lbRank, which course maker builds (no leaderboard) never use: 2 elements a read where
+# an array slot cost 5, and the course maker reads it ~50 times (2026-11-23). Course maker code
+# only: in other builds this is the leaderboard's.
 macro blankCps = lbRank
 # The editor while their wheel is open (editorPage >= 0), else null: the Controls list grays
 # out lines for them (isWheelOpenFor), which read it as one value rather than checking it
-# all each time. Synced by Editor: Sync Wheel Editor. Every global is taken, so it's lbPos,
-# which editor builds never use (as blankCps). Editor code only.
+# all each time. Synced by Course Maker: Sync Wheel User. Every global is taken, so it's lbPos,
+# which course maker builds never use (as blankCps). Course maker code only.
 macro wheelEditor = lbPos
 # The last CP as placed: a blank course's finish sits on its start until Place End places it,
 # so it has none. Next CP and Next Step go nowhere there, grayed out as on the last CP (user,
 # 2026-11-21: Next CP finished the run and disqualified it), and the HUD's CP counts read 0
 # (user, 2026-11-21: "0/1" with no CPs).
 macro placedLastCp = (lastCp - (blankCps > 0)) if isEditorOn else lastCp
-# The CPs Reset CP works on: up to the last CP, and in editor builds the last one too, which
+# The CPs Reset CP works on: up to the last CP, and in course maker builds the last one too, which
 # puts you back on the finish (user, 2026-11-21). Not on a blank course, as before.
 macro resetCpEnd = (lastCp + (blankCps == 0)) if isEditorOn else lastCp
-# The CPs Freemode toggles on: before the last CP, and in editor builds the last one too,
+# The CPs Freemode toggles on: before the last CP, and in course maker builds the last one too,
 # so its orbs and objects can be tried there (user, 2026-11-23). Not on a blank course,
 # which stays in Freemode.
 macro freemodeCpEnd = (placedLastCp + (blankCps == 0)) if isEditorOn else lastCp
 
-# Editor (+editor)
+# Course maker (+course-maker)
 # The wheel's page (EDITOR_*), or -1 while it's closed, and the option looked at, or -1.
-# Editor: Load Wheel starts them at -1, so other builds don't spend elements on it.
+# Course Maker: Load Wheel starts them at -1, so other builds don't spend elements on it.
 globalvar editorPage
 globalvar editorPick
 # The wheel's options for its page, as indexes of editorText, and every label it shows
@@ -293,10 +296,10 @@ globalvar editorItems
 
 # The "@0" to "@8" that texts' placeholders are replaced at, in one array (Match: Initialize):
 # a Custom String costs 4 elements wherever it's written, a read of this 2 or 3 (2026-11-26
-# trim, ~130 in editor builds). Every global is taken, so it borrows one each build never
-# uses: the HUD page's texts in editor builds (no lobby), the wheel's options in the others.
+# trim, ~130 in course maker builds). Every global is taken, so it borrows one each build never
+# uses: the HUD page's texts in course maker builds (no lobby), the wheel's options in the others.
 # One text split up, as each in a list of them costs 5 (2026-12-28 trim). Then the
-# leaderboards' colors (rankColor), which editor builds don't use, and the scorecard's
+# leaderboards' colors (rankColor), which course maker builds don't use, and the scorecard's
 # (sectionColor), which they do.
 macro AT_MARKS_AND_COLORS = "@0`@1`@2`@3`@4`@5`@6`@7`@8`<fgFFFF00FF>`<fgB0C4DEFF>`<fgC46A30FF>`<fgFFFFFFFF>``<fgFF4646FF>`<fgFF80C0FF>`<fgCB87FFFF>`<fg00BEFFFF>`<fg808080FF>".split(
     "`"
@@ -333,7 +336,7 @@ globalvar editorEye
 globalvar editorAim
 # The lobby finder's usual spot (LOBBY_HEIGHT above CP 0) and the angle Reset goes back to
 # (Lobby Finder: Start). Every global is taken, so they're editorEye and editorDir, which
-# only editor builds use.
+# only course maker builds use.
 macro lobbyFinderSpot = editorEye
 macro lobbyFinderAngle = editorDir
 # And the lobby as last set (Set, Reset), which Preview shows: editorAim, editorRight, and
@@ -347,31 +350,32 @@ globalvar editorInteract
 # The checkpoint an edit changes, and scratch for building its new data
 globalvar editorCp
 globalvar editorScratch
-# Who uses the editor: the host, until the wheel's Switch Editor passes it on, and the host
-# again as the editor leaves or the host holds the wheel's keys (Editor: Keep Editor, Wheel)
+# Who uses the course maker: the host, until the wheel's Transfer Control passes it on, and the
+# host again as the editor leaves or the host holds the wheel's keys (Course Maker: Give To
+# Host, Wheel)
 globalvar editorPlayer
 # Hint Recorder: Record Route only records while the wheel has it on
 globalvar isRecordingHints
 # Whether the host flies the lobby finder's cat, for its HUD (Lobby Finder: Sync Cat)
 globalvar isHostLobbyCat
-# When a wheel option held down repeats next (Editor: Wheel)
+# When a wheel option held down repeats next (Course Maker: Wheel)
 globalvar nextHeldPick
-# Select's cycle (Editor: grabCycle)
+# Select's cycle (Course Maker: grabCycle)
 globalvar grabCycle
 globalvar grabCycleStep
-# Where the editor's live export is (Editor: Live Export): 0 until the hints are decoded and
-# while it logs the course, LIVE_AGAIN as a CP came in or went out meanwhile (Shift CPs), so
-# it logs it all again, and LIVE_ON once it's logged, then each edit
+# Where the course maker's live export is (Course Maker: Live Export): 0 until the hints are
+# decoded and while it logs the course, LIVE_AGAIN as a CP came in or went out meanwhile (Shift
+# CPs), so it logs it all again, and LIVE_ON once it's logged, then each edit
 globalvar liveState
 macro LIVE_AGAIN = 1
 macro LIVE_ON = 2
 # The first log, as the match starts (Decompress Routes), whose message is a HUD text
-# (Editor: Say First Log)
+# (Course Maker: Say First Log)
 macro LIVE_FIRST = 3
-# What the next of each object gets (Editor: SET_*)
+# What the next of each object gets (Course Maker: SET_*)
 globalvar editorSettings
-# The editor HUD's counts, [1]CPs with a hint [2]Undo steps [3]Redo steps, worked out on
-# the server (Editor: Count Steps): counting in the HUD's string showed -2147483648. [0]
+# The course maker HUD's counts, [1]CPs with a hint [2]Undo steps [3]Redo steps, worked out on
+# the server (Course Maker: Count Steps): counting in the HUD's string showed -2147483648. [0]
 # holds hintPack's alphabet until Decompress Routes is done with it (hintAlphabetText), as
 # every global is taken.
 globalvar editorCounts = [hintAlphabet(1)]
@@ -396,7 +400,7 @@ macro unpacked(PACKED):
 
 
 # What the wheel's Grab takes and moves: [0]kind (GRAB_*) [1]its orb's or object's index
-# [2]how far from the eye [3]size [4]where it is. Editor: Find Grab picks what's nearest the
+# [2]how far from the eye [3]size [4]where it is. Course Maker: Find Grab picks what's nearest the
 # aim as the wheel opens, and Grab moves it while it's held.
 globalvar editorGrab
 # Find Grab's own working: [0]the crosshair's hit, then what it picks (as editorGrab), and
@@ -405,7 +409,7 @@ globalvar editorGrab
 globalvar pickResult
 globalvar pickOrder
 # Undo's and Redo's saved states (editorState), the newest last. Each edit saves one to
-# editorUndo first (Editor: Save Undo) and clears editorRedo.
+# editorUndo first (Course Maker: Save Undo) and clears editorRedo.
 globalvar editorUndo
 globalvar editorRedo
 globalvar serverLoadAvg
@@ -444,8 +448,8 @@ macro topRow = scorecardRow
 
 # Spectating
 globalvar playerToEnableFreecam
-# Where Enable Freecam starts the freecam. It only runs outside editor builds, which leave
-# the editor's scratch free, so it borrows that (every global is taken).
+# Where Enable Freecam starts the freecam. It only runs outside course maker builds, which leave
+# the course maker's scratch free, so it borrows that (every global is taken).
 macro freecamStartPos = editorScratch
 globalvar freecamQueue = []
 
@@ -473,7 +477,7 @@ globalvar faqHudText = []
 # A line of the Controls list's colors: [0] what goes before its label and [1] before its
 # keys, as it is when OK, else grayed out. Kept once, as each of the 12 lines writing its own
 # out cost ~15 elements more (2026-12-28 trim). Every global is taken, so it borrows one each
-# build never uses, as atMark does: the Lobby Top 3's title in editor builds, the wheel's
+# build never uses, as atMark does: the Lobby Top 3's title in course maker builds, the wheel's
 # labels in the others.
 macro LINE_COLORS = [["<fg808080FF>", ""], ["", "<fgFFFFFFFF>"]]
 
@@ -726,7 +730,7 @@ playervar watchInputKey
 playervar watchInputLastKey
 playervar watchInputDone
 # Prev./Next CP held: [0] when the hold started, [1] the CP it started from, [2] the CP it's
-# reached (cpHoldMoved). Step Route's too (Editor: Step Route), with [1] the stops taken.
+# reached (cpHoldMoved). Step Route's too (Course Maker: Step Route), with [1] the stops taken.
 playervar cpHold
 
 
@@ -759,18 +763,19 @@ macro cpHoldMoved():
 playervar spectating
 playervar firstPersonSpectatingTime
 playervar spectateTargets
-# The editor's wheel texts and effects while it's open, the host's (Editor: Show Wheel)
+# The course maker's wheel texts and effects while it's open, the host's (Course Maker: Show Wheel)
 playervar editorWheelIds
-# Where Freecam's Jetpack Cat was, and its facing, for Wrecking Ball as it's left (Editor: Freecam)
+# Where Freecam's Jetpack Cat was, and its facing, for Wrecking Ball as it's left (Course Maker:
+# Freecam)
 playervar editorFreecamAt
-# Misc.'s Show Nearby CPs (Editor: Sync Nearby CPs): the CPs it draws
+# Misc.'s Show Nearby CPs (Course Maker: Sync Nearby CPs): the CPs it draws
 # (editorNearIdx), each one's [location, size, where its jump lands, end ring size, whether
 # that's its own end ring] as drawn (editorNearCps), its ring's, beam's, and own end ring's
 # effects and its number's text, four each, null for no own end ring, after 3 slots: where
 # it last sorted, the CP it was on (-1 off, NEAR_EDITED after an edit), and the last CP
 # (editorNearIds), the drawn CPs to take down (editorNearNext), and the CPs to draw
 # (editorNearPick)
-# Both start as [] (Editor: Load Wheel), as the rule appends to them: appending to an unset
+# Both start as [] (Course Maker: Load Wheel), as the rule appends to them: appending to an unset
 # one made it [0, cp], a CP 0 counted as drawn with no effects, one ahead of editorNearIds,
 # so taking a CP down destroyed the one before it and Select switched to CP 0 (lab,
 # 2026-11-24: drawn 50, ids 147).
@@ -778,7 +783,7 @@ playervar editorFreecamAt
 # Transfer Control left the effects (shown to editorPlayer) with the new editor while the
 # list stayed with the old one, so the new editor got them twice and they never came down.
 # Each read through editorPlayer cost an element more too (2026-11-24). Lobby globals
-# editor builds never use (as blankCps). Editor code only.
+# course maker builds never use (as blankCps). Course maker code only.
 macro editorNearIdx = langPos
 macro editorNearCps = langNames
 macro editorNearIds = lobbyForward
@@ -787,10 +792,10 @@ macro editorNearPick = lobbyRight
 # Sync Nearby CPs' drawn CP to take down this tick, by its place in editorNearIdx
 macro editorNearAt = hudRightPos
 # Whether the host was in ball form while the wheel was open, which it switches to mech
-# (crab) form and back (Editor: Wheel): when it last pressed Ability 1 for that, 0 once
+# (crab) form and back (Course Maker: Wheel): when it last pressed Ability 1 for that, 0 once
 # the ball is back (or it never took it)
 playervar editorWasBall
-# What Grab's HUD lines show, the host's (Editor: Sync Grab HUD): [0]size [1]strength, to
+# What Grab's HUD lines show, the host's (Course Maker: Sync Grab HUD): [0]size [1]strength, to
 # the step shown [2]isLocked [3]addLabel [4]needsReset [5]hasStrength [6]Select's held kind
 # [7]the CP ring that goes gray while held (Resolve Colors). Their own copy, as
 # reading editorGrab, whose held position changes every tick, rebuilt their strings every
@@ -865,9 +870,9 @@ subroutine decompressScratch
 subroutine saveHintRoute
 subroutine resetCpMistakes
 
-# Editor: Save Route saves an undo step too
+# Course Maker: Save Route saves an undo step too
 subroutine saveUndo
-# Editor: Save Route says Hint Saved itself, a tick before it saves
+# Course Maker: Save Route says Hint Saved itself, a tick before it saves
 subroutine sayHintSaved
 
 # Time Formatting
@@ -878,9 +883,10 @@ subroutine syncCtrlsList
 subroutine changeCpInput
 subroutine newRunInput
 subroutine freemodeInput
-# The editor's Freecam, which leaveEditorFreecam calls from rules before editor/freecam.opy
+# The course maker's Freecam, which leaveEditorFreecam calls from rules before
+# course-maker/freecam.opy
 subroutine editorFreecam
-# A blank course's start, which Player: Joins calls (Editor: Blank Course)
+# A blank course's start, which Player: Joins calls (Course Maker: Blank Course)
 subroutine startBlankCourse
 subroutine assistModeInput
 subroutine practiceModeInput
@@ -889,16 +895,16 @@ subroutine goToLobby
 subroutine hudInput
 
 
-# Turning Freemode off, Practice Mode on, or a new run leaves the editor's Freecam first,
-# as they'd play the course as the cat (Editor: Freecam)
+# Turning Freemode off, Practice Mode on, or a new run leaves the course maker's Freecam first,
+# as they'd play the course as the cat (Course Maker: Freecam)
 macro leaveEditorFreecam():
     if isEditorOn:
         if eventPlayer.getHero() == Hero.JETPACK_CAT:
             editorFreecam()
 
 
-# An ability's button back, but not for the editor's Freecam cat: its own abilities (Purr
-# breaks things) stay held back there, its keys only changing its speed (Editor: Freecam
+# An ability's button back, but not for the course maker's Freecam cat: its own abilities (Purr
+# breaks things) stay held back there, its keys only changing its speed (Course Maker: Freecam
 # Speed)
 macro allowAbility(BUTTON):
     if not (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT):
@@ -968,20 +974,20 @@ macro SETTINGS_PAGE = 4
 macro HUD_PAGE_SPECTATORS = 2
 
 
-# Whether the build has the lobby's Settings page, and the HUD page it opens: not editor
+# Whether the build has the lobby's Settings page, and the HUD page it opens: not course maker
 # builds, which have no lobby, nor the lobby finder, whose page is only to look at (it only
 # uses pages 0 and 1). Everything for them folds out of those builds.
 macro hasSettingsPage = not isEditorOn and not isLobbyFinderOn
 
 
-# Whether the build keeps the scorecard (Run: Update Scorecard): editor builds too, for whoever
-# plays the course while it's made (user, 2026-12-29), but not the lobby finder, which only
+# Whether the build keeps the scorecard (Run: Update Scorecard): course maker builds too, for
+# whoever plays the course while it's made (user, 2026-12-29), but not the lobby finder, which only
 # shows a made-up one
 macro hasScorecard = not isLobbyFinderOn
 
 
-# Whether a player is in the lobby: never in the editor, which has none, and always in the lobby
-# finder, so what's only for the course folds out of it
+# Whether a player is in the lobby: never in the course maker, which has none, and always in the
+# lobby finder, so what's only for the course folds out of it
 macro inLobby(player):
     (isLobbyFinderOn or not isEditorOn and player.isInLobby)
 
@@ -1115,7 +1121,7 @@ macro isFreePlay(player):
 
 # A CP's grapples (cps[i][2]): how many each attempt gets, 0 for
 # none, 1 to 5, or ABILITY_ANY for any number, plus ABILITY_COOLDOWN times the seconds
-# (0 to 5) between them (user, 2026-11-23: set in the editor's Abilities page). Courses from
+# (0 to 5) between them (user, 2026-11-23: set in the course maker's Abilities page). Courses from
 # the Giga parkour editor count grapples the same way, with no cooldown of their own.
 macro ABILITY_ANY = 7
 macro ABILITY_COOLDOWN = 8

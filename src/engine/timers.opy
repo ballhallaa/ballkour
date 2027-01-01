@@ -41,7 +41,7 @@ rule "Update Run Format":
 
     eventPlayer.isTimerActive = true
     while not eventPlayer.isRunPaused or eventPlayer.isInPracticeMode:
-        # Slower in editor builds, as each pass updates the times' texts
+        # Slower in course maker builds, as each pass updates the times' texts
         wait(0.1 if isEditorOn else 0.016 + getServerLoad() * 0.001)
         # Written only as it changes (timesRed)
         eventPlayer.timeToFormat = (

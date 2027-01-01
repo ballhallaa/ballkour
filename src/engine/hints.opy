@@ -36,7 +36,7 @@ def decompressScratch():
 def countHints():
     @Name "Count Hints"
 
-    # The CPs with a hint, for the editor HUD (editorCounts[1]): only when hints change, as
+    # The CPs with a hint, for the course maker HUD (editorCounts[1]): only when hints change, as
     # counting them every 0.1 s kept a 250-CP course's server load at 255 (2026-11-20 lab)
     editorCounts[1] = len(hintScratch.filter(lambda slot: len(hintRoutes[slot]) > 1))
 
@@ -90,13 +90,13 @@ rule "Decompress Routes":
     hintData = null
     # The alphabet's ~500 symbols, so they aren't sent again with each change to the counts
     editorCounts[0] = null
-    # In the editor, which hint each CP plays (hintCp): Add CP and Delete CP shift this
+    # In the course maker, which hint each CP plays (hintCp): Add CP and Delete CP shift this
     # short list instead of the 4 hint arrays, whose rewrites put the game seconds behind
     # (the editor's CP count lagged, 2026-11-19 labs)
     hintScratch = cps.map(lambda cp, i: i) if isEditorOn else null
     if isEditorOn:
         countHints()
-        # The course can be logged now (Editor: Live Export)
+        # The course can be logged now (Course Maker: Live Export)
         liveState = LIVE_FIRST
     # Players who loaded their CP before its hint was decoded
     for hintDecodeIndex in range(len(getAllPlayers())):

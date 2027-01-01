@@ -18,8 +18,8 @@ written again in place, from its line (it keeps the folder it was sent with, so 
 where they are), and its in-game top 10 stays as it is. Every course is on that list, Ballkour's
 first ones (1-15) too, whose files were made by hand, so update only changes what the line says:
 COURSE_NAME and COURSE_AUTHOR in its main file, its map in its courseSettings, and with an export,
-its layout (checkpoints.opy and hints.opy, as tools/editor.py import writes them, a hint with the
-same route keeping its keyframes) and where players start (its control point and team). One of
+its layout (checkpoints.opy and hints.opy, as tools/course_maker.py import writes them, a hint
+with the same route keeping its keyframes) and where players start (its control point and team). One of
 1-15 without an export (its first layout, or a new one undone) gets the layout it was made with
 back, from original/ in its folder. A lobby on its line (moved with the lobby finder, in its Edit
 form on the website) goes over the layout's own, in checkpoints.opy. Its text hints (written in
@@ -40,9 +40,9 @@ copies it to the live-data checkout.
 The submission is on the live-data branch: its line in courses.json (name,
 author, map, difficulty, its number and folder name, which the website picked as it was
 published) and its export in exports/<hash>.txt, which the website already
-cut down to the export's own lines, with the editor's edits played onto it. Only numbers
+cut down to the export's own lines, with the course maker's edits played onto it. Only numbers
 from the export make it into the course files, the same
-as tools/editor.py import, and the name and author come from the website's form, checked
+as tools/course_maker.py import, and the name and author come from the website's form, checked
 there and again here.
 
 --no-compile skips compiling it (OverPy needs Node.js), which the workflow never does: a
@@ -128,7 +128,7 @@ def difficulty_ok(d):
 # and line breaks. The game shows a CP's hint as a HUD text under the course's credit while hints
 # are on, which doesn't wrap, so the lines are broken here: at HINT_LINE characters, where it
 # stays well inside the screen (2026-12-18 labs), never inside a word, which is why a word is
-# up to HINT_WORD. The website breaks them the same way (hintLines in its editor/import.js),
+# up to HINT_WORD. The website breaks them the same way (hintLines in its course-maker/import.js),
 # for Preview changes.
 HINT_MOST = 200
 HINT_LINE = 70
@@ -272,7 +272,7 @@ GAME_SETTINGS_INCLUDE = '#!include "../../game-settings.opy"\n'
 LEADERBOARD_TEMPLATE = """#!mainFile "../src/courses/{slug}/{slug}.opy"
 
 rule "Leaderboard":
-    # Not in editor builds, which have no lobby or run end to show it
+    # Not in course maker builds, which have no lobby or run end to show it
     @Condition isEditorOn == false
 
     # lb[i]: [0]name [1]time [2]mistakes, then a # discord: ID comment to link the player

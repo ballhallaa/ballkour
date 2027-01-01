@@ -34,7 +34,7 @@ macro isSplitsShown(player):
 
 
 # Every player variable is taken, so it borrows one each build never uses (as atMark):
-# the lobby's hudAimLine in editor builds (no lobby), the hint recorder's hintRecordStart in
+# the lobby's hudAimLine in course maker builds (no lobby), the hint recorder's hintRecordStart in
 # the others
 macro splitsSeen(player):
     (player.hudAimLine if isEditorOn else player.hintRecordStart)

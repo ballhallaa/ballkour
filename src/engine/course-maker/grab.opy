@@ -1,5 +1,5 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # Select (Grab): what it would take (Find Grab), holding it (Grab Mode), and dropping it
 # (Drop Grab), and the HUD's keys for it (Sync Grab HUD)
@@ -348,14 +348,14 @@ def deletePick():
         editorPage = EDITOR_REPEAT
 
 
-# Adding, whether the CP has as many goal orbs and objects, together, as the editor shows
+# Adding, whether the CP has as many goal orbs and objects, together, as the course maker shows
 macro isAddFull():
     (len(cps[editorCp][5]) >= EDITOR_OBJECT_SLOTS)
 
 
 # Whether Grab holds a goal orb or object (grabFloats), set as Grab Mode starts, as it reads
 # it 9 times and what it holds doesn't change until it ends (~-35 elements, 2026-11-26). A
-# lobby variable editor builds never use.
+# lobby variable course maker builds never use.
 #!define grabHoldsObject eventPlayer.lbBoard
 
 
@@ -697,7 +697,7 @@ def grabMode():
                 editorGrab[9] = false
             elif editorGrab[9] and editorGrab[6] and isAddFull():
                 # Adding on a CP that can't take another (moved there with Next CP): one with
-                # as many as the editor shows. Still held, for another.
+                # as many as the course maker shows. Still held, for another.
                 editorGrab[9] = false
                 smallMessage(eventPlayer, editorLabel(L_TOO_MANY_OBJECTS))
                 refusedSound()

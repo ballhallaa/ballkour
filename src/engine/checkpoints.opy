@@ -2,8 +2,8 @@
 #!rulePrefix "Checkpoint"
 
 # Whether checkpoints can have objects past goal orbs (cpObjects) and rules (cpRules:
-# freewalk, bhops): in the editor, and on courses whose
-# checkpoints.opy sets CP_OBJECTS or FREEWALK, which tools/editor.py does once a checkpoint
+# freewalk, bhops): in the course maker, and on courses whose
+# checkpoints.opy sets CP_OBJECTS or FREEWALK, which tools/course_maker.py does once a checkpoint
 # has them, so other courses leave them out. Here rather than in declarations.opy, as a macro's names have to exist where it's
 # defined.
 macro HAS_OBJECTS = CP_OBJECTS or isEditorOn
@@ -44,7 +44,7 @@ rule "Expand Data":
     # things are its goal orbs and objects, each [location, size, kind, strength], or null
     # without any: the goal orbs first (OBJECT_ORB), the line's orb then the map's cpExtraOrbs
     # for it, each at its own size (cpExtraOrbs' y, or cpDefaults[1] for 0), then cpObjects.
-    # One list, so they share one cap and one path in the editor (merged 2026-11-26: −~760
+    # One list, so they share one cap and one path in the course maker (merged 2026-11-26: −~760
     # elements in the 2026-11-22 lab).
     # cpSize and nextCpSize come from cpDefaults, unless the map's cpSizes changes them
     # nextCpLocation is the next checkpoint's, unless the map's cpLandings puts it elsewhere.
@@ -53,7 +53,7 @@ rule "Expand Data":
     # wait() count with hintDecodeIndex (Decompress Routes starts after it): other rules loop
     # with index meanwhile. Whatever needs the CPs waits for lastCp, set at the end.
     # ballkour.com's Import knows the packed blocks by the order they're unpacked in here
-    # (editor/import.js blockNames), so keep it.
+    # (course-maker/import.js blockNames), so keep it.
     cpOrbScratch = []
     if cpExtraOrbs:
         hintScratch = cpExtraOrbs
@@ -122,10 +122,10 @@ rule "Expand Data":
     wait()
     # The last CP, where the loop leaves hintDecodeIndex
     cps[hintDecodeIndex] = [hintScratch[hintDecodeIndex * 3], cpDefaults[0]]
-    # The last CP has no jump, so no line orb, but the editor can put orbs on it for the jump
+    # The last CP has no jump, so no line orb, but the course maker can put orbs on it for the jump
     # its next CP will take, before that CP exists (user, 2026-11-23): all in cpExtraOrbs,
-    # which editor builds read here and play builds leave out, as a run ends on the last CP.
-    # Its abilities too, which play out on it in the editor, to plan that jump (user,
+    # which course maker builds read here and play builds leave out, as a run ends on the last CP.
+    # Its abilities too, which play out on it in the course maker, to plan that jump (user,
     # 2026-11-23): its line's second vector, or without one any grapples and the
     # piledriver (what new CPs once got, so older courses' data leaves it out).
     if isEditorOn:
@@ -163,10 +163,10 @@ rule "Expand Data":
             # A pair's first vector at index, as index * 2 cost elements at every read
             for index in range(0, len(hintScratch), 2):
                 # The pair's first vector, read once, as each read cost 5 elements (−~27,
-                # 2026-11-24): editorScratch, free this early (the editor's scratch, and
+                # 2026-11-24): editorScratch, free this early (the course maker's scratch, and
                 # Enable Freecam's freecamStartPos, which sets it before reading it)
                 editorScratch = hintScratch[index]
-                # The last CP's only in editor builds, as its orbs (above)
+                # The last CP's only in course maker builds, as its orbs (above)
                 if not isEditorOn and editorScratch.x >= len(cps) - 1:
                     continue
                 cpOrbScratch = cps[editorScratch.x]
@@ -253,7 +253,7 @@ def stageCpRings():
 
 
 # Whenever viewCpData changes (Load Data, Sync Viewed Checkpoint), for CP cpRings[4]: the
-# shown pair updates in place if it's that CP's (an editor edit), the hidden pair is switched
+# shown pair updates in place if it's that CP's (a course maker edit), the hidden pair is switched
 # to if it's already there (a cleared CP), else the hidden pair moves there and Stage CP Rings
 # switches to it, the old CP's rings staying up meanwhile (user's pick over none, lab B,
 # 2026-11-30)
@@ -290,14 +290,14 @@ def loadCpData():
     eventPlayer.cpData[6] = (
         2 ** len(eventPlayer.cpData[5].filter(lambda thing: thing[2] == OBJECT_ORB)) - 1
     )
-    # The finish has its own abilities in the editor, for the jump its next CP will take
+    # The finish has its own abilities in the course maker, for the jump its next CP will take
     # (Expand Data; user, 2026-11-23), which count per attempt there as on any CP once
     # Freemode is off. But no end ring: its size -1 counts the player outside it, so leaving
     # the ring resets them (user, 2026-11-23: walking out of it on the finish without
     # Freemode did nothing).
     if isEditorOn and eventPlayer.runCurrentCp >= lastCp:
         eventPlayer.cpData[8] = -1
-    # The CP's effects too (Load Objects), as the editor changes the CP without changing
+    # The CP's effects too (Load Objects), as the course maker changes the CP without changing
     # viewCp. A spectator's view is another CP's, which Sync Viewed Checkpoint keeps.
     if not isSpectating(eventPlayer):
         eventPlayer.viewCpData = eventPlayer.cpData
@@ -369,7 +369,7 @@ def setCpAbilities():
 
     if isSpectating(eventPlayer):
         return
-    # The editor's finish too, whose abilities plan its next CP's jump (Expand Data)
+    # The course maker's finish too, whose abilities plan its next CP's jump (Expand Data)
     if (isEditorOn or eventPlayer.runCurrentCp < lastCp) and not isFreePlay(
         eventPlayer
     ):
@@ -380,7 +380,7 @@ def setCpAbilities():
         )
         startRule(enableGrappleLater, AsyncBehavior.NOOP)
         # Adaptive Shield's off, as the shield bounce it was went (user, 2026-12-20). Its
-        # button still reads as held, for Ultimate + Ability 2 and the editor's chords.
+        # button still reads as held, for Ultimate + Ability 2 and the course maker's chords.
         eventPlayer.setAbility2Enabled(false)
         if not eventPlayer.cpData[4]:
             eventPlayer.disallowButton(Button.CROUCH)
@@ -388,7 +388,7 @@ def setCpAbilities():
             eventPlayer.allowButton(Button.CROUCH)
     else:
         eventPlayer.setSecondaryFireEnabled(true)
-        # Not for Freecam's cat while the editor is busy: the wheel keeps Crouch off until
+        # Not for Freecam's cat while the course maker is busy: the wheel keeps Crouch off until
         # it's let go of, and Undo or Redo turning it back on flew the cat down (user,
         # 2026-11-21)
         if not (
@@ -398,8 +398,8 @@ def setCpAbilities():
             and eventPlayer.getHero() == Hero.JETPACK_CAT
         ):
             eventPlayer.allowButton(Button.CROUCH)
-        # Off for the ball, as above, but there for the editor's Freecam cat, whose Ability
-        # 2 changes its speed (Editor: Freecam)
+        # Off for the ball, as above, but there for the course maker's Freecam cat, whose Ability
+        # 2 changes its speed (Course Maker: Freecam)
         eventPlayer.setAbility2Enabled(eventPlayer.getHero() == Hero.JETPACK_CAT)
 
 
@@ -415,7 +415,7 @@ macro viewedCp(player):
     )
 
 
-# A viewCp the editor sets on other players whose CP an edit changed (reloadOthersOn): only
+# A viewCp the course maker sets on other players whose CP an edit changed (reloadOthersOn): only
 # the editor's own CP was loaded again, so the others kept their copies, and a player on the
 # last CP saw its new end ring at the map's origin, its copy's null, until Prev. CP and Next
 # CP loaded it (user, 2026-11-24)
@@ -428,7 +428,7 @@ rule "Sync Viewed Checkpoint":
 
     if isEditorOn and eventPlayer.viewCp == VIEW_RELOAD:
         # Their run plays the CP as it is now, where they are, as the editor's does; loading
-        # it shows it too (Load Data). Their own CP, as editor builds have no spectating.
+        # it shows it too (Load Data). Their own CP, as course maker builds have no spectating.
         eventPlayer.viewCp = eventPlayer.runCurrentCp
         loadCpData()
         setCpAbilities()
@@ -452,16 +452,16 @@ rule "Sync Viewed Checkpoint":
 
 # A checkpoint's orbs and objects show while it's viewed (isViewingOrb, isViewingObject),
 # on a blank course too, so ones placed before its start and finish show (user,
-# 2026-11-21), and in editor builds on the last CP too, which can have them for its next
+# 2026-11-21), and in course maker builds on the last CP too, which can have them for its next
 # CP's jump before that CP exists (user, 2026-11-23)
 macro isViewingCpObjects(player):
     (not inLobby(player) and (isEditorOn or player.viewCp != lastCp))
 
 
 # Its end ring, flag, and light shaft, though, show nothing on a blank course until its finish
-# is placed (Editor: Blank Course), nor on the last CP, which has no end (its cpData[7] is
+# is placed (Course Maker: Blank Course), nor on the last CP, which has no end (its cpData[7] is
 # null, so the flag sat at the map's origin: user, 2026-11-23). The whole macro picks, so
-# builds without the editor keep the plain check.
+# builds without the course maker keep the plain check.
 macro isViewingCp(player):
     (
         (isViewingCpObjects(player) and not blankCps and player.viewCp != lastCp)
@@ -470,8 +470,8 @@ macro isViewingCp(player):
     )
 
 
-# Its start ring, and the freewalk effects in it, show in editor builds on the last CP too
-# (no end yet: user, 2026-11-26) and on a blank course's start once placed (Editor: Blank
+# Its start ring, and the freewalk effects in it, show in course maker builds on the last CP too
+# (no end yet: user, 2026-11-26) and on a blank course's start once placed (Course Maker: Blank
 # Course)
 macro isViewingStart(player):
     ((not inLobby(player) and blankCps < 2) if isEditorOn else isViewingCp(player))
@@ -540,7 +540,7 @@ macro isGroundAllowed(player):
     )
 
 
-# Every goal orb and object, used or not, for the editor while the wheel, Select, or Grab is
+# Every goal orb and object, used or not, for the course maker while the wheel, Select, or Grab is
 # up (editorPage != -1), as those can pick any of them: Select's pick sat on orbs grabbed on the
 # run, hidden, so it looked off the ones shown (user's video, 2026-11-24)
 macro editorSeesAll(player):
@@ -580,11 +580,11 @@ macro ringColorIndex(player, PART):
 
 
 # Whenever the CP they view, their lobby picks, or the course's colors change (Load Data, Sync
-# Viewed Checkpoint, Lobby: Select Input, the editor's Colors pages). Each is their lobby
+# Viewed Checkpoint, Lobby: Select Input, the course maker's Colors pages). Each is their lobby
 # pick, unless it's Course Default (RING_COURSE), which they start on: their pick wins over a
-# CP's own color (user, 2026-11-23). Then the CP's own (CP_COLOR_SLOT, the editor's CP Colors
+# CP's own color (user, 2026-11-23). Then the CP's own (CP_COLOR_SLOT, the course maker's CP Colors
 # page), else the course's (cpDefaults, its Defaults: Colors page), the light shaft's too
-# (user, 2026-11-30). The editor has no lobby, so there it's the course's.
+# (user, 2026-11-30). The course maker has no lobby, so there it's the course's.
 def resolveCpColors():
     @Name "Resolve Colors"
 
@@ -601,9 +601,9 @@ def resolveCpColors():
             )
         )
     )
-    # In the editor, gray where the ring Grab holds stood (Sync Grab HUD's editorHud[7]: 1
+    # In the course maker, gray where the ring Grab holds stood (Sync Grab HUD's editorHud[7]: 1
     # the CP's ring, 2 its end ring), so the held one stands apart from it (user,
-    # 2026-11-22). Here, in the editor's own colors, rather than in the rings' color:
+    # 2026-11-22). Here, in the course maker's own colors, rather than in the rings' color:
     # reading editorPlayer there drew a phantom ring sliding to each new CP (user,
     # 2026-11-29). Then which ring it grayed, so Sync Grab HUD resolves again only when that
     # changes, and both colors as they were, for Grab's preview of the held ring (grabColor).
@@ -705,11 +705,11 @@ def addEffectSlots():
     # A sphere for each goal orb and object, at 0.6 of its size, so it touches the ball (~0.7 m)
     # where Touch Object takes it, at 1.3 m for a size-1 orb: the Orb effect draws every size
     # the same. One effect per slot, as many as the checkpoint with the most things needs. Only
-    # that many: each effect costs frames even while it shows nothing, and the editor's 6 spare
-    # orbs and 8 spare objects took 360 FPS down to 120 (2026-11-19 lab), so the editor adds
-    # one when an edit needs it (Editor: Drop Grab, Undo, or Redo). Goal orbs orange, anti-orbs
-    # red, anti-grapple orbs purple (user, 2026-11-25), grapple orbs sky blue (2026-12-20).
-    # Freewalk clouds have a cloud instead (below).
+    # that many: each effect costs frames even while it shows nothing, and the course maker's 6
+    # spare orbs and 8 spare objects took 360 FPS down to 120 (2026-11-19 lab), so the course maker
+    # adds one when an edit needs it (Course Maker: Drop Grab, Undo, or Redo). Goal orbs orange,
+    # anti-orbs red, anti-grapple orbs purple (user, 2026-11-25), grapple orbs sky blue
+    # (2026-12-20). Freewalk clouds have a cloud instead (below).
     while effectSlots[0] < sorted(cps.map(lambda cp: len(cp[5]))).last():
         createEffect(
             getAllPlayers().filter(
@@ -751,7 +751,7 @@ def addEffectSlots():
         # A goal orb's orange arrow down, 0.8 m over its sphere, kept at the screen's edge while
         # it's off screen, so a long CP's orbs are found, until the runner grabs it (user,
         # 2026-11-26), and a grapple orb's sky blue one until it's grappled (user,
-        # 2026-12-20). Not isViewingObject, whose spectator and editor cases only matter for
+        # 2026-12-20). Not isViewingObject, whose spectator and course maker cases only matter for
         # spheres.
         createIcon(
             getAllPlayers().filter(
@@ -809,7 +809,7 @@ def addEffectSlots():
 
 
 # Every effect here reads the viewed CP from viewCpData, the player's own copy of it, rather
-# than from cps: a write to cps made all of them update for everyone, and the editor's edits
+# than from cps: a write to cps made all of them update for everyone, and the course maker's edits
 # held the server load at 255% (2026-11-19 labs: Move CP ~170% before, ~30% after).
 # Not in the lobby finder, which never shows a course's rings (in the lobby, inLobby), nor
 # Freewalk Effects, Rainbow Rings, and Flag Cycle
@@ -836,7 +836,7 @@ rule "Load Objects":
             Color.GRAY,
             Color.BLACK,
             # Rainbow's outer ring, and Color Cycle's stand-in where one color must do: the
-            # editor's Grab preview of a Color Cycle ring (grabColor) shows red, not white
+            # course maker's Grab preview of a Color Cycle ring (grabColor) shows red, not white
             # (user, 2026-11-23); the rings themselves step (ringCycleIndex)
             Color.RED,
             Color.RED
@@ -891,10 +891,10 @@ rule "Load Objects":
     # moves while shown (Show CP Rings), each end ring with its light shaft. Per-size rings
     # closed Rialto's normal builds (36 sizes): 72 made at the hero pick and re-sent at each
     # Ring Cycle step, and made on demand they cost a 255% load block each while scrolling
-    # CPs (labs J-P). Created at match start, as they need no CP data: the editor has no lobby, so the
-    # host spawns onto the course, and created with the rest below, they showed a second
-    # late (user, 2026-11-21). Tick 0 isn't the few ticks in that lost them (ring labs).
-    # The editor shows the last CP's too, which a run never lands on but the editor
+    # CPs (labs J-P). Created at match start, as they need no CP data: the course maker has no
+    # lobby, so the host spawns onto the course, and created with the rest below, they showed a
+    # second late (user, 2026-11-21). Tick 0 isn't the few ticks in that lost them (ring labs).
+    # The course maker shows the last CP's too, which a run never lands on but the course maker
     # moves and resizes (user, 2026-11-19: it disappeared there)
     for index in range(2):
         createEffect(
@@ -981,7 +981,7 @@ macro isViewingRule(player, WALK):
 
 
 # The effect in the start rings of CPs with freewalk WALK, RADIUS wide: that size's rings
-# only, unless in the editor, where one effect fits every size
+# only, unless in the course maker, where one effect fits every size
 macro freewalkEffect(WALK, RADIUS):
     if WALK == FREEWALK_ON:
         createEffect(
@@ -1014,7 +1014,7 @@ macro freewalkEffect(WALK, RADIUS):
 # Their own counters, as global rules that loop with index ran during the waits: reaching the
 # CP refreshes the scorecard (Update Scorecard), which left index at the player count, so the
 # effect was made for another ring size and showed on no freewalk CP. Every global is taken,
-# so they're ones builds without the editor never use.
+# so they're ones builds without the course maker never use.
 macro fxSize = grabCycle
 macro fxWalk = grabCycleStep
 
@@ -1023,7 +1023,7 @@ macro fxWalk = grabCycleStep
 # Grapple/Fireball (orange and blue tell apart with colour blindness), and a white cloud for
 # On (user, 2026-11-26), so they show on the course (the fire effects need a visible hero to
 # show on, fire lab 2). Only while someone views one (onDemandFx): one per start ring size a
-# CP with the freewalk has, as a changing radius animates; the editor builds' one follows the
+# CP with the freewalk has, as a changing radius animates; the course maker builds' one follows the
 # ring's size.
 rule "Freewalk Effects":
     @Condition HAS_FREEWALK and not isLobbyFinderOn
@@ -1092,7 +1092,7 @@ rule "Rainbow Rings":
                         localPlayer, evalOnce(floor(index / RAINBOW_BANDS))
                     )
                     == RING_RAINBOW
-                    # As the end ring, which is simpler than the editor's own checks for the
+                    # As the end ring, which is simpler than the course maker's own checks for the
                     # CP's ring (and stays up while Grab holds one)
                     and isViewingCp(localPlayer)
                 ),
@@ -1133,7 +1133,7 @@ rule "Rainbow Rings":
 def faceNextCp():
     @Name "Face Next Checkpoint"
 
-    # A blank course's start and finish sit where the host spawned (Editor: Blank Course),
+    # A blank course's start and finish sit where the host spawned (Course Maker: Blank Course),
     # so facing the finish looked straight down (user, 2026-11-21)
     if isEditorOn:
         if blankCps:
@@ -1173,7 +1173,7 @@ def cpResetPlayer():
         eventPlayer.teleport(cps[eventPlayer.spectating[4]][0])
     stopBall()
     eventPlayer.setStatusEffect(null, Status.ROOTED, 0.3)
-    # The editor's finish too, as its abilities count per attempt (Load Data)
+    # The course maker's finish too, as its abilities count per attempt (Load Data)
     if isEditorOn or eventPlayer.runCurrentCp < lastCp:
         # A new attempt gets its grapples back, off cooldown: on Senimar's courses too
         # (GRAPPLE_COOLDOWN), unlike his original (the user's pick, 2026-11-17)

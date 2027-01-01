@@ -16,7 +16,7 @@ macro LOBBY_HEIGHT = 500
 # down with it, about lobbyRight (placeLobby), so every look at the page, measured from
 # lobbyForward and lobbyUp, stays the same. From 0, as the top button is already near
 # straight up, to LOBBY_TILT_MAX, where the page's bottom is near straight down (players
-# can't look past 89°). Every global is taken, so it's editorPick, which only editor builds
+# can't look past 89°). Every global is taken, so it's editorPick, which only course maker builds
 # (no lobby) use: a read of cpDefaults[8] at each of the page's spots cost ~50 elements more.
 macro lobbyTilt = editorPick
 macro LOBBY_TILT_MAX = 115
@@ -610,7 +610,7 @@ macro BUTTON_LABELS = [
 def placeLobby():
     @Name "Place"
 
-    # Not in editor builds, which have no lobby
+    # Not in course maker builds, which have no lobby
     if not isEditorOn:
         # The view from LOOK_ANGLE, tilted down lobbyTilt: ahead, up, and to the right.
         # Every look at the page and every spot on it measures from them, so they're
@@ -1180,7 +1180,7 @@ rule "Load Ring Colors":
         WorldTextReeval.VISIBILITY_AND_STRING,
         HUD_ORANGE
     )
-    # The editor's Defaults page's labels too
+    # The course maker's Defaults page's labels too
     lobbyHudText[16] = _("CP Ring: @0")
     lobbyHudText[17] = _("End Ring: @0")
     # The end ring's light shaft (user, 2026-11-30: was only on fly-through CPs), past [18],

@@ -105,7 +105,7 @@ function generateCasedLine(text, nbTexts) {
 // createCasedProgressBarIwt(3, …) would draw for "\n<fgFFFFFFFF>date</fg>\n<fgFFFFFFFF>link</fg>",
 // each without the blank lines around it (lbRunPad), which Show Run Info adds.
 // assistedLbRunInfo(assistedRank, date, link) runs this too: its rows are 11 to 20.
-// Not in editor builds, which have no lobby to show it: each line's if leaves it out there,
+// Not in course maker builds, which have no lobby to show it: each line's if leaves it out there,
 // and with every line left out, Leaderboard Run Info goes too (~280 elements).
 var row = typeof assistedRank !== "undefined" ? assistedRank + 10 : rank;
 var dateLayers = generateCasedLine("  <fgFFFFFFFF>" + date + "</fg>  ", 3);

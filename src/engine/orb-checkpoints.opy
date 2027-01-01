@@ -7,7 +7,7 @@
 # (Completion: Checkpoint (No Skipping)).
 
 
-# Orbs and objects aren't used up while the editor's Grab holds something, nor in Freemode
+# Orbs and objects aren't used up while the course maker's Grab holds something, nor in Freemode
 # (isObjectKept, Movement)
 
 
@@ -74,7 +74,7 @@ rule "Touch Object":
         and not eventPlayer.hasStatus(Status.ROOTED)
     ) == true
     @Condition isSpectating(eventPlayer) == false
-    # In Freemode too (isObjectKept), but not as the editor's Freecam cat, which flies
+    # In Freemode too (isObjectKept), but not as the course maker's Freecam cat, which flies
     # through them
     @Condition (isEditorOn and eventPlayer.getHero() == Hero.JETPACK_CAT) == false
     # A checkpoint without goal orbs or objects leaves cpData[5] null
