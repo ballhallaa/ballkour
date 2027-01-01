@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Ballkour's course editor: make a course in-game, then turn it into Workshop code.
+"""Ballkour's course maker: make a course in-game, then turn it into Workshop code.
 
 Needs Python 3 and Node.js (https://nodejs.org). The first compile installs OverPy from npm
 into tools/.overpy, unless VS Code's OverPy extension is there. No VS Code needed.
 
 Making a course:
   1. Once: in Overwatch, Options > Gameplay > General, turn on "Enable Workshop Inspector"
-     and "Enable Workshop Inspector Log File". The import reads what the editor logs there.
-  2. A new course: python3 tools/editor.py new --name "My Course" --author You --map paraiso
-     makes my-courses/my-course/ and its editor build, my-course (editor).txt there (copied
-     to the clipboard). Add --team 2 to start on the map's other spawn, or --point 2 for a Control map's second point. Paste it in Workshop > Workshop Settings > Paste Settings, and
+     and "Enable Workshop Inspector Log File". The import reads what the course maker logs there.
+  2. A new course: python3 tools/course_maker.py new --name "My Course" --author You --map paraiso
+     makes my-courses/my-course/ and its course maker build, my-course (course maker).txt
+     there (copied to the clipboard). Add --team 2 to start on the map's other spawn, or --point 2 for a Control map's second point. Paste it in Workshop > Workshop Settings > Paste Settings, and
      host. A new course starts blank, in Freemode: Checkpoints > Place Start
      places your start where you aim, then Place End your finish. One of Ballkour's courses:
-     compile it with +editor on the end of src/VERSION (e.g. 2026.11.17-beta.00+editor), after
-     python3 tools/pull_courses.py has copied the courses here.
-     Editor builds start you straight on CP 0, without the lobby, the run's end, the
+     compile it with +course-maker on the end of src/VERSION (e.g.
+     2026.11.17-beta.00+course-maker), after python3 tools/pull_courses.py has copied the courses here.
+     Course maker builds start you straight on CP 0, without the lobby, the run's end, the
      Top 3s, spectating, or the FAQ. The scorecard shows once someone else is in. Ultimate + Ability 1, which spectates in other builds, is Freecam there:
      you fly as Jetpack Cat in Freemode, through walls, and leaving it drops Wrecking
      Ball on the walkable spot nearest you, still in Freemode. It works while Select holds
      something too.
-  3. Hold Interact and press Crouch for the editor's wheel, and keep holding Interact.
+  3. Hold Interact and press Crouch for the course maker's wheel, and keep holding Interact.
      Turn toward an option and click Primary Fire to pick it (on Defaults, Secondary
      Fire picks too, a step up); a group opens its own wheel. Picking the middle goes back a page. Let go of Interact to close it. Orbs and objects go where you
      aimed as you opened the wheel. Undo (far left) and Redo (far right) are on every
@@ -80,7 +80,7 @@ Making a course:
                      orb or object marked red meanwhile, Melee + Reload (Done)
                      stops, throwing away only the unplaced one. On the last CP too,
                      for the jump to the CP you add next: the import keeps them,
-                     and only editor builds load them until that CP exists.
+                     and only course maker builds load them until that CP exists.
        Defaults      What each new one gets, on two pages: Objects (orb sizes) and
                      Checkpoints (CP ring, end ring, and the grapples with their
                      cooldown,
@@ -91,15 +91,15 @@ Making a course:
                      Rainbow is None there) colors, every CP's without its own at
                      once: Primary Fire the color before, Secondary Fire the next.
                      Players start on these and can pick their own in the lobby.
-     There's nothing to export: the editor logs the whole course as the match starts,
+     There's nothing to export: the course maker logs the whole course as the match starts,
      then each edit, Undo and Redo included, so the log always has the course as it is,
      even if the game closes.
   4. Import the course as the newest log leaves it:
-       python3 tools/editor.py import
+       python3 tools/course_maker.py import
      It needs nothing else, so it works on any computer: the log has the whole course
      (CPs, orbs, objects, hints), the map, mode, and team it was made on, and its name.
      It writes the course's OverPy files into my-courses/<name>/, then compiles <name>.txt to
-     play (copied to the clipboard), <name> (editor).txt to keep editing, and <name> (lobby
+     play (copied to the clipboard), <name> (course maker).txt to keep editing, and <name> (lobby
      finder).txt to find its lobby (below), beside them. One of Ballkour's courses is changed on
      ballkour.com instead: paste the log in its Edit form there.
        --name, --author   rename it or credit someone else
@@ -122,7 +122,7 @@ Making a course:
      eyes are, toward the way you face, up and down too. Primary Fire sets the lobby there,
      Reload goes back to the usual spot, 500 m above CP 0, at the usual height up. Ability 1 shows the lobby as players will, as Wrecking
      Ball held there (again: back to the cat). Then
-       python3 tools/editor.py lobby
+       python3 tools/course_maker.py lobby
      writes the newest one into the course's checkpoints.opy and compiles its builds again.
        --opy       only write the OverPy files
        file        an Inspector log to read, instead of the newest with a lobby set
@@ -243,7 +243,7 @@ def write_cps(path, cps, defaults):
         last = i == len(cps) - 1
         # The line's orb has the default size, so a first orb with its own goes with the
         # rest. The last CP's line has no orb: its orbs (placed for its next CP's jump before
-        # that CP exists, which only editor builds load) all go with the rest.
+        # that CP exists, which only course maker builds load) all go with the rest.
         orbs = cp.get("orbs", [])
         sized_first = orbs and orbs[0][1]
         in_line = orbs and not sized_first and not last
@@ -255,7 +255,7 @@ def write_cps(path, cps, defaults):
         for orb, size in orbs[1 if in_line else 0 :]:
             rows["cpExtraOrbs"].append([((i, size, 0), False), (orb, fixed)])
         if last:
-            # Then its abilities, which only editor builds load, unless they're the ones
+            # Then its abilities, which only course maker builds load, unless they're the ones
             # Expand Data gives it without them (LAST_ABILITIES)
             abilities = cp.get("abilities")
             rows["cps"].append(
@@ -421,7 +421,7 @@ def main():
     lobby_parser.set_defaults(run=lambda args: course_import.set_lobby(args))
 
     new_parser = commands.add_parser(
-        "new", help="start a new course: a blank one, and its editor build"
+        "new", help="start a new course: a blank one, and its course maker build"
     )
     course_options(new_parser)
     new_parser.add_argument(

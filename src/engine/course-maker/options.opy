@@ -1,5 +1,5 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # What the wheel's options do to the course: CPs (Add, Delete, Checkpoint Option),
 # goal orbs and objects, and what Remove Object would take
@@ -26,11 +26,11 @@ def findRemovePick():
             editorGrab[17] = editorScratch[editorGrab[11]][1]
 
 
-# A blank course (tools/editor.py new): two CPs at vect(0, 0, 0), where nothing's placed,
-# marked blank (blankCps 2) as Expand Data builds them (Match: Start Editor). The first
+# A blank course (tools/course_maker.py new): two CPs at vect(0, 0, 0), where nothing's placed,
+# marked blank (blankCps 2) as Expand Data builds them (Match: Start Course Maker). The first
 # player in puts them where they stand, so starting on CP 0 leaves everyone in the spawn room, and
 # nothing shows. Place Start then places the start, and Place End the finish, where the
-# editor aims (Checkpoint Option), and the rest of the editor works as on any course
+# editor aims (Checkpoint Option), and the rest of the course maker works as on any course
 # (user, 2026-11-20: the whole wheel from the start, no placeholders to move).
 def startBlankCourse():
     @Name "Blank Course"

@@ -280,7 +280,7 @@ def disableSpectator():
             cpTips()
         else:
             # Freemode has no cooldowns, but Wrecking Ball can come back with one from
-            # before spectating (Editor: Freecam), which the reset above clears otherwise
+            # before spectating (Course Maker: Freecam), which the reset above clears otherwise
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
         showCpNameplate()
         eventPlayer.isLoading = false
@@ -530,8 +530,8 @@ rule "Freecam Start":
     @Condition eventPlayer.spectating[0] == true
     @Condition eventPlayer.getHero() == Hero.JETPACK_CAT
 
-    # As the editor's cat (Editor: Freecam): Ability 2 shows as there, but only reads as
-    # held, Ability 1 shows as off, the crawl's off, and a key still down from the way in
+    # As the course maker's cat (Course Maker: Freecam): Ability 2 shows as there, but only reads
+    # as held, Ability 1 shows as off, the crawl's off, and a key still down from the way in
     # isn't a tap (Movement: Freecam Speed)
     eventPlayer.setAbility1Enabled(false)
     eventPlayer.setAbility2Enabled(true)

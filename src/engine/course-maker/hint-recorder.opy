@@ -2,15 +2,15 @@
 #!rulePrefix "Hint Recorder"
 
 # The editor's editorPick while a hint is saved, which can happen with the wheel open
-# (Editor: Save Undo)
+# (Course Maker: Save Undo)
 macro PICK_HINT = -5
-# And while the Checkpoints page's Delete Hint deletes the CP's (Editor: Choose), past
+# And while the Checkpoints page's Delete Hint deletes the CP's (Course Maker: Choose), past
 # Copy's and Paste's picks
 macro PICK_HINT_DELETE = -9
 
 # When the route's last point was, in a lobby-only variable, as every player variable is taken
 #!define hintRecordLast hudRows
-# Whether a route's going, for the editor's HUD (Ready or Active), written only as it
+# Whether a route's going, for the course maker's HUD (Ready or Active), written only as it
 # changes: reading the route itself, the HUD updated with every point
 #!define isRouteActive hudAim
 
@@ -28,7 +28,7 @@ macro recordedCpAt(SLOT):
 rule "Record Route":
     @Event eachPlayer
     @Condition isEditorOn == true
-    # Turned on and off in the editor's wheel (Record Hints)
+    # Turned on and off in the course maker's wheel (Record Hints)
     @Condition isRecordingHints == true
     @Condition eventPlayer == editorPlayer
     @Condition (
@@ -154,13 +154,13 @@ rule "Record Jump":
 def saveHintRoute():
     @Name "Save Route"
 
-    # Wrapped so builds without +editor leave the subroutine out entirely
+    # Wrapped so builds without +course-maker leave the subroutine out entirely
     if isEditorOn:
         if not len(eventPlayer.hintRecording) or not isInStartRing(
             eventPlayer, eventPlayer.hintRecording[0]
         ):
             return
-        # A hint saved is an edit Undo can take back (Editor: Save Undo). Its message says
+        # A hint saved is an edit Undo can take back (Course Maker: Save Undo). Its message says
         # so even with the wheel open or Grab holding something: the wheel looks again
         # before its next pick.
         if hintScratch[eventPlayer.runCurrentCp] < 0:

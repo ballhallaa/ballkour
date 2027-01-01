@@ -42,7 +42,7 @@ from overpy import SRC, compile_files, courses, find_course, find_overpy
 ROOT = SRC.parent
 # +no-minify keeps the variables' names, for the loops this prints. Neither tag changes what
 # the rules do otherwise.
-BUILDS = {"to play": "+no-minify", "to edit": "+editor+no-minify"}
+BUILDS = {"to play": "+no-minify", "to edit": "+course-maker+no-minify"}
 # Compilers at once, at about 0.5 GB of memory each
 WORKERS = 4
 
@@ -98,35 +98,35 @@ ALLOWED = [
         " Opened again since, it goes back into the While, which waits (above).",
     ),
     (
-        "Editor: Wheel",
+        "Course Maker: Wheel",
         "While",
         1,
         "It runs only in Grab or repeat mode, and calls that mode's subroutine, whose own"
         " loop then runs at least once and waits at the end of every pass.",
     ),
     (
-        "Editor: Wheel",
+        "Course Maker: Wheel",
         "loop()",
         1,
         "It loops only if Interact is held as read right then (Loop If with the buttons"
         " spelled out), and the rule's first While then runs and waits.",
     ),
     (
-        "Editor: Step Route",
+        "Course Maker: Step Route",
         "While",
         1,
         "The inner one: each pass adds 1 to the stops taken, up to 2 a tick. The outer one"
         " waits.",
     ),
     (
-        "Editor: Live Edits",
+        "Course Maker: Live Edits",
         "While",
         1,
         "Each pass goes one CP on, up to the last. An edit can only move it back during one"
         " of its waits.",
     ),
     (
-        "Editor: Choose",
+        "Course Maker: Choose",
         "While",
         1,
         "Paste's: each pass goes one on in the clipboard, which it doesn't add to.",

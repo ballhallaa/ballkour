@@ -1,9 +1,9 @@
-"""Turns the course the in-game editor logs into a course: its OverPy files, and its
-Workshop code to paste. Used by tools/editor.py (import and new), which explains the
+"""Turns the course the in-game course maker logs into a course: its OverPy files, and its
+Workshop code to paste. Used by tools/course_maker.py (import and new), which explains the
 workflow.
 
-The editor logs the whole course to the Inspector log as the match starts, then each edit
-(src/engine/editor/export.opy), and latest_export plays the edits onto it, so an import
+The course maker logs the whole course to the Inspector log as the match starts, then each edit
+(src/engine/course-maker/export.opy), and latest_export plays the edits onto it, so an import
 needs nothing else: not the course's earlier files. It goes into my-courses/<name>/, made from
 scratch the first time. One of Ballkour's courses (an export with its number) is changed on
 ballkour.com instead, with its Edit form.
@@ -42,13 +42,14 @@ ELEMENT_LIMIT = 32768
 SAME = 0.006
 # How often the Hint Recorder takes a point, in seconds (Hint Recorder: Record Route)
 RECORD_STEP = 0.1
-# A goal orb's kind in the editor's export, which keeps them with the objects (OBJECT_ORB)
+# A goal orb's kind in the course maker's export, which keeps them with the objects (OBJECT_ORB)
 OBJECT_ORB = 12
 # A bounce pad's kind, gone (2026-12-20): an older log's are left out
 OBJECT_BOUNCE_PAD = 9
 
 
-# The editor's cp, last, and object lines since 2026-12-29 (src/engine/editor/export.opy)
+# The course maker's cp, last, and object lines since 2026-12-29
+# (src/engine/course-maker/export.opy)
 NEW_LINES = {
     "cp": re.compile(
         r"(\d+ \([^()]*\)) \(([^\s(),]+), ([^\s(),]+), ([^\s(),]+)\)"
@@ -66,7 +67,7 @@ def full_line(m):
     is how the rest here reads it. Three kinds of line had numbers nothing used any more: a
     0 between the grapples and the piledriver (shield bounces), with the rules on their own,
     two zeroes after the last CP's ring color (light shafts), and an object's size again (a
-    bounce pad's strength). ballkour.com's editor/import.js does the same (exportLine), so an
+    bounce pad's strength). ballkour.com's course-maker/import.js does the same (exportLine), so an
     unchanged course's lines stay the same as the ones it has saved."""
     new = m[1] in NEW_LINES and NEW_LINES[m[1]].fullmatch(m[2])
     if not new:
@@ -89,7 +90,7 @@ def full_line(m):
 
 
 # A line of a build from 2026-12-31 on: its time in the match, a letter, and the rest
-# (src/engine/editor/export.opy lists them)
+# (src/engine/course-maker/export.opy lists them)
 SHORT_RE = re.compile(r"(\s*(?:\[[^\]]*\]\s*)*)([a-z@+-])(?: (.*?))?\s*")
 _N = r"-?\d+(?:\.\d+)?"
 _V = f"{_N},{_N},{_N}"
@@ -139,7 +140,7 @@ def widen(text):
 def old_lines(lines):
     """A log's lines with those of builds from 2026-12-31 on as older builds logged them, to
     the letter, so a course's saved export doesn't change with them. The others are left as
-    they are. ballkour.com's editor/import.js does the same (oldLines)."""
+    they are. ballkour.com's course-maker/import.js does the same (oldLines)."""
     # The hint being logged: its CP, how many points and actions it has, and those so far
     out, hint = [], None
     for line in lines:
@@ -224,7 +225,7 @@ def inspector_logs(file=None):
 
 
 VECTOR_RE = re.compile(r"\([^()]*\)")
-# The course's lines in their order, after start (src/engine/editor/export.opy)
+# The course's lines in their order, after start (src/engine/course-maker/export.opy)
 HEADER_KINDS = ("course", "author", "map", "mode", "team", "point", "lobby")
 # A hint's lines the importers read (points lines, or point lines from builds before
 # 2026-12-21's)
@@ -242,7 +243,7 @@ class LiveCp:
 
 class LiveCourse:
     """The course a log's newest export starts, with the edits the live export logged after
-    it played onto it (src/engine/editor/export.opy): each edit's defaults line, the CPs it
+    it played onto it (src/engine/course-maker/export.opy): each edit's defaults line, the CPs it
     changed, and a shift line for a CP that came in or went out."""
 
     def __init__(self):
@@ -411,35 +412,35 @@ class BlankCourse(Exception):
 def latest_export(file=None):
     """The course as the newest Inspector log with one leaves it (the file given, else
     the newest log), as one export's lines from start to end, and the log it's in. The
-    editor logs the whole course as the match starts, then each edit
-    (src/engine/editor/export.opy); builds from before 2026-12-19 logged it at each Export
+    course maker logs the whole course as the match starts, then each edit
+    (src/engine/course-maker/export.opy); builds from before 2026-12-19 logged it at each Export
     Course."""
     for log in inspector_logs(file):
         try:
             found = replay_export(read_text(log).splitlines())
         except BlankCourse:
             sys.exit(
-                f"{log.name}: the course has no start and finish yet. In the editor, place"
+                f"{log.name}: the course has no start and finish yet. In the course maker, place"
                 " them first (Checkpoints > Place Start, then Place End)."
             )
         except (ValueError, IndexError) as e:
             sys.exit(
                 f"{log.name}: the course's edits don't add up ({e}). Host the course's"
-                " editor build again: it logs the whole course as the match starts."
+                " course maker build again: it logs the whole course as the match starts."
             )
         if found:
             return found, log
     where = file or "any Workshop Inspector log"
     sys.exit(
-        f"No course in {where}. In the course's editor build, turn on Options > Gameplay >"
+        f"No course in {where}. In its course maker build, turn on Options > Gameplay >"
         ' General > "Enable Workshop Inspector" and "Enable Workshop Inspector Log File",'
-        " then pick Misc. > Log Course on the editor's wheel (no need to restart the"
-        " match): the editor logs the course there, then each edit."
+        " then pick Misc. > Log Course on the course maker's wheel (no need to restart the"
+        " match): the course maker logs the course there, then each edit."
     )
 
 
 def parse_export(lines):
-    """The export as a course: cps as tools/editor.py's read_cps gives them, the
+    """The export as a course: cps as tools/course_maker.py's read_cps gives them, the
     defaults, hint recordings, and what it says about itself."""
     export = SimpleNamespace(
         defaults={},
@@ -490,7 +491,7 @@ def parse_export(lines):
             # saved its undo step's CP number as one until 2026-11-25. Left out.
             print(f"skipped a broken object on CP {int(numbers(rest)[0])}: {rest.strip()}")
         elif kind == "object" and int(numbers(rest)[1]) == OBJECT_ORB:
-            # A goal orb, which the editor keeps with the objects: kind, size, strength,
+            # A goal orb, which the course maker keeps with the objects: kind, size, strength,
             # location
             values = numbers(rest)
             orbs.setdefault(int(values[0]), []).append(
@@ -553,14 +554,14 @@ def parse_export(lines):
             # Its own ring color; it has no end
             "colors": (int(round(last[4])), 0) if len(last) > 4 else (0, 0),
             # Orbs and objects placed for its next CP's jump before that CP exists, which
-            # only editor builds load (Checkpoint: Expand Data)
+            # only course maker builds load (Checkpoint: Expand Data)
             "orbs": [
                 (pos, 0.0 if close(orb_size, defaults.get(1, 1)) else orb_size)
                 for pos, orb_size in orbs.get(len(cp_lines), [])
             ],
             "objects": objects.get(len(cp_lines), []),
-            # Its abilities and rules (freewalk...), for its next CP's jump, which only editor
-            # builds load, or None from an export made before them
+            # Its abilities and rules (freewalk...), for its next CP's jump, which only course
+            # maker builds load, or None from an export made before them
             "abilities": abilities_of(last[7:10]) if len(last) > 9 else None,
             "rules": int(round(last[10])) if len(last) > 10 else 0,
         }
@@ -580,18 +581,18 @@ def opy_string(text):
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-# A course made with the editor, in my-courses/<name>/: the files an official course has in
+# A course made with the course maker, in my-courses/<name>/: the files an official course has in
 # src/courses/ and leaderboards/, laid out the same way (see write_template)
 MAIN_TEMPLATE = """#!include "../../src/VERSION"
 #!include "../../src/game-settings.opy"
 # Shrinks the compiled script, so it pastes faster (see minify.js)
 #!postCompileHook "../../src/minify.js"
 
-# Made with Ballkour's editor (tools/editor.py import). The import rewrites the name, author,
-# and settings below each time, from the export and what it's given.
+# Made with Ballkour's course maker (tools/course_maker.py import). The import rewrites the name,
+# author, and settings below each time, from the export and what it's given.
 # The grapple's cooldown, in %: none, as Movement: Grapple Use also clears what's left of it
 #!define GRAPPLE_COOLDOWN 0
-# Courses made with the editor have no number of their own (-1, as 0 is a course)
+# Courses made with the course maker have no number of their own (-1, as 0 is a course)
 #!define COURSE_ID -1
 #!define COURSE_NAME "New Course"
 # Who made the course, credited under BALLKOUR.COM and in the description
@@ -613,7 +614,7 @@ settings editorCourseSettings("skirmish": {"enablePerks": false})
 LEADERBOARD_TEMPLATE = """#!mainFile "{main}"
 
 rule "Leaderboard":
-    # Not in editor builds, which have no lobby or run end to show it
+    # Not in course maker builds, which have no lobby or run end to show it
     @Condition isEditorOn == false
 
     # lb[i]: [0]name [1]time [2]mistakes
@@ -622,7 +623,7 @@ rule "Leaderboard":
     assistedLb = []
 """
 CHECKPOINTS_TEMPLATE = """#!mainFile "{main}"
-# Written by tools/editor.py import from the course the editor logged.
+# Written by tools/course_maker.py import from the course the course maker logged.
 # 1 once a checkpoint has other objects (cpObjects) or rules (cpRules:
 # freewalk, bhops), which Expand Data then reads (HAS_OBJECTS, HAS_FREEWALK)
 #!define CP_OBJECTS 0
@@ -642,7 +643,7 @@ rule "Checkpoints":
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, 0, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. The final checkpoint only has its location,
-    # then its abilities for editor builds unless they're vect(7, 0, 1).
+    # then its abilities for course maker builds unless they're vect(7, 0, 1).
     # Grapples: how many each attempt gets (0 to 5, 7 for any number), + 8 times the seconds
     # between them (0 to 5). The 0 was the shield bounces', gone.
     # Sizes come from cpDefaults. hintPack() keeps 2 decimals.
@@ -727,7 +728,7 @@ def gamemode_setting(export, args, current, point=0):
         mode_key = "practiceRange"
     # No mode: Skirmish, which the courses use, or Team Deathmatch on a map Skirmish
     # doesn't have (Kanezaka, Petra, and the other deathmatch maps), as its two teams keep
-    # each course's spawn and team slots (ballkour.com's editor/import.js defaultMode)
+    # each course's spawn and team slots (ballkour.com's course-maker/import.js defaultMode)
     modes = names.get(("modes", map_key), [])
     if not mode_key and "skirmish" not in modes and "tdm" in modes:
         mode_key = "tdm"
@@ -751,7 +752,7 @@ def gamemode_setting(export, args, current, point=0):
 CONTROL_POINTS = ("all", "first", "second", "third")
 # A course on a Control map's point (--point, or the export's): CONTROL_POINT defined again,
 # right after game-settings.opy's 0. Courses on other maps leave it out.
-POINT_LINES = """# On the map's control point {point} (tools/editor.py --point)
+POINT_LINES = """# On the map's control point {point} (tools/course_maker.py --point)
 #!allowMacroRedeclaration
 #!define CONTROL_POINT {point}
 """
@@ -778,23 +779,28 @@ def set_point(text, point):
 SETTINGS_RE = re.compile(r"^settings editorCourseSettings\((.*)\)$", re.M)
 # A course on team 2 (--team 2): PLAYER_TEAM, TEAM_NUMBER, and the slots defined again, right after
 # game-settings.opy's team 1. Team 1 courses leave it out.
-TEAM_2 = """# Players start on team 2, the map's other spawn (tools/editor.py --team)
+TEAM_2 = """# Players start on team 2, the map's other spawn (tools/course_maker.py --team)
 #!allowMacroRedeclaration
 #!define PLAYER_TEAM Team.2
 #!define TEAM_NUMBER 2
 #!define TEAM_SLOTS "team1Slots": 0, "team2Slots": 12
 """
+# However its comment puts it: courses imported until 2026-12-31 name tools/editor.py there
+TEAM_2_RE = re.compile(
+    r"# Players start on team 2.*\n#!allowMacroRedeclaration\n#!define PLAYER_TEAM .*\n"
+    r"#!define TEAM_NUMBER .*\n#!define TEAM_SLOTS .*\n"
+)
 GAME_SETTINGS_INCLUDE = '#!include "../../src/game-settings.opy"\n'
 def set_team(text, team):
     """The course file's text, starting players on team `team` (1 or 2)."""
-    text = text.replace(TEAM_2, "")
+    text = TEAM_2_RE.sub("", text)
     if team == 2:
         text = text.replace(GAME_SETTINGS_INCLUDE, GAME_SETTINGS_INCLUDE + TEAM_2, 1)
     return text
 
 
 def update_main(main, export, args):
-    """A course of the editor's: its name, author, code, and game mode."""
+    """A course of the course maker's: its name, author, code, and game mode."""
     text = main.read_text()
     name = args.name or export.name
     author = args.author or export.author
@@ -860,7 +866,7 @@ def write_defaults(path, defaults):
 # cpDefaults[9] (its spot), [6] (its angle), and [8] (its tilt), each only when set. From the
 # lobby finder (set_lobby), and kept by an import (parse_export).
 LOBBY_COMMENT = (
-    "    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for\n"
+    "    # The lobby (tools/course_maker.py lobby): [9] where it holds players' eyes, 0 for\n"
     "    # 500 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees\n"
     "    # lower than usual they look\n"
 )
@@ -878,9 +884,9 @@ def write_lobby(path, lobby):
     text = LOBBY_LINE_RE.sub("", LOBBY_COMMENT_RE.sub("", path.read_text()))
     lines = ""
     if spot:
-        import editor
+        import course_maker
 
-        lines += f"    cpDefaults[9] = {editor.vect(spot)}\n"
+        lines += f"    cpDefaults[9] = {course_maker.vect(spot)}\n"
     if angle:
         lines += f"    cpDefaults[6] = {angle:g}\n"
     if tilt:
@@ -900,14 +906,14 @@ def write_course(main, export, args):
     """The export into the course's files. A hint the course already has keeps its
     keyframes: an export logs them as they are in-game, already simplified, and simplifying
     them again would wear them down with every import."""
-    import editor
+    import course_maker
 
     checkpoints = main.with_name("checkpoints.opy")
     write_defaults(checkpoints, export.defaults)
-    # An export from before the editor logged the lobby leaves the course's be
+    # An export from before the course maker logged the lobby leaves the course's be
     if export.lobby:
         write_lobby(checkpoints, export.lobby)
-    editor.write_cps(checkpoints, export.cps, export.defaults)
+    course_maker.write_cps(checkpoints, export.cps, export.defaults)
     hint_name, old_hints = hint_tool.read_hints(hint_tool.hints_path(main))
     hints = {}
     for cp, points, times, actions, anchors in export.hints:
@@ -938,17 +944,17 @@ def write_course(main, export, args):
 
 BUILD_KINDS = {
     "to play": ("", ""),
-    "with the editor": ("+editor", " (editor)"),
+    "with the course maker": ("+course-maker", " (course maker)"),
     # Only for finding where the lobby goes (src/engine/lobby-finder.opy, set_lobby)
     "to find the lobby": ("+lobby-finder", " (lobby finder)"),
 }
 
 
 def compile_builds(main, kinds=tuple(BUILD_KINDS)):
-    """The course's Workshop code: to play, with the editor (+editor), and the lobby
+    """The course's Workshop code: to play, with the course maker (+course-maker), and the lobby
     finder (+lobby-finder), in its own folder. From copies of src/ (and the course's folder),
     as each build sets its own VERSION."""
-    # The editor's labels up to date with the .po files first (labels-packed.opy)
+    # The course maker's labels up to date with the .po files first (labels-packed.opy)
     write_packed_labels()
     builds = {}
     with tempfile.TemporaryDirectory() as tmp:
@@ -1094,7 +1100,7 @@ def import_export(args):
 
 
 def new_course(args):
-    """A blank course to start a new one with: its folder and its editor build."""
+    """A blank course to start a new one with: its folder and its course maker build."""
     name = args.name or "New Course"
     folder = MY_COURSES / slug(name)
     if folder.exists():
@@ -1115,11 +1121,11 @@ def new_course(args):
     if args.opy:
         return
     copy_translations(main)
-    # Only the editor's: a blank course has nothing to play
-    builds = compile_builds(main, kinds=("with the editor",))
-    if copy_to_clipboard(builds["with the editor"]):
+    # Only the course maker's: a blank course has nothing to play
+    builds = compile_builds(main, kinds=("with the course maker",))
+    if copy_to_clipboard(builds["with the course maker"]):
         print(
-            "Copied the editor build to the clipboard: paste it in Workshop > Workshop"
+            "Copied the course maker build to the clipboard: paste it in Workshop > Workshop"
             " Settings > Paste Settings"
         )
 

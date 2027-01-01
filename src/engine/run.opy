@@ -195,7 +195,7 @@ rule "Load HUD":
     )
     # The course's credit under it, in the smallest text. Its own text: as one text's
     # subheader it sat beside the header (lab video). Who made the course is COURSE_AUTHOR,
-    # set in the course's file, after its number; a course made in the editor has none
+    # set in the course's file, after its number; a course made in the course maker has none
     # (COURSE_ID -1), so it says only who made it.
     creditHudText = _("Course @1 by @0") if COURSE_ID >= 0 else _("Course by @0")
     hudSubheader(
@@ -213,7 +213,7 @@ rule "Load HUD":
     )
     # Under it, the CP's text hint while hints are on (cpHint): one text for everyone, each
     # seeing their own CP's. It stays up, as a Big Message went before it could be read, in
-    # the middle size, broken at 70 characters (user's pick, 2026-12-18 labs). Not in editor
+    # the middle size, broken at 70 characters (user's pick, 2026-12-18 labs). Not in course maker
     # builds, whose courses have no text hints.
     if hasSettingsPage:
         hudSubtext(
@@ -458,7 +458,7 @@ rule "Load HUD":
     # The All-Time Top 3 lists the leaderboard's runs, with (Unassisted) after its title, or
     # in Assist Mode the assisted one's, with a pink (Assisted). The Lobby Top 3 lists the
     # lobby's assisted runs with the rest, marked with a pink •.
-    # The editor has no Top 3s
+    # The course maker has no Top 3s
     if not isEditorOn:
         allTimeRunsHudText = _("All-Time Top 3")
         topRunsHudText = _("Lobby Top 3")

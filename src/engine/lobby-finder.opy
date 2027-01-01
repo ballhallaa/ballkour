@@ -1,13 +1,13 @@
 #!mainFile "../main.opy"
 #!rulePrefix "Lobby Finder"
 
-# The lobby finder (+lobby-finder builds, tools/editor.py): a course's build only for finding
+# The lobby finder (+lobby-finder builds, tools/course_maker.py): a course's build only for finding
 # where its lobby goes (user, 2026-11-29). Players spawn in the sky where the lobby is, as
-# Freecam's Jetpack Cat (Editor: Freecam), with no run, HUD, or rings. The host's Interact
+# Freecam's Jetpack Cat (Course Maker: Freecam), with no run, HUD, or rings. The host's Interact
 # shows or hides the lobby's main page, which follows the cat, where its eyes are and the
 # way it faces (user, 2026-11-29, after trying it fixed at the set lobby), up and down too
 # (lobbyTilt: it was always the usual height up, user, 2026-11-29), Primary Fire sets the
-# lobby there and logs it for `tools/editor.py lobby` to write into its checkpoints.opy,
+# lobby there and logs it for `tools/course_maker.py lobby` to write into its checkpoints.opy,
 # Reload goes back to the usual spot, LOBBY_HEIGHT above CP 0, untilted, logged as the
 # lobby too, and Ability 1 previews the lobby as set, as Wrecking Ball, whose page stays
 # put. The host starts in that preview (user, 2026-12-13). The lobby the course has is logged
@@ -143,8 +143,8 @@ def startLobbyFinder():
         # the page hidden until Interact
         eventPlayer.isInLobby = true
         eventPlayer.lobbyPage = 0
-        # Freecam's cat, as the editor's (Editor: Freecam): through walls and floors, Jump
-        # flies up, Ability 2 shows as there but only reads as held, Ability 1 shows as off,
+        # Freecam's cat, as the course maker's (Course Maker: Freecam): through walls and floors,
+        # Jump flies up, Ability 2 shows as there but only reads as held, Ability 1 shows as off,
         # the crawl's off, and a key still down isn't a tap (Movement: Freecam Speed). The
         # fires, Reload, and Ability 1 only read as held, for the inputs below.
         eventPlayer.startForcingHero(Hero.JETPACK_CAT)
@@ -203,7 +203,7 @@ rule "Show Input":
 
 # Primary Fire: the course's lobby where the host's eyes are, facing their horizontal
 # angle and tilted to their vertical one (hostTilt), in the Inspector log for
-# tools/editor.py lobby: "l <course> <spot> <angle> <tilt> <name>". The page moves
+# tools/course_maker.py lobby: "l <course> <spot> <angle> <tilt> <name>". The page moves
 # there and shows (Lobby: Place, REEVAL_STRING).
 rule "Set Input":
     @Condition isLobbyFinderOn == true

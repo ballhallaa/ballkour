@@ -4,7 +4,7 @@
 
 # Which course this is, which the imports check a log for (tools/inspector_log.py), and the
 # source code's link, in one line (user, 2026-11-20: a line less), logged before
-# Initialize turns the Inspector off. Courses made with the editor have no number (-1).
+# Initialize turns the Inspector off. Courses made with the course maker have no number (-1).
 rule "Source Code":
     logToInspector(
         f"Welcome to Ballkour's course {COURSE_ID} ({COURSE_NAME})! Code: ballkour.com/source-code"
@@ -28,15 +28,15 @@ rule "Initialize":
     disableGamemodeCompletion()
     setMatchTime(0)
     # Off in every build while the match's first ticks build the course's data and texts.
-    # +inspector builds turn it on after (Inspector After Startup), and editor builds just
+    # +inspector builds turn it on after (Inspector After Startup), and course maker builds just
     # for Export Course.
     disableInspector()
     if isLobbyStatsOn:
         players = []
         # lobbyStats[i]: [0]players [1]rejoins [2]legitRuns [3]totalRunTime [4]totalRunTimeFormatted [5]totalMistakes [6]avgRunTime [7]avgRunTimeFormatted [8]avgMistakes
         lobbyStats = [0, 0, 0, 0, "00:00.00", 0, 0, "00:00.00", 0]
-    # Not in editor builds, which have no leaderboards (their rule is left out) or run end, nor
-    # the lobby finder, which has no runs
+    # Not in course maker builds, which have no leaderboards (their rule is left out) or run end,
+    # nor the lobby finder, which has no runs
     if hasSettingsPage:
         # timeToBeat[0] and [1]: the regular and assisted leaderboards' 10th place times in seconds,
         # each 0 while its leaderboard has fewer than 10 runs. A run's completion text shows the one
@@ -100,10 +100,10 @@ rule "Format Elapsed Time":
         loop()
 
 
-rule "Start Editor":
+rule "Start Course Maker":
     @Condition isEditorOn == true
 
-    # A blank course (Editor: Blank Course) is one as soon as Expand Data has built its CPs,
+    # A blank course (Course Maker: Blank Course) is one as soon as Expand Data has built its CPs,
     # before anyone sees them, so its rings stay hidden and its hint shows right away. Marked
     # at the host's spawn, they still showed for about a second while the host loaded in
     # (user, 2026-11-21), and marked at their join, the hint came late and the rings flashed

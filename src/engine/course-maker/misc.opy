@@ -1,5 +1,5 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # The first page's Show Nearby CPs (Choose turns it on and off). Its Server Load and
 # Location went to fit 250 CPs, and Out of Bounds for more CPs (user, 2026-11-27).
@@ -57,7 +57,7 @@ rule "Sync Nearby CPs":
         else:
             # The next CP to draw, unless it's past the last CP (deleted since)
             if editorNearPick[0] <= lastCp:
-                # Its data, read once (the editor's scratch, as nothing here waits)
+                # Its data, read once (the course maker's scratch, as nothing here waits)
                 editorScratch = cps[editorNearPick[0]]
                 createEffect(
                     editorPlayer,

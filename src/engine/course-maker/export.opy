@@ -1,5 +1,5 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # How long a hint's line gets before it's logged. One more point or action still goes on it, up to
 # 47 characters, and tight takes some out after. Each line costs the server about the same
@@ -31,11 +31,11 @@ macro liveLog(TEXT):
 
 # The live export (user, 2026-12-19: Export Course's tens of thousands of Inspector lines
 # crashed the game as the Inspector opened): the course goes into the Inspector log as it's
-# edited, for tools/editor.py import and ballkour.com, so there's nothing to export and
+# edited, for tools/course_maker.py import and ballkour.com, so there's nothing to export and
 # nothing's lost if the game closes. Once the match has started, the whole course (Live
 # Export), then each edit's CPs as they are after it (Live Edits), and a CP coming in or going
 # out as a shift line (Shift CPs). The importers play the edits onto the course
-# (course_import.py's latest_export, ballkour.com's editor/import.js). The lines start with
+# (course_import.py's latest_export, ballkour.com's course-maker/import.js). The lines start with
 # one letter (user, 2026-12-31), and their numbers go through tight:
 #   s <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors and light shaft's)> <blankCps>:
 #     the whole course starts
@@ -67,7 +67,7 @@ macro liveLog(TEXT):
 # A line of its own for each CP the editor clears outside Assist Mode, x <cp>
 #   (Checkpoint (No Skipping)), and x alone before each whole course, so ballkour.com can tell
 #   its maker which CPs they haven't cleared since they last changed them (clearedCps in its
-#   editor/import.js). The importers skip both.
+#   course-maker/import.js). The importers skip both.
 
 
 # A wait between lines. The Inspector's recording is only on for each line (liveLog): on,
@@ -145,7 +145,7 @@ def logCp():
                 )
             )
         # Its goal orbs and objects, one line each, goal orbs as kind OBJECT_ORB, which
-        # the import puts back on the CP's line and cpExtraOrbs (tools/editor.py)
+        # the import puts back on the CP's line and cpExtraOrbs (tools/course_maker.py)
         for liveItem in range(len(liveRow[5])):
             liveLog(
                 tight(
@@ -206,7 +206,7 @@ def logCp():
 # a tick, as one tick of it all could close the server. A CP coming in or going out meanwhile
 # (LIVE_AGAIN) starts it over: its e line never comes, so the importers read the next one.
 # Again with liveState set to LIVE_AGAIN (user, 2026-12-21): by Misc.'s Log Course, a new
-# host (Log For New Host), and the editor passed on (handEditor), as their game's log may
+# host (Log For New Host), and the course maker passed on (handEditor), as their game's log may
 # have none of it.
 # The importers take the newest whole course and the edits after it. After Live Edits is
 # done, as they share liveCp and the others (liveBusy): what it's logging comes again here.
@@ -238,7 +238,7 @@ rule "Live Export":
     liveLog("t {}".format(TEAM_NUMBER))
     # The control point it's on (CONTROL_POINT, 0 for none), which the import keeps
     liveLog("p {}".format(CONTROL_POINT))
-    # The lobby (tools/editor.py lobby, from the lobby finder): where it holds players'
+    # The lobby (tools/course_maker.py lobby, from the lobby finder): where it holds players'
     # eyes, 0 for the usual spot above CP 0, the horizontal angle they face, and how far
     # down it's tilted (cpDefaults[9], [6], and [8]), so an import keeps it
     liveLog(tight("l {} {} {}".format(cpDefaults[9], cpDefaults[6], cpDefaults[8])))
@@ -253,12 +253,12 @@ rule "Live Export":
 
 
 # Live Export's message for the log at the start, for everyone (user, 2026-12-30), near the
-# middle of the screen as Export Reminder's was (user, 2026-12-29): the header in the HUD's red, past the editor's lines and
-# before the controls list (at 4), under blank lines, as a HUD text can't sit lower than its
-# stack. Up from the first tick, not from the host's spawn, until FIRST_LOG_SHOWN seconds
-# after the log is done (user, 2026-12-29): the host's game often gets in only as the log
-# ends, ~5 s into the match, so 5 seconds from the start could be over before they see it.
-# Hero select shows no HUD texts or messages (user, 2026-12-29).
+# middle of the screen as Export Reminder's was (user, 2026-12-29): the header in the HUD's red,
+# past the course maker's lines and before the controls list (at 4), under blank lines, as a HUD
+# text can't sit lower than its stack. Up from the first tick, not from the host's spawn, until
+# FIRST_LOG_SHOWN seconds after the log is done (user, 2026-12-29): the host's game often gets in
+# only as the log ends, ~5 s into the match, so 5 seconds from the start could be over before they
+# see it. Hero select shows no HUD texts or messages (user, 2026-12-29).
 macro FIRST_LOG_SHOWN = 5
 
 
@@ -302,7 +302,7 @@ rule "Say First Log":
 
 # The whole course again for a new host, as the one before left (Live Export), each host
 # once. Not for the first host, marked as they join (Player: Joins), before they spawn: the
-# log at the start is theirs. The mark is lbInfoRow, which only the lobby uses (not in editor
+# log at the start is theirs. The mark is lbInfoRow, which only the lobby uses (not in course maker
 # builds).
 rule "Log For New Host":
     @Condition isEditorOn == true

@@ -22,7 +22,7 @@ lines = lines.filter(function (line, i) {
     return i <= variablesStart || !COMMENT.test(line);
 });
 
-// The version's tags are in the description: "\n\nv2026.11.17-beta.00+editor+no-minify \n\n"
+// The version's tags are in the description: "\n\nv2026.11.17-beta.00+course-maker+no-minify \n\n"
 if (variablesStart >= 0 && !/\\n\\nv\S*\+no-minify[+ ]/.test(content)) {
     var subroutinesStart = lines.indexOf("subroutines {");
     var declarationsEnd = lines.indexOf("}", subroutinesStart >= 0 ? subroutinesStart : variablesStart);
