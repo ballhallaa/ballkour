@@ -41,7 +41,7 @@ macro liveLog(TEXT):
 #     the whole course starts
 #   n <id> <name>, m <who> <name> (who made it, MAKER_LINES), @ <map>, g <mode>, t <team, 1 or
 #     2>, p <its control point, 0 for none>, l <the lobby's spot, 0 for the usual one> <its
-#     angle> <its tilt> (the lobby finder's l has the course's number first)
+#     angle> <its tilt> (the lobby finder logs an n and its l lines too, with no s before)
 #   then each CP (Log CP), and e <blankCps>: the whole course ends
 #   d, as s: an edit starts, then each CP it changed (Log CP)
 #   + <CP>, a CP came in there, and - <CP>, one went out
