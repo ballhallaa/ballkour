@@ -1,5 +1,5 @@
 rule "Hint Routes (CPs 0-9)":
-    # Written by tools/editor.py import: record routes with the course editor instead of editing by hand.
+    # Written by tools/course_maker.py import: record routes with the course maker instead of editing by hand.
     # hintData[b]: the routes from cps[10b] to cps[10b + 10] as one vector array, which
     # hintPack (src/hint-pack.js) packs into one string, 2 symbols a number, and Hints:
     # Decompress Routes unpacks. One line per CP, its number in a /* */ comment, as

@@ -16,12 +16,15 @@ rule "Checkpoints":
     cpDefaults[3] = 0
     cpDefaults[4] = 16
     cpDefaults[5] = 13
-    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for
+    # The lobby (tools/course_maker.py lobby): [9] where it holds players' eyes, 0 for
     # 500 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees
     # lower than usual they look
     cpDefaults[9] = vect(53.42, 39.58, -95.36)
     cpDefaults[6] = -12.62
     cpDefaults[8] = 28.55
+    # The lobby (tools/editor.py lobby): [9] where it holds players' eyes, 0 for
+    # 500 m above CP 0, [6] the horizontal angle they face, and [8] how many degrees
+    # lower than usual they look
     # cps is one compressed vector array, which Expand Data unpacks. Each line is a checkpoint:
     # its location, vect(grapples, shield bounces, isPiledriverAllowed), and its
     # orb location, or vect(0, 0, 0) without an orb. Put it where the jump takes the player. The
@@ -75,7 +78,7 @@ rule "Checkpoints":
             vect(16.68, 9.82, -38.98), vect(40, 0, 1), vect(0, 0, 0),
             vect(16.88, 4.72, -44.75), vect(40, 0, 1), vect(0, 0, 0),
             vect(16.44, 9.82, -38.65), vect(40, 0, 0), vect(0, 0, 0),
-            vect(86.31, 14.47, -63.79), vect(41, 0, 1), vect(0, 0, 0),
+            vect(86.31, 14.47, -63.79), vect(40, 0, 1), vect(0, 0, 0),
             vect(75.93, 12.66, -66.21), vect(41, 0, 1), vect(0, 0, 0),
             vect(89.96, 12.93, -60.32), vect(41, 0, 1), vect(0, 0, 0),
             vect(129.30, 14.74, -35.09), vect(40, 0, 1), vect(0, 0, 0),
