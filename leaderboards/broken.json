@@ -1,5 +1,6 @@
 {
   "courses": {
+    "5": {"reason":"This course uses an old movement function called Shield Bounces that we don't use anymore due to the impracticality.","at":"2027-01-01T04:46:13Z","by":"maker"},
     "11": {"reason":"December 2026 season 6 update","at":"2026-12-12T00:53:23Z","by":"admin"}
   }
 }
