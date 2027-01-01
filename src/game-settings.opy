@@ -18,7 +18,7 @@
 # Every entry turns perks off ("enablePerks": false): Overwatch keeps that per mode, not in
 # "general". The Practice Range's also turns off its training bots and partner.
 # Each course file also sets GRAPPLE_COOLDOWN, the grapple's cooldown in %, and COURSE_ID and
-# COURSE_NAME (in quotes), which Match: Source Code logs too, before this macro.
+# COURSE_NAME (in quotes), which the course maker and the lobby finder log too, before this macro.
 #!define gameSettings(DESCRIPTION, GAMEMODE) { \
     "main": { \
         "description": DESCRIPTION, \
