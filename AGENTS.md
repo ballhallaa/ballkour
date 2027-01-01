@@ -56,6 +56,8 @@ something fixed.
 - Scope bot changes by what they affect, never `(bot)` or `(leaderboard-bot)`: `(discord)` for
   anything seen on the Discord server (board posts, forums, roles, Onboarding), `(leaderboard)`
   for the in-game top 10s, and `(deps)` / `(ci)` for packages and workflows.
+- Changes to the in-game course maker take `(course-maker)`: `feat(course-maker): ...`. Older
+  commits have them under `(editor)`, its old name, so don't copy those.
 - Branches: `feat/<slug>` for features (not `feature/`), plus `fix/`, `chore/`, `docs/`,
   `style/`, and so on.
 - Never commit a build tag in `src/VERSION` (below).
