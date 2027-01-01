@@ -16,7 +16,7 @@
 // ballkour.com, once its files are on live-data. With RENAME=1 (course.yml's update, after its name, maker, or
 // map changed there), what's there already is renamed to match the course as it is now: its role, its forums (and their
 // descriptions, and the general post's message, edited in place so its chat stays) and its Onboarding answer.
-// leaderboard-bot.yml's rename_courses does that for every course at once. With DELETE=1 (course.yml's delete, after it
+// ballkyrie.yml's rename_courses does that for every course at once. With DELETE=1 (course.yml's delete, after it
 // was deleted on ballkour.com), its Onboarding answer comes out (and its question too, if that was its last answer), then
 // its role is deleted. Its forums stay, with their posts, renamed with "-retired" on the end ("16│🇬🇮-gibby-test-retired"), still starting with its number.
 // The bot needs Manage Roles (and its own role above the course

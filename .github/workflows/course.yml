@@ -10,9 +10,9 @@ name: Course
 # its runs on a legacy board.
 # tools/course.py writes the course's files and its empty in-game top 10, checks that it compiles and
 # pastes with main's engine, and copies them to live-data, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data,
-# like the in-game top 10s, so they're committed there, not to main: ballkour.com's Get code and the leaderboard bot
+# like the in-game top 10s, so they're committed there, not to main: ballkour.com's Get code and Ballkyrie
 # read those paths from live-data first, so the course is playable within minutes, with no release. The bot lists it
-# from its line in courses.json. Then tools/leaderboard-bot/course-discord.mjs sets it up on Discord like the
+# from its line in courses.json. Then tools/ballkyrie/course-discord.mjs sets it up on Discord like the
 # other courses: its role, its two forums (one under Leaderboards, one under Courses), and its answer in Onboarding's
 # "Which Ball parkour maps do you play?", giving the role. If that fails, the course is added all the same, and it can
 # be run again by hand.
@@ -50,7 +50,7 @@ jobs:
       cancel-in-progress: false
     env:
       DATA_ROOT: ${{ github.workspace }}/live-data
-      # Players on live-data can be refs, not Discord IDs (tools/leaderboard-bot/refs.mjs)
+      # Players on live-data can be refs, not Discord IDs (tools/ballkyrie/refs.mjs)
       REF_SECRET: ${{ secrets.REF_SECRET }}
       DATA_REFS: ${{ vars.DATA_REFS }}
     steps:
@@ -113,7 +113,7 @@ jobs:
       # Onboarding answer are deleted, and its forums get "-retired" on the end of their names.
       - name: Set it up on Discord (role, forums, Onboarding), or take it off with delete
         continue-on-error: true
-        working-directory: tools/leaderboard-bot
+        working-directory: tools/ballkyrie
         env:
           ID: ${{ inputs.id }}
           RENAME: ${{ inputs.update && '1' || '' }}

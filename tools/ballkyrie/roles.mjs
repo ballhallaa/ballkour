@@ -24,7 +24,7 @@
 // below). And the badges heading, the empty role that heads the badges, to everyone with a Top 10 role or another
 // badge, and nobody else (see "The badges heading" below).
 //
-// Run by .github/workflows/leaderboard-bot.yml after the boards are posted, and once a day. Someone who joins the
+// Run by .github/workflows/ballkyrie.yml after the boards are posted, and once a day. Someone who joins the
 // server in between gets their roles from ball-bot the moment they join, from the list this saves (see "The join
 // roles" below). Settings come from the environment:
 //   DISCORD_BOT_TOKEN  the bot's token. Without it, the ratings are only printed.
