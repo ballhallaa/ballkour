@@ -12,7 +12,7 @@ _Wrecking Ball parkour courses for Overwatch_
 
 ## Courses
 
-![How to import a course: 1. In Overwatch, go to Play › More › Custom Games › Create. 2. Press Get code on a course at ballkour.com, then paste it in-game with Settings › Paste settings (the orange button with a plus). 3. Start the match. Good luck!](gallery/import-instructions.png)
+![How to play a course: 1. In Overwatch, go to Play › More › Custom Games › Create. 2. Press Get code on a course at ballkour.com, then paste it in-game with Settings › Paste settings (the orange button with a plus). 3. Start the match. Good luck!](gallery/import-instructions.png)
 
 Get every course's code at [ballkour.com/courses](https://ballkour.com/courses).
 
