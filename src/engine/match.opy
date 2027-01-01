@@ -2,15 +2,13 @@
 #!rulePrefix ""
 
 
-# Which course this is, which the imports check a log for (tools/inspector_log.py), and the
-# source code's link, in one line (user, 2026-11-20: a line less), logged before
-# Initialize turns the Inspector off. Courses made with the course maker have no number (-1).
+# The source code's link, logged before Initialize turns the Inspector off. It's a log's first
+# line, which the importers tell one game's log from the next by (FIRST_LINE_RE in
+# tools/course_import.py and ballkour.com's course-maker/import.js). It had "Welcome to" and the
+# course before it until January 2027 (user: not needed). The course maker and the lobby finder
+# log the course on a line of its own, n.
 rule "Source Code":
-    logToInspector(
-        f"Welcome to Ballkour's course {COURSE_ID} ({COURSE_NAME})! Code: ballkour.com/source-code"
-        if COURSE_ID >= 0
-        else f"Welcome to {COURSE_NAME}! Code: ballkour.com/source-code"
-    )
+    logToInspector("ballkour.com/source-code")
 
 
 #!rulePrefix "Match"
