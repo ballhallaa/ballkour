@@ -10,7 +10,7 @@
 //
 // The picture has today's names and avatars, and no ratings or Top %: those were from the day it was posted.
 //
-// Run by .github/workflows/leaderboard-bot.yml after bot.mjs, with the same settings (DATA_ROOT, DISCORD_BOT_TOKEN,
+// Run by .github/workflows/ballkyrie.yml after bot.mjs, with the same settings (DATA_ROOT, DISCORD_BOT_TOKEN,
 // REF_SECRET, DATA_REFS, DRY_RUN).
 import fs from "node:fs";
 import path from "node:path";
