@@ -1,7 +1,7 @@
 #!mainFile "../src/courses/6-rialto/6-rialto.opy"
 
 rule "Leaderboard":
-    # Not in editor builds, which have no lobby or run end to show it
+    # Not in course maker builds, which have no lobby or run end to show it
     @Condition isEditorOn == false
 
     # lb[i]: [0]name [1]time [2]mistakes, then a # discord: ID comment to link the player
