@@ -155,8 +155,16 @@ msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "Kanca takılıyken veya 15 m/s ve üzeri hızda zemin güvenli"
 
 #. file completion.opy, rule "Subroutine cpTips"
+msgid "Collect orange orb"
+msgstr "Turuncu küreyi topla"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Turuncu küreleri topla"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orb"
+msgstr "Mavi küreye kanca at"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Grapple blue orbs"

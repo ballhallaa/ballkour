@@ -155,8 +155,16 @@ msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "O chão é seguro com o gancho ou a partir de 15 m/s de velocidade"
 
 #. file completion.opy, rule "Subroutine cpTips"
+msgid "Collect orange orb"
+msgstr "Colete o orbe laranja"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "Colete os orbes laranja"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orb"
+msgstr "Enganche o orbe azul"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Grapple blue orbs"

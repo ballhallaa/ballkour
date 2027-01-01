@@ -17,7 +17,8 @@ macro missingOrbs(player):
 #   all safe.
 # - Its goal orbs not all grabbed, to the player. None are on getting to it, so every goal
 #   orb CP says it then (user, 2026-12-09: was only on a mistake). Its grapple orbs the same
-#   way (user, 2026-12-20).
+#   way (user, 2026-12-20). One orb or several goes by how many the CP has, not how many are
+#   left, as the reset brings them all back (user, 2027-01-01).
 # The freewalk tip comes first, as goal orbs often go with Grapple/Fireball freewalk.
 # Each only to those who haven't turned Checkpoint Messages off on the HUD page
 # (isCpMessagesOn).
@@ -46,9 +47,23 @@ def cpTips():
             )
         )
     if isCpMessagesOn(eventPlayer) and not hasAllOrbs(eventPlayer):
-        smallMessage(eventPlayer, _("Collect orange orbs"))
+        # cpData[6] has a bit per goal orb, so 1 is a single one
+        if eventPlayer.cpData[6] == 1:
+            smallMessage(eventPlayer, _("Collect orange orb"))
+        else:
+            smallMessage(eventPlayer, _("Collect orange orbs"))
     if isCpMessagesOn(eventPlayer) and hasGrappleOrbsLeft(eventPlayer):
-        smallMessage(eventPlayer, _("Grapple blue orbs"))
+        if (
+            len(
+                eventPlayer.cpData[5].filter(
+                    lambda thing: thing[2] == OBJECT_GRAPPLE_ORB
+                )
+            )
+            == 1
+        ):
+            smallMessage(eventPlayer, _("Grapple blue orb"))
+        else:
+            smallMessage(eventPlayer, _("Grapple blue orbs"))
 
 
 rule "Checkpoint (No Skipping)":
