@@ -106,8 +106,11 @@ SHORT_LINES = {
     "p": ("export point", _N),
     "e": ("export end", _N),
 }
-# The ones with a name, which are the same but for their first word. The lobby finder's l has
-# the course's number and name too, so it never looks like the course's own above.
+# The ones with a name, which are the same but for their first word. The lobby finder's l had
+# the course's number and name too until January 2027 (user: a lot for one line). Now it logs
+# the same n as the course maker, once, then an l like the course's own above for each lobby.
+# Its n doesn't come after an s, which tells the two apart (finder in old_lines), and its l is
+# put back together with it.
 NAMED_LINES = {
     "n": "export course",
     "b": "export author",
@@ -116,6 +119,8 @@ NAMED_LINES = {
     "m": "maker",
     "l": "lobby",
 }
+# A log's first line (src/engine/match.opy)
+WELCOME_RE = re.compile(r"\s*(?:\[[^\]]*\]\s*)*Welcome to ")
 HINT_START_RE = re.compile(r"(\d+) (\d+) (\d+) ")
 # A point, <time> <location>, or an action, <start, end, kind> <where a grapple landed, or 0>
 HINT_ITEM_RE = re.compile(f"({_V}|{_N}) ({_V}|0)")
@@ -143,14 +148,28 @@ def old_lines(lines):
     they are. ballkour.com's course-maker/import.js does the same (oldLines)."""
     # The hint being logged: its CP, how many points and actions it has, and those so far
     out, hint = [], None
+    # The letter before, and the lobby finder's course, its number and name, in its log
+    last, finder = "", None
     for line in lines:
         m = SHORT_RE.fullmatch(line)
         if not m:
+            # Another game's log starts
+            if WELCOME_RE.match(line):
+                last, finder = "", None
             out.append(line)
             continue
         time, kind, rest = m[1], m[2], m[3] or ""
         add = lambda text: out.append(f"{time}editor {text}")  # noqa: E731
-        if kind in SHORT_LINES and re.fullmatch(SHORT_LINES[kind][1], rest):
+        course = kind == "n" and last != "s" and re.fullmatch(r"(-?\d+) (.+)", rest)
+        last = kind
+        if course:
+            finder = course.groups()
+            continue
+        if kind != "l":
+            finder = None
+        if finder and re.fullmatch(SHORT_LINES["l"][1], rest):
+            add(f"lobby {finder[0]} {widen(rest)} {finder[1]}")
+        elif kind in SHORT_LINES and re.fullmatch(SHORT_LINES[kind][1], rest):
             add(f"{SHORT_LINES[kind][0]} {widen(rest)}")
         elif kind in NAMED_LINES and rest:
             add(f"{NAMED_LINES[kind]} {rest}")
