@@ -1,17 +1,17 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
-# The editor's HUD lines (Load HUD), at the top of the screen
+# The course maker's HUD lines (Load HUD), at the top of the screen
 
 
-# A value in an editor HUD line, white against its violet, as the rest of the HUD has them
+# A value in a course maker HUD line, white against its violet, as the rest of the HUD has them
 # (user, 2026-11-19: all violet was hard to read)
 macro white(VALUE):
     "<fgFFFFFFFF>{}</fg>".format(VALUE)
 
 
-# Who sees an editor HUD line: the editor, while COND holds. Cheaper than filtering every
-# player down to the editor (5 elements a text fewer, 2026-11-25 trim).
+# Who sees a course maker HUD line: the editor, while COND holds. Cheaper than filtering
+# every player down to the editor (5 elements a text fewer, 2026-11-25 trim).
 macro editorSees(COND):
     (editorPlayer if COND else null)
 
@@ -275,8 +275,8 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     # A blank course's next step: where its start, then its finish, come from (Blank Course),
-    # in the editor's purple with the options to pick in white, as the editor line shows its
-    # values (user, 2026-11-21: white, it read as the course's)
+    # in the course maker's purple with the options to pick in white, as the course maker line
+    # shows its values (user, 2026-11-21: white, it read as the course's)
     hudSubtext(
         editorSees(blankCps > 0),
         editorLabel(L_BLANK_START if blankCps == 2 else L_BLANK_FINISH),

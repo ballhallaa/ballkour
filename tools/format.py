@@ -21,8 +21,8 @@ against black 26.10.1: black's style changes a little each year. --fix also need
 and the OverPy VS Code extension, because it compiles every course before and after and
 only writes the changes if the compiled output is the same.
 
-It also checks the editor's labels (src/engine/editor/labels.opy): editorText is one array, each
-label at its index, with a "# index name" comment naming its L_* macro (or "unused"). One
+It also checks the course maker's labels (src/engine/course-maker/labels.opy): editorText is
+one array, each label at its index, with a "# index name" comment naming its L_* macro (or "unused"). One
 whose comment doesn't match its place, or whose macro has another value, fails the check,
 as the wheel would show the wrong label.
 """
@@ -138,8 +138,8 @@ def check_compiled_output(changed):
     """Exits unless every course compiles exactly the same with the changed files."""
     names = [course.relative_to(SRC) for course in courses()]
     # Tagged for every dev-only feature (declarations.opy), so their code is checked too.
-    # +editor leaves the lobby, FAQ, and spectating out, so it gets builds of its own.
-    tag_sets = ("+inspector+load+stats", "+editor")
+    # +course-maker leaves the lobby, FAQ, and spectating out, so it gets builds of its own.
+    tag_sets = ("+inspector+load+stats", "+course-maker")
     builds = [(tags, name) for tags in tag_sets for name in names]
     with tempfile.TemporaryDirectory() as tmp:
         files = {"before": [], "after": []}
@@ -189,7 +189,7 @@ def check_compiled_output(changed):
             )
 
 
-EDITOR = SRC / "engine/editor/labels.opy"
+EDITOR = SRC / "engine/course-maker/labels.opy"
 LABEL_RE = re.compile(r"#\s*(\d+)\s+(\S.*?)\s*$")
 
 
@@ -284,7 +284,7 @@ def main():
         elif (text := from_python(python, swapped)) != source:
             changed[file] = text
     failed = any(errors)
-    # The editor's labels, as they'll be written
+    # The course maker's labels, as they'll be written
     editor_text = changed.get(EDITOR) or (
         sources[files.index(EDITOR)] if EDITOR in files else None
     )

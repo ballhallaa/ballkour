@@ -1,12 +1,12 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # Written by tools/translations.py from labels.opy's Label Sources and the .po files: don't
 # edit it, run tools/translations.py (or tools/format.py --fix) after changing either.
 # Every label in every language: one string a language, in #!translations order, split at
 # run time. Then the editor's language's labels go first, flat (editorLabel, which a lookup
 # costs 4 elements fewer than editorText[language][label]), then which language that is
-# (EDITOR_LANG_AT), then every language's (editorLabelFor). Editor Language keeps the first
+# (EDITOR_LANG_AT), then every language's (editorLabelFor). Label Language keeps the first
 # part to the editor's.
 macro EDITOR_LANG_AT = 179
 

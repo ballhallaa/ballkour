@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Copies every course from the live-data branch into this checkout, so it compiles here
-(VS Code's OverPy: Compile, tools/editor.py, tools/hints.py status): each course's folder
+(VS Code's OverPy: Compile, tools/course_maker.py, tools/hints.py status): each course's folder
 (src/courses/<n>-<name>/) and its in-game top 10 (leaderboards/<n>-<name>.opy, and Paraíso's
 .json board).
 

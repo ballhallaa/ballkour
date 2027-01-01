@@ -21,7 +21,7 @@ lines up with spaces: pad a translation until it lines up in-game.
 OverPy adds a line's leading and trailing spaces back to every language, so those lines
 start with a color tag to keep their padding part of the translation.
 
-To check a translation in-game, switch to it from the list in the lobby, or in editor
+To check a translation in-game, switch to it from the list in the lobby, or in course maker
 builds by holding Ultimate + Jump + Primary/Secondary Fire (Prev./Next Language).
 """
 
@@ -44,20 +44,20 @@ ENTRY_RE = re.compile(r'^msgid ((?:".*"\n)+)msgstr ((?:".*"\n?)+)', re.M)
 SOURCE_RE = re.compile(r'\b_\(\s*((?:"(?:[^"\\\n]|\\.)*"\s*)+)\)')
 LITERAL_RE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 FILE_RE = re.compile(r"file (\S+), rule")
-# The editor's labels (Label Sources) and what Load Labels holds them as: one string per
+# The course maker's labels (Label Sources) and what Load Labels holds them as: one string per
 # language, the labels joined by LABEL_SEPARATOR, which no label may contain
-EDITOR_LABELS = SRC / "engine/editor/labels.opy"
-PACKED_LABELS = SRC / "engine/editor/labels-packed.opy"
+EDITOR_LABELS = SRC / "engine/course-maker/labels.opy"
+PACKED_LABELS = SRC / "engine/course-maker/labels-packed.opy"
 LABEL_SEPARATOR = "`"
 PACKED_HEADER = """#!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # Written by tools/translations.py from labels.opy's Label Sources and the .po files: don't
 # edit it, run tools/translations.py (or tools/format.py --fix) after changing either.
 # Every label in every language: one string a language, in #!translations order, split at
 # run time. Then the editor's language's labels go first, flat (editorLabel, which a lookup
 # costs 4 elements fewer than editorText[language][label]), then which language that is
-# (EDITOR_LANG_AT), then every language's (editorLabelFor). Editor Language keeps the first
+# (EDITOR_LANG_AT), then every language's (editorLabelFor). Label Language keeps the first
 # part to the editor's.
 """
 

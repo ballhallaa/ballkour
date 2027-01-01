@@ -119,7 +119,7 @@ rule "Checkpoint (No Skipping)":
     # The new CP starts with its grapple off cooldown, as a reset does (Reset Player):
     # loading it cleared its count, but not the button's own cooldown (user, 2026-11-30)
     eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-    # Onto the finish too, whose ring an editor course can put away from the last jump's
+    # Onto the finish too, whose ring a course maker course can put away from the last jump's
     # end ring (user, 2026-11-24)
     checkOffCp()
     if eventPlayer.isOffCp:
@@ -128,7 +128,7 @@ rule "Checkpoint (No Skipping)":
         stopBall()
         eventPlayer.setStatusEffect(null, Status.ROOTED, 0.2)
         eventPlayer.isLoading = false
-    # In editor builds the last CP's clear too, as their finish has no sound or green burst
+    # In course maker builds the last CP's clear too, as their finish has no sound or green burst
     # of its own (user, 2026-11-23/24/25)
     if isEditorOn or eventPlayer.runCurrentCp < lastCp:
         playEffect(
@@ -196,7 +196,7 @@ rule "Final Checkpoint Reached":
     @Event eachPlayer
     @Condition eventPlayer.runCurrentCp == lastCp
 
-    # Normal builds only, editor builds finish with the clear sound (user, 2026-11-25)
+    # Normal builds only, course maker builds finish with the clear sound (user, 2026-11-25)
     if hasSettingsPage:
         playEffect(
             eventPlayer, DynamicEffect.BAD_PICKUP_EFFECT, Color.GREEN, eventPlayer, 200
@@ -215,7 +215,7 @@ rule "Final Checkpoint Reached":
     if not eventPlayer.isRunFinished:
         eventPlayer.runCount++
         eventPlayer.isRunFinished = true
-        # The editor has no completion text or Top 3s
+        # The course maker has no completion text or Top 3s
         if hasSettingsPage:
             # From the stopped time itself: runTimeFormatted is the timer's last pass (Timer:
             # Update Run Format), a few hundredths behind it (user, 2026-12-27: 9:26.88 here,

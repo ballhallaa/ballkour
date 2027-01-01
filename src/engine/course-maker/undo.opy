@@ -1,14 +1,14 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # The CP or hint an Undo or Redo step is on (Undo or Redo): hudBoxTop, which only the lobby
-# uses, and editor builds have none
+# uses, and course maker builds have none
 macro stepCp = hudBoxTop
 
 # Undo and Redo: each edit's step (Save Undo), and taking it back or doing it again
 
 
-# sayLater's message (Editor), with Undo's or Redo's word before it (stepSaidAs)
+# sayLater's message (Course Maker), with Undo's or Redo's word before it (stepSaidAs)
 def sayStep():
     @Name "Say Step"
 

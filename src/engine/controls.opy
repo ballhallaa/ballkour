@@ -2,7 +2,7 @@
 #!rulePrefix "Controls"
 
 
-# Editor builds have no lobby, so no language list: there, Ultimate + Jump + either fire held
+# Course maker builds have no lobby, so no language list: there, Ultimate + Jump + either fire held
 # this long (s) turns the language back or forward (Prev./Next Language), and again each time
 # it passes while they stay held. A press did it in every build until too many players switched
 # by accident (user, 2026-12-24).
@@ -21,7 +21,8 @@ macro isHoldingLanguageKeys(player):
 
 
 # The Controls list, as Ultimate's pressed or the lobby or FAQ closes with it held: set once then,
-# so the list's texts don't each check every tick. The editor has no lobby or FAQ (HUD Input).
+# so the list's texts don't each check every tick. The course maker has no lobby or FAQ (HUD
+# Input).
 def syncCtrlsList():
     @Name "Sync Controls List"
 
@@ -87,9 +88,9 @@ rule "HUD Input":
     # (Lobby: Leave), Melee too as it's their close key
     if isFaqOpen(eventPlayer) or inLobby(eventPlayer):
         return
-    # Not the ones the editor holds back meanwhile, which it gives back itself as it's
-    # done (Editor: Wheel): either fire while its wheel is open, or Grab or repeat mode is on.
-    # Ultimate + Interact toggling Freemode mid-Grab let the fires shoot and grapple again
+    # Not the ones the course maker holds back meanwhile, which it gives back itself as it's
+    # done (Course Maker: Wheel): either fire while its wheel is open, or Grab or repeat mode is
+    # on. Ultimate + Interact toggling Freemode mid-Grab let the fires shoot and grapple again
     # (user, 2026-11-19). Those modes hold Ability 2 back again themselves while it's part of
     # a chord.
     # Melee too while the wheel's open or Grab or repeat mode is on, which hold it back
@@ -112,20 +113,20 @@ macro canUseCpControls(player):
     (not isSpectating(player) and player.runCurrentCp < placedLastCp)
 
 
-# Whether Freemode works: as the controls above, but on the last CP too in editor builds
+# Whether Freemode works: as the controls above, but on the last CP too in course maker builds
 # (freemodeCpEnd)
 macro canToggleFreemode(player):
     (not isSpectating(player) and player.runCurrentCp < freemodeCpEnd)
 
 
-# Whether Reset CP works: as the controls above, but on the last CP too in editor builds
+# Whether Reset CP works: as the controls above, but on the last CP too in course maker builds
 # (resetCpEnd)
 macro canResetCp(player):
     (not isSpectating(player) and player.runCurrentCp < resetCpEnd)
 
 
 # Whether the hint toggle works: before the last CP, on a course with hints. Its lines are
-# grayed out otherwise. The editor counts its hints (Hints: Count Hints), so the texts don't
+# grayed out otherwise. The course maker counts its hints (Hints: Count Hints), so the texts don't
 # read the hint arrays, which its edits change. The counts need their > 0: and/or hand on
 # the number itself, not true or false, and lineColors picks with it (100 hints: "0HINTS:").
 macro canToggleHints(player):
@@ -152,21 +153,21 @@ macro resetLine(player, KIND, PRESS_LINE, HOLD_LINE):
 
 
 # The editor (editorPlayer) has their wheel open, when some Ultimate combos do nothing
-# (Controls: Ultimate Input), and Reload cancels or stops (Editor: Wheel). Their lines gray
+# (Controls: Ultimate Input), and Reload cancels or stops (Course Maker: Wheel). Their lines gray
 # out meanwhile (user, 2026-11-19).
 macro isWheelOpenFor(player):
     (player == wheelEditor)
 
 
-# COND, and the editor's wheel not open, in editor builds: Freemode, Practice Mode, Assist
-# Mode, Hints, Prev./Next CP, and the Steps work while Grab moves something placed too (user,
-# 2026-11-24)
+# COND, and the course maker's wheel not open, in course maker builds: Freemode, Practice Mode,
+# Assist Mode, Hints, Prev./Next CP, and the Steps work while Grab moves something placed too
+# (user, 2026-11-24)
 macro unlessWheelOpen(COND):
     (((COND) and not isWheelOpenFor(localPlayer)) if isEditorOn else (COND))
 
 
-# A line without color arguments (New Run, the editor's), in gray unless OK, its white keys too
-# (lineColors)
+# A line without color arguments (New Run, the course maker's), in gray unless OK, its white keys
+# too (lineColors)
 macro lineInColor(TEXT, OK):
     (
         [lineColors(OK)].map(
@@ -204,7 +205,7 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # The editor's wheel (Editor: Wheel) at the very top, as in the hints HUD's line
+    # The course maker's wheel (Course Maker: Wheel) at the very top, as in the hints HUD's line
     if isEditorOn:
         ctrlsHudText[21] = _("Course Maker: <fgFFFFFFFF>@0 (Hold) + @1</fg>")
         hudSubheader(
@@ -214,7 +215,7 @@ rule "Load HUD":
             # Only the editor's, and not again while it's open, but in repeat mode (Select and
             # the rest) and Grab, which it opens from (Repeat Mode, Grab Mode; user,
             # 2026-11-23/24). The host's too while it's closed, as holding them takes it back
-            # (Editor: Wheel).
+            # (Course Maker: Wheel).
             lineInColor(
                 _(ctrlsHudText[21]),
                 (
@@ -231,7 +232,7 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-        # And Freecam under it (Editor: Freecam), not while the wheel's open
+        # And Freecam under it (Course Maker: Freecam), not while the wheel's open
         ctrlsHudText[22] = _("Freecam: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
             getAllPlayers().filter(
@@ -277,8 +278,8 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # The editor's Step Route back and on (Editor: Step Route), under Prev./Next CP. Back is
-    # gray on CP 0 and Next on the last CP; back from CP 0's own end still works. Both work
+    # The course maker's Step Route back and on (Course Maker: Step Route), under Prev./Next CP.
+    # Back is gray on CP 0 and Next on the last CP; back from CP 0's own end still works. Both work
     # while Grab moves something placed too (unlessWheelOpen).
     if isEditorOn:
         ctrlsHudText[20] = _("@0Prev. Step: @1@2 + @3 + @4</fg>")
@@ -328,7 +329,7 @@ rule "Load HUD":
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        # The editor's Grab and repeat mode too, whose chords are Melee's (Reset Checkpoint
+        # The course maker's Grab and repeat mode too, whose chords are Melee's (Reset Checkpoint
         # Input)
         grayUnless(resetLine(localPlayer, 0, 27, 2), canResetCp(localPlayer)).replace(
             atMark(2), inputBindingString(Button.RELOAD)
@@ -355,7 +356,7 @@ rule "Load HUD":
         getAllPlayers().filter(
             lambda localPlayer: controlsVisible(isViewingCtrlsList(localPlayer))
         ),
-        # Gray while the editor's wheel is open, not in Grab (user, 2026-11-24)
+        # Gray while the course maker's wheel is open, not in Grab (user, 2026-11-24)
         lineInColor(resetLine(localPlayer, 1, 28, 3), not isWheelOpenFor(localPlayer))
         .replace(atMark(0), inputBindingString(Button.ULTIMATE))
         .replace(atMark(1), inputBindingString(Button.RELOAD)),
@@ -438,7 +439,7 @@ rule "Load HUD":
         HUD_ORANGE,
         HudReeval.VISIBILITY_AND_STRING
     )
-    # The editor has no spectating, lobby, FAQ, or HUD page
+    # The course maker has no spectating, lobby, FAQ, or HUD page
     if not isEditorOn:
         ctrlsHudText[7] = _("Spectate: <fgFFFFFFFF>@0 + @1</fg>")
         hudSubheader(
@@ -516,7 +517,7 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    # Last in the editor's list, for everyone in it (HUD Input)
+    # Last in the course maker's list, for everyone in it (HUD Input)
     if isEditorOn:
         ctrlsHudText[16] = _("Prev. Language: <fgFFFFFFFF>@0 + @1 + @2 (Hold)</fg>")
         hudSubheader(
@@ -546,7 +547,7 @@ rule "Load HUD":
             HUD_ORANGE,
             HudReeval.VISIBILITY_AND_STRING
         )
-    # The editor has no spectating
+    # The course maker has no spectating
     if not isEditorOn:
         # What only works while spectating, under a line and a title of its own
         hudSubheader(
@@ -770,7 +771,7 @@ macro ultCourseInputReady():
                     or (ultInputIs(ULT_PREV_CP) and ownCp(eventPlayer) > 0)
                     # Next CP on the course, Route Step, and Practice Mode all need the
                     # player before the last CP, checked once for the 3 (2026-11-26 trim);
-                    # the editor's checks first, so they fold away in other builds
+                    # the course maker's checks first, so they fold away in other builds
                     or (
                         eventPlayer.runCurrentCp < placedLastCp
                         and (
@@ -805,7 +806,7 @@ macro ultInputReady():
                         not isFaqOpen(eventPlayer)
                         and (
                             (
-                                # The editor's Freecam (Editor: Freecam) instead of
+                                # The course maker's Freecam (Course Maker: Freecam) instead of
                                 # spectating, as it has neither that, the FAQ, nor the HUD
                                 # page
                                 (
@@ -861,7 +862,7 @@ rule "Ultimate Input":
             if isEditorOn and eventPlayer == editorPlayer and editorPage >= 0:
                 # For the editor in control, not everyone (user, 2026-11-22: another
                 # player's Prev. CP and New Run did nothing while it added a CP): nothing
-                # while the editor's wheel is open. Every combo (user, 2026-11-24) while Grab
+                # while the course maker's wheel is open. Every combo (user, 2026-11-24) while Grab
                 # moves something already placed, whose drop still goes to its CP (editorCp),
                 # and in repeat mode and while adding, which ignore their own keys while
                 # Ultimate is held: their pages are below -1.
@@ -890,7 +891,7 @@ rule "Ultimate Input":
             elif eventPlayer.ultInputKey == ULT_FREEMODE:
                 # Toggles Freemode once it's let go, unless Reload or Melee joined in first,
                 # which picks Practice Mode or Assist Mode instead, run by the next pass, or
-                # in the editor either fire, its Step Route (Editor: Step Route)
+                # in the course maker either fire, its Step Route (Course Maker: Step Route)
                 waitUntil(
                     (
                         isEditorOn
@@ -1052,7 +1053,7 @@ rule "Reset Checkpoint Input":
     @Condition (eventPlayer.hasSpawned() and not eventPlayer.isLoading) == true
     @Condition isFaqOpen(eventPlayer) == false
 
-    # The editor's Grab and repeat mode chord with Melee and Interact, so Reload resets in
+    # The course maker's Grab and repeat mode chord with Melee and Interact, so Reload resets in
     # both (user, 2026-11-23: Grab's edits were Reload's). With Melee it's Grab's
     # Discard/Done and Select's Done (user, 2026-11-24), which can end either the same
     # tick, before this checks, so Melee held, or
@@ -1134,7 +1135,7 @@ def freemodeInput():
         showCpNameplate()
         eventPlayer.isLoading = false
     # Not with the wheel open or mid-Grab or repeat mode, which hold it back until they end
-    # (Editor: Wheel)
+    # (Course Maker: Wheel)
     if not (isEditorOn and eventPlayer == editorPlayer and editorPage != -1):
         eventPlayer.allowButton(Button.MELEE)
 
@@ -1370,7 +1371,7 @@ rule "Load Hints HUD":
                 and isHudLineOn(localPlayer, HUD_CONTROLS)
                 else ""
             ),
-            # The editor has no FAQ, so its line shows the editor's wheel keys instead
+            # The course maker has no FAQ, so its line shows the course maker's wheel keys instead
             (
                 "{}\n".format(
                     editorLabelFor(localPlayer, L_MENU_KEYS)

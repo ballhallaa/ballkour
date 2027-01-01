@@ -12,7 +12,7 @@ something fixed.
 ## Layout
 
 - `src/ballkour.opy`: the engine's entry point, mostly `#!include`s of `src/engine/*.opy`
-  (the editor is in `src/engine/editor/`).
+  (the course maker is in `src/engine/course-maker/`).
 - `src/declarations.opy`: global/player variables, shared macros, and build tags.
 - `src/courses/<n>-<name>/<n>-<name>.opy`: one main file per course. It includes VERSION,
   game settings, declarations, its leaderboard, `checkpoints.opy`, `hints.opy`, and then
@@ -33,7 +33,7 @@ something fixed.
 - `.github/workflows/`: the bot, run pictures, courses, version check, and loop check.
   **Every workflow checks out `main`**, so a bot change only runs after a release. Only the
   loop check, once a day, checks out `develop`.
-- `my-courses/`: git-ignored output from `tools/editor.py`.
+- `my-courses/`: git-ignored output from `tools/course_maker.py`.
 
 ## Branches and releases
 
@@ -79,14 +79,14 @@ something fixed.
   stray `.po` files there. Copy `src/` and `leaderboards/` (`cp -rL`) somewhere else and
   compile the copy.
 - **Build tags:** add one or more to VERSION for test builds, for example
-  `2026.11.29-beta.00+editor+inspector`. The tags are `+editor` (the course editor, no
+  `2026.11.29-beta.00+course-maker+inspector`. The tags are `+course-maker` (no
   lobby), `+inspector`, `+load` / `+server-load`, `+stats`, `+all-ctrls`, `+lobby-finder`,
   and `+no-minify`. Tagged code is folded out at compile time, so it costs release builds
   nothing.
 
 ### Limits that matter
 
-- **Elements:** the cap is 32,768 per script. Courses sit around 24–26k, and 28k in editor
+- **Elements:** the cap is 32,768 per script. Courses sit around 24–26k, and 28k in course maker
   builds, so check the count after any engine change. Costs: a value or action node is 1, a
   number literal 2, `vect()` 7, a global read 2, a player var read 3, a custom string 5. A
   repeated subexpression is paid for at every use, so hoist it into a variable or
@@ -97,7 +97,7 @@ something fixed.
   element cap. Keep data rules around 1k elements.
 - **Texts:** HUD, in-world, and progress bar in-world texts share **one cap of 128 per
   server**. A create past the cap silently does nothing. A full server uses 111 in play, 119
-  with the HUD page open, and 124 with a run's info open too, or ~116 in the editor with
+  with the HUD page open, and 124 with a run's info open too, or ~116 in the course maker with
   Show Nearby CPs on, so count them before adding any.
 - **eachPlayer rules with conditions:** the server closes for "excessive Workshop script
   load" at around 62. Fold new per-player logic into an existing rule with the same
@@ -236,14 +236,16 @@ something fixed.
   UI text, code comments, docstrings, tool and bot messages, docs, commits, and PRs. Other
   languages follow their own rules.
 
-## Courses and the editor
+## Courses and the course maker
 
-- Courses are made in-game with the `+editor` build. It logs the whole course to the
+- Courses are made in-game with the `+course-maker` build. It logs the whole course to the
   Workshop Inspector log file as the match starts, then each edit (Options > Gameplay >
   General > Enable Workshop Inspector and Enable Workshop Inspector Log File).
-  `python3 tools/editor.py import` plays the edits onto the course and turns it into course
-  files. See
-  `tools/editor.py`'s docstring for the whole workflow, and `python3 tools/editor.py -h`.
+  `python3 tools/course_maker.py import` plays the edits onto the course and turns it into
+  course files. See `tools/course_maker.py`'s docstring for the whole workflow, and
+  `python3 tools/course_maker.py -h`.
+- In the code, `editor` names (`isEditorOn`, `editorPage`) are the course maker's, kept as
+  they're shorter. In comments, "the editor" is the player using it (`editorPlayer`).
 - Every course is on one list, `courses.json` on `live-data`, with its folder there
   too: 1–15 as well as the ones published on ballkour.com. New ones are added by
   `course.yml` / `tools/course.py`, and every course is written again

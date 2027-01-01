@@ -1,20 +1,20 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # Freecam (Ultimate + Ability 1, which spectates in other builds; user, 2026-11-19): flying
 # as Jetpack Cat, in Freemode, through walls and floors, to place things in the air and get
 # around. Leaving it puts Wrecking Ball right where the cat is, walkable or not, still in
 # Freemode. Anyone's, as it's no edit.
 
-# Both Freecams' speeds (Movement: Freecam Speed), the editor's then the spectators': the
-# normal speed (the editor's for control) and Secondary Fire's boost while held
+# Both Freecams' speeds (Movement: Freecam Speed), the course maker's then the spectators': the
+# normal speed (the course maker's for control) and Secondary Fire's boost while held
 macro FREECAM_SPEED = 100 if isEditorOn or isLobbyFinderOn else 300
 macro FREECAM_BOOST_SPEED = 600 if isEditorOn or isLobbyFinderOn else 400
 # The crawl, which a tap of Ability 2 turns on or off (user, 2026-11-22: was Ability 1
 # held, in the spectators'): 20% of either speed, the boost's too (user, 2026-11-22: was 33%)
 macro FREECAM_CRAWL = 0.2
 # A key held for something else, so neither Freecam key changes the speed: Ultimate's
-# shortcuts, and the editor's chords (Lock, with Interact) or the spectators' Ability 1 ones
+# shortcuts, and the course maker's chords (Lock, with Interact) or the spectators' Ability 1 ones
 # (Ability 1 + Ability 2 is X-Hair Player)
 macro freecamChord = eventPlayer.isHoldingButton(Button.ULTIMATE) or (
     isEditorChord(eventPlayer)
@@ -98,7 +98,7 @@ def editorFreecam():
             eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
 
 
-# The editor's cat with the wheel closed: the height it had as Crouch went down, and when,
+# The course maker's cat with the wheel closed: the height it had as Crouch went down, and when,
 # which the Wheel goes back to if it opens soon after. Global rules, as eachPlayer ones are
 # full (workshop-eachplayer-rule-budget); the Wheel runs first in a tick, so these miss the
 # press that opens it.

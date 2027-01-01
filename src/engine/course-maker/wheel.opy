@@ -1,5 +1,5 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
 # The wheel: its texts (Load Wheel) and effects, its pages and what picking an option does
 # (Choose), and the Wheel rule that opens it, runs Grab and repeat mode (grab.opy,
@@ -929,7 +929,7 @@ def chooseOption():
 macro WHEEL_CROUCH_SNAP = 0.5
 
 
-# How long (s) the host holds the wheel's keys to take the editor back after Transfer Control
+# How long (s) the host holds the wheel's keys to take the course maker back after Transfer Control
 # (Wheel; user, 2026-12-30: a press took it straight away). L_TAKE_BACK says it too.
 macro TAKE_BACK_HOLD = 3
 
@@ -942,7 +942,7 @@ rule "Wheel":
     # Not part of an Ultimate input
     @Condition eventPlayer.isHoldingButton(Button.ULTIMATE) == false
 
-    # Everyone sees its keys (Controls). The host takes the editor back while it's closed, by
+    # Everyone sees its keys (Controls). The host takes the course maker back while it's closed, by
     # holding them for TAKE_BACK_HOLD; anyone else is told who has it. Only Interact has to
     # stay held, as with the wheel open (below).
     if eventPlayer != editorPlayer:
@@ -953,7 +953,7 @@ rule "Wheel":
                 .replace(atMark(0), inputBindingString(Button.INTERACT))
                 .replace(atMark(1), inputBindingString(Button.CROUCH))
             )
-            # Or until it's theirs anyway, as whoever had it left (Keep Editor)
+            # Or until it's theirs anyway, as whoever had it left (Give To Host)
             waitUntil(
                 not eventPlayer.isHoldingButton(Button.INTERACT)
                 or eventPlayer == editorPlayer,
@@ -1167,7 +1167,7 @@ rule "Wheel":
     # Opened again while the ball came back (Interact stopped it): a rule only starts as its
     # keys go down, and these went down while it still ran, so it starts over itself. Pressed
     # twice at once, the second press was lost and left a crab (user, 2026-11-19). Only
-    # for whoever still has the editor: the host handing it on with Transfer Control still
+    # for whoever still has the course maker: the host handing it on with Transfer Control still
     # held Crouch + Interact, so it started over and took it straight back (user,
     # 2026-11-22). They press again, and hold, to take it back.
     if RULE_CONDITION and eventPlayer == editorPlayer:

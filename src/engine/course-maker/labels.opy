@@ -1,13 +1,13 @@
 #!mainFile "../../main.opy"
-#!rulePrefix "Editor"
+#!rulePrefix "Course Maker"
 
-# The editor's labels (Label Sources), the L_* index of each, and editorLabel to show one.
+# The course maker's labels (Label Sources), the L_* index of each, and editorLabel to show one.
 # Load Labels (labels-packed.opy) holds them as one string per language, split at run time, which cost ~670 elements fewer than a translated string per
 # label (2026-11-23). tools/translations.py writes it from Label Sources and the .po files,
 # and tools/format.py checks it's up to date.
 
 
-# A label in the editor's language (Editor Language), for a HUD text, in-world text, or
+# A label in the editor's language (Label Language), for a HUD text, in-world text, or
 # message only the editor sees
 macro editorLabel(LABEL):
     editorText[LABEL]
@@ -78,7 +78,7 @@ macro L_HUD_GRAB_RESET = 44
 macro L_HUD_GRAB_SIZE_RESET = 51
 macro L_UNDO = 48
 macro L_REDO = 49
-# What an edit's message says, and Undo's and Redo's (Editor: Save Undo, Undo or Redo)
+# What an edit's message says, and Undo's and Redo's (Course Maker: Save Undo, Undo or Redo)
 macro L_HINT_SAVED = 50
 macro L_CANCELED = 52
 macro L_UNDONE = 53
@@ -146,7 +146,7 @@ macro L_WHEEL_GAP = 112
 # A blank course's HUD line, for its start and for its finish (Blank Course)
 macro L_BLANK_START = 172
 macro L_BLANK_FINISH = 173
-# Who has the editor, for anyone else opening it (Wheel), and as it's passed on (handEditor)
+# Who has the course maker, for anyone else opening it (Wheel), and as it's passed on (handEditor)
 macro L_IS_EDITOR = 150
 macro L_NOW_EDITOR = 136
 # What the host holds to take it back, said as they press the keys (Wheel): its 3s is

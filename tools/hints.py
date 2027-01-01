@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Manage the hint routes compiled into each course (src/courses/<course>/hints.opy).
 
-They're recorded with the course editor's Record Hints and come in with the course it logs
-(see tools/editor.py). This deletes a course's hints on some CPs or all of them, or shows
+They're recorded with the course maker's Record Hints and come in with the course it logs
+(see tools/course_maker.py). This deletes a course's hints on some CPs or all of them, or shows
 which CPs have one:
        python3 tools/hints.py remove <course> <cp>...
        python3 tools/hints.py clear <course>
@@ -107,7 +107,7 @@ def pack(points, times, actions, anchors):
 
 def write_hints(path, name, hints):
     comments = [
-        "    # Written by tools/editor.py import: record routes with the course editor instead of editing by hand.",
+        "    # Written by tools/course_maker.py import: record routes with the course maker instead of editing by hand.",
         "    # hintData[b]: the routes from cps[10b] to cps[10b + 10] as one vector array, which",
         "    # hintPack (src/hint-pack.js) packs into one string, 2 symbols a number, and Hints:",
         "    # Decompress Routes unpacks. One line per CP, its number in a /* */ comment, as",

@@ -68,7 +68,7 @@ rule "Missed Checkpoint":
     # checks
     cpTips()
     cpResetPlayer()
-    # Practice Mode's run stays paused, and so does a finished one (editor builds' finish
+    # Practice Mode's run stays paused, and so does a finished one (course maker builds' finish
     # without Freemode)
     if (
         eventPlayer.isRunPaused
