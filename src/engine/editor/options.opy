@@ -471,11 +471,16 @@ def cpOption():
         else:
             saveUndo()
             # The jump lands where Grab put it, at its size, or back on the next CP, at its
-            # ring's size (user, 2026-12-30: Delete Endpoint kept the deleted one's)
+            # ring's size (user, 2026-12-30: Delete Endpoint kept the deleted one's). Or
+            # Delete Startpoint: the CP starts where the jump before it lands, at that end
+            # ring's size (user, 2026-12-31).
             readCpRow()
             if editorChoice == L_END_HERE:
                 cpOrbScratch[7] = editorAim
                 cpOrbScratch[8] = editorGrab[3]
+            elif editorChoice == L_START_DELETE:
+                cpOrbScratch[0] = cps[editorCp - 1][7]
+                cpOrbScratch[1] = cps[editorCp - 1][8]
             else:
                 cpOrbScratch[7] = cps[editorCp + 1][0]
                 cpOrbScratch[8] = cps[editorCp + 1][1]
@@ -570,12 +575,6 @@ macro ULT_ROUTE_STEP = 18
 # Held, the most stops a tick: each reads cps twice (hasOwnEnd), and each read a tick held
 # Select ~2.5% higher (selectlab S2/S3, 2026-11-25)
 macro ROUTE_HOLD_MOST = 2
-
-
-# Whether the CP's jump lands somewhere other than the next CP (cpLandings), which Step Route
-# stops at
-macro hasOwnEnd(routeCp):
-    (distance(cps[routeCp][7], cps[routeCp + 1][0]) > ROUTE_SAME_SPOT)
 
 
 # Whether a player stands on their CP's own end (in its end ring), for Prev. CP. By distance

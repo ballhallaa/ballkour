@@ -45,8 +45,10 @@ Making a course:
                      a CP's ring, away from its middle, it takes the ring; the middle
                      is left to what's on it. Then it marks the next.
                      Melee + Ability 2 deletes what's marked or held, no need to
-                     select it first: a CP's ring deletes the CP, its end ring goes
-                     back onto the next CP's start, a goal orb or object is removed.
+                     select it first: a CP's ring deletes the CP, or goes back onto
+                     the end ring before it if it was placed apart from it, its end
+                     ring goes back onto the next CP's start, and a goal orb or object
+                     is removed.
        Checkpoints   Place Start (a new CP after this one, which you go onto),
                      Place End (where this CP's jump lands), Colors (this CP's own ring,
                      end ring, and end ring light shaft colors, stepped like the Defaults'

@@ -627,6 +627,10 @@ msgid "Resize @0"
 msgstr "調整@0大小"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete Startpoint"
+msgstr "刪除起點"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "移動並調整@0大小"
 

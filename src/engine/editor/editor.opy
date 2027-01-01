@@ -78,8 +78,9 @@ macro EDITOR_OBJECTS = 5
 macro EDITOR_SETTINGS = 8
 # Place Start's and Place End's edits (Checkpoint Option), pages no more (user,
 # 2026-11-21: they go straight to placing, Select does the rest), but what their edits run
-# as, for Undo's labels: a new CP or a blank course's start or finish, this CP's end,
-# Delete CP, and Delete Endpoint (Select's). isAiming relies on them being 3 and 9.
+# as, for Undo's labels: a new CP or a blank course's start or finish, this CP's end, and
+# Select's Delete CP, Delete Startpoint, and Delete Endpoint. isAiming relies on them being
+# 3 and 9.
 macro EDITOR_START = 3
 macro EDITOR_END = 9
 # 10 was Export Course's Confirm and Cancel, gone with it (user, 2026-12-19: the course is
@@ -151,6 +152,14 @@ macro editorChoice = hudBoxAcross
 # An end ring this close to the next CP is that CP's start, not its own (Step Route, Show
 # Nearby CPs)
 macro ROUTE_SAME_SPOT = 0.1
+
+
+# Whether the CP's jump lands somewhere other than the next CP (cpLandings), which Step Route
+# stops at, and Select's deletes go by (Sync Grab HUD)
+macro hasOwnEnd(routeCp):
+    (distance(cps[routeCp][7], cps[routeCp + 1][0]) > ROUTE_SAME_SPOT)
+
+
 # How many of the nearest CPs Show Nearby CPs draws, 2 effects each and a third for an
 # own end ring, and an in-world text with its number (NEAR_TEXT_SIZE)
 macro NEAR_CPS = 50
