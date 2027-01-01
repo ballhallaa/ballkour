@@ -1,9 +1,9 @@
-# When the runs change, posts the new boards to Discord with the leaderboard bot from main
-# (.github/workflows/leaderboard-bot.yml there, which saves what it posted to leaderboards/history.json here), then
+# When the runs change, posts the new boards to Discord with Ballkyrie from main
+# (.github/workflows/ballkyrie.yml there, which saves what it posted to leaderboards/history.json here), then
 # gives out the roles. history.json changing starts it too: that's ballkour.com linking someone's legacy runs (or an
 # edit by hand), which can earn them Legacy Top 10 straight away. The bot's own saves to history.json don't start it
 # again, since they're pushed with the workflow's own token, and GitHub never starts a run for those.
-name: Leaderboard bot (new runs)
+name: Ballkyrie (new runs)
 
 on:
   push:
@@ -16,5 +16,5 @@ permissions:
 
 jobs:
   post:
-    uses: ballhallaa/ballkour/.github/workflows/leaderboard-bot.yml@main
+    uses: ballhallaa/ballkour/.github/workflows/ballkyrie.yml@main
     secrets: inherit
