@@ -138,13 +138,13 @@ def startLobbyFinder():
             lobbySetTilt = lobbyTilt
             placeLobby()
             # Logged too, as Set and Reset log theirs, so the log has the lobby from the start
-            # (user, 2026-12-28), with 0 for the usual spot (cpDefaults[9], as Live Export)
+            # (user, 2026-12-28), with 0 for the usual spot (cpDefaults[9]). The lines are Live
+            # Export's n and l: whose lobby it is once, here, then an l for each one (user,
+            # 2026-12-31: all of it was a lot for one line). The importers know them from the
+            # course maker's as no s comes before the n.
+            liveLog("n {} {}".format(COURSE_ID, COURSE_NAME))
             liveLog(
-                "l {} {} {}".format(
-                    COURSE_ID,
-                    "{} {} {}".format(cpDefaults[9], cpDefaults[6], cpDefaults[8]),
-                    COURSE_NAME
-                )
+                tight("l {} {} {}".format(cpDefaults[9], cpDefaults[6], cpDefaults[8]))
             )
         # In the lobby, which hides the run's HUD, rings, and hints and stops its rules, with
         # the page hidden until Interact
@@ -211,7 +211,7 @@ rule "Show Input":
 
 # Primary Fire: the course's lobby where the host's eyes are, facing their horizontal
 # angle and tilted to their vertical one (hostTilt), in the Inspector log for
-# tools/course_maker.py lobby: "l <course> <spot> <angle> <tilt> <name>". The page moves
+# tools/course_maker.py lobby: "l <spot> <angle> <tilt>", under Start's n line. The page moves
 # there and shows (Lobby: Place, REEVAL_STRING).
 rule "Set Input":
     @Condition isLobbyFinderOn == true
@@ -231,16 +231,7 @@ rule "Set Input":
     lobbyTilt = lobbySetTilt
     placeLobby()
     hostPlayer.lobbyPage = 1
-    enableInspector()
-    logToInspector(
-        "l {} {} {}".format(
-            COURSE_ID,
-            "{} {} {}".format(lobbySetSpot, lobbySetAngle, lobbySetTilt),
-            COURSE_NAME
-        )
-    )
-    if not isDebugOn:
-        disableInspector()
+    liveLog(tight("l {} {} {}".format(lobbySetSpot, lobbySetAngle, lobbySetTilt)))
     playEffect(hostPlayer, SOUND_DONE, null, hostPlayer, SOUND_VOLUME)
     smallMessage(hostPlayer, _("Lobby Set"))
 
@@ -278,10 +269,7 @@ rule "Reset Input":
             lobbyFinderSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
         )
     hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
-    enableInspector()
-    logToInspector("l {} 0 {} 0 {}".format(COURSE_ID, lobbyFinderAngle, COURSE_NAME))
-    if not isDebugOn:
-        disableInspector()
+    liveLog("l 0 {} 0".format(lobbyFinderAngle))
     playEffect(hostPlayer, SOUND_DONE, null, hostPlayer, SOUND_VOLUME)
     smallMessage(hostPlayer, _("Lobby Reset"))
 
