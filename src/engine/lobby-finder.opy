@@ -9,8 +9,7 @@
 # (lobbyTilt: it was always the usual height up, user, 2026-11-29), Primary Fire sets the
 # lobby there and logs it for `tools/course_maker.py lobby` to write into its checkpoints.opy,
 # Reload goes back to the usual spot, LOBBY_HEIGHT above CP 0, untilted, logged as the
-# lobby too, and Ability 1 previews the lobby as set, as Wrecking Ball, whose page stays
-# put. The host starts in that preview (user, 2026-12-13). The lobby the course has is logged
+# lobby too, and Ability 1 previews the lobby as set, whose page stays put. The host starts in that preview (user, 2026-12-13). The lobby the course has is logged
 # as the match starts, so the newest line is always where it goes.
 
 # The tilt for the way the host looks (Lobby: lobbyTilt): how far below START_ANGLE, where
@@ -25,48 +24,57 @@ macro hostTilt = max(
 macro lobbyArrival = directionTowards(lobbyCam, lobbyPos[0])
 
 
-# Preview: the lobby as set (Set, Reset), as its players see it: Wrecking Ball's mech parked
-# under it with the lobby's camera there, looking where players arrive looking, the page
-# shown (Lobby: Load), and turned back toward it when looking too far away (Lobby: Pull Back).
-# Again, back to the cat where the camera was (user, 2026-11-29). The host starts in it (Start,
-# user, 2026-12-13).
+# The host's view while flying: the lobby's kind of camera, at the cat's eyes, not the cat's own
+# view, which is a little behind them and about 1% wider, so the page changed size on every
+# switch (user's clip, 2026-12-31). What they see is what Set saves, too.
+macro startFlyingCamera():
+    hostPlayer.startCamera(
+        updateEveryFrame(hostPlayer.getEyePosition()),
+        updateEveryFrame(
+            hostPlayer.getEyePosition() + 50 * hostPlayer.getFacingDirection()
+        ),
+        0
+    )
+
+
+# Preview: the lobby as set (Set, Reset), as its players see it: the lobby's camera there,
+# looking where players arrive looking, the page shown (Lobby: Load), and turned back toward it
+# when looking too far away (Lobby: Pull Back). Again, back to flying where the camera was (user,
+# 2026-11-29). The host starts in it (Start, user, 2026-12-13).
+# Still the cat, parked far below, as it makes noises even when still (user, 2026-12-31), and
+# invisible from then on, so it isn't in the way of its camera. It was Wrecking Ball, but
+# a hero swap drops the camera and turns the player level for a few frames, even with a camera
+# held through it, so the view swung away on every switch (user's clips, 2026-12-31).
 def toggleLobbyPreview():
     @Name "Toggle Preview"
 
     if isLobbyFinderOn:
-        if hostPlayer.getHero() == Hero.JETPACK_CAT:
+        if not isInLobbyPreview(hostPlayer):
             # Loading until they face the page, so Pull Back doesn't turn them too, letting go
-            # short of it, and Follow leaves the page where it is if the cat's slow to go
+            # short of it
             hostPlayer.isLoading = true
-            hostPlayer.startForcingHero(Hero.WRECKING_BALL)
-            waitUntil(hostPlayer.getHero() == Hero.WRECKING_BALL, 1)
-            # Once the cat's gone, as Follow moves the page to it until then
+            hostPlayer.editorFreecamAt[2] = true
             lobbyCam = lobbySetSpot
             lobbyAngle = lobbySetAngle
             lobbyTilt = lobbySetTilt
             placeLobby()
             hostPlayer.lobbyPage = 1
-            # Its abilities off, as in the lobby, the fires, Reload, and Ability 1 still read
+            # Held on the page until they're turned to it, so the turn doesn't show
+            hostPlayer.setInvisibility(Invis.ALL)
+            hostPlayer.startCamera(lobbyCam, lobbyPos[0], 0)
+            # Its flying off, the fires, Reload, and Ability 1 still read
             hostPlayer.disallowButton(Button.SECONDARY_FIRE)
-            hostPlayer.disallowButton(Button.ABILITY_1)
-            hostPlayer.disallowButton(Button.ABILITY_2)
+            hostPlayer.disallowButton(Button.JUMP)
             hostPlayer.disallowButton(Button.CROUCH)
-            startLobbyCamera(hostPlayer)
             hostPlayer.setMoveSpeed(0)
-            hostPlayer.setJumpVerticalSpeed(0)
-            # On the ground under the usual spot, CP 0 or where the host spawned on a blank
-            # course (Start), as the cat's floors are off
-            hostPlayer.enableEnvironmentCollision()
-            hostPlayer.teleport(lobbyFinderSpot - vect(0, LOBBY_HEIGHT, 0))
             hostPlayer.applyImpulse(
                 hostPlayer.getVelocity() * -0.001,
                 0.001,
                 Relativity.TO_WORLD,
                 Impulse.CANCEL_CONTRARY_MOTION_XYZ
             )
-            # Until they do, as in a real lobby (Player: Joins): turned only once, right after
-            # the swap, the host could start the match looking away from the page (user,
-            # 2026-12-28)
+            # Until they do, as in a real lobby (Player: Joins): turned only once, the host
+            # could start the match looking away from the page (user, 2026-12-28)
             hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
             wait()
             while (
@@ -74,38 +82,37 @@ def toggleLobbyPreview():
             ):
                 hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
                 wait()
-            hostPlayer.isLoading = false
+            # Theirs to look around with, and the cat on CP 0, or where the host spawned on a
+            # blank course (Start)
+            startLobbyCamera(hostPlayer)
+            hostPlayer.teleport(lobbyFinderSpot - vect(0, LOBBY_HEIGHT, 0))
         else:
-            # The cat again, as Start makes it, its eyes where the camera was and looking the
-            # same way (user, 2026-12-25), no longer turned back toward the page (Lobby: Pull
-            # Back)
-            hostPlayer.editorFreecamAt[1] = hostPlayer.getFacingDirection()
+            # Flying again, its eyes where the camera was and looking the same way (user,
+            # 2026-12-25), no longer turned back toward the page (Lobby: Pull Back). There a
+            # moment before the camera's on it, so the way up doesn't show.
+            hostPlayer.isLoading = true
             hostPlayer.stopFacing()
             hostPlayer.isPulledToPage = false
-            hostPlayer.stopCamera()
-            hostPlayer.startForcingHero(Hero.JETPACK_CAT)
-            waitUntil(hostPlayer.getHero() == Hero.JETPACK_CAT, 1)
-            hostPlayer.setJumpVerticalSpeed(100)
-            hostPlayer.disableEnvironmentCollision(true)
+            hostPlayer.teleport(
+                lobbySetSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
+            )
+            wait(0.1)
+            startFlyingCamera()
             hostPlayer.allowButton(Button.SECONDARY_FIRE)
+            hostPlayer.allowButton(Button.JUMP)
             hostPlayer.allowButton(Button.CROUCH)
-            hostPlayer.setAbility1Enabled(false)
-            hostPlayer.setAbility2Enabled(true)
+            # The crawl off, and a key still down isn't a tap (Movement: Freecam Speed)
             hostPlayer.editorFreecamAt = [
                 null,
-                hostPlayer.editorFreecamAt[1],
                 null,
+                false,
                 null,
                 false,
                 hostPlayer.isFiringSecondaryFire()
                 + 2 * hostPlayer.isHoldingButton(Button.ABILITY_2)
             ]
             hostPlayer.setMoveSpeed(FREECAM_SPEED)
-            # Not lobbyCam, which Follow may have moved to the cat's eyes on CP 0 by now
-            hostPlayer.teleport(
-                lobbySetSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
-            )
-            hostPlayer.setFacing(hostPlayer.editorFreecamAt[1], Relativity.TO_WORLD)
+        hostPlayer.isLoading = false
 
 
 def startLobbyFinder():
@@ -158,7 +165,7 @@ def startLobbyFinder():
         eventPlayer.disallowButton(Button.PRIMARY_FIRE)
         eventPlayer.disallowButton(Button.RELOAD)
         eventPlayer.disallowButton(Button.MELEE)
-        eventPlayer.editorFreecamAt = [null, null, null, null, false, freecamKeys]
+        eventPlayer.editorFreecamAt = [null, null, false, null, false, freecamKeys]
         eventPlayer.setMoveSpeed(FREECAM_SPEED)
         # Eyes at the lobby, looking where its players arrive looking (Lobby: Load)
         eventPlayer.teleport(
@@ -178,6 +185,7 @@ rule "Follow":
     @Condition isLobbyFinderOn == true
     @Condition hostPlayer.lobbyPage == 1
     @Condition hostPlayer.getHero() == Hero.JETPACK_CAT
+    @Condition not isInLobbyPreview(hostPlayer)
     # Not while Preview is still on its way (Toggle Preview)
     @Condition hostPlayer.isLoading == false
 
@@ -210,10 +218,10 @@ rule "Set Input":
     @Condition hostPlayer.isInLobby == true
     @Condition hostPlayer.isHoldingButton(Button.PRIMARY_FIRE) == true
 
-    # Not in Preview, whose Wrecking Ball is parked on CP 0: clicking New Run there set the
-    # lobby at its eyes, which looked like a new run (user, 2026-12-25). Checked here, not as
-    # a condition, so leaving Preview with the fire held doesn't set it either.
-    if hostPlayer.getHero() != Hero.JETPACK_CAT:
+    # Not in Preview: clicking New Run there set the lobby, which looked like a new run (user,
+    # 2026-12-25). Checked here, not as a condition, so leaving Preview with the fire held
+    # doesn't set it either. Nor before the host is the cat (Start).
+    if isInLobbyPreview(hostPlayer) or hostPlayer.getHero() != Hero.JETPACK_CAT:
         return
     lobbySetSpot = hostPlayer.getEyePosition()
     lobbySetAngle = hostPlayer.getHorizontalFacingAngle()
@@ -237,14 +245,14 @@ rule "Set Input":
     smallMessage(hostPlayer, _("Lobby Set"))
 
 
-# Whether the host is the cat, for the Set line's color and the Preview line's words (Load
-# HUD): with the hero read in the text itself, the Set line stayed orange in Preview (user,
-# 2026-12-25)
+# Whether the host is flying, not in Preview, for the Set line's color and the Preview line's
+# words (Load HUD): with the hero Preview had then read in the text itself, the Set line stayed
+# orange in Preview (user, 2026-12-25)
 rule "Sync Cat":
     @Condition isLobbyFinderOn == true
-    @Condition (hostPlayer.getHero() == Hero.JETPACK_CAT) != isHostLobbyCat
+    @Condition (not isInLobbyPreview(hostPlayer)) != isHostLobbyCat
 
-    isHostLobbyCat = hostPlayer.getHero() == Hero.JETPACK_CAT
+    isHostLobbyCat = not isInLobbyPreview(hostPlayer)
     wait()
     if RULE_CONDITION:
         loop()
@@ -264,10 +272,11 @@ rule "Reset Input":
     lobbyAngle = lobbyFinderAngle
     lobbyTilt = 0
     placeLobby()
-    # Eyes there, looking at the page
-    hostPlayer.teleport(
-        lobbyFinderSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
-    )
+    # Eyes there, looking at the page. In Preview, only the camera, which follows lobbyCam.
+    if not isInLobbyPreview(hostPlayer):
+        hostPlayer.teleport(
+            lobbyFinderSpot - (hostPlayer.getEyePosition() - hostPlayer.getPosition())
+        )
     hostPlayer.setFacing(lobbyArrival, Relativity.TO_WORLD)
     enableInspector()
     logToInspector("l {} 0 {} 0 {}".format(COURSE_ID, lobbyFinderAngle, COURSE_NAME))
