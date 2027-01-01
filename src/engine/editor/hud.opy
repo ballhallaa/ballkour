@@ -214,10 +214,9 @@ rule "Load HUD":
         HudReeval.VISIBILITY_AND_STRING
     )
     # Adding, Remove Object's chord on its own line (user, 2026-11-20), and holding a CP's
-    # ring, Delete or Delete Endpoint (Delete, as the line is about the CP's ring already,
-    # user, 2026-11-22), or Select mode's pick, deleted without selecting it (user,
-    # 2026-11-25). In Grab above Place and Discard, under This Ring Only, and in Select
-    # mode under its cycle (user, 2026-11-25).
+    # ring, Delete CP, Delete Startpoint, or Delete Endpoint (user, 2026-11-22), or Select
+    # mode's pick, deleted without selecting it (user, 2026-11-25). In Grab above Place and
+    # Discard, under This Ring Only, and in Select mode under its cycle (user, 2026-11-25).
     hudSubtext(
         editorSees(
             (
@@ -239,9 +238,13 @@ rule "Load HUD":
         .replace(
             atMark(2),
             editorLabel(
-                [L_OBJECT_REMOVE, L_CP_DELETE, L_END_DELETE_NAME, L_OBJECT_REMOVE][
-                    editorPlayer.editorHud[6]
-                ]
+                [
+                    L_OBJECT_REMOVE,
+                    L_CP_DELETE,
+                    L_END_DELETE_NAME,
+                    L_OBJECT_REMOVE,
+                    L_START_DELETE_NAME
+                ][editorPlayer.editorHud[6]]
             )
         ),
         HudPosition.TOP,

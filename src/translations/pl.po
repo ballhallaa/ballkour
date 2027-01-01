@@ -627,6 +627,10 @@ msgid "Resize @0"
 msgstr "Zmień rozmiar: @0"
 
 #. file labels.opy, rule "Label Sources"
+msgid "Delete Startpoint"
+msgstr "Usuń start"
+
+#. file labels.opy, rule "Label Sources"
 msgid "Move & Resize @0"
 msgstr "Przenieś i zmień rozmiar: @0"
 
