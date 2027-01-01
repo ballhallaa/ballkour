@@ -4,10 +4,11 @@ name: Course
 # this as it's published, with the submission's id; the submission itself (its line in courses.json, with the
 # number and folder it goes in, and its export in exports/) is on the live-data branch. With update, it writes
 # any course's files again once its name, maker, map, layout, lobby, or text hints changed on the website (its folder and in-game top 10
-# stay; 1–15 too, which are on the same list), and renames its role, forums, and Onboarding answer to match. With delete, after it was deleted on the website,
-# it takes its files off live-data (its folder, in-game top 10, and export) and its role and Onboarding answer off
-# Discord; its forums stay, renamed with "-retired" on the end, and so does the course on the website, retired, with
-# its runs on a legacy board.
+# stay; 1–15 too, which are on the same list), and renames its role, forums, and Onboarding answer to match. With delete, after it was archived or deleted on the website,
+# it moves its folder to retired/ on live-data, takes its in-game top 10 off, and takes its role and Onboarding answer off
+# Discord; its forums stay, renamed with "-retired" on the end. An archived course stays on the website, retired, with
+# its runs on a legacy board. Once it's restored on the website, update takes its folder back out of retired/, and makes
+# its role and Onboarding answer again.
 # tools/course.py writes the course's files and its empty in-game top 10, checks that it compiles and
 # pastes with main's engine, and copies them to live-data, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy). They're live data,
 # like the in-game top 10s, so they're committed there, not to main: ballkour.com's Get code and Ballkyrie
@@ -33,7 +34,7 @@ on:
         type: boolean
         default: false
       delete:
-        description: "Take a course deleted on the website off live-data and Discord"
+        description: "Set aside a course archived or deleted on the website, and take it off Discord"
         type: boolean
         default: false
 
@@ -90,15 +91,16 @@ jobs:
           UPDATE: ${{ inputs.update }}
           DELETE: ${{ inputs.delete }}
         run: |
-          # With delete, what it took off (git add stages a path's removals too)
-          git add src/courses leaderboards exports
+          # With delete, what it took off (git add stages a path's removals too). retired/ may not be there yet, or any more.
+          mkdir -p retired
+          git add src/courses leaderboards exports retired
           # A change that wrote the same files (a maker's name changed and back, say) has nothing to commit
           if git diff --cached --quiet; then echo "The files didn't change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           line=$(python3 -c 'import json, sys; c = next(c for c in json.load(open("courses.json"))["courses"] if str(c.get("id")) == sys.argv[1]); print("%s %s by %s" % (c["n"], c["name"], c["author"]))' "$ID")
           if [ "$DELETE" = "true" ]; then
-            git commit -m "chore(courses): delete course $line" -m "Deleted on ballkour.com (submission $ID): its files come off; it stays on the website, retired."
+            git commit -m "chore(courses): delete course $line" -m "Archived or deleted on ballkour.com (submission $ID): its folder goes in retired/, or comes off for good once it can't be restored."
           elif [ "$UPDATE" = "true" ]; then
             git commit -m "feat(courses): update course $line" -m "Changed on ballkour.com (submission $ID)."
           else
