@@ -1,17 +1,17 @@
 // Makes the forum for clips of rollouts and routes people want to see in a course, as courses.json's routeIdeas says, with
 // a post for each map a course can be on: "🇲🇦 Aatlis". Only the bot makes posts there, and everyone else replies in them, so
-// no post is for a map that can't have a course. A Control map has one for each of its points ("🇬🇷 Ilios (Well)"), and
+// no post is for a map that can't have a course. A Control map has one for each of its points ("🇬🇷 Ilios (Point 2: Well)"), and
 // a map's seasonal versions share its post, which its message says. Each post's first message has a picture of the map,
 // route-ideas/<its name>.jpg (route-ideas/ilios-well.jpg), which the forum shows beside its title too.
 // The maps are tools/course.py's MAP_FLAGS, with their names in POSTS below: one that's in neither POSTS nor
 // LEFT_OUT stops it before it does anything, so add a new map here too, with its picture, and run it again. It's safe to
 // run again: it keeps the forum (one made by hand too) and the posts that are there, makes the ones that are missing,
-// gives a post whose message has changed here the new one, and adds a picture to one without it. It never deletes a post,
-// so one for a map taken out of POSTS is only listed.
+// gives a post whose message or picture has changed here the new one, and adds a picture to one without it. It never
+// deletes a post, so one for a map taken out of POSTS is only listed.
 // The bot needs Manage Channels, Manage Roles, Manage Threads, Send Messages, and Send Messages in Threads.
 //   DISCORD_BOT_TOKEN=… node route-ideas.mjs            dry run: says what it would do
 //   DISCORD_BOT_TOKEN=… DRY_RUN= node route-ideas.mjs   does it
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { api, sleep, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, bare, config, isRouteIdeas, postsIn } from "./forums.mjs";
 
@@ -23,10 +23,10 @@ const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
 // each with what it's called in the message
 const POSTS = [
   ["Aatlis", "aatlis"],
-  ...points("Antarctic Peninsula", "antarcticPeninsula", { Anomaly: [], "Drilling Rig": [], Icebreaker: [] }),
+  ...points("Antarctic Peninsula", "antarcticPeninsula", { "Drilling Rig": [], Icebreaker: [], Anomaly: [] }),
   ["Black Forest", "blackForest", { blackForestWinter: "Winter" }],
   ["Blizzard World", "blizzWorld"],
-  ...points("Busan", "busan", { Downtown: [], "MEKA Base": [], Sanctuary: [] }),
+  ...points("Busan", "busan", { Downtown: [], Sanctuary: [], "MEKA Base": [] }),
   ["Castillo", "castillo"],
   ["Château Guillard", "chateauGuillard", { chateauGuillardHalloween: "Halloween" }],
   ["Circuit Royal", "circuitRoyal"],
@@ -41,20 +41,20 @@ const POSTS = [
   ["Havana", "havana"],
   ["Hollywood", "hollywood", { hollywoodHalloween: "Halloween" }],
   ["Horizon Lunar Colony", "horizonLunarColony"],
-  ...points("Ilios", "ilios", { Lighthouse: ["iliosLighthouse"], Ruins: ["iliosRuins"], Well: ["iliosWell"] }),
+  ...points("Ilios", "ilios", { Lighthouse: ["iliosLighthouse"], Well: ["iliosWell"], Ruins: ["iliosRuins"] }),
   ["Junkertown", "junkertown"],
   ["Kanezaka", "kanezaka"],
   ["King's Row", "kingsRow", { kingsRowWinter: "Winter" }],
   ...points("Lijiang Tower", "lijiangTower", {
-    "Control Center": ["lijiangControlCenter", "lijiangControlCenterLny"],
-    Garden: ["lijiangGarden", "lijiangGardenLny"],
     "Night Market": ["lijiangNightMarket", "lijiangNightMarketLny"],
+    Garden: ["lijiangGarden", "lijiangGardenLny"],
+    "Control Center": ["lijiangControlCenter", "lijiangControlCenterLny"],
   }, { lijiangTowerLny: "Lunar New Year" }),
   ["Malevento", "malevento"],
   ["Midtown", "midtown"],
   ["Necropolis", "necropolis"],
   ["Neon Junction", "neonJunction"],
-  ...points("Nepal", "nepal", { Sanctum: ["nepalSanctum"], Shrine: ["nepalShrine"], Village: ["nepalVillage"] }),
+  ...points("Nepal", "nepal", { Village: ["nepalVillage"], Shrine: ["nepalShrine"], Sanctum: ["nepalSanctum"] }),
   ["New Junk City", "newJunkCity"],
   ["New Queen Street", "newQueenStreet"],
   ["Numbani", "numbani"],
@@ -66,6 +66,8 @@ const POSTS = [
   ["Rialto", "rialto"],
   ["Route 66", "route66"],
   ["Runasapi", "runasapi"],
+  // It isn't in Skirmish (2026-12-31), so its order is from Control: Beach was First in-game, and the other two are in
+  // the Overwatch wiki's order
   ...points("Samoa", "samoa", { Beach: [], Downtown: [], Volcano: [] }),
   ["Shambali Monastery", "shambaliMonastery"],
   ["Suravasa", "suravasa"],
@@ -74,18 +76,14 @@ const POSTS = [
   ["Volskaya Industries", "volskaya"],
   ["Watchpoint: Gibraltar", "watchpointGibraltar"],
 ];
-// What a post was called before, so it's renamed, not made again
-const RENAMED = {
-  "Antarctic Peninsula (Anomaly)": "Antarctic Peninsula (Sublevel)", // since Overwatch's rework of the map
-  "Antarctic Peninsula (Drilling Rig)": "Antarctic Peninsula (Labs)",
-};
 // The Workshop's own maps have no rollouts of their own
 const LEFT_OUT = ["workshopChamber", "workshopExpanse", "workshopExpanseNight", "workshopGreenScreen", "workshopIsland", "workshopIslandNight"];
 
-// A Control map's posts, one for each point, with the keys of the point's own (Team Deathmatch) maps. seasonal: the
+// A Control map's posts, one for each point, in the order of the lobby's Limit Valid Control Points (First, Second, and
+// Third), which is the number they have, with the keys of the point's own (Team Deathmatch) maps. seasonal: the
 // map's versions, which every point has.
 function points(name, key, each, seasonal = {}) {
-  return Object.entries(each).map(([point, own]) => [`${name} (${point})`, key, seasonal, own]);
+  return Object.entries(each).map(([point, own], i) => [`${name} (Point ${i + 1}: ${point})`, key, seasonal, own]);
 }
 
 // MAP_FLAGS in tools/course.py: { key: flag }
@@ -104,15 +102,17 @@ const forgotten = Object.keys(flags).filter((key) => !used.has(key));
 const unknown = [...used].filter((key) => !flags[key]);
 if (forgotten.length) throw new Error(`tools/course.py's MAP_FLAGS has maps that route-ideas.mjs doesn't: ${forgotten.join(", ")}`);
 if (unknown.length) throw new Error(`route-ideas.mjs has maps that tools/course.py's MAP_FLAGS doesn't: ${unknown.join(", ")}`);
+// A map's name without its point's number, "Ilios (Well)", which its picture has, as its post did at first
+const unnumbered = (map) => map.replace(/\(Point \d: /, "(");
 // A map's picture: "King's Row" → kings-row.jpg. They're Blizzard's own pictures of its maps, and our own screenshots.
-const pictureOf = (map) => `${map.normalize("NFKD").replace(/[\u0300-\u036f']/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
+const pictureOf = (map) => `${unnumbered(map).normalize("NFKD").replace(/[\u0300-\u036f']/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
 const pictureFile = (picture) => new URL(`./route-ideas/${picture}`, import.meta.url);
 const posts = POSTS.map(([map, key, seasonal = {}]) => {
   const title = `${flags[key]} ${map}`;
   const also = Object.values(seasonal);
   return {
     title,
-    was: RENAMED[map] && `${flags[key]} ${RENAMED[map]}`,
+    was: `${flags[key]} ${unnumbered(map)}`, // renamed, not made again
     map,
     picture: pictureOf(map),
     message: routeIdeas.message.replaceAll("{map}", title) + (also.length ? `\n${routeIdeas.seasonal.replaceAll("{season}", also.join(" and "))}` : ""),
@@ -212,9 +212,11 @@ for (const post of [...posts].reverse()) {
   const first = await api("GET", `/channels/${there.id}/messages/${there.id}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
   const rename = there.name !== title;
   const reword = !!first && first.content !== message;
-  const addPicture = !!first && !(first.attachments || []).some((a) => a.filename === picture);
+  // One that's changed here has another size: Discord keeps a file as it was sent
+  const has = first && (first.attachments || []).find((a) => a.filename === picture);
+  const addPicture = !!first && (!has || has.size !== statSync(pictureFile(picture)).size);
   if (!rename && !reword && !addPicture) { kept++; continue; }
-  const what = [rename && `renaming it to "${title}"`, reword && `changing its message to ${JSON.stringify(message)}`, addPicture && `adding ${picture}`].filter(Boolean);
+  const what = [rename && `renaming it to "${title}"`, reword && `changing its message to ${JSON.stringify(message)}`, addPicture && `${has ? "replacing" : "adding"} ${picture}`].filter(Boolean);
   say(`"${there.name}": ${what.join(", ")}`);
   changed++;
   if (DRY_RUN) continue;
