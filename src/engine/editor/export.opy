@@ -39,9 +39,9 @@ macro liveLog(TEXT):
 # one letter (user, 2026-12-31), and their numbers go through tight:
 #   s <last CP> <vect(cpDefaults' sizes)> <vect(its ring colors and light shaft's)> <blankCps>:
 #     the whole course starts
-#   n <id> <name>, b <author> (by), @ <map>, g <mode>, t <team, 1 or 2>, p <its control point, 0
-#     for none>, l <the lobby's spot, 0 for the usual one> <its angle> <its tilt> (the lobby
-#     finder's l has the course's number first)
+#   n <id> <name>, m <who> <name> (who made it, MAKER_LINES), @ <map>, g <mode>, t <team, 1 or
+#     2>, p <its control point, 0 for none>, l <the lobby's spot, 0 for the usual one> <its
+#     angle> <its tilt> (the lobby finder's l has the course's number first)
 #   then each CP (Log CP), and e <blankCps>: the whole course ends
 #   d, as s: an edit starts, then each CP it changed (Log CP)
 #   + <CP>, a CP came in there, and - <CP>, one went out
@@ -61,8 +61,9 @@ macro liveLog(TEXT):
 # The importers turn these into the lines builds from before 2026-12-31 logged, "editor export
 # cp ..." and so on (course_import.py's old_lines), and read those from there, so older logs work
 # as they are and a course's saved export stays the same.
-# In a code from ballkour.com, the makers come in the author line's place (MAKER_LINES),
-#   m <who> <name> each. The importers put the names together as the author.
+# Who made it is one m line, or in a code from ballkour.com, one for each maker (MAKER_LINES).
+#   The importers put the names together as the author. Builds from 2026-12-31 logged b
+#   <author> in its place outside ballkour.com's codes, which they still read.
 # A line of its own for each CP the editor clears outside Assist Mode, x <cp>
 #   (Checkpoint (No Skipping)), and x alone before each whole course, so ballkour.com can tell
 #   its maker which CPs they haven't cleared since they last changed them (clearedCps in its
@@ -228,7 +229,7 @@ rule "Live Export":
     liveLog("x")
     logDefaults()
     liveLog("n {} {}".format(COURSE_ID, COURSE_NAME))
-    # Who made it: the b line, or a line for each maker (game-settings.opy)
+    # Who made it: one line, or one for each maker (game-settings.opy)
     for liveCp in range(len(MAKER_LINES)):
         liveLog(MAKER_LINES[liveCp])
     liveLog("@ {}".format(getCurrentMap()))
