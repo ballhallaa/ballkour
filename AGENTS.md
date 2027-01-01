@@ -58,6 +58,8 @@ something fixed.
   for the in-game top 10s, and `(deps)` / `(ci)` for packages and workflows.
 - Changes to the in-game course maker take `(course-maker)`: `feat(course-maker): ...`. Older
   commits have them under `(editor)`, its old name, so don't copy those.
+- Changes to the lobby finder take `(lobby-finder)`: `feat(lobby-finder): ...`. `(lobby)` is for
+  the lobby players see. Older commits have both under `(lobby)`, so don't copy those.
 - Branches: `feat/<slug>` for features (not `feature/`), plus `fix/`, `chore/`, `docs/`,
   `style/`, and so on.
 - Never commit a build tag in `src/VERSION` (below).
