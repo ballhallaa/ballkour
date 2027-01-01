@@ -217,7 +217,8 @@ macro isPageLost(player):
         (
             isOnPage(player)
             and player.lobbyPage == 1
-            and player.getHero() == Hero.WRECKING_BALL
+            and player == hostPlayer
+            and isInLobbyPreview(player)
             and angleFromPage(player) > MARKER_ANGLE
         )
         if isLobbyFinderOn
@@ -1690,11 +1691,11 @@ rule "Show HUD Page":
 # adds to the server's load, and everyone in the lobby turns toward the same direction, as
 # their cameras are all at lobbyCam. The turn runs on the server, so it starts a round trip after
 # they look past PULL_ANGLE.
-# In the lobby finder, only Preview's Wrecking Ball, which shows the lobby as its players see
-# it (user, 2026-11-29): the cat's page follows its look (Lobby Finder: Follow)
+# In the lobby finder, only in Preview, which shows the lobby as its players see it (user,
+# 2026-11-29): the cat's page follows its look (Lobby Finder: Follow)
 macro isPulled(p):
     (
-        (isPullStarting(p) and p.getHero() == Hero.WRECKING_BALL)
+        (isPullStarting(p) and p == hostPlayer and isInLobbyPreview(p))
         if isLobbyFinderOn
         else isPullStarting(p)
     )

@@ -33,9 +33,12 @@ macro freecamSpeed = (
     if eventPlayer.isFiringSecondaryFire() and not freecamChord
     else FREECAM_SPEED
 ) * (FREECAM_CRAWL if eventPlayer.editorFreecamAt[4] else 1)
-# Jetpack Cat is Freecam's in both builds, but in the normal ones only once it's on
+# Jetpack Cat is Freecam's in both builds, but in the normal ones only once it's on. It's the
+# lobby finder's Preview's too, where it stays put.
 macro isFreecamCat = (
-    isEditorOn or isLobbyFinderOn or eventPlayer.spectating[2]
+    isEditorOn
+    or (isLobbyFinderOn and not isInLobbyPreview(eventPlayer))
+    or eventPlayer.spectating[2]
 ) and eventPlayer.getHero() == Hero.JETPACK_CAT
 
 
