@@ -7,9 +7,10 @@
 # Freemode. Anyone's, as it's no edit.
 
 # Both Freecams' speeds (Movement: Freecam Speed), the course maker's then the spectators': the
-# normal speed (the course maker's for control) and Secondary Fire's boost while held
+# normal speed (the course maker's for control) and Secondary Fire's boost while held, 4 times the
+# course maker's in the lobby finder, whose sky is a long way to fly across (user, 2026-12-31)
 macro FREECAM_SPEED = 100 if isEditorOn or isLobbyFinderOn else 300
-macro FREECAM_BOOST_SPEED = 600 if isEditorOn or isLobbyFinderOn else 400
+macro FREECAM_BOOST_SPEED = 2400 if isLobbyFinderOn else 600 if isEditorOn else 400
 # The crawl, which a tap of Ability 2 turns on or off (user, 2026-11-22: was Ability 1
 # held, in the spectators'): 20% of either speed, the boost's too (user, 2026-11-22: was 33%)
 macro FREECAM_CRAWL = 0.2
