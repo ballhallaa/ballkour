@@ -1,15 +1,17 @@
 // Makes the forum for clips of rollouts and routes people want to see in a course, as courses.json's routeIdeas says, with
 // a post for each map a course can be on: "🇲🇦 Aatlis". Only the bot makes posts there, and everyone else replies in them, so
 // no post is for a map that can't have a course. A Control map has one for each of its points ("🇬🇷 Ilios (Well)"), and
-// a map's seasonal versions share its post, which its message says.
+// a map's seasonal versions share its post, which its message says. Each post's first message has a picture of the map,
+// route-ideas/<its name>.jpg (route-ideas/ilios-well.jpg), which the forum shows beside its title too.
 // The maps are tools/course.py's MAP_FLAGS, with their names in POSTS below: one that's in neither POSTS nor
-// LEFT_OUT stops it before it does anything, so add a new map here too, and run it again. It's safe to run again: it
-// keeps the forum (one made by hand too) and the posts that are there, makes the ones that are missing, and gives a post whose message
-// has changed here the new one. It never deletes a post, so one for a map taken out of POSTS is only listed.
+// LEFT_OUT stops it before it does anything, so add a new map here too, with its picture, and run it again. It's safe to
+// run again: it keeps the forum (one made by hand too) and the posts that are there, makes the ones that are missing,
+// gives a post whose message has changed here the new one, and adds a picture to one without it. It never deletes a post,
+// so one for a map taken out of POSTS is only listed.
 // The bot needs Manage Channels, Manage Roles, Manage Threads, Send Messages, and Send Messages in Threads.
 //   DISCORD_BOT_TOKEN=… node route-ideas.mjs            dry run: says what it would do
 //   DISCORD_BOT_TOKEN=… DRY_RUN= node route-ideas.mjs   does it
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { api, sleep, TOKEN } from "./discord.mjs";
 import { CATEGORY, FORUM, bare, config, isRouteIdeas, postsIn } from "./forums.mjs";
 
@@ -21,7 +23,7 @@ const say = (text) => console.log(`${DRY_RUN ? "(dry run) " : ""}${text}`);
 // each with what it's called in the message
 const POSTS = [
   ["Aatlis", "aatlis"],
-  ...points("Antarctic Peninsula", "antarcticPeninsula", { Icebreaker: [], Labs: [], Sublevel: [] }),
+  ...points("Antarctic Peninsula", "antarcticPeninsula", { Anomaly: [], "Drilling Rig": [], Icebreaker: [] }),
   ["Black Forest", "blackForest", { blackForestWinter: "Winter" }],
   ["Blizzard World", "blizzWorld"],
   ...points("Busan", "busan", { Downtown: [], "MEKA Base": [], Sanctuary: [] }),
@@ -72,6 +74,11 @@ const POSTS = [
   ["Volskaya Industries", "volskaya"],
   ["Watchpoint: Gibraltar", "watchpointGibraltar"],
 ];
+// What a post was called before, so it's renamed, not made again
+const RENAMED = {
+  "Antarctic Peninsula (Anomaly)": "Antarctic Peninsula (Sublevel)", // since Overwatch's rework of the map
+  "Antarctic Peninsula (Drilling Rig)": "Antarctic Peninsula (Labs)",
+};
 // The Workshop's own maps have no rollouts of their own
 const LEFT_OUT = ["workshopChamber", "workshopExpanse", "workshopExpanseNight", "workshopGreenScreen", "workshopIsland", "workshopIslandNight"];
 
@@ -97,14 +104,22 @@ const forgotten = Object.keys(flags).filter((key) => !used.has(key));
 const unknown = [...used].filter((key) => !flags[key]);
 if (forgotten.length) throw new Error(`tools/course.py's MAP_FLAGS has maps that route-ideas.mjs doesn't: ${forgotten.join(", ")}`);
 if (unknown.length) throw new Error(`route-ideas.mjs has maps that tools/course.py's MAP_FLAGS doesn't: ${unknown.join(", ")}`);
+// A map's picture: "King's Row" → kings-row.jpg. They're Blizzard's own pictures of its maps, and our own screenshots.
+const pictureOf = (map) => `${map.normalize("NFKD").replace(/[\u0300-\u036f']/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
+const pictureFile = (picture) => new URL(`./route-ideas/${picture}`, import.meta.url);
 const posts = POSTS.map(([map, key, seasonal = {}]) => {
   const title = `${flags[key]} ${map}`;
   const also = Object.values(seasonal);
   return {
     title,
+    was: RENAMED[map] && `${flags[key]} ${RENAMED[map]}`,
+    map,
+    picture: pictureOf(map),
     message: routeIdeas.message.replaceAll("{map}", title) + (also.length ? `\n${routeIdeas.seasonal.replaceAll("{season}", also.join(" and "))}` : ""),
   };
 });
+const noPicture = posts.filter((p) => !existsSync(pictureFile(p.picture)));
+if (noPicture.length) throw new Error(`route-ideas/ has no ${noPicture.map((p) => p.picture).join(", ")}`);
 
 /* ---------- The forum ---------- */
 if (!TOKEN) throw new Error("No DISCORD_BOT_TOKEN");
@@ -173,28 +188,44 @@ const have = forum ? await postsIn(guild, forum) : [];
 const ours = have.filter((t) => t.owner_id === me);
 const QUIET = 1 << 12; // a message's flag: no notification
 let made = 0, changed = 0, kept = 0;
+// A message's body with the map's picture as its file. wrap: the rest of the request around the message.
+function withPicture({ map, picture }, message, wrap = (m) => m) {
+  const form = new FormData();
+  form.append("payload_json", JSON.stringify(wrap({ ...message, attachments: [{ id: 0, filename: picture, description: map }] })));
+  form.append("files[0]", new Blob([readFileSync(pictureFile(picture))], { type: "image/jpeg" }), picture);
+  return form;
+}
 // From the last map to the first, as a forum has its newest post on top
-for (const { title, message } of [...posts].reverse()) {
-  const post = ours.find((t) => t.name === title);
-  if (!post) {
-    say(`Making "${title}": ${JSON.stringify(message)}`);
+for (const post of [...posts].reverse()) {
+  const { title, was, message, picture } = post;
+  const there = ours.find((t) => t.name === title) || ours.find((t) => t.name === was);
+  if (!there) {
+    say(`Making "${title}", with ${picture}: ${JSON.stringify(message)}`);
     made++;
     if (DRY_RUN) continue;
-    await api("POST", `/channels/${forum.id}/threads`, { name: title, message: { content: message, flags: QUIET, allowed_mentions: { parse: [] } } });
+    const first = { content: message, flags: QUIET, allowed_mentions: { parse: [] } };
+    await api("POST", `/channels/${forum.id}/threads`, withPicture(post, first, (m) => ({ name: title, message: m })));
     await sleep(1500); // Discord slows down a bot that makes many at once
     continue;
   }
   // A post's first message has the post's id
-  const first = await api("GET", `/channels/${post.id}/messages/${post.id}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
-  if (!first || first.content === message) { kept++; continue; }
-  say(`Changing the message of "${title}" to ${JSON.stringify(message)}`);
+  const first = await api("GET", `/channels/${there.id}/messages/${there.id}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+  const rename = there.name !== title;
+  const reword = !!first && first.content !== message;
+  const addPicture = !!first && !(first.attachments || []).some((a) => a.filename === picture);
+  if (!rename && !reword && !addPicture) { kept++; continue; }
+  const what = [rename && `renaming it to "${title}"`, reword && `changing its message to ${JSON.stringify(message)}`, addPicture && `adding ${picture}`].filter(Boolean);
+  say(`"${there.name}": ${what.join(", ")}`);
   changed++;
-  if (!DRY_RUN) {
-    // Discord doesn't take a change in a closed post
-    if (post.thread_metadata && post.thread_metadata.archived) await api("PATCH", `/channels/${post.id}`, { archived: false });
-    await api("PATCH", `/channels/${post.id}/messages/${post.id}`, { content: message, allowed_mentions: { parse: [] } });
-  }
+  if (DRY_RUN) continue;
+  // Discord doesn't take a change in a closed post
+  const open = there.thread_metadata && there.thread_metadata.archived ? { archived: false } : {};
+  if (rename || "archived" in open) await api("PATCH", `/channels/${there.id}`, { ...open, ...(rename ? { name: title } : {}) });
+  const edit = { content: message, allowed_mentions: { parse: [] } };
+  if (addPicture) await api("PATCH", `/channels/${there.id}/messages/${there.id}`, withPicture(post, edit));
+  else if (reword) await api("PATCH", `/channels/${there.id}/messages/${there.id}`, edit);
+  await sleep(500);
 }
-const extra = ours.filter((t) => !posts.some((p) => p.title === t.name));
+const extra = ours.filter((t) => !posts.some((p) => p.title === t.name || p.was === t.name));
 for (const t of extra) say(`"${t.name}" isn't one of the maps here, so it's left as it is`);
 say(`${posts.length} maps: ${made} post${made === 1 ? "" : "s"} to make, ${changed} to change, and ${kept} left as ${kept === 1 ? "it is" : "they are"}`);
