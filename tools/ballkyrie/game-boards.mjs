@@ -5,8 +5,8 @@
 // from there first (boards.mjs liveFile), so a run sent from the website is in the game's code once its board is,
 // with no release. The copies on main are only where each started.
 //   DATA_ROOT=… node game-boards.mjs    rewrites every file whose top 10s aren't their boards', and lists them
-// The leaderboard bot runs it after posting the boards, and commits what it changed to live-data
-// (.github/workflows/leaderboard-bot.yml).
+// Ballkyrie runs it after posting the boards, and commits what it changed to live-data
+// (.github/workflows/ballkyrie.yml).
 // A file is written whole from its top 10s, so its lines are always laid out the same way, and a file that's already
 // up to date comes out unchanged.
 import fs from "node:fs";

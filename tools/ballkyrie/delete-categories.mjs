@@ -1,6 +1,6 @@
 // Deletes categories on the server, with every channel in them: the old per-course categories, now that each course
 // has its forums under Leaderboards and Courses (their messages copied by archive-channels.mjs). CATEGORIES is their
-// ids. Run by leaderboard-bot.yml's delete_categories; a dry run lists each category and its channels by name. A
+// ids. Run by ballkyrie.yml's delete_categories; a dry run lists each category and its channels by name. A
 // category is left as it is, and the run fails, if it's one forumTags lists (Leaderboards, Courses), has a forum in
 // it, or has one of the channels ballkour.com posts in (KEEP). The bot needs Manage Channels on them.
 //   DISCORD_BOT_TOKEN=… CATEGORIES="1 2 3" node delete-categories.mjs            dry run

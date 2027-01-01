@@ -1,8 +1,8 @@
 {
-  "name": "ballkour-leaderboard-bot",
+  "name": "ballkyrie",
   "private": true,
   "type": "module",
-  "description": "Posts leaderboard changes to the Ballkour Discord",
+  "description": "Ballkyrie, Ballkour's Discord bot: posts the boards, gives out the roles, draws the run pictures, and sets up the courses' channels",
   "scripts": {
     "start": "node bot.mjs",
     "dry-run": "DRY_RUN=1 node bot.mjs"

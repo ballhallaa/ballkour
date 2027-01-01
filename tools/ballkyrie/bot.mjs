@@ -10,7 +10,7 @@
 // course's own assistedChannel), and kept in history.json under "assisted". A course with nowhere to post it has
 // nothing posted, and isn't marked as posted either, so its newest assisted board goes out once it has somewhere.
 //
-// Run by .github/workflows/leaderboard-bot.yml. Settings come from the environment:
+// Run by .github/workflows/ballkyrie.yml. Settings come from the environment:
 //   DATA_ROOT=…        a checkout of the live-data branch, where history.json is saved. Only a dry run goes
 //                      without one, reading the branch as GitHub has it.
 //   DISCORD_BOT_TOKEN  the bot's token (without it, names and pictures from Discord are left out)
