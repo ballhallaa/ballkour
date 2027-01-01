@@ -336,6 +336,24 @@
       {"name": "ADRI1WIN74", "time": "1:28:03.--", "mistakes": 859},
       {"name": "JEMKA", "time": "1:50:46.--", "mistakes": 1212},
       {"name": "ANDY7675", "time": "1:51:06.--", "mistakes": 1821}
+    ],
+    "archives": [
+      {
+        "i": 1,
+        "from": "2027-01-01",
+        "to": "2027-01-01",
+        "at": "2027-01-01T08:29:04Z",
+        "name": "Paraíso",
+        "reason": "* Re-enabled grapple for some checkpoints that were missing grapple\n* Added a few new checkpoints\n* Made a bunch of checkpoints more practical\n* Adjusted size of some checkpoints for QOL/flow\n* Adjusted lobby position",
+        "boards": [],
+        "assisted": []
+      }
+    ],
+    "boards": [
+
+    ],
+    "assisted": [
+
     ]
   },
   "4": {
