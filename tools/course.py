@@ -28,9 +28,12 @@ or neither without any:
 
     python3 tools/course.py update <id> --data <live-data checkout>
 
-and with delete, once it was deleted there (its line says "deleted"): its folder, its in-game
-top 10, and its export come off the live-data checkout. Its runs are already on a legacy board
-(the website moved them there), and it stays on the website, retired:
+and with delete, once it was archived or deleted there (its line says "deleted"): its folder goes
+in retired/ on the live-data checkout, and its in-game top 10 comes off. Its runs are already on a
+legacy board, or off every board (the website moved them). It can be restored on the website, any
+time when it's archived, and for 90 days when it was deleted completely ("purged"), and update
+then takes its folder back out of retired/. Once a deleted one can't be, the website takes "back"
+off its line and runs delete again, which takes its folder and its export off for good:
 
     python3 tools/course.py delete <id> --data <live-data checkout>
 
@@ -77,6 +80,8 @@ import hints as hint_tool
 from overpy import SRC, compile_files
 
 LEADERBOARDS = ROOT / "leaderboards"
+# Where an archived or deleted course's folder is on live-data until it's restored
+RETIRED = "retired"
 # The same checks as the website's (COURSE_NAME_OK and COURSE_TEXT_OK in ballkour.com's
 # cloudflare/worker.js): letters in any language (with their accents), numbers, spaces, and a
 # little punctuation, so nothing in them can be read as OverPy (quotes, backslashes, # comments,
@@ -480,6 +485,15 @@ def update(args):
     entry = submission(data, args.id, needs_export=False)
     slug = entry["slug"]
     live = data / "src" / "courses" / slug
+    # One that was archived or deleted, and restored on the website: its folder is still set aside
+    aside = data / RETIRED / slug
+    if aside.is_dir():
+        if live.is_dir():
+            shutil.rmtree(aside)
+        else:
+            live.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(aside, live)
+            print(f"Back from {RETIRED}/{slug}/")
     if not live.is_dir():
         sys.exit(f"{data.name} has no src/courses/{slug} to update: add it first")
     # Its files as they are on live-data, here, so it's compiled with this engine
@@ -599,6 +613,11 @@ def check_compiles(main):
     print(f"{main.stem} compiles: {elements:,} elements")
 
 
+def for_good(entry):
+    """Whether a course was deleted completely, too long ago to be restored on the website."""
+    return entry.get("status") == "deleted" and bool(entry.get("purged")) and "back" not in entry
+
+
 def delete(args):
     data = Path(args.data)
     if not ID_RE.fullmatch(args.id):
@@ -615,28 +634,37 @@ def delete(args):
     m = SLUG_RE.fullmatch(slug)
     if not m or int(m[1]) != entry.get("n"):
         sys.exit(f"Submission {args.id} has no folder ({slug!r})")
-    gone = []
+    did = []
     folder = data / "src" / "courses" / slug
+    aside = data / RETIRED / slug
     if folder.is_dir():
-        shutil.rmtree(folder)
-        gone.append(f"src/courses/{slug}/")
+        # The links in it still work once it's moved back
+        if aside.is_dir():
+            shutil.rmtree(aside)
+        aside.parent.mkdir(exist_ok=True)
+        shutil.move(folder, aside)
+        did.append(f"src/courses/{slug}/ is in {RETIRED}/ now")
     board = data / "leaderboards" / f"{slug}.opy"
     if board.exists():
         board.unlink()
-        gone.append(f"leaderboards/{board.name}")
-    # Its export, unless another course still has the same one (its layout sent again, as a new
-    # course, or given to another course as a new layout)
-    export = str(entry.get("export", ""))
-    shared = any(
-        c is not entry and c.get("export") == export and c.get("status") != "deleted"
-        for c in listed.get("courses", [])
-    )
-    file = data / "exports" / f"{export}.txt"
-    if EXPORT_RE.fullmatch(export) and not shared and file.exists():
-        file.unlink()
-        gone.append(f"exports/{file.name}")
+        did.append(f"leaderboards/{board.name} is off")
+    if for_good(entry):
+        if aside.is_dir():
+            shutil.rmtree(aside)
+            did.append(f"{RETIRED}/{slug}/ is off")
+        # Its export, unless another course has the same one (its layout sent again, as a new
+        # course, or given to another course as a new layout)
+        export = str(entry.get("export", ""))
+        shared = any(
+            c is not entry and c.get("export") == export and not for_good(c)
+            for c in listed.get("courses", [])
+        )
+        file = data / "exports" / f"{export}.txt"
+        if EXPORT_RE.fullmatch(export) and not shared and file.exists():
+            file.unlink()
+            did.append(f"exports/{file.name} is off")
     print(
-        f"Course {entry['n']} {entry.get('name')}: took off {', '.join(gone) or 'nothing (already gone)'}"
+        f"Course {entry['n']} {entry.get('name')}: {', '.join(did) or 'nothing to take off (already gone)'}"
     )
 
 
@@ -668,7 +696,7 @@ def main():
     )
     update_parser.set_defaults(run=update)
     delete_parser = commands.add_parser(
-        "delete", help="take a deleted course's files off live-data"
+        "delete", help="set an archived or deleted course's files aside"
     )
     delete_parser.add_argument(
         "id", help="the submission's id (courses.json)"
