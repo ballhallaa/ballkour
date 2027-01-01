@@ -119,8 +119,10 @@ NAMED_LINES = {
     "m": "maker",
     "l": "lobby",
 }
-# A log's first line (src/engine/match.opy)
-WELCOME_RE = re.compile(r"\s*(?:\[[^\]]*\]\s*)*Welcome to ")
+# A log's first line (src/engine/match.opy), which started with "Welcome to" until January 2027
+FIRST_LINE_RE = re.compile(
+    r"\s*(?:\[[^\]]*\]\s*)*(?:Welcome to |ballkour\.com/source-code\s*$)"
+)
 HINT_START_RE = re.compile(r"(\d+) (\d+) (\d+) ")
 # A point, <time> <location>, or an action, <start, end, kind> <where a grapple landed, or 0>
 HINT_ITEM_RE = re.compile(f"({_V}|{_N}) ({_V}|0)")
@@ -154,7 +156,7 @@ def old_lines(lines):
         m = SHORT_RE.fullmatch(line)
         if not m:
             # Another game's log starts
-            if WELCOME_RE.match(line):
+            if FIRST_LINE_RE.match(line):
                 last, finder = "", None
             out.append(line)
             continue
