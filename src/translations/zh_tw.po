@@ -155,8 +155,16 @@ msgid "The ground is safe while grappling or at 15+ m/s speed"
 msgstr "使用抓鉤時或速度達到15 m/s時可以觸地"
 
 #. file completion.opy, rule "Subroutine cpTips"
+msgid "Collect orange orb"
+msgstr "收集橙色光球"
+
+#. file completion.opy, rule "Subroutine cpTips"
 msgid "Collect orange orbs"
 msgstr "收集橙色光球"
+
+#. file completion.opy, rule "Subroutine cpTips"
+msgid "Grapple blue orb"
+msgstr "用抓鉤抓住藍色光球"
 
 #. file completion.opy, rule "Subroutine cpTips"
 msgid "Grapple blue orbs"
