@@ -302,6 +302,16 @@ rule "Controls Input":
     hostPlayer.isViewingCtrlsHud = false
 
 
+# A line of the list for the cat only, grayed out in Preview, where it does nothing (Set Input,
+# Sync Cat)
+macro catLine(TEXT):
+    (
+        _(TEXT)
+        if isHostLobbyCat
+        else "<fg808080FF>{}".format(_(TEXT).replace("<fgFFFFFFFF>", ""))
+    )
+
+
 # The Controls line at the top left, as on a course, and the finder's controls in its list
 # (user, 2026-12-28: they were at the top left, right above the scorecard)
 rule "Load HUD":
@@ -327,6 +337,8 @@ rule "Load HUD":
     ctrlsHudText[26] = _("Preview Lobby: <fgFFFFFFFF>@0</fg>")
     # In Preview, what the same key goes back to (user, 2026-12-25)
     ctrlsHudText[29] = _("Edit Location: <fgFFFFFFFF>@0</fg>")
+    # The crawl, on or off (Movement: Freecam Speed, user, 2026-12-31)
+    ctrlsHudText[34] = _("Slow Freecam: <fgFFFFFFFF>@0</fg>")
     # One text, so its lines line up on the left in every language, under a blank line
     hudSubheader(
         getAllPlayers().filter(
@@ -338,19 +350,18 @@ rule "Load HUD":
             "\n{}"
             "\n{}"
             "\n{}"
+            "\n{}"
         ).format(
             _(ctrlsHudText[23]).replace(atMark(0), inputBindingString(Button.INTERACT)),
-            # Grayed out in Preview, where it does nothing (Set Input, Sync Cat)
-            (
-                _(ctrlsHudText[24])
-                if isHostLobbyCat
-                else "<fg808080FF>{}".format(
-                    _(ctrlsHudText[24]).replace("<fgFFFFFFFF>", "")
-                )
-            ).replace(atMark(0), inputBindingString(Button.PRIMARY_FIRE)),
+            catLine(ctrlsHudText[24]).replace(
+                atMark(0), inputBindingString(Button.PRIMARY_FIRE)
+            ),
             _(ctrlsHudText[25]).replace(atMark(0), inputBindingString(Button.RELOAD)),
             _(ctrlsHudText[26] if isHostLobbyCat else ctrlsHudText[29]).replace(
                 atMark(0), inputBindingString(Button.ABILITY_1)
+            ),
+            catLine(ctrlsHudText[34]).replace(
+                atMark(0), inputBindingString(Button.ABILITY_2)
             )
         ),
         HudPosition.TOP,

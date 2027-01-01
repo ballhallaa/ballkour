@@ -820,6 +820,10 @@ msgstr "Podgląd lobby: <fgFFFFFFFF>@0</fg>"
 msgid "Edit Location: <fgFFFFFFFF>@0</fg>"
 msgstr "Edytuj położenie: <fgFFFFFFFF>@0</fg>"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Slow Freecam: <fgFFFFFFFF>@0</fg>"
+msgstr "Wolna kamera – spowolnienie: <fgFFFFFFFF>@0</fg>"
+
 #. file lobby-finder.opy, rule "Reset Input"
 msgid "Lobby Reset"
 msgstr "Lobby zresetowane"

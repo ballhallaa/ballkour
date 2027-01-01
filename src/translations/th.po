@@ -820,6 +820,10 @@ msgstr "ดูตัวอย่างล็อบบี้: <fgFFFFFFFF>@0</fg>
 msgid "Edit Location: <fgFFFFFFFF>@0</fg>"
 msgstr "แก้ไขตำแหน่ง: <fgFFFFFFFF>@0</fg>"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Slow Freecam: <fgFFFFFFFF>@0</fg>"
+msgstr "กล้องอิสระแบบช้า: <fgFFFFFFFF>@0</fg>"
+
 #. file lobby-finder.opy, rule "Reset Input"
 msgid "Lobby Reset"
 msgstr "รีเซ็ตล็อบบี้แล้ว"

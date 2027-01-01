@@ -820,6 +820,10 @@ msgstr "Lobi önizlemesi: <fgFFFFFFFF>@0</fg>"
 msgid "Edit Location: <fgFFFFFFFF>@0</fg>"
 msgstr "Konumu düzenle: <fgFFFFFFFF>@0</fg>"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Slow Freecam: <fgFFFFFFFF>@0</fg>"
+msgstr "Yavaş serbest kamera: <fgFFFFFFFF>@0</fg>"
+
 #. file lobby-finder.opy, rule "Reset Input"
 msgid "Lobby Reset"
 msgstr "Lobi sıfırlandı"
