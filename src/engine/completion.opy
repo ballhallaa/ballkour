@@ -409,8 +409,8 @@ rule "Run Text":
     # leading spaces to every translation, but spaces after the tag are the translation's own
     completionHudText[4] = _(
         "<fgFFFFFFFF>Submit a Video of Your Run</fg>\n"
-        "<fgFFFFFFFF>                        @</fg>\n"
-        "<fg00DFB0FF>              ballkour.com</fg>\n\n"
+        "<fgFFFFFFFF>                          @</fg>\n"
+        "<fg00DFB0FF>             ballkour.com</fg>\n\n"
         "<fgFFFFFFFF>       Thanks for Playing!</fg>"
     )
     # Goes above completionHudText[4], so the shared lines are only stored once
