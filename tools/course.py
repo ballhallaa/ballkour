@@ -6,7 +6,7 @@ once whoever sent it, or an admin, has changed it there.
 
 Its files are live data, like the in-game top 10s, so they go on the live-data
 branch, at the same paths as in the code (src/courses/<n>-<name>/, leaderboards/<n>-<name>.opy).
-ballkour.com's Get code and the leaderboard bot read those paths from there first, and the
+ballkour.com's Get code and Ballkyrie read those paths from there first, and the
 rest from main, and the bot lists it from its line in courses.json there.
 .github/workflows/course.yml runs it when one is published (the website starts that
 workflow), then commits what it wrote to live-data:
@@ -268,7 +268,7 @@ TEAM_2 = """# Players start on team 2, the map's other spawn
 #!define TEAM_SLOTS "team1Slots": 0, "team2Slots": 12
 """
 GAME_SETTINGS_INCLUDE = '#!include "../../game-settings.opy"\n'
-# The in-game top 10, empty: the leaderboard bot fills it in (game-boards.mjs)
+# The in-game top 10, empty: Ballkyrie fills it in (game-boards.mjs)
 LEADERBOARD_TEMPLATE = """#!mainFile "../src/courses/{slug}/{slug}.opy"
 
 rule "Leaderboard":
@@ -283,7 +283,7 @@ rule "Leaderboard":
 """
 # Each map's flag on the boards, the same as the website's (MAP_FLAGS in index.html and
 # cloudflare/worker.js): Skirmish's maps, the deathmatch maps (played in Team Deathmatch),
-# and the Practice Range. A new one goes in leaderboard-bot/route-ideas.mjs too, for its post
+# and the Practice Range. A new one goes in ballkyrie/route-ideas.mjs too, for its post
 # on Discord.
 MAP_FLAGS = {
     "aatlis": "🇲🇦",

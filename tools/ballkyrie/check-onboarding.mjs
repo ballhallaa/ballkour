@@ -7,7 +7,7 @@
 // answer that's off and how; a run that isn't a dry run fixes them, leaving their titles and emoji, and every other
 // question, as they are. It also lists the courses with a role or forums but no answer (course-discord.mjs
 // <n> adds one). A deleted course's forums, renamed "…-retired", don't count: they stay with no answer. Run by
-// leaderboard-bot.yml's check_onboarding. The bot needs Manage Server.
+// ballkyrie.yml's check_onboarding. The bot needs Manage Server.
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> node check-onboarding.mjs            dry run
 //   DISCORD_BOT_TOKEN=… DATA_ROOT=<live-data checkout> DRY_RUN= node check-onboarding.mjs   fixes them
 import { COURSES, creditOf } from "./boards.mjs";

@@ -28,8 +28,8 @@ something fixed.
   dependency-free.
 - `leaderboards/*.opy`: each course's in-game top 10. **They're on the `live-data`
   branch**, where the bot rewrites them; here they're copies from `tools/pull_courses.py`.
-- `tools/`: Python tooling (see below). `tools/leaderboard-bot/`: the Discord/leaderboard
-  bot (Node).
+- `tools/`: Python tooling (see below). `tools/ballkyrie/`: Ballkyrie, the
+  Discord bot (Node). Its posts about runs and courses come from ballkour.com's Worker.
 - `.github/workflows/`: the bot, run pictures, courses, version check, and loop check.
   **Every workflow checks out `main`**, so a bot change only runs after a release. Only the
   loop check, once a day, checks out `develop`.
@@ -53,7 +53,7 @@ something fixed.
 - Use Conventional Commits, with the code area as the scope: `feat(lobby): ...`,
   `fix(checkpoints): ...`, `feat(discord): ...`, `docs(readme): ...`. Leave the scope out when a
   change spans several areas. `(dev)` is never a scope, even though older history uses it.
-- Scope bot changes by what they affect, never `(bot)` or `(leaderboard-bot)`: `(discord)` for
+- Scope bot changes by what they affect, never `(bot)` or `(ballkyrie)`: `(discord)` for
   anything seen on the Discord server (board posts, forums, roles, Onboarding), `(leaderboard)`
   for the in-game top 10s, and `(deps)` / `(ci)` for packages and workflows.
 - Changes to the in-game course maker take `(course-maker)`: `feat(course-maker): ...`. Older
