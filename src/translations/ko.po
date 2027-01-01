@@ -820,6 +820,10 @@ msgstr "로비 미리보기: <fgFFFFFFFF>@0</fg>"
 msgid "Edit Location: <fgFFFFFFFF>@0</fg>"
 msgstr "위치 편집: <fgFFFFFFFF>@0</fg>"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Slow Freecam: <fgFFFFFFFF>@0</fg>"
+msgstr "느린 자유 카메라: <fgFFFFFFFF>@0</fg>"
+
 #. file lobby-finder.opy, rule "Reset Input"
 msgid "Lobby Reset"
 msgstr "로비 초기화됨"
