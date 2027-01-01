@@ -356,7 +356,8 @@ globalvar editorScratch
 globalvar editorPlayer
 # Hint Recorder: Record Route only records while the wheel has it on
 globalvar isRecordingHints
-# Whether the host flies the lobby finder's cat, for its HUD (Lobby Finder: Sync Cat)
+# Whether the host is flying in the lobby finder, not in Preview, for its HUD (Lobby Finder: Sync
+# Cat)
 globalvar isHostLobbyCat
 # When a wheel option held down repeats next (Course Maker: Wheel)
 globalvar nextHeldPick
@@ -1034,6 +1035,12 @@ macro isHudPage(player):
 # (hasSettingsPage).
 macro isLobbySubPage(player):
     (hasSettingsPage and player.lobbyPage >= HUD_PAGE)
+
+
+# Whether a player has the lobby finder's Preview on (Lobby Finder: Toggle Preview), in a slot of
+# editorFreecamAt that it leaves free
+macro isInLobbyPreview(player):
+    player.editorFreecamAt[2]
 
 
 # Whether the main page's texts show a player: on it, but in the lobby finder not while its

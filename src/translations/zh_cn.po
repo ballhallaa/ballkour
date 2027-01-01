@@ -820,6 +820,10 @@ msgstr "预览大厅：<fgFFFFFFFF>@0</fg>"
 msgid "Edit Location: <fgFFFFFFFF>@0</fg>"
 msgstr "编辑位置：<fgFFFFFFFF>@0</fg>"
 
+#. file lobby-finder.opy, rule "Load HUD"
+msgid "Slow Freecam: <fgFFFFFFFF>@0</fg>"
+msgstr "慢速自由视角：<fgFFFFFFFF>@0</fg>"
+
 #. file lobby-finder.opy, rule "Reset Input"
 msgid "Lobby Reset"
 msgstr "大厅已重置"
