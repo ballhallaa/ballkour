@@ -34,6 +34,8 @@ macro L_CP_DELETE = 10
 # The Checkpoints page's Delete Hint, the CP's recorded hint (user, 2026-12-12)
 macro L_HINT_DELETE = 11
 macro L_ABILITIES = 12
+# Select's Delete Startpoint (Delete Pick), never on the wheel: L_START_DELETE_NAME
+macro L_START_DELETE = 16
 # Transfer Control (user, 2026-11-21: Switch Editor sounded like there were several
 # editors), and its page's More past WHEEL_SLOTS players, where Smaller Ring and Smaller
 # End Ring were
@@ -154,12 +156,13 @@ macro L_TAKE_BACK = 137
 macro L_BLANK_START_FIRST = 158
 # CP Start's and CP End's edits by their full names, for messages and Undo (user,
 # 2026-11-21). Each sits a page's offset past its label (editLabel): CP Start's Place
-# (L_CP_ADD) and Select's Delete CP (L_CP_DELETE), CP End's Move (L_END_HERE) and Select's
-# Delete Endpoint (L_END_DELETE).
+# (L_CP_ADD) and Select's Delete CP (L_CP_DELETE) and Delete Startpoint (L_START_DELETE), CP
+# End's Move (L_END_HERE) and Select's Delete Endpoint (L_END_DELETE).
 macro L_CP_ADD_NAME = 113
 macro L_CP_DELETE_NAME = 115
 macro L_END_MOVE_NAME = 116
 macro L_END_DELETE_NAME = 117
+macro L_START_DELETE_NAME = 121
 # Select's cycle keys (HUD)
 macro L_PREVIOUS = 118
 macro L_NEXT = 119
@@ -167,7 +170,6 @@ macro L_NEXT = 119
 # (user, 2026-11-21: "Placed" for a resize made no sense). Each names what was dropped as
 # @0 (user, 2026-11-22: "Move (CP 5)" didn't say what moved): L_NOUNS + grabNoun.
 macro L_RESIZE = 120
-# 121 was Change @0 Strength (gone, user, 2026-12-20)
 macro L_MOVE_RESIZE = 122
 macro L_NOUNS = 159
 # An Undo step's label also holds the CP it was made on, and what a drop moved, as label +
@@ -234,7 +236,7 @@ rule "Label Sources":
         null,  # 13 unused
         _("Misc."),  # 14 L_MISC
         _("Transfer Control"),  # 15 L_SWITCH
-        null,  # 16 unused
+        null,  # 16 L_START_DELETE
         _("More"),  # 17 L_MORE
         _("Grapple"),  # 18 L_GRAPPLE
         _("Add Freewalk Cloud"),  # 19 L_WALK_CLOUD
@@ -347,7 +349,7 @@ rule "Label Sources":
         _("Previous"),  # 118 L_PREVIOUS
         _("Next"),  # 119 L_NEXT
         _("Resize @0"),  # 120 L_RESIZE
-        null,  # 121 unused
+        _("Delete Startpoint"),  # 121 L_START_DELETE_NAME
         _("Move & Resize @0"),  # 122 L_MOVE_RESIZE
         _("Lock Location"),  # 123 L_LOCK
         _("Unlock Location"),  # 124 L_UNLOCK

@@ -42,6 +42,10 @@ def syncGrabHud():
             floor(round(editorGrab[3] * GRAB_ROUND) / (GRAB_ROUND / 10)) % 10,
             round(editorGrab[3] * GRAB_ROUND) * (100 / GRAB_ROUND) % 10
         )
+        # Whether the ring it holds stands apart from the one it could share a spot with: a
+        # CP's from the end ring before it, an end ring from the next CP's. Once for both, as
+        # each read of cps every tick adds server load.
+        cpOrbScratch = hasOwnEnd(editorCp - (editorGrab[0] == GRAB_CP))
         eventPlayer.editorHud = [
             null,
             null,
@@ -58,6 +62,8 @@ def syncGrabHud():
             # deleted that CP; 2026-11-22: a Delete that only refused let go of the ring
             # like Discard). Select mode's pick too (Repeat Mode), whose Melee + Ability 2
             # deletes it unselected (user, 2026-11-25), not a blank course's hidden ring.
+            # A CP's ring away from the end ring before it is 4, for Delete Startpoint, but
+            # CP 0's, which has none before it (user, 2026-12-31).
             (
                 editorGrab[0] <= GRAB_END
                 and not isAiming
@@ -66,17 +72,13 @@ def syncGrabHud():
                     editorGrab[0] == GRAB_CP
                     or editorPage == EDITOR_REPEAT
                     or editorGrab[25]
-                    or distance(cps[editorCp][7], cps[editorCp + 1][0])
-                    > ROUTE_SAME_SPOT
+                    or cpOrbScratch
                 )
             )
             * (
                 1
-                + (
-                    editorGrab[0] == GRAB_END
-                    and distance(cps[editorCp][7], cps[editorCp + 1][0])
-                    > ROUTE_SAME_SPOT
-                )
+                + cpOrbScratch
+                * (1 if editorGrab[0] == GRAB_END else 3 * (editorCp > 0))
             )
             + 3 * (grabFloats() and not editorGrab[6]),
             # Which of the CP's own rings goes gray where it stood (Resolve Colors), so the
@@ -331,11 +333,15 @@ def deletePick():
             # and CP End pages had (user, 2026-11-21). An end ring placed apart goes back
             # onto the next CP's start (2); one already there, with Both Rings or in
             # Select mode (1, Sync Grab HUD), deletes that next CP (user, 2026-11-26), and
-            # the end ring moves on to the start after it (Delete Checkpoint).
+            # the end ring moves on to the start after it (Delete Checkpoint). A CP's ring
+            # placed apart goes back onto the end ring before it (4; user, 2026-12-31), and
+            # from there, Delete deletes the CP.
             editorCp += editorGrab[0] == GRAB_END and editorPlayer.editorHud[6] == 1
             editorPage = EDITOR_END if editorPlayer.editorHud[6] == 2 else EDITOR_START
             editorItems = [
-                L_END_DELETE if editorPlayer.editorHud[6] == 2 else L_CP_DELETE
+                [L_CP_DELETE, L_END_DELETE, 0, L_START_DELETE][
+                    editorPlayer.editorHud[6] - 1
+                ]
             ]
             editorPick = 0
             cpOption()
